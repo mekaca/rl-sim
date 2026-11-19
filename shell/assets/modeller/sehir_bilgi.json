@@ -1,0 +1,175 @@
+{
+  "_aciklama": {
+    "eksen": "glTF/Godot: +Y yukarı, metre; boyut = sınır kutusu [x, y, z]",
+    "esyalar": "taban y = 0, sınır kutusunun ortası x = z = 0; önü olanların önü +Z",
+    "binalar": "ön cephe +Z'ye bakar, blok -Z yönünde uzanır, orijin ön cephenin alt ortası; boyut saçak ve kepenk kutusu çıkıntılarını içerir, genislik/derinlik/yukseklik yalın kütleyi verir",
+    "lisans": "Poly Haven modelleri, CC0; kaynak = Poly Haven varlık kimliği",
+    "uretim": "tools/blender/sehir.py"
+  },
+  "cop_kutusu": {
+    "dosyalar": ["cop_kutusu.glb"],
+    "ucgen": {
+      "cop_kutusu.glb": 2376
+    },
+    "boyut": [0.65, 0.997, 0.556],
+    "kaynak": ["metal_trash_can"],
+    "malzemeler": ["cop_kutusu"]
+  },
+  "bank": {
+    "dosyalar": ["bank.glb"],
+    "ucgen": {
+      "bank.glb": 2908
+    },
+    "boyut": [2.453, 0.865, 0.671],
+    "kaynak": ["modular_street_seating"],
+    "malzemeler": ["ahsap", "metal_ayak", "metal_kol"],
+    "not": "oturağın önü +Z"
+  },
+  "yangin_musluk": {
+    "dosyalar": ["yangin_musluk.glb"],
+    "ucgen": {
+      "yangin_musluk.glb": 1919
+    },
+    "boyut": [0.274, 0.8, 0.317],
+    "kaynak": ["fire_hydrant"],
+    "malzemeler": ["yangin_musluk"],
+    "not": "büyük ağız +Z yönünde"
+  },
+  "elektrik_kutusu": {
+    "dosyalar": ["elektrik_kutusu.glb"],
+    "ucgen": {
+      "elektrik_kutusu.glb": 1435
+    },
+    "boyut": [0.518, 1.119, 0.432],
+    "kaynak": ["utility_box_01"],
+    "malzemeler": ["elektrik_kutusu"],
+    "not": "kapak +Z yönünde"
+  },
+  "beton_bariyer": {
+    "dosyalar": ["beton_bariyer.glb"],
+    "ucgen": {
+      "beton_bariyer.glb": 2405
+    },
+    "boyut": [1.564, 1.11, 0.44],
+    "kaynak": ["concrete_road_barrier_02"],
+    "malzemeler": ["beton"],
+    "not": "uzun ekseni X"
+  },
+  "klima": {
+    "dosyalar": ["klima.glb"],
+    "ucgen": {
+      "klima.glb": 1435
+    },
+    "boyut": [0.799, 0.927, 0.375],
+    "kaynak": ["exterior_aircon_unit"],
+    "malzemeler": ["klima", "klima_izgara"],
+    "not": "ızgara +Z yönünde; arka yüz duvara dayanır"
+  },
+  "kepenk": {
+    "dosyalar": ["kepenk.glb"],
+    "ucgen": {
+      "kepenk.glb": 552
+    },
+    "boyut": [1.08, 2.4, 0.3],
+    "kaynak": ["rollershutter_door"],
+    "malzemeler": ["kepenk"],
+    "not": "ön yüz +Z; arka düzlem z = -0,15"
+  },
+  "ortulu_araba": {
+    "dosyalar": ["ortulu_araba_lod0.glb", "ortulu_araba_lod1.glb"],
+    "ucgen": {
+      "ortulu_araba_lod0.glb": 7912,
+      "ortulu_araba_lod1.glb": 1443
+    },
+    "boyut": [4.38, 1.413, 1.789],
+    "boyut_lod1": [4.381, 1.386, 1.798],
+    "kaynak": ["covered_car"],
+    "malzemeler": ["ortu"],
+    "not": "uzun ekseni X, ön +X; lod1 dokusu 256 piksel"
+  },
+  "bina_1": {
+    "dosyalar": ["bina_1_lod0.glb", "bina_1_lod1.glb"],
+    "ucgen": {
+      "bina_1_lod0.glb": 28465,
+      "bina_1_lod1.glb": 10
+    },
+    "boyut": [12.848, 12.78, 9.848],
+    "boyut_lod1": [12.0, 12.75, 9.0],
+    "genislik": 12,
+    "derinlik": 9,
+    "yukseklik": 12.75,
+    "kat": 4,
+    "kaynak": ["modular_urban_apartments_facade", "rollershutter_door"],
+    "malzemeler": ["cephe", "silme", "kornis", "kepenk", "dograma", "cam", "cati"],
+    "lod1_atlas": "2048 piksel, 67 piksel/metre",
+    "tur": "kiremit renkli sıvalı apartman, zeminde üç dükkân kepengi"
+  },
+  "bina_2": {
+    "dosyalar": ["bina_2_lod0.glb", "bina_2_lod1.glb"],
+    "ucgen": {
+      "bina_2_lod0.glb": 37114,
+      "bina_2_lod1.glb": 10
+    },
+    "boyut": [16.66, 15.75, 13.66],
+    "boyut_lod1": [16.0, 15.75, 13.0],
+    "genislik": 16,
+    "derinlik": 13,
+    "yukseklik": 15.75,
+    "kat": 5,
+    "kaynak": ["modular_urban_apartments_facade", "rollershutter_door"],
+    "malzemeler": ["cephe", "silme", "kornis", "kepenk", "dograma", "cam", "cati"],
+    "lod1_atlas": "2048 piksel, 48 piksel/metre",
+    "tur": "bej sıvalı apartman, sağır köşeler, zeminde dükkânlar"
+  },
+  "bina_3": {
+    "dosyalar": ["bina_3_lod0.glb", "bina_3_lod1.glb"],
+    "ucgen": {
+      "bina_3_lod0.glb": 35415,
+      "bina_3_lod1.glb": 10
+    },
+    "boyut": [15.848, 9.78, 12.848],
+    "boyut_lod1": [15.0, 9.75, 12.0],
+    "genislik": 15,
+    "derinlik": 12,
+    "yukseklik": 9.75,
+    "kat": 3,
+    "kaynak": ["modular_urban_apartments_facade", "rollershutter_door"],
+    "malzemeler": ["cephe", "silme", "kornis", "kepenk", "dograma", "cam", "cati"],
+    "lod1_atlas": "2048 piksel, 64 piksel/metre",
+    "tur": "kırık beyaz, pilastrlı alçak blok, zemin kat çarşı"
+  },
+  "bina_4": {
+    "dosyalar": ["bina_4_lod0.glb", "bina_4_lod1.glb"],
+    "ucgen": {
+      "bina_4_lod0.glb": 37202,
+      "bina_4_lod1.glb": 10
+    },
+    "boyut": [18.419, 12.804, 12.419],
+    "boyut_lod1": [18.0, 12.8, 12.0],
+    "genislik": 18,
+    "derinlik": 12,
+    "yukseklik": 12.8,
+    "kat": 4,
+    "kaynak": ["modular_factory_facade"],
+    "malzemeler": ["cephe", "silme", "dograma", "garaj", "kapi", "cam", "cati"],
+    "lod1_atlas": "2048 piksel, 54 piksel/metre",
+    "tur": "tuğla fabrika: garaj kapıları, üç kat boyu kemerli pencereler"
+  },
+  "bina_5": {
+    "dosyalar": ["bina_5_lod0.glb", "bina_5_lod1.glb"],
+    "ucgen": {
+      "bina_5_lod0.glb": 23425,
+      "bina_5_lod1.glb": 10
+    },
+    "boyut": [10.26, 18.804, 10.26],
+    "boyut_lod1": [10.0, 18.8, 10.0],
+    "genislik": 10,
+    "derinlik": 10,
+    "yukseklik": 18.8,
+    "kat": 6,
+    "kaynak": ["modular_factory_facade"],
+    "malzemeler": ["cephe", "garaj", "dograma", "silme", "kapi", "cam", "cati"],
+    "lod1_atlas": "2048 piksel, 54 piksel/metre",
+    "tur": "tuğla depo/ofis kulesi, üst katta kemerli pencereler"
+  }
+}

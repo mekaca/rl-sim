@@ -4,6 +4,8 @@ Rust çekirdeğini bir GDExtension olarak yükleyen Godot 4.7 projesi. Açılı�
 
 Akademinin komut satırı kısayolları: `--screen=map|briefing|garage|training|exam|result|manual`, `--level=akademi_06`, `--setup=solution`, `--warmup=N`, `--unlock-all`, `--speed-index=0..4`, `--cam=0..3` (takip, genel, üstten, yandan), `--size=1280x720`, `--screenshot=dosya.png --shot-delay=4`, `--no-save` (ilerlemeyi ne okur ne yazar; denetim koşuları için), `--bot=akademi_06|hepsi --bot-shots=klasör` (oyuncu botu: düğmelere basarak oynar, ekran görüntüsü alır; `academy/bot.gd`). Oyuncunun ilerlemesi `user://akademi_ilerleme.json` dosyasında (macOS: `~/Library/Application Support/Godot/app_userdata/NN-SIM/`; Windows: `%APPDATA%\Godot\app_userdata\NN-SIM\`).
 
+**Uçuş Akademisi** (haritanın üstündeki seçiciden): altı drone seviyesi, pekiştirmeli öğrenme (PPO; bütçe "tur" olarak), çekirdek tarafı `NnsimHangar` sınıfı. Ekranları `academy/ucus_*.gd`: brifing, garaj (pusula, uçuş bilgisayarı, varsa mesafe sensörü; beyin, öğrenme hızı, paralel drone sayısı, eğitimde rüzgâr, ödül), eğitim (gerçek zamanlı: 1× = saniyede 50 ortam adımı; turun sonundaki beyin güncellemesi arka planda), sınav ve sonuç; 3D görünüm `ucus_view.gd` (kameralar: takip, genel, FPV, yandan). Seviye adları `ucus_01`…`ucus_06`; aynı kısayollar çalışır (`--level=ucus_03`), ayrıca `--academy=ucus` (haritayı Uçuş Akademisi'yle açar), `--bot=ucus_03|ucus-hepsi` ve `--fps` (eğitim ekranında kare hızını yazar).
+
 ## Çalıştırma
 
 ```bash
@@ -60,6 +62,15 @@ godot --path shell res://main.tscn -- --domain=plane --warmup=150 --overview
 /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python tools/blender/oyun_varliklari.py -- shell/assets/modeller
 ```
 
-- `assets/dokular`, `assets/gokyuzu`: Poly Haven'ın CC0 dokuları ve HDRI'leri (`assets/LISANS.md`).
+- `assets/modeller/agac_*`, `cali_*`, `cimen_kart*`: Poly Haven'ın CC0 ağaçları (ince yapraklı, geniş taçlı, zeytin, çam; her biri yakın 25 bin, orta 5 bin üçgen ve uzak kart), çalıları ve çimen kartları. Boyları ve taç yarıçapları `bitki_bilgi.json`'da. Kaynak: `tools/blender/bitki.py`.
+- `assets/modeller/bina_*`, `cop_kutusu`, `bank`, `yangin_musluk`, `elektrik_kutusu`, `beton_bariyer`, `klima`, `kepenk`, `ortulu_araba_*`: Poly Haven'ın CC0 modüler cephelerinden birleştirilmiş beş bina (yakın ve uzak görünüm) ve sokak öğeleri; ölçüler `sehir_bilgi.json`'da. Kaynak: `tools/blender/sehir.py`.
+- `assets/modeller/insan_cocuk_*`, `insan_yetiskin_*`: gerçekçi yayalar (gövde, bacak ve kol ayrı; eski çocuk modeliyle aynı eklem düzeni, `insan_bilgi.json`). Kaynak: `tools/blender/insanlar.py`; yoksa eski `cocuk_*` kullanılır.
+- `assets/modeller/drone_*`, `pervane_*`, `kapi_*`, `kalkis_pisti`, `ag_parcasi`, `bayrak`: Uçuş Akademisi'nin drone'u, pervaneleri, yarış kapısı ve sahası (bu projede üretildi; `drone_bilgi.json`, `kapi_bilgi.json`). Kaynak: `tools/blender/drone_varliklari.py`.
+- `assets/dokular`, `assets/gokyuzu`: Poly Haven'ın CC0 dokuları ve on HDRI'si (her seviyenin kendi gökyüzü; `assets/LISANS.md`).
+- Poly Haven'ın ham dosyaları depoya girmez (`tools/blender/kaynak/polyhaven/`, yaklaşık 1 GB); indirme komutları `tools/blender/kaynak/polyhaven_bitki.md` ve `polyhaven_sehir.md` içinde.
+
+## Grafik kalitesi
+
+Akademi haritasındaki **Ayarlar** ekranı: Düşük, Orta, Yüksek (ilk açılış), Ultra. Seçim `user://ayarlar.json`'da; o açılış için komut satırından `--quality=dusuk|orta|yuksek|ultra`. Yüksek'te hacimsel sis, yansıma, dolaylı ışık, yoğun çimen ve yağmur açık; Ultra'da ek olarak dinamik küresel aydınlatma (SDFGI), yumuşak gölgeler ve alan derinliği. Ölçüm (Apple M4 Pro, 1600 × 900): Yüksek 87–120, Ultra 39–79 kare/sn. Çevre kodu `academy/sahne.gd`, hava `academy/atmosfer.gd`, ayar `academy/ayarlar.gd`.
 - Varlıklar oyun açılırken doğrudan dosyadan okunur. `assets/.gdignore` yüzünden Godot düzenleyicisi bu klasörü içe aktarmaz; böylece gereksiz `.import` dosyaları ve modellerden çıkarılmış doku kopyaları oluşmaz. Bedeli: dışa aktarılan oyuna bu klasör kendiliğinden girmez; dışa aktarma kurulurken ayrıca ele alınmalı.
 

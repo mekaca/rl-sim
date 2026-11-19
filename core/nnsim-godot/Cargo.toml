@@ -16,5 +16,6 @@ nnsim-nn.workspace = true
 nnsim-algos.workspace = true
 nnsim-dsl.workspace = true
 nnsim-academy.workspace = true
+nnsim-physics.workspace = true
 rayon.workspace = true
 serde_json.workspace = true

@@ -59,7 +59,15 @@ impl Default for DroneState {
 /// Bir drone'u `dt` saniye ilerletir. Eylemler [-1, 1]: itki, dönüş hızları (x, y, z).
 #[inline]
 pub fn step_drone(p: &DroneParams, dt: f32, s: &mut DroneState, action: &[f32]) {
-    let thrust_frac = 0.5 * (action[0].clamp(-1.0, 1.0) + 1.0);
+    step_drone_wind(p, dt, s, action, V3::ZERO, 1.0);
+}
+
+/// Rüzgârlı adım: sürtünme drone'un havaya göre hızına etki eder (`wind` dünya ekseninde, m/s);
+/// itki oranı `max_thrust` ile sınırlanır (pil bitince 0). Dönüş: kullanılan itki oranı (0–1).
+/// Rüzgâr sıfır ve sınır 1 iken `step_drone` ile birebir aynı sonucu verir.
+#[inline]
+pub fn step_drone_wind(p: &DroneParams, dt: f32, s: &mut DroneState, action: &[f32], wind: V3, max_thrust: f32) -> f32 {
+    let thrust_frac = (0.5 * (action[0].clamp(-1.0, 1.0) + 1.0)).min(max_thrust);
     let thrust = thrust_frac * p.thrust_to_weight * p.mass * p.gravity;
     let cmd = V3::new(
         action[1].clamp(-1.0, 1.0),
@@ -79,14 +87,15 @@ pub fn step_drone(p: &DroneParams, dt: f32, s: &mut DroneState, action: &[f32]) 
         z: h.z,
     };
     s.rot = s.rot.mul(dq).normalized();
-    // Kuvvetler: itki (gövde z), yerçekimi, sürtünme
+    // Kuvvetler: itki (gövde z), yerçekimi, havaya göre hızla sürtünme
     let f_thrust = s.rot.rotate(V3::new(0.0, 0.0, thrust));
     let acc = f_thrust
         .scale(1.0 / p.mass)
         .add(V3::new(0.0, 0.0, -p.gravity))
-        .sub(s.vel.scale(p.drag));
+        .sub(s.vel.sub(wind).scale(p.drag));
     s.vel = s.vel.add(acc.scale(dt));
     s.pos = s.pos.add(s.vel.scale(dt));
+    thrust_frac
 }
 
 /// Havada asılı kalmak için gereken itki eylemi (itki kanalı)

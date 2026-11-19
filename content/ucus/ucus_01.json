@@ -1,0 +1,112 @@
+{
+  "format": "nnsim.ucus/0.1",
+  "id": "ucus_01",
+  "number": 1,
+  "title": "Havada Kal",
+  "concept": "Ödül davranışı belirler",
+  "story": "Drone'un ilk dersi: kalkış pistinin üstündeki hedefte, havada asılı kalmak. Sürüş Akademisi'nde evrimle eğittin; burada yeni bir yöntem var: tek bir beyin, aynı anda uçan altmış dört drone'un deneyiminden öğreniyor (pekiştirmeli öğrenme).",
+  "new_feature": {
+    "title": "Pekiştirmeli öğrenme (PPO)",
+    "text": "Her turda her drone 2,5 saniye uçar; beyin ödül getiren hareketleri güçlendirir. Ödül neyi ölçüyorsa drone onu öğrenir: 'havada kal' dersen havada kalır, ama nerede kalacağını bilmez."
+  },
+  "course": "ucus_havada",
+  "episode_s": 15,
+  "look": "cayir_sabah",
+  "limits": {
+    "rounds": 40,
+    "sensor_points": 0,
+    "max_neurons": 64,
+    "max_rays": 0,
+    "max_drones": 64
+  },
+  "garage": {
+    "rays": 0,
+    "ray_range_m": 10,
+    "brain": {
+      "layers": 1,
+      "neurons": 16
+    },
+    "drones": 64,
+    "learning": "orta",
+    "wind_training": false,
+    "reward": "ucus_hayatta.py"
+  },
+  "solution": {
+    "rays": 0,
+    "ray_range_m": 10,
+    "brain": {
+      "layers": 2,
+      "neurons": 32
+    },
+    "drones": 64,
+    "learning": "orta",
+    "wind_training": false,
+    "reward": "ucus_hedef.py"
+  },
+  "goals": {
+    "texts": [
+      "15 saniye düşmeden uç",
+      "Hedefin içinde en az 8 sn kal",
+      "Hedeften ortalama sapma 0,35 m'den az"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "hover_inside",
+          "op": ">=",
+          "value": 8
+        }
+      ],
+      [
+        {
+          "metric": "hover_err",
+          "op": "<=",
+          "value": 0.35
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "ground",
+      "text": "Drone düştü: beyin henüz itkiyi dengelemeyi bilmiyor. Daha çok tur ya da daha büyük bir beyin dene."
+    },
+    {
+      "when": "drift",
+      "text": "Drone havada kalıyor ama hedefte değil. 'Havada kal' ödülü yalnızca havada kalmayı ölçer: ödülü 'Hedefte asılı kal' yap. Ödül zaten buysa beyni büyüt (2 katman) ya da yeniden eğit."
+    },
+    {
+      "when": "third",
+      "text": "Üç yıldız için daha sakin bir duruş gerek: beyni büyüt (2 katman) ya da 'fazla dönme cezası'nı artır."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "ucus_hayatta.py",
+      "title": "Havada kal",
+      "text": "Düşmeden geçen her saniye puan. Nerede durduğu önemli değil."
+    },
+    {
+      "file": "ucus_hedef.py",
+      "title": "Hedefte asılı kal",
+      "text": "Hedefe yaklaştıkça puan, hedefin içindeyken ek puan; sarsıntı ve düşme cezası."
+    }
+  ],
+  "prediction": {
+    "question": "Ödül yalnızca 'havada geçen saniye'. Drone ne öğrenecek?",
+    "options": [
+      "Havada kalmayı, ama hedefe gitmeyi değil",
+      "Hedefin tam ortasında durmayı",
+      "Hiçbir şey öğrenmeyecek"
+    ],
+    "answer": 0,
+    "explain": "Ödül neyi ölçüyorsa o öğrenilir. Hedefe uzaklık ödülde yoksa drone için önemi de yoktur."
+  }
+}

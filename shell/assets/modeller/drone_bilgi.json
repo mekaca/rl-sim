@@ -1,0 +1,146 @@
+{
+  "aciklama": "Godot koordinatı: ön +X, yukarı +Y, sağ +Z; metre. Orijin kütle merkezi. Üretici: tools/blender/drone_varliklari.py",
+  "kutle_kg": 0.8,
+  "motor_capraz_mesafe": 0.42,
+  "pervane_adlari": [
+    "on_sol",
+    "on_sag",
+    "arka_sol",
+    "arka_sag"
+  ],
+  "pervane_merkezleri": [
+    [
+      0.1485,
+      -0.0039,
+      -0.1485
+    ],
+    [
+      0.1485,
+      -0.0039,
+      0.1485
+    ],
+    [
+      -0.1485,
+      -0.0039,
+      -0.1485
+    ],
+    [
+      -0.1485,
+      -0.0039,
+      0.1485
+    ]
+  ],
+  "pervane_yonleri": [
+    1,
+    -1,
+    -1,
+    1
+  ],
+  "pervane_yonu_aciklama": "+1: üstten bakınca saat yönünde (CW), Godot'da rotate_y(-hiz * dt); bu göbeklere pervane_lod0/1.glb konur. -1: saat yönünün tersine (CCW), rotate_y(+hiz * dt); bu göbeklere aynalı pervane_ters_lod0/1.glb konur. Pervane ve disk dosyalarının orijini göbek merkezidir, dönme ekseni +Y.",
+  "pervane_yaricap": 0.0889,
+  "pervane_hatve": 0.1016,
+  "pervane_gobek_yuksekligi": 0.0075,
+  "pervane_disk": "pervane_disk.glb: pervaneyle aynı yarıçap, göbek dahil, alfa BLEND; hızlı dönerken pervane yerine (aynı merkeze) gösterilir",
+  "fpv_kamera": {
+    "konum": [
+      0.0807,
+      -0.006,
+      0.0
+    ],
+    "bakis": [
+      0.9063,
+      0.4226,
+      0.0
+    ],
+    "egim_derece": 25.0
+  },
+  "aksiyon_kamera_egim_derece": 20.0,
+  "govde_sinir_kutusu": {
+    "min": [
+      -0.17,
+      -0.0508,
+      -0.17
+    ],
+    "max": [
+      0.17,
+      0.0526,
+      0.17
+    ]
+  },
+  "sinir_kutusu": {
+    "min": [
+      -0.2374,
+      -0.0508,
+      -0.2374
+    ],
+    "max": [
+      0.2374,
+      0.0526,
+      0.2374
+    ]
+  },
+  "yerde_orijin_yuksekligi": 0.0508,
+  "kutle_tablosu_g": {
+    "kollar": 84,
+    "alt plaka": 12,
+    "üst plaka": 14,
+    "kamera kafesi": 4,
+    "dikmeler ve vidalar": 12,
+    "motorlar": 190,
+    "pervaneler": 28,
+    "uçuş kontrol ve ESC": 22,
+    "görüntü verici": 36,
+    "FPV kamera": 9,
+    "kablolar ve kondansatör": 20,
+    "aksiyon kamerası": 30,
+    "TPU motor ayakları": 12,
+    "TPU kamera yuvası": 6,
+    "TPU ön tampon": 4,
+    "TPU anten yuvası": 3,
+    "antenler ve alıcı": 8,
+    "XT60 ve batarya kabloları": 15,
+    "LED şeritler": 6,
+    "batarya, ped ve kayışlar": 285
+  },
+  "ucgen": {
+    "drone_lod0.glb": 10704,
+    "drone_lod1.glb": 984,
+    "pervane_lod0.glb": 1084,
+    "pervane_lod1.glb": 72,
+    "pervane_ters_lod0.glb": 1084,
+    "pervane_ters_lod1.glb": 72,
+    "pervane_disk.glb": 32
+  },
+  "malzemeler": {
+    "drone_lod0": [
+      "karbon",
+      "motor",
+      "bakir",
+      "metal",
+      "pcb",
+      "plastik",
+      "konnektor",
+      "batarya",
+      "kayis",
+      "kamera",
+      "lens",
+      "anten",
+      "led",
+      "renk"
+    ],
+    "drone_lod1": [
+      "karbon",
+      "motor",
+      "batarya",
+      "kayis",
+      "kamera",
+      "lens",
+      "anten",
+      "led",
+      "renk"
+    ],
+    "renk": "takım/oyuncu rengi alan TPU parçalar (motor tamponları ve ayakları, aksiyon kamerası yuvası, ön tampon, anten yuvası)",
+    "led": "ışıyan, beyaz (güç 3): kolların altındaki şeritler ve arka LED; rengini oyun verir",
+    "karbon": "512 piksellik karbon örgü dokusu (lod0'da ayrıca normal haritası); 24 mm'de bir tekrar eder"
+  }
+}

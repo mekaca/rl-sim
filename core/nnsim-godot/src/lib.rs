@@ -14,6 +14,7 @@
 
 mod academy;
 mod arena;
+mod hangar;
 
 use godot::prelude::*;
 use nnsim_algos::{evaluate_population, rollout_single, Ga, GaConfig, Ppo, PpoConfig};

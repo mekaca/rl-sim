@@ -1,0 +1,40 @@
+{
+  "format": "nnsim.course/0.1",
+  "name": "ucus_uc_kapi",
+  "start": {
+    "pos": [
+      0,
+      0,
+      1.5
+    ],
+    "yaw_deg": 90
+  },
+  "gate_half_m": 1.25,
+  "frame_m": 0.12,
+  "gates": [
+    {
+      "pos": [
+        0,
+        7,
+        2.0
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "pos": [
+        1.5,
+        15,
+        2.8
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "pos": [
+        -1.0,
+        23,
+        2.2
+      ],
+      "yaw_deg": 90
+    }
+  ]
+}

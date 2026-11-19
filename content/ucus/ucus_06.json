@@ -1,0 +1,125 @@
+{
+  "format": "nnsim.ucus/0.1",
+  "id": "ucus_06",
+  "number": 6,
+  "title": "Pil Yarışı",
+  "concept": "Verimlilik: hız ile enerji dengesi",
+  "story": "Altı kapılı halkada iki tur, ama pil küçük. Tam gaz uçan drone ikinci turu göremeden pistin çimine iner.",
+  "new_feature": {
+    "title": "Pil",
+    "text": "İtki enerji harcar; güç itkinin karesiyle artar. Pil bitince motorlar durur. Ödüle enerji cezası koyarsan drone idareli uçmayı öğrenir."
+  },
+  "course": "ucus_pil",
+  "episode_s": 60,
+  "finish_laps": 2,
+  "battery_j": 3400,
+  "look": "gun_batimi",
+  "limits": {
+    "rounds": 70,
+    "sensor_points": 0,
+    "max_neurons": 96,
+    "max_rays": 0,
+    "max_drones": 64
+  },
+  "garage": {
+    "rays": 0,
+    "ray_range_m": 10,
+    "brain": {
+      "layers": 2,
+      "neurons": 48
+    },
+    "drones": 64,
+    "learning": "orta",
+    "wind_training": false,
+    "reward": "ucus_kapi_yaklas.py",
+    "params": {
+      "ZAMAN": 3.0
+    }
+  },
+  "solution": {
+    "rays": 0,
+    "ray_range_m": 10,
+    "brain": {
+      "layers": 2,
+      "neurons": 48
+    },
+    "drones": 64,
+    "learning": "hizli",
+    "wind_training": false,
+    "reward": "ucus_verimli.py",
+    "params": {
+      "ENERJI": 0.01
+    }
+  },
+  "goals": {
+    "texts": [
+      "1 tur",
+      "Pil bitmeden 2 tur",
+      "2 tur ve pilin %15'i kalsın"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "laps",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "laps",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      [
+        {
+          "metric": "laps",
+          "op": ">=",
+          "value": 2
+        },
+        {
+          "metric": "battery_left",
+          "op": ">=",
+          "value": 0.15
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "battery",
+      "text": "Pil bitti: drone tam gaz uçuyor. Ödülü 'Verimli yarış' yap; ödül zaten buysa öğrenme hızını 'Hızlı' yap ve enerji cezasını biraz artır (0,010)."
+    },
+    {
+      "when": "few_gates",
+      "text": "Drone turu bitiremiyor: öğrenme hızını 'Hızlı' yap ya da yeniden eğit."
+    },
+    {
+      "when": "third",
+      "text": "Üç yıldız için pil yedeği gerek: öğrenme hızını 'Hızlı' yap ve enerji cezasını biraz artır (0,010)."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "ucus_kapi_yaklas.py",
+      "title": "Kapıya yaklaş",
+      "text": "Kapıya yaklaştıkça puan, geçince ek puan, bitirince ödül. İstersen zaman cezası ekle."
+    },
+    {
+      "file": "ucus_verimli.py",
+      "title": "Verimli yarış",
+      "text": "Kapı yarışı + harcanan enerjinin cezası: pili idareli kullanmayı öğrenir."
+    }
+  ],
+  "prediction": {
+    "question": "Ödülde büyük bir zaman cezası var, pil küçük. Ne olur?",
+    "options": [
+      "Drone hızlı uçar, pili ikinci turda biter",
+      "Drone pili idareli kullanır",
+      "Drone kalkmaz"
+    ],
+    "answer": 0,
+    "explain": "Ödül enerjiyi ölçmüyorsa drone için enerjinin değeri yoktur."
+  }
+}

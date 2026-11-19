@@ -1,0 +1,169 @@
+{
+  "_aciklama": "NN-SIM bitkileri (tools/blender/bitki.py). Kaynak: Poly Haven, CC0. Koordinatlar glTF/Godot: +Y yukarı, metre, taban y = 0, gövde dibi orijinde. height_m: en yüksek nokta; canopy_radius_m: gövde ekseninden yatay taç yarıçapı (lod0, %99,5 dilim); impostor_half_width_m: uzak dörtgenlerin yarı genişliği. Malzemeler: yaprak, kabuk, uzak, cimen (alfa MASK 0,4). yaprak rengi köşe rengiyle (COLOR_0, taç içi ortam gölgesi) çarpılır; Godot bunu yalnızca ikinci yüzeyde açtığı için kabuk ilk yüzeydir (gerekirse yaprak malzemesinde vertex_color_use_as_albedo = true yapılabilir).",
+  "agac_ince": {
+    "source": "tree_small_02",
+    "files": {
+      "lod0": "agac_ince_lod0.glb",
+      "lod1": "agac_ince_lod1.glb",
+      "uzak": "agac_ince_uzak.glb"
+    },
+    "triangles": {
+      "lod0": 24499,
+      "lod1": 4849,
+      "uzak": 6
+    },
+    "bytes": {
+      "lod0": 3391272,
+      "lod1": 804572,
+      "uzak": 399328
+    },
+    "height_m": 4.555,
+    "canopy_radius_m": 2.75,
+    "impostor_half_width_m": 1.674
+  },
+  "agac_genis": {
+    "source": "jacaranda_tree",
+    "files": {
+      "lod0": "agac_genis_lod0.glb",
+      "lod1": "agac_genis_lod1.glb",
+      "uzak": "agac_genis_uzak.glb"
+    },
+    "triangles": {
+      "lod0": 24900,
+      "lod1": 4950,
+      "uzak": 6
+    },
+    "bytes": {
+      "lod0": 3612560,
+      "lod1": 836340,
+      "uzak": 518816
+    },
+    "height_m": 19.505,
+    "canopy_radius_m": 12.048,
+    "impostor_half_width_m": 13.702
+  },
+  "agac_zeytin": {
+    "source": "island_tree_02",
+    "files": {
+      "lod0": "agac_zeytin_lod0.glb",
+      "lod1": "agac_zeytin_lod1.glb",
+      "uzak": "agac_zeytin_uzak.glb"
+    },
+    "triangles": {
+      "lod0": 24500,
+      "lod1": 4849,
+      "uzak": 6
+    },
+    "bytes": {
+      "lod0": 3119840,
+      "lod1": 698596,
+      "uzak": 428320
+    },
+    "height_m": 3.396,
+    "canopy_radius_m": 2.938,
+    "impostor_half_width_m": 2.184
+  },
+  "agac_cam": {
+    "source": "fir_tree_01",
+    "files": {
+      "lod0": "agac_cam_lod0.glb",
+      "lod1": "agac_cam_lod1.glb",
+      "uzak": "agac_cam_uzak.glb"
+    },
+    "triangles": {
+      "lod0": 20133,
+      "lod1": 4950,
+      "uzak": 6
+    },
+    "bytes": {
+      "lod0": 2690676,
+      "lod1": 716376,
+      "uzak": 315632
+    },
+    "height_m": 18.934,
+    "canopy_radius_m": 3.207,
+    "impostor_half_width_m": 3.446
+  },
+  "cali_1": {
+    "source": "shrub_02",
+    "files": {
+      "lod0": "cali_1_lod0.glb",
+      "uzak": "cali_1_uzak.glb"
+    },
+    "triangles": {
+      "lod0": 5899,
+      "uzak": 4
+    },
+    "bytes": {
+      "lod0": 689084,
+      "uzak": 52396
+    },
+    "height_m": 1.677,
+    "canopy_radius_m": 0.859,
+    "impostor_half_width_m": 0.743
+  },
+  "cali_2": {
+    "source": "shrub_04",
+    "files": {
+      "lod0": "cali_2_lod0.glb",
+      "uzak": "cali_2_uzak.glb"
+    },
+    "triangles": {
+      "lod0": 2338,
+      "uzak": 4
+    },
+    "bytes": {
+      "lod0": 662456,
+      "uzak": 128440
+    },
+    "height_m": 0.214,
+    "canopy_radius_m": 0.147,
+    "impostor_half_width_m": 0.139
+  },
+  "cali_3": {
+    "source": "searsia_lucida",
+    "files": {
+      "lod0": "cali_3_lod0.glb",
+      "uzak": "cali_3_uzak.glb"
+    },
+    "triangles": {
+      "lod0": 5900,
+      "uzak": 4
+    },
+    "bytes": {
+      "lod0": 1534740,
+      "uzak": 123716
+    },
+    "height_m": 1.627,
+    "canopy_radius_m": 0.87,
+    "impostor_half_width_m": 0.813
+  },
+  "cimen_kart": {
+    "source": "grass_medium_01",
+    "files": {
+      "card": "cimen_kart.glb"
+    },
+    "triangles": {
+      "card": 6
+    },
+    "bytes": {
+      "card": 111992
+    },
+    "height_m": 0.416,
+    "width_m": 0.698
+  },
+  "cimen_kart_kuru": {
+    "source": "grass_medium_01",
+    "files": {
+      "card": "cimen_kart_kuru.glb"
+    },
+    "triangles": {
+      "card": 6
+    },
+    "bytes": {
+      "card": 112420
+    },
+    "height_m": 0.416,
+    "width_m": 0.698
+  }
+}

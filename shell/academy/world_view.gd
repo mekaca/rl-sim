@@ -12,8 +12,21 @@ extends SubViewportContainer
 ## gerekmez) ve bir kez yüklenip saklanır. Bir varlık okunamazsa bir öncekine (Car Concept →
 ## sedan → düz renkli kutu) düşülür.
 
+## Çevre (arazi, bitki, şehir, izler): sahne.gd; hava (gökyüzü, güneş, sis, efektler): atmosfer.gd;
+## grafik kalitesi: ayarlar.gd. Araba efektleri burada: gaz ve frende öne arkaya, virajda yana yatan
+## gövde; frende yanan stop lambaları (kalabalıkta da); izlenen arabada sert frende ve kaymada lastik
+## izi ve duman, kazada kıvılcım; gece iki far; yağmurda yağmur.
+
 const UI := preload("res://academy/ui.gd")
+const Ayarlar := preload("res://academy/ayarlar.gd")
+const Atmosfer := preload("res://academy/atmosfer.gd")
+const Sahne := preload("res://academy/sahne.gd")
+const BOYA := preload("res://academy/boya.gdshader")
 const ASSETS := "res://assets/"
+## Arka stop lambalarının arabadaki yeri (Car Concept'te; araba yerel koordinatı)
+const TAIL_LIGHTS := [Vector3(-2.12, 0.78, -0.62), Vector3(-2.12, 0.78, 0.62)]
+## Arka tekerlerin yere değdiği yer (lastik izi)
+const REAR_CONTACT := [Vector3(-1.57, 0.0, -0.83), Vector3(-1.57, 0.0, 0.83)]
 ## Projenin kendi sedanının teker merkezleri (araba yerel koordinatı; ilk ikisi ön tekerler)
 const SEDAN_WHEELS := [Vector3(1.38, 0.335, -0.80), Vector3(1.38, 0.335, 0.80), Vector3(-1.38, 0.335, -0.80), Vector3(-1.38, 0.335, 0.80)]
 ## Yaya eklemleri (çocuk modelinde, metre): kalça ve omuz yüksekliği, yanlara uzaklık
@@ -36,8 +49,36 @@ var track_root: Node3D
 var world_root: Node3D
 var cars_mm: MultiMeshInstance3D
 var dead_mm: MultiMeshInstance3D
+## İzlenen araba: `sel_root` konum ve yön; gövde (`sel_car`) onun içinde yatar, tekerler yatmaz
+var sel_root: Node3D
 var sel_car: MeshInstance3D
 var headlight: SpotLight3D
+var headlight2: SpotLight3D
+## İzlenen arabanın stop lambası malzemesi (frende parlar)
+var hero_stop: StandardMaterial3D
+## Kalabalıkta frende yanan stop lambaları
+var brake_mm: MultiMeshInstance3D
+## Lastik izleri (halka arabellek) ve duman
+var skid_mm: MultiMeshInstance3D
+var _skid_next := 0
+var _skid_prev := []
+var smoke: GPUParticles3D
+var sparks: GPUParticles3D
+var rain_fx: GPUParticles3D
+var _dof_on: CameraAttributesPractical
+var _dof_off: CameraAttributesPractical
+## Seviyenin havası (atmosfer.gd): gece, yağmur, ad
+var atmos := {}
+var sahne
+var lamp_transforms: Array = []
+## Gövde hareketi için her arabanın süzülmüş ivmeleri ve bir önceki hızı
+var _fx_long := PackedFloat32Array()
+var _fx_lat := PackedFloat32Array()
+var _fx_v := PackedFloat32Array()
+var _fx_alive := PackedByteArray()
+var hero_brake := false
+## Görünümün kurulduğu kalite düzeyi (Ayarlar'da değişirse yeni görünüm yeniden kurar)
+static var _quality_done := ""
 var rays_mi: MeshInstance3D
 var rays_mesh: ImmediateMesh
 var ped_nodes: Array = []
@@ -69,6 +110,8 @@ var _wheel_steer := PackedFloat32Array()
 var _wheel_ready := false
 ## Yayalar yetişkin mi (şehir) yoksa çocuk mu (okul seviyeleri)
 var adult_peds := false
+## Yüklü yaya parçalarının türü (−1: yüklenmedi, 0: çocuk, 1: yetişkin)
+var _ped_adult := -1
 var lamp_lights: Array = []
 
 ## 0: takip, 1: genel bakış, 2: üstten yakın
@@ -89,9 +132,12 @@ var _road_half := 5.0
 func _init() -> void:
 	stretch = true
 	mouse_filter = Control.MOUSE_FILTER_PASS
+	if _quality_done != Ayarlar.quality:
+		_quality_done = Ayarlar.quality
+		Atmosfer.apply_render_quality()
 	vp = SubViewport.new()
 	vp.own_world_3d = true
-	vp.msaa_3d = Viewport.MSAA_4X
+	vp.msaa_3d = Ayarlar.msaa()
 	vp.handle_input_locally = false
 	vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	add_child(vp)
@@ -118,26 +164,24 @@ func _init() -> void:
 	_load_cars()
 	cars_mm = _car_layer(car_mesh)
 	dead_mm = _car_layer(car_mesh_dead)
+	sel_root = Node3D.new()
+	root3.add_child(sel_root)
 	sel_car = MeshInstance3D.new()
 	sel_car.mesh = car_mesh_sel
-	root3.add_child(sel_car)
+	sel_root.add_child(sel_car)
 	if wheel_mesh_sel != null:
 		for k in 4:
 			var w := MeshInstance3D.new()
 			w.mesh = wheel_mesh_sel
 			w.position = wheels[k]
-			sel_car.add_child(w)
+			sel_root.add_child(w)
 			sel_wheels.append(w)
 	if wheel_mesh_pop != null:
 		wheel_mm = _car_layer(wheel_mesh_pop)
-	headlight = SpotLight3D.new()
-	headlight.spot_range = 32.0
-	headlight.spot_angle = 32.0
-	headlight.light_energy = 7.0
-	headlight.light_color = Color(1.0, 0.95, 0.82)
-	headlight.shadow_enabled = false
-	headlight.visible = false
-	root3.add_child(headlight)
+	# Gece farları: iki far, yolu ve hacimsel siste huzmeyi aydınlatır
+	headlight = _make_headlight(-0.66)
+	headlight2 = _make_headlight(0.66)
+	_make_effects()
 	rays_mesh = ImmediateMesh.new()
 	rays_mi = MeshInstance3D.new()
 	rays_mi.mesh = rays_mesh
@@ -150,6 +194,153 @@ func _init() -> void:
 	rays_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root3.add_child(rays_mi)
 	_set_environment(false)
+
+
+func _make_headlight(z: float) -> SpotLight3D:
+	var l := SpotLight3D.new()
+	l.spot_range = 42.0
+	l.spot_angle = 26.0
+	l.spot_attenuation = 0.8
+	l.light_energy = 9.0
+	l.light_color = Color(1.0, 0.95, 0.84)
+	l.light_volumetric_fog_energy = 0.8
+	l.shadow_enabled = Ayarlar.level() >= 2
+	l.position = Vector3(2.05, 0.72, z)
+	l.rotation = Vector3(deg_to_rad(-4.0), deg_to_rad(-90.0), 0.0)
+	l.visible = false
+	sel_root.add_child(l)
+	return l
+
+
+## Stop lambaları (kalabalık), lastik izi, duman, kıvılcım ve yağmur
+func _make_effects() -> void:
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.albedo_color = Color(1.0, 0.08, 0.05)
+	glow.emission_enabled = true
+	glow.emission = Color(1.0, 0.08, 0.04)
+	glow.emission_energy_multiplier = 5.0
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.11
+	sphere.height = 0.12
+	sphere.radial_segments = 8
+	sphere.rings = 4
+	sphere.material = glow
+	brake_mm = _car_layer(sphere)
+	brake_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Lastik izi: yere yatık koyu şeritler, eskidikçe solar
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.0, 0.24)
+	quad.orientation = PlaneMesh.FACE_Y
+	var sk := StandardMaterial3D.new()
+	sk.vertex_color_use_as_albedo = true
+	sk.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sk.roughness = 0.95
+	sk.albedo_color = Color(0.03, 0.03, 0.03)
+	quad.material = sk
+	skid_mm = MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = quad
+	mm.instance_count = 600
+	mm.visible_instance_count = 0
+	skid_mm.multimesh = mm
+	skid_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root3.add_child(skid_mm)
+	smoke = _particles(64, 1.6, Color(0.82, 0.82, 0.84, 0.35), 0.9, Vector3(0, 0.6, 0), 1.2, 0.0)
+	sparks = _particles(48, 0.5, Color(1.0, 0.7, 0.25, 1.0), 0.07, Vector3(0, 3.0, 0), 5.0, -9.8)
+	sparks.one_shot = true
+	var sm := sparks.draw_pass_1.material as StandardMaterial3D
+	sm.emission_enabled = true
+	sm.emission = Color(1.0, 0.6, 0.2)
+	sm.emission_energy_multiplier = 6.0
+	_dof_on = Atmosfer.camera_attributes(true)
+	_dof_off = Atmosfer.camera_attributes(false)
+
+
+func _particles(amount: int, life: float, col: Color, size: float, vel: Vector3, spread_v: float, gravity: float) -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.amount = amount
+	p.lifetime = life
+	p.emitting = false
+	p.local_coords = false
+	var pm := ParticleProcessMaterial.new()
+	pm.direction = vel.normalized() if vel.length() > 0.0 else Vector3.UP
+	pm.spread = 35.0
+	pm.initial_velocity_min = vel.length() * 0.5
+	pm.initial_velocity_max = vel.length() * 1.2 + spread_v
+	pm.gravity = Vector3(0, gravity, 0)
+	pm.scale_min = 0.6
+	pm.scale_max = 1.6
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 0.4))
+	curve.add_point(Vector2(1, 1.6 if gravity == 0.0 else 0.2))
+	var ct := CurveTexture.new()
+	ct.curve = curve
+	pm.scale_curve = ct
+	var grad := Gradient.new()
+	grad.set_color(0, col)
+	grad.set_color(1, Color(col.r, col.g, col.b, 0.0))
+	var gt := GradientTexture1D.new()
+	gt.gradient = grad
+	pm.color_ramp = gt
+	p.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(size, size)
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.vertex_color_use_as_albedo = true
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	var soft := GradientTexture2D.new()
+	var g2 := Gradient.new()
+	g2.set_color(0, Color(1, 1, 1, 1))
+	g2.set_color(1, Color(1, 1, 1, 0))
+	soft.gradient = g2
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2(0.5, 0.5)
+	soft.fill_to = Vector2(1.0, 0.5)
+	m.albedo_texture = soft
+	q.material = m
+	p.draw_pass_1 = q
+	root3.add_child(p)
+	return p
+
+
+func _make_rain() -> void:
+	if rain_fx != null:
+		rain_fx.queue_free()
+		rain_fx = null
+	var amount := Ayarlar.rain_amount()
+	if amount <= 0 or not bool(atmos.get("yagmur", false)):
+		return
+	var p := GPUParticles3D.new()
+	p.amount = amount
+	p.lifetime = 1.1
+	p.preprocess = 1.2
+	p.local_coords = false
+	p.visibility_aabb = AABB(Vector3(-45, -40, -45), Vector3(90, 60, 90))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(32, 0.5, 32)
+	pm.direction = Vector3(0.06, -1.0, 0.03)
+	pm.spread = 3.0
+	pm.initial_velocity_min = 20.0
+	pm.initial_velocity_max = 26.0
+	pm.gravity = Vector3(0, -9.8, 0)
+	p.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(0.016, 0.62)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(0.72, 0.78, 0.86, 0.28)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	q.material = m
+	p.draw_pass_1 = q
+	root3.add_child(p)
+	rain_fx = p
 
 
 ## Arabaların bir katmanı (yarışanlar turuncu, elenenler koyu): renk ağın boyasında
@@ -287,7 +478,7 @@ static func _paint(c: Color, metal: float = 0.45, rough: float = 0.32, glow: flo
 
 
 ## Fotoğraf taramalı (CC0) doku malzemesi; dünya koordinatında üç yönlü yansıtma (UV gerekmez)
-func _pbr(name: String, res: String, scale: float, tint: Color = Color.WHITE, fallback: Color = Color.GRAY) -> BaseMaterial3D:
+static func _pbr(name: String, res: String, scale: float, tint: Color = Color.WHITE, fallback: Color = Color.GRAY) -> BaseMaterial3D:
 	var dir := ASSETS + "dokular/%s/%s_" % [name, name]
 	var albedo := _tex(dir + "diff_%s.jpg" % res)
 	if albedo == null:
@@ -306,7 +497,7 @@ func _pbr(name: String, res: String, scale: float, tint: Color = Color.WHITE, fa
 	return m
 
 
-func _facade(name: String, is_night: bool) -> Material:
+static func _facade(name: String, is_night: bool) -> Material:
 	var dir := ASSETS + "dokular/%s/%s_" % [name, name]
 	var albedo := _tex(dir + "diff_1k.jpg")
 	if albedo == null:
@@ -391,7 +582,18 @@ func _load_carconcept() -> bool:
 	var opaque := _glass(false)
 	car_mesh = _variant(m["govde_lod1"], {"boya": _paint(UI.ORANGE), "cam": opaque})
 	car_mesh_dead = _variant(m["tam_lod1"], {"boya": _dead_paint(), "cam": opaque})
-	car_mesh_sel = _variant(m["govde_lod0"], {"boya": _paint(UI.STAR, 0.4, 0.28, 0.25), "cam": _glass(true)})
+	# İzlenen arabanın stop lambası ayrı malzeme: frende parlar
+	var si := _surface_named(m["govde_lod0"], "stop")
+	var hero_swaps := {"boya": _paint(UI.STAR, 0.4, 0.28, 0.25), "cam": _glass(true)}
+	if si >= 0:
+		var src := m["govde_lod0"].surface_get_material(si) as StandardMaterial3D
+		if src != null:
+			hero_stop = src.duplicate() as StandardMaterial3D
+			hero_stop.emission_enabled = true
+			hero_stop.emission = Color(1.0, 0.05, 0.03)
+			hero_stop.emission_energy_multiplier = 1.0
+			hero_swaps["stop"] = hero_stop
+	car_mesh_sel = _variant(m["govde_lod0"], hero_swaps)
 	car_mesh_parked.clear()
 	for c in PARKED_COLORS:
 		car_mesh_parked.append(_variant(m["tam_orta"], {"boya": _paint(c, 0.5, 0.3), "cam": opaque}))
@@ -415,58 +617,35 @@ static func p3(v: Vector2, h: float = 0.0) -> Vector3:
 	return Vector3(v.x, h, -v.y)
 
 
+## Açılışta (seviye kurulmadan önce) ucuz bir gökyüzü; asıl hava `build` içinde seviyeye göre kurulur
 func _set_environment(is_night: bool) -> void:
+	atmos = Atmosfer.apply(self, {"hdri": "", "gece": is_night, "sis": 0.0012, "hacim": 0.004, "poz": 1.0}, null)
 	night = is_night
-	var sky := Sky.new()
-	var hdri := _tex(ASSETS + ("gokyuzu/kloppenheim_02_puresky_2k.hdr" if is_night else "gokyuzu/kloofendal_48d_partly_cloudy_puresky_2k.hdr"))
-	if hdri != null:
-		var pm := PanoramaSkyMaterial.new()
-		pm.panorama = hdri
-		pm.energy_multiplier = 0.35 if is_night else 1.0
-		sky.sky_material = pm
-	else:
-		var sm := ProceduralSkyMaterial.new()
-		if is_night:
-			sm.sky_top_color = Color("05080f")
-			sm.sky_horizon_color = Color("0f1a2b")
-			sm.ground_horizon_color = Color("0f1a2b")
-			sm.ground_bottom_color = Color("03050a")
-			sm.sun_angle_max = 0.0
-		else:
-			sm.sky_top_color = Color("4d7fb8")
-			sm.sky_horizon_color = Color("b9cfe0")
-			sm.ground_horizon_color = Color("b9cfe0")
-			sm.ground_bottom_color = Color("2a3a2a")
-		sky.sky_material = sm
-	sky.radiance_size = Sky.RADIANCE_SIZE_256
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.6 if is_night else 1.0
-	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.0
-	env.ssao_enabled = true
-	env.ssao_radius = 1.2
-	env.ssao_intensity = 1.6
-	env.glow_enabled = true
-	env.glow_intensity = 0.35
-	env.glow_bloom = 0.04
-	env.fog_enabled = true
-	env.fog_light_color = Color("0b1220") if is_night else Color("c9d8e6")
-	env.fog_density = 0.008 if is_night else 0.0012
-	env.fog_aerial_perspective = 0.4
-	env.fog_sky_affect = 0.25
-	sun.light_energy = 0.1 if is_night else 1.6
-	sun.light_color = Color(0.6, 0.7, 1.0) if is_night else Color(1.0, 0.96, 0.88)
-	sun.shadow_enabled = not is_night
-	sun.directional_shadow_max_distance = 160.0
-	headlight.visible = is_night
+
+
+## Seviyenin havası: HDRI gökyüzü, güneş, sis, efektler; gece farları ve yağmur
+func _apply_atmos(preset: Dictionary) -> void:
+	var tex := _tex(Atmosfer.SKY_DIR + String(preset["hdri"]))
+	atmos = Atmosfer.apply(self, preset, tex)
+	night = bool(atmos.get("gece", false))
+	headlight.visible = night
+	headlight2.visible = night
+	_make_rain()
+
+
+func _road_paint(c: Color, wear: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = BOYA
+	m.set_shader_parameter("color", c)
+	m.set_shader_parameter("noise_tex", Sahne.noise_texture())
+	m.set_shader_parameter("wear", wear)
+	m.set_shader_parameter("wet", 1.0 if bool(atmos.get("yagmur", false)) else 0.0)
+	return m
 
 
 # ------------------------------------------------------------------ yapı
 
-func _mat(c: Color, rough: float = 0.8) -> StandardMaterial3D:
+static func _mat(c: Color, rough: float = 0.8) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = c
 	m.roughness = rough
@@ -512,9 +691,10 @@ func _make_car_mesh() -> ArrayMesh:
 
 
 func build(acad: Object, def: Dictionary) -> void:
-	_set_environment(bool(def.get("night", false)))
 	for c in track_root.get_children():
 		c.queue_free()
+	lamp_lights.clear()
+	lamp_transforms.clear()
 	var left: PackedVector2Array = acad.track_left()
 	var right: PackedVector2Array = acad.track_right()
 	var center: PackedVector2Array = acad.track_center()
@@ -524,14 +704,16 @@ func build(acad: Object, def: Dictionary) -> void:
 	_road_half = left[0].distance_to(right[0]) * 0.5
 	var world: Dictionary = JSON.parse_string(acad.world_json(false))
 	var city: bool = world.get("crosswalks", []).size() > 0
+	_apply_atmos(Atmosfer.preset_for(String(def.get("id", "")), bool(def.get("night", false)), city))
+	var rain := bool(atmos.get("yagmur", false))
 	# Okul seviyelerinde yayalar çocuk, şehirde yetişkin
 	adult_peds = not ("çocuk" in String(def.get("story", "")).to_lower())
 	for node in ped_nodes:
 		node.queue_free()
 	ped_nodes.clear()
+	_skid_reset()
 	var sidewalk: float = float(world.get("sidewalk_m", 2.0)) if city else 0.0
 
-	# Zemin
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
 	for p in left + right:
@@ -539,15 +721,8 @@ func build(acad: Object, def: Dictionary) -> void:
 		hi = Vector2(maxf(hi.x, p.x), maxf(hi.y, p.y))
 	var mid := (lo + hi) * 0.5
 	var ext := hi - lo
-	var ground := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(ext.x + 700, ext.y + 700)
-	ground.mesh = pm
-	ground.position = p3(mid, -0.02)
-	ground.material_override = _pbr("leafy_grass", "1k", 0.16, Color(0.85, 0.92, 0.8), Color("4b6b3f"))
-	track_root.add_child(ground)
 
-	# Asfalt
+	# Asfalt (yol katmanında: çatlak, yama, birikinti izleri yalnızca yola düşer)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_normal(Vector3.UP)
@@ -559,19 +734,29 @@ func build(acad: Object, def: Dictionary) -> void:
 		st.add_vertex(b); st.add_vertex(c); st.add_vertex(d)
 	var asphalt := MeshInstance3D.new()
 	asphalt.mesh = st.commit()
-	var am := _pbr("asphalt_02", "2k", 0.3, Color(0.8, 0.8, 0.82), Color("2c3036"))
+	var worn := Sahne.find_texture(["asphalt"], ["asphalt_02"]) if city else ""
+	# Eskimiş asfalt dokusu havadan, yaklaşık 10 m'lik bir alanı kaplar: daha seyrek tekrarlanır
+	var am := _pbr(worn if worn != "" else "asphalt_02", "2k", 0.1 if worn != "" else 0.3, Color(0.5, 0.5, 0.52) if worn != "" else Color(0.8, 0.8, 0.82), Color("2c3036"))
 	am.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if rain:
+		# Islak asfalt: pürüzlülük düşer, gökyüzü ve lambalar yansır
+		am.roughness = 0.42
+		am.albedo_color = am.albedo_color.darkened(0.35)
 	asphalt.material_override = am
+	asphalt.layers = Sahne.ROAD_LAYER
 	track_root.add_child(asphalt)
 
-	# Kenar çizgileri ve kesik orta çizgi
+	# Kenar çizgileri ve kesik orta çizgi (aşınmış yol boyası)
 	track_root.add_child(_strip(left, right, 0.35, 0.5, Color("e5e7eb"), false))
 	track_root.add_child(_strip(right, left, 0.35, 0.5, Color("e5e7eb"), false))
-	track_root.add_child(_dashes(center, Color("f5d76e") if city else Color("e5e7eb")))
+	track_root.add_child(_dashes(center, Color("f2c94c") if city else Color("e5e7eb")))
 
 	# Şehirde beton bordürlü kaldırım, yarış pistinde kırmızı-beyaz bordür
 	if city:
-		var walk := _pbr("concrete_pavement", "2k", 0.42, Color(0.92, 0.92, 0.9), Color("7b8494"))
+		var paving := Sahne.find_texture(["paving", "pavers", "tile", "cobble", "sidewalk", "brick_floor", "stone_floor"])
+		var walk := _pbr(paving if paving != "" else "concrete_pavement", "2k", 0.42 if paving == "" else 0.36, Color(0.92, 0.92, 0.9), Color("7b8494"))
+		if rain:
+			walk.roughness = 0.55
 		track_root.add_child(_band(left, right, sidewalk, 0.16, walk))
 		track_root.add_child(_band(right, left, sidewalk, 0.16, walk))
 		var curb := _pbr("concrete_floor_02", "1k", 0.6, Color(1.0, 1.0, 0.98), Color("aeb4bc"))
@@ -612,7 +797,10 @@ func build(acad: Object, def: Dictionary) -> void:
 	var crossings: Array = []
 	for cw in world.get("crosswalks", []):
 		crossings.append(Vector2(float(cw["x"]), float(cw["y"])))
-	_scenery(center, city, lo, hi, sidewalk, crossings)
+	# Çevre: arazi, bitki örtüsü, şehir, yoldaki izler, gece lambaları
+	sahne = Sahne.new()
+	sahne.build(self, center, left, right, city, sidewalk, crossings, atmos, def)
+	lamp_lights = sahne.lamp_lights
 
 	# Genel bakış kamerası
 	var dist := maxf(ext.x * 0.95, ext.y * 1.25) + 30.0
@@ -639,9 +827,8 @@ func _strip(edge: PackedVector2Array, other: PackedVector2Array, inset: float, w
 		st.add_vertex(b); st.add_vertex(c2); st.add_vertex(d)
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
-	var m := _mat(c, 0.6)
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mi.material_override = m
+	mi.material_override = _road_paint(c, 0.32)
+	mi.layers = Sahne.ROAD_LAYER
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
 
@@ -660,9 +847,8 @@ func _dashes(center: PackedVector2Array, c: Color) -> MeshInstance3D:
 		st.add_vertex(p3(a + side, 0.036)); st.add_vertex(p3(b - side, 0.036)); st.add_vertex(p3(b + side, 0.036))
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
-	var m := _mat(c, 0.6)
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mi.material_override = m
+	mi.material_override = _road_paint(c, 0.4)
+	mi.layers = Sahne.ROAD_LAYER
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
 
@@ -749,53 +935,27 @@ func _crosswalk(cw: Dictionary, sidewalk: float) -> void:
 		k += 1.0
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
-	var m := _mat(Color("f3f4f6"), 0.5)
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mi.material_override = m
+	mi.material_override = _road_paint(Color("eceef0"), 0.28)
+	mi.layers = Sahne.ROAD_LAYER
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	track_root.add_child(mi)
-	# Geçit tabelası: iki yanda direk ve mavi levha
+	# Geçidin iki yanında dur çizgisi (tabelalar sahne.gd'de)
+	var stop := SurfaceTool.new()
+	stop.begin(Mesh.PRIMITIVE_TRIANGLES)
+	stop.set_normal(Vector3.UP)
 	for s: float in [-1.0, 1.0]:
-		var base := c + a * s * (road + sidewalk * 0.6) - t * 2.2
-		var pole := MeshInstance3D.new()
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.05
-		cyl.bottom_radius = 0.05
-		cyl.height = 2.6
-		pole.mesh = cyl
-		pole.position = p3(base, 1.3)
-		pole.material_override = _mat(Color("9aa3ad"), 0.4)
-		track_root.add_child(pole)
-		var sign := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.7, 0.7, 0.06)
-		sign.mesh = bm
-		sign.position = p3(base, 2.55)
-		sign.rotation.y = atan2(t.y, t.x) + PI * 0.5
-		sign.material_override = _mat(Color("2563eb"), 0.5)
-		track_root.add_child(sign)
-
-
-func _scenery(center: PackedVector2Array, city: bool, lo: Vector2, hi: Vector2, sidewalk: float, crossings: Array) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(str(center.size()) + str(lo))
-	lamp_lights.clear()
-	var trees: Array = []
-	if city:
-		_buildings(center, sidewalk, rng)
-		_street_furniture(center, sidewalk, rng, trees, crossings)
-	else:
-		# Yarış pisti: çevreye dağılmış ağaçlar
-		var tries := 0
-		while trees.size() < 140 and tries < 4000:
-			tries += 1
-			var p := Vector2(rng.randf_range(lo.x - 80, hi.x + 80), rng.randf_range(lo.y - 80, hi.y + 80))
-			var d := _dist_to_track(p, center)
-			if d < _road_half + 6.0 or d > 85.0:
-				continue
-			var sc := rng.randf_range(0.8, 1.4)
-			trees.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0, TAU)).scaled(Vector3(sc, sc * rng.randf_range(0.9, 1.15), sc)), p3(p)))
-	_multi(_glb_mesh(ASSETS + "modeller/agac.glb"), trees)
+		var q := c + t * s * 2.6
+		var p0 := q - a * road + t * s * 0.0
+		var p1 := q + a * road
+		var w := t * s * 0.4
+		stop.add_vertex(p3(p0, 0.038)); stop.add_vertex(p3(p1, 0.038)); stop.add_vertex(p3(p0 + w, 0.038))
+		stop.add_vertex(p3(p0 + w, 0.038)); stop.add_vertex(p3(p1, 0.038)); stop.add_vertex(p3(p1 + w, 0.038))
+	var smi := MeshInstance3D.new()
+	smi.mesh = stop.commit()
+	smi.material_override = _road_paint(Color("eceef0"), 0.3)
+	smi.layers = Sahne.ROAD_LAYER
+	smi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	track_root.add_child(smi)
 
 
 static func _dist_to_track(p: Vector2, center: PackedVector2Array) -> float:
@@ -920,54 +1080,6 @@ static func _wall(st: SurfaceTool, q0: Vector2, q1: Vector2, h: float, tint: Col
 		st.add_vertex(v[0])
 
 
-## Kaldırım ağaçları ve sokak lambaları (gece lambalar yanar)
-func _street_furniture(center: PackedVector2Array, sidewalk: float, rng: RandomNumberGenerator, trees: Array, crossings: Array) -> void:
-	var cum := _cumulative(center)
-	var total := cum[center.size()]
-	var lamps: Array = []
-	for side: float in [-1.0, 1.0]:
-		var s := rng.randf_range(2.0, 8.0)
-		while s < total:
-			var at := _at(center, cum, s)
-			var p: Vector2 = at[0]
-			var t: Vector2 = at[1]
-			var nrm := Vector2(-t.y, t.x) * side
-			var q := p + nrm * (_road_half + sidewalk - 0.9)
-			var near_cw := false
-			for cw in crossings:
-				if q.distance_to(cw) < 7.0:
-					near_cw = true
-			if not near_cw and _dist_to_track(q, center) > _road_half + 0.5:
-				var sc := rng.randf_range(0.85, 1.2)
-				trees.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0, TAU)).scaled(Vector3(sc, sc, sc)), p3(q, 0.16)))
-			s += rng.randf_range(13.0, 18.0)
-		s = rng.randf_range(0.0, 10.0)
-		while s < total:
-			var at := _at(center, cum, s)
-			var p: Vector2 = at[0]
-			var t: Vector2 = at[1]
-			var nrm := Vector2(-t.y, t.x) * side
-			var q := p + nrm * (_road_half + 0.75)
-			if _dist_to_track(q, center) > _road_half + 0.4:
-				var toward := -nrm
-				var basis := Basis(Vector3.UP, atan2(toward.y, toward.x))
-				lamps.append(Transform3D(basis, p3(q, 0.16)))
-			s += 30.0
-	_multi(_glb_mesh(ASSETS + "modeller/lamba.glb"), lamps)
-	if night:
-		for tf: Transform3D in lamps:
-			var l := SpotLight3D.new()
-			l.position = tf * Vector3(1.5, 7.35, 0.0)
-			l.rotation_degrees = Vector3(-90, 0, 0)
-			l.spot_range = 16.0
-			l.spot_angle = 58.0
-			l.light_energy = 7.0
-			l.light_color = Color(1.0, 0.82, 0.58)
-			l.shadow_enabled = false
-			track_root.add_child(l)
-			lamp_lights.append(l)
-
-
 ## Aynı modelden çok sayıda (ağaçlar, lambalar) tek çizimde
 func _multi(mesh: Mesh, transforms: Array) -> void:
 	if mesh == null or transforms.is_empty():
@@ -1038,26 +1150,45 @@ func set_world(world: Dictionary) -> void:
 			"barrier":
 				var hl := float(o["half_len"])
 				var hw := float(o["half_wid"])
-				var m := MeshInstance3D.new()
-				var bm := BoxMesh.new()
-				bm.size = Vector3(hl * 2.0, 0.55, hw * 2.0)
-				m.mesh = bm
-				m.position.y = 0.28
-				m.material_override = _mat(Color("dc2626"), 0.6)
-				node.add_child(m)
-				var top := MeshInstance3D.new()
-				var tm := BoxMesh.new()
-				tm.size = Vector3(hl * 1.6, 0.4, hw * 2.0)
-				top.mesh = tm
-				top.position.y = 0.75
-				top.material_override = _mat(Color("f8fafc"), 0.6)
-				node.add_child(top)
+				var conc: Mesh = _glb_mesh(ASSETS + "modeller/beton_bariyer.glb")
+				if conc != null:
+					# Beton "New Jersey" bariyerler yan yana: çarpışma kutusunu tam doldurur
+					var k := maxi(1, int(round(hl * 2.0 / 1.56)))
+					var seg := hl * 2.0 / k
+					for j in k:
+						var b := MeshInstance3D.new()
+						b.mesh = conc
+						b.position = Vector3(-hl + seg * (j + 0.5), 0.0, 0.0)
+						b.scale = Vector3(seg / 1.564, 1.0, maxf(hw * 2.0, 0.44) / 0.44)
+						node.add_child(b)
+				else:
+					var m := MeshInstance3D.new()
+					var bm := BoxMesh.new()
+					bm.size = Vector3(hl * 2.0, 0.55, hw * 2.0)
+					m.mesh = bm
+					m.position.y = 0.28
+					m.material_override = _mat(Color("dc2626"), 0.6)
+					node.add_child(m)
+					var top := MeshInstance3D.new()
+					var tm := BoxMesh.new()
+					tm.size = Vector3(hl * 1.6, 0.4, hw * 2.0)
+					top.mesh = tm
+					top.position.y = 0.75
+					top.material_override = _mat(Color("f8fafc"), 0.6)
+					node.add_child(top)
 			_:
 				# Park etmiş araç: çarpışma kutusuyla (2,2 × 0,95 m yarı boyut) aynı büyüklükte;
 				# renk konumdan seçilir, her nesilde aynı yerde aynı renk
 				var m := MeshInstance3D.new()
-				m.mesh = car_mesh_parked[absi(int(pos.x * 7.0 + pos.y * 13.0)) % car_mesh_parked.size()]
-				m.scale = parked_scale
+				var pick := absi(int(pos.x * 7.0 + pos.y * 13.0))
+				var covered: Mesh = _glb_mesh(ASSETS + "modeller/ortulu_araba_lod0.glb") if pick % 4 == 3 else null
+				if covered != null:
+					# Brandayla örtülü araba (Poly Haven, CC0): 4,38 × 1,79 m, kutuya oturtulur
+					m.mesh = covered
+					m.scale = Vector3(4.4 / 4.38, 1.0, 1.9 / 1.789)
+				else:
+					m.mesh = car_mesh_parked[pick % car_mesh_parked.size()]
+					m.scale = parked_scale
 				node.add_child(m)
 
 
@@ -1096,12 +1227,21 @@ func _animate_walker(node: Node3D, q: Vector2, heading: float, speed: float) -> 
 const SHIRTS := [Color("e4b62a"), Color("3b82c4"), Color("d9467a"), Color("2f9e6e"), Color("e46a2a"), Color("8b5cf6"), Color("f2f2f2"), Color("c0392b")]
 
 
+## Yaya modeli: gerçekçi çocuk ya da yetişkin (`tools/blender/insanlar.py`), yoksa eski çocuk modeli.
+## Parçalar aynı eklem düzeninde (kalça, omuz): yürüme kodu ikisinde de aynı çalışır.
 func _ensure_peds(n: int) -> void:
-	if ped_mesh == null:
+	if ped_mesh == null or _ped_adult != int(adult_peds):
+		_ped_adult = int(adult_peds)
 		ped_mesh = _glb_mesh(ASSETS + "modeller/cocuk.glb")
-		ped_body = _glb_mesh(ASSETS + "modeller/cocuk_govde.glb")
-		ped_leg = _glb_mesh(ASSETS + "modeller/cocuk_bacak.glb")
-		ped_arm = _glb_mesh(ASSETS + "modeller/cocuk_kol.glb")
+		var pre := ASSETS + "modeller/" + ("insan_yetiskin_" if adult_peds else "insan_cocuk_")
+		if FileAccess.file_exists(pre + "govde.glb") and FileAccess.file_exists(pre + "bacak.glb") and FileAccess.file_exists(pre + "kol.glb"):
+			ped_body = _glb_mesh(pre + "govde.glb")
+			ped_leg = _glb_mesh(pre + "bacak.glb")
+			ped_arm = _glb_mesh(pre + "kol.glb")
+		else:
+			ped_body = _glb_mesh(ASSETS + "modeller/cocuk_govde.glb")
+			ped_leg = _glb_mesh(ASSETS + "modeller/cocuk_bacak.glb")
+			ped_arm = _glb_mesh(ASSETS + "modeller/cocuk_kol.glb")
 	while ped_nodes.size() < n:
 		var node := Node3D.new()
 		if ped_body != null and ped_leg != null and ped_arm != null:
@@ -1192,8 +1332,9 @@ static func _lerp_angle(a: float, b: float, t: float) -> float:
 
 
 ## Tekerlerin dönüşünü arabanın bu karede kat ettiği yoldan, ön tekerlerin direksiyon açısını yön
-## değişiminin eğriliğinden günceller (hız ayarı ve duraklatma kendiliğinden doğru çıkar)
-func _turn_wheels(i: int, p: Vector2, h: float) -> void:
+## değişiminin eğriliğinden günceller (hız ayarı ve duraklatma kendiliğinden doğru çıkar). Gövde
+## hareketi için ivmeler de yoldan çıkar: boyuna ivme v·dv/ds, yanal ivme v²·dh/ds (zamandan bağımsız).
+func _turn_wheels(i: int, p: Vector2, h: float, v: float = 0.0) -> void:
 	if _wheel_ready:
 		var d := p - _wheel_pos[i]
 		var ds := d.length()
@@ -1205,8 +1346,68 @@ func _turn_wheels(i: int, p: Vector2, h: float) -> void:
 				var dh := wrapf(h - _wheel_h[i], -PI, PI)
 				var steer := clampf(atan(dh / ds * wheelbase) * sgn, -0.6, 0.6)
 				_wheel_steer[i] = lerpf(_wheel_steer[i], steer, 0.3)
+				var a_long := clampf(v * (v - _fx_v[i]) / ds, -14.0, 10.0)
+				var a_lat := clampf(v * v * dh / ds, -14.0, 14.0)
+				_fx_long[i] = lerpf(_fx_long[i], a_long, 0.18)
+				_fx_lat[i] = lerpf(_fx_lat[i], a_lat, 0.18)
+			elif ds < 0.002:
+				_fx_long[i] = lerpf(_fx_long[i], 0.0, 0.1)
+				_fx_lat[i] = lerpf(_fx_lat[i], 0.0, 0.1)
 	_wheel_pos[i] = p
 	_wheel_h[i] = h
+	_fx_v[i] = v
+
+
+## İzlenen araba: stop lambası, sert frende ya da kaymada lastik izi ve duman
+func _hero_fx(i: int, tf: Transform3D, v: float, alive: bool, braking: bool, delta: float) -> void:
+	if hero_stop != null:
+		var base := 2.2 if night else 0.8
+		hero_stop.emission_energy_multiplier = 8.0 if braking and alive else base
+	var skid := alive and v > 4.0 and (_fx_long[i] < -6.5 or absf(_fx_lat[i]) > 7.5)
+	var pts := []
+	for c in REAR_CONTACT:
+		pts.append(tf * (c as Vector3) + Vector3(0, 0.025, 0))
+	if skid and _skid_prev.size() == 2:
+		for k in 2:
+			_skid_segment(_skid_prev[k], pts[k], clampf(maxf(-_fx_long[i] - 6.0, absf(_fx_lat[i]) - 7.0) / 4.0, 0.25, 1.0))
+	_skid_prev = pts if skid else []
+	smoke.emitting = skid and Ayarlar.level() >= 1
+	if skid:
+		smoke.global_position = (pts[0] + pts[1]) * 0.5 + Vector3(0, 0.25, 0)
+
+
+func _skid_segment(a: Vector3, b: Vector3, strength: float) -> void:
+	var d := b - a
+	var length := d.length()
+	if length < 0.02 or length > 3.0:
+		return
+	var mm := skid_mm.multimesh
+	var x := d / length
+	var z := x.cross(Vector3.UP).normalized()
+	var basis := Basis(x * length, Vector3.UP, z)
+	mm.set_instance_transform(_skid_next, Transform3D(basis, (a + b) * 0.5))
+	mm.set_instance_color(_skid_next, Color(0.02, 0.02, 0.02, 0.55 * strength))
+	_skid_next = (_skid_next + 1) % mm.instance_count
+	mm.visible_instance_count = maxi(mm.visible_instance_count, _skid_next if _skid_next > 0 else mm.instance_count)
+
+
+func _skid_reset() -> void:
+	if skid_mm != null:
+		skid_mm.multimesh.visible_instance_count = 0
+	_skid_next = 0
+	_skid_prev = []
+
+
+var _last_crash_fx := -10.0
+
+
+func _crash_fx(pos: Vector3) -> void:
+	if anim_t - _last_crash_fx < 0.35 or Ayarlar.level() == 0:
+		return
+	_last_crash_fx = anim_t
+	sparks.global_position = pos + Vector3(0, 0.6, 0)
+	sparks.restart()
+	sparks.emitting = true
 
 
 ## `w`. tekerin araba içindeki dönüşümü: ön tekerler direksiyonla döner, hepsi aksı çevresinde döner
@@ -1239,45 +1440,80 @@ func update_view(prev: PackedFloat32Array, cur: PackedFloat32Array, alpha: float
 		_wheel_steer.fill(0.0)
 		_wheel_pos.resize(n)
 		_wheel_h.resize(n)
+		_fx_long.resize(n)
+		_fx_long.fill(0.0)
+		_fx_lat.resize(n)
+		_fx_lat.fill(0.0)
+		_fx_v.resize(n)
+		_fx_v.fill(0.0)
+		_fx_alive.resize(n)
+		_fx_alive.fill(1)
 		_wheel_ready = false
+	var bm := brake_mm.multimesh
+	if bm.instance_count != n * 2:
+		bm.instance_count = n * 2
+	var nb := 0
+	var cam_pos := cam.global_position
 	var nw := 0
 	for i in n:
 		var k := i * 7
 		var x := cur[k]; var y := cur[k + 1]; var h := cur[k + 2]
+		var v := cur[k + 3]
 		if use_prev and cur[k + 4] > 0.5:
 			x = lerpf(prev[k], x, alpha)
 			y = lerpf(prev[k + 1], y, alpha)
 			h = _lerp_angle(prev[k + 2], h, alpha)
+			v = lerpf(prev[k + 3], v, alpha)
 		var alive := cur[k + 4] > 0.5
-		_turn_wheels(i, Vector2(x, y), h)
+		_turn_wheels(i, Vector2(x, y), h, v)
+		var pos := Vector3(x, 0, -y)
 		var basis := Basis(Vector3.UP, h)
 		if not alive and n > 1:
 			# Elenen araba: yere yapışık, soluk bir enkaz (yolda trafik gibi görünmesin)
 			basis = basis.scaled(Vector3(1.0, 0.3, 1.0))
-		var tf := Transform3D(basis, Vector3(x, 0, -y))
+		var tf := Transform3D(basis, pos)
+		# Gövde hareketi: frende burun iner, gazda kalkar; virajda dışa yatar. Tekerler yerde kalır.
+		var pitch := clampf(_fx_long[i] * 0.0045, -0.045, 0.04)
+		var roll := clampf(_fx_lat[i] * 0.0035, -0.04, 0.04)
+		var tilt := Transform3D(Basis(Vector3.RIGHT, roll) * Basis(Vector3.BACK, pitch), Vector3(0, -absf(pitch) * 0.5, 0))
+		var braking := alive and v > 1.0 and _fx_long[i] < -2.0
+		# Kaza anı: yakındaysa kıvılcım
+		if _fx_alive[i] == 1 and not alive and n > 1 and (i == sel or pos.distance_to(cam_pos) < 45.0):
+			_crash_fx(pos)
+		_fx_alive[i] = 1 if alive else 0
 		if i == sel:
-			sel_car.transform = tf
-			_sel_pos = Vector3(x, 0, -y)
+			sel_root.transform = tf
+			sel_car.transform = tilt if alive else Transform3D()
+			_sel_pos = pos
 			_sel_dir = Vector3(cos(h), 0, -sin(h))
 			for w in sel_wheels.size():
 				(sel_wheels[w] as Node3D).transform = _wheel_local(w, i)
+			_hero_fx(i, tf, v, alive, braking or (hero_brake and v > 0.5), delta)
 			continue
 		if alive or n == 1:
-			mm.set_instance_transform(na, tf)
+			var body := tf * tilt
+			mm.set_instance_transform(na, body)
 			na += 1
 			if wm != null:
 				for w in 4:
 					wm.set_instance_transform(nw, tf * _wheel_local(w, i))
 					nw += 1
+			if braking:
+				for t in TAIL_LIGHTS:
+					bm.set_instance_transform(nb, Transform3D(Basis(), body * (t as Vector3)))
+					nb += 1
 		else:
 			dm.set_instance_transform(nd, tf)
 			nd += 1
 	_wheel_ready = true
 	mm.visible_instance_count = na
 	dm.visible_instance_count = nd
+	bm.visible_instance_count = nb
 	if wm != null:
 		wm.visible_instance_count = nw
-	sel_car.visible = sel >= 0 and sel < n
+	sel_root.visible = sel >= 0 and sel < n
+	if rain_fx != null:
+		rain_fx.global_position = cam_pos + Vector3(0, 16, 0) + (_sel_dir * 8.0 if sel_root.visible else Vector3.ZERO)
 
 	# Yayalar: [x, y, yön_x, yön_y, hız] × M
 	var m := walkers.size() / 5
@@ -1293,7 +1529,7 @@ func update_view(prev: PackedFloat32Array, cur: PackedFloat32Array, alpha: float
 
 	# LIDAR ışınları ve kamera görüş alanı
 	rays_mesh.clear_surfaces()
-	if show_rays and sel_car.visible and lidar.size() > 0:
+	if show_rays and sel_root.visible and lidar.size() > 0:
 		var heading := atan2(-_sel_dir.z, _sel_dir.x)
 		var origin := _sel_pos + Vector3(0, 0.75, 0) + _sel_dir * 1.0
 		rays_mesh.surface_begin(Mesh.PRIMITIVE_LINES)
@@ -1321,16 +1557,15 @@ func update_view(prev: PackedFloat32Array, cur: PackedFloat32Array, alpha: float
 				rays_mesh.surface_add_vertex(origin + Vector3(0, 0.3, 0) + dir * cam_range)
 		rays_mesh.surface_end()
 
-	if headlight.visible:
-		headlight.position = _sel_pos + Vector3(0, 1.0, 0) + _sel_dir * 2.2
-		headlight.look_at(_sel_pos + _sel_dir * 18.0, Vector3.UP)
 	_update_camera(delta)
 
 
 func _update_camera(delta: float) -> void:
 	var want_pos: Vector3
 	var want_look: Vector3
-	if cam_mode == 1 or not sel_car.visible:
+	# Takip ve yandan kamerada uzak bulanıklığı (Ultra), genel bakışta keskin
+	cam.attributes = _dof_on if (cam_mode == 0 or cam_mode == 3) and sel_root.visible and Ayarlar.dof() else _dof_off
+	if cam_mode == 1 or not sel_root.visible:
 		want_pos = overview_pos
 		want_look = overview_look
 	elif cam_mode == 2:

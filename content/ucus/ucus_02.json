@@ -1,0 +1,113 @@
+{
+  "format": "nnsim.ucus/0.1",
+  "id": "ucus_02",
+  "number": 2,
+  "title": "İlk Kapılar",
+  "concept": "Seyrek ödül ve yol gösteren ödül",
+  "story": "Üç yarış kapısı, düz bir hatta. Kapıdan geçmek puan getiriyor; ama drone ilk kapıyı rastgele bulamazsa ödülün varlığından hiç haberi olmaz.",
+  "new_feature": {
+    "title": "Hedef pusulası",
+    "text": "Drone sıradaki kapının yerini ve yönünü bilir (pusula). Bilmesi yetmez: kapıya yaklaşmanın iyi bir şey olduğunu ödül söylemeli."
+  },
+  "course": "ucus_uc_kapi",
+  "episode_s": 20,
+  "finish_laps": 1,
+  "look": "kir_ogle",
+  "limits": {
+    "rounds": 60,
+    "sensor_points": 0,
+    "max_neurons": 64,
+    "max_rays": 0,
+    "max_drones": 64
+  },
+  "garage": {
+    "rays": 0,
+    "ray_range_m": 10,
+    "brain": {
+      "layers": 2,
+      "neurons": 32
+    },
+    "drones": 64,
+    "learning": "orta",
+    "wind_training": false,
+    "reward": "ucus_kapi_seyrek.py"
+  },
+  "solution": {
+    "rays": 0,
+    "ray_range_m": 10,
+    "brain": {
+      "layers": 2,
+      "neurons": 32
+    },
+    "drones": 64,
+    "learning": "orta",
+    "wind_training": false,
+    "reward": "ucus_kapi_yaklas.py"
+  },
+  "goals": {
+    "texts": [
+      "En az 1 kapıdan geç",
+      "Üç kapının hepsinden geç",
+      "Parkuru 8 sn'den kısa bitir"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "gates",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "gates",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      [
+        {
+          "metric": "finish_time",
+          "op": "<=",
+          "value": 8
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "few_gates",
+      "text": "Ödül yalnızca kapıdan geçince geliyor: drone kapıyı hiç bulamadığı için neyin iyi olduğunu öğrenemiyor. Ödülü 'Kapıya yaklaş' yap; her yaklaşma küçük bir ipucu olsun."
+    },
+    {
+      "when": "frame",
+      "text": "Drone kapının çerçevesine çarptı: kapının ortasından geçmeyi öğrenmesi için daha çok tur gerek."
+    },
+    {
+      "when": "slow",
+      "text": "Parkuru bitiriyor ama yavaş: ödüle zaman cezası ekle (ZAMAN kaydırıcısı)."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "ucus_kapi_seyrek.py",
+      "title": "Yalnızca kapı",
+      "text": "Sadece kapıdan geçince puan. Kapıyı rastgele bulana kadar hiçbir ipucu yok."
+    },
+    {
+      "file": "ucus_kapi_yaklas.py",
+      "title": "Kapıya yaklaş",
+      "text": "Kapıya yaklaştıkça puan, geçince ek puan, bitirince ödül. İstersen zaman cezası ekle."
+    }
+  ],
+  "prediction": {
+    "question": "Ödül yalnızca kapıdan geçince veriliyor. 60 turda ne olur?",
+    "options": [
+      "Drone kapıyı bulamaz, öğrenemez",
+      "Drone hemen kapılardan geçer",
+      "Drone kapıların etrafında döner"
+    ],
+    "answer": 0,
+    "explain": "Seyrek ödülde ajan ilk başarıyı şansla bulmalı. Yaklaşmayı ödüllendirmek yolu gösterir."
+  }
+}

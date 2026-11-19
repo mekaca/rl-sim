@@ -1,0 +1,116 @@
+{
+  "format": "nnsim.ucus/0.1",
+  "id": "ucus_05",
+  "number": 5,
+  "title": "Orman Slalomu",
+  "concept": "Deneyim miktarı: paralel drone sayısı",
+  "story": "Kapılar bir çam ormanının içindeki açıklıkta zikzak çiziyor; yolundan sapan drone ağaçlara çarpar. Tek bir beyin, aynı anda uçan drone'ların deneyimiyle öğreniyor: az drone, az deneyim demek.",
+  "new_feature": {
+    "title": "Drone sayısı",
+    "text": "Her turda her drone 2,5 saniye uçar; beyin hepsinin deneyimiyle güncellenir. 16 drone, 64 drone'un dörtte biri kadar deneyim toplar: aynı bütçede çok daha az öğrenir."
+  },
+  "course": "ucus_orman",
+  "episode_s": 30,
+  "finish_laps": 1,
+  "look": "cayir_sabah",
+  "limits": {
+    "rounds": 100,
+    "sensor_points": 0,
+    "max_neurons": 128,
+    "max_rays": 0,
+    "max_drones": 64
+  },
+  "garage": {
+    "rays": 0,
+    "ray_range_m": 10,
+    "brain": {
+      "layers": 2,
+      "neurons": 48
+    },
+    "drones": 16,
+    "learning": "orta",
+    "wind_training": false,
+    "reward": "ucus_kapi_yaklas.py"
+  },
+  "solution": {
+    "rays": 0,
+    "ray_range_m": 10,
+    "brain": {
+      "layers": 2,
+      "neurons": 48
+    },
+    "drones": 64,
+    "learning": "orta",
+    "wind_training": false,
+    "reward": "ucus_kapi_yaklas.py"
+  },
+  "goals": {
+    "texts": [
+      "Parkuru bitir",
+      "14 sn'den kısa",
+      "10 sn'den kısa"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "laps",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "finish_time",
+          "op": "<=",
+          "value": 14
+        }
+      ],
+      [
+        {
+          "metric": "finish_time",
+          "op": "<=",
+          "value": 10
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "obstacle",
+      "text": "Drone yolundan sapıp ağaca çarptı: beyin yeterince deneyim toplayamadı. Garajda drone sayısını artır (64); zaten 64 ise yeniden eğit."
+    },
+    {
+      "when": "few_gates",
+      "text": "Az drone, az deneyim: bu bütçede beyin parkuru öğrenemedi. Drone sayısını artır (64); zaten 64 ise yeniden eğit."
+    },
+    {
+      "when": "ground",
+      "text": "Drone düştü: daha çok deneyim gerek. Drone sayısını artır (64); zaten 64 ise yeniden eğit."
+    },
+    {
+      "when": "frame",
+      "text": "Kapı çerçevesine çarptı: daha çok deneyim gerek. Drone sayısını artır (64); zaten 64 ise yeniden eğit."
+    },
+    {
+      "when": "slow",
+      "text": "Parkuru bitiriyor ama yavaş: ödüle zaman cezası ekle (ZAMAN)."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "ucus_kapi_yaklas.py",
+      "title": "Kapıya yaklaş",
+      "text": "Kapıya yaklaştıkça puan, geçince ek puan, bitirince ödül. İstersen zaman cezası ekle."
+    }
+  ],
+  "prediction": {
+    "question": "Yalnızca 16 drone uçuyor. 100 turda ne olur?",
+    "options": [
+      "Deneyim yetmez, parkuru bitiremez",
+      "16 drone 64 drone kadar öğrenir",
+      "Daha hızlı öğrenir"
+    ],
+    "answer": 0,
+    "explain": "Pekiştirmeli öğrenmede beyin deneyimle güncellenir. Dört kat az drone, her turda dört kat az deneyim demek."
+  }
+}

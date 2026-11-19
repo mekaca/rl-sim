@@ -1,7 +1,8 @@
 # Windows denetimi: oyunu Windows'ta çalıştıracak birinin yapacaklarının aynısı.
 #  1. Rust eklentisini derler (core/target/release/nnsim_godot.dll) ve "Artifacts" altına koyar (14 gün).
-#  2. Godot 4.7.2'yi indirir, eklentiyi kaydeder, duman testiyle oyunu başsız açar: 6. seviye,
-#     hazır çözüm, 3 nesil eğitim. Eğitim ilerlemezse ya da günlükte hata satırı varsa başarısız olur.
+#  2. Godot 4.7.2'yi indirir, eklentiyi kaydeder, duman testiyle oyunu başsız açar: Sürüş
+#     Akademisi'nin 6. seviyesi (hazır çözüm, 3 nesil) ve Uçuş Akademisi'nin 3. seviyesi (hazır
+#     çözüm, 3 tur). Eğitim ilerlemezse ya da günlükte hata satırı varsa başarısız olur.
 #  3. Çekirdek testlerini çalıştırır.
 #  4. Determinizm: üç özet Mac'tekiyle aynı olmalı (core/README.md).
 name: Windows
@@ -78,7 +79,7 @@ jobs:
           Expand-Archive $zip -DestinationPath _godot
           Get-ChildItem _godot
 
-      - name: Oyunu Godot'ta başsız aç (6. seviye, hazır çözüm, 3 nesil)
+      - name: Oyunu Godot'ta başsız aç (Sürüş 6. seviye ve Uçuş 3. seviye, hazır çözüm)
         run: |
           G="./_godot/Godot_v${GODOT_VERSION}_win64_console.exe"
           # İlk açılış eklentiyi kaydeder. Godot bu adımın sonunda kapanırken çökebiliyor (bir
@@ -90,6 +91,13 @@ jobs:
           grep -q "duman testi tamam" godot.log
           if grep -n -E "ERROR|Parse Error|Failed to|Cannot |Can't " godot.log; then
             echo "::error::Godot günlüğünde hata var"
+            exit 1
+          fi
+          # Uçuş Akademisi: aynı denetimler (3 tur PPO eğitimi)
+          "$G" --headless --path shell --script res://tests/duman_testi.gd -- --no-save --screen=training --level=ucus_03 --setup=solution --warmup=3 2>&1 | tee godot_ucus.log
+          grep -q "duman testi tamam" godot_ucus.log
+          if grep -n -E "ERROR|Parse Error|Failed to|Cannot |Can't " godot_ucus.log; then
+            echo "::error::Godot günlüğünde hata var (Uçuş Akademisi)"
             exit 1
           fi
           # Godot depoda olmayan dosya üretmemeli (ör. yeni bir betiğin .uid dosyası unutulduysa)

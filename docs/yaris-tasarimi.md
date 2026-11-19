@@ -1,8 +1,10 @@
 # Yarış dikey dilimi: Sürüş Akademisi
 
-**Sürüm:** v0.5 · **Tarih:** 19 Kasım 2026 · **Durum:** uygulandı; oynanmayı bekliyor · **Bağlı belgeler:** [Oyun planı](oyun-plani.md) · [Prototip brifi](prototip-brifi.md) · [Teknik tasarım](teknik-tasarim.md) · [Ölçüm raporu](../reports/olcum-faz1.md)
+**Sürüm:** v0.6 · **Tarih:** 19 Kasım 2026 · **Durum:** uygulandı; oynanmayı bekliyor · **Bağlı belgeler:** [Oyun planı](oyun-plani.md) · [Prototip brifi](prototip-brifi.md) · [Teknik tasarım](teknik-tasarim.md) · [Ölçüm raporu](../reports/olcum-faz1.md)
 
 **Ekran tasarımları:** beş ekran (Akademi haritası, Brifing, Garaj, Eğitim, Sınav sonucu); ekran görüntüleri `reports/ekran/` klasöründe. Godot'daki uygulama bu tasarımları izliyor.
+
+**v0.5'ten v0.6'ya (oyuncu kararı: "daha da gerçekçi ortam, yapabildiğinin hepsini göster"):** Ortam baştan kuruldu: Poly Haven'ın CC0 ağaçları, çalıları, çimeni, binaları ve sokak öğeleri; her seviyeye kendi saati ve gökyüzü; güneş gökyüzündeki yerinden; hacimsel sis, yansıma, dolaylı ışık; yağmurlu gece; yol izleri ve trafik levhaları; arabada gövde hareketi, stop lambaları, lastik izi, duman ve kıvılcım; grafik kalitesi ayarı (Bölüm 7c).
 
 **v0.4'ten v0.5'e (oyuncu kararı):** Araba artık açık kaynaklı, gerçekçi bir model: Khronos'un "Car Concept" modeli (CC BY 4.0), logoları çıkarılıp oyuna uyarlandı (Bölüm 7b). Bot sekiz seviyenin hepsini pencerede baştan sona oynadı.
 
@@ -149,6 +151,39 @@ Oyuncunun isteğiyle 3D görünüm gerçekçi hale getirildi. Önce Blender'da i
 - **Yandan kamera:** Dördüncü kamera arabanın sağından bakar; tekerler ve önündeki yaya geçidi görünür.
 - **Ölçüm (Apple M4 Pro, 1600 × 900):** Sedanla 200 araba ve 800 dönen tekerle saniyede 110–121 kare. Car Concept'le saniyede 107–120 kare (cadde, gece, yarış pisti, park etmiş araçlı şehir); 4× hızda, sokak elenen arabalarla doluyken 100.
 
+## 7c. Gerçekçi ortam v2 (19 Kasım 2026)
+
+Oyuncu "daha da gerçekçi ortam, yapabildiğinin hepsini göster" dedi. Çevre kodu `shell/academy/sahne.gd`, hava `atmosfer.gd`, grafik kalitesi `ayarlar.gd` dosyalarına ayrıldı; `world_view.gd` arabaları, yayaları ve yolu çizer.
+
+- **Varlıklar (Poly Haven, CC0; lisans listesi `shell/assets/LISANS.md`):**
+  - Dört ağaç türü (ince yapraklı ağaç, geniş taçlı ağaç, zeytin, çam), üç çalı, iki çimen kartı (yeşil ve kuru). Her ağacın üç ayrıntı düzeyi var: yakın (25 bin üçgen), orta (5 bin) ve uzak kart (6 üçgen). Yapraklar rüzgârda salınır (`bitki.gdshader`: evre her ağacın konumundan, güneş yaprakların arkasından geçer).
+  - Beş bina (üç apartman, bir tuğla fabrika, bir kule): zemin katta kepenkli dükkânlar; yakın görünüm 23–37 bin üçgen, uzak görünüm cepheleri dokuya işlenmiş kutu (10 üçgen). Gece camlarda rastgele pencereler yanar (`pencere.gdshader`).
+  - Sokak öğeleri: bank, çöp kutusu, yangın musluğu, elektrik kutusu, beton bariyer (yol çalışmasındaki bariyerler), brandayla örtülü araba (park etmiş araçların dörtte biri).
+  - Dört zemin dokusu (eskimiş asfalt, beton parke kaldırım, çimenli toprak, çakıl) ve sekiz gökyüzü HDRI'si.
+  - Üretim betikleri: `tools/blender/bitki.py`, `tools/blender/sehir.py` (ham dosyalar depoya girmez; indirme komutları `tools/blender/kaynak/polyhaven_*.md`).
+- **Her seviyenin havası:**
+
+  | Seviye | Gökyüzü | Saat ve hava |
+  |---|---|---|
+  | 1 İlk Tur | Rural Asphalt Road | öğle, açık |
+  | 2 Virajlar | Meadow 2 | sabah |
+  | 3 Hız Tuzağı | Golden Gate Hills | öğle, tepeler |
+  | 4 Yol Çalışması | Lilienstein | gün batımı |
+  | 5 Yaya Geçidi | Urban Street 01 | bulutlu şehir |
+  | 6 Gören Göz | Wide Street 02 | güneşli şehir |
+  | 7 Gece Sürüşü | Hansaplatz | yağmurlu gece |
+  | 8 Şehir Turu | Potsdamer Platz | bulutlu şehir merkezi |
+
+  Güneş HDRI'den bulunur: görüntüdeki en parlak bölgenin yönü güneşin yönü, rengi güneşin rengi olur; gölgeler gökyüzündeki güneşle aynı yöne düşer. Bulutlu gökyüzünde güneş zayıflar, gölgeler yumuşar. Gökyüzlerinin parlaklığı yumuşakça eşitlenir.
+- **Arazi:** pistin çevresi düz; dışında 2,6 km'ye uzanan, ormanlık tepeler (gürültüyle yükselen halka, uzak ağaç kartlarıyla orman lekeleri). Zemin gölgelendiricisi (`zemin.gdshader`) çimen ve toprağı geniş ölçekli gürültüyle karıştırır, doku tekrarını ikinci bir döndürülmüş örnekle kırar, yamaçlarda toprak çıkarır.
+- **Yarış pistleri:** bordürün dışında çakıl şerit, pistten 6,5 m uzakta çelik "W" bariyer (iç virajlarda pist kendine yaklaşıyorsa atlanır), başlangıç düzlüğünde tribün (yer varsa pistin dışında), başlangıç çizgisinin üstünde ışıklı kapı, ağaç kümeleri, yol kenarında binlerce çimen kümesi.
+- **Şehir:** cadde boyunca gerçek binalar, arkada ikinci sıra, uzakta yüksek blok silueti; beton parke kaldırım, kaldırım çukurunda sokak ağaçları, 30 m'de bir lamba, bank, çöp kutusu, yangın musluğu, elektrik kutusu; yaya geçitlerinde babalar, dur çizgileri ve levhalar (yaya geçidi; okul seviyelerinde okul geçidi ve 30 km/sa levhası; levhalar SVG'den çizilir).
+- **Yol:** aşınmış yol boyası (`boya.gdshader`), çatlaklar, asfalt yamaları, yağ lekeleri, şehirde rögar kapakları (Godot "decal"leri; gürültüden üretilir, yalnızca yola düşer). Yağmurda su birikintileri, ıslak (parlak) asfalt.
+- **Işık ve efektler:** hacimsel sis (gün batımında ve lambaların çevresinde ışık huzmeleri), ekran uzayı yansıma ve dolaylı ışık, derinlik sisi (yakın sahne keskin, tepeler gökyüzüne karışır), AgX ton eşleme, hafif renk ayarı, zamansal kenar yumuşatma; Ultra'da dinamik küresel aydınlatma (SDFGI), yumuşak gölgeler ve takip kamerasında uzak bulanıklığı. Gece: lambalar, iki far ve hacimsel sisteki huzmeleri, yağmur.
+- **Yayalar:** gerçekçi çocuk (1,3 m; mont, sırt çantası) ve yetişkin (1,75 m; ceket) modelleri, yüz ve saç ayrıntısıyla (`tools/blender/insanlar.py`). Bacak ve kollar eski modelle aynı eklemlerden sallanır; yan genişlik yine çarpışma çapına (0,7 m) eşit.
+- **Araba:** frende burun iner, gazda kalkar, virajda gövde dışa yatar (ivmeler arabanın o karede aldığı yoldan); tekerler yerde kalır. Frenleyen her arabanın stop lambaları yanar (kalabalıkta da). İzlenen araba sert frende ya da kayarken asfaltta lastik izi bırakır ve duman çıkarır; yakındaki kazada kıvılcım.
+- **Grafik kalitesi** (Akademi'deki Ayarlar ekranı; `--quality=dusuk|orta|yuksek|ultra`): ilk açılış Yüksek. Ölçüm (Apple M4 Pro, 1600 × 900, 1× hız): Yüksek'te yarış pistinde 98–120, şehirde 87–120 kare/sn; Ultra'da yarış pistinde 47–66, şehirde 39–78, yağmurlu gecede 49–79.
+
 ## 8. Kalibrasyon sonuçları
 
 Ölçüm: `nnsim-bench akademi`, seviyenin hazır kurulumu ("garaj") ve örnek çözüm ayrı ayrı, 3–24 tohum. **Sağlamlık:** sınava giren sürücünün hiç görmediği 10, 12 ya da 20 dünyanın kaçında tur attığı.
@@ -184,7 +219,7 @@ Kalibrasyonda öğrenilenler:
 - "Yaya cezası ve ödül dengesi" dersi evrimle gösterilemiyor (Bölüm 8); PPO garaja gelince yeniden düşünülecek.
 - Park etmiş aracın arkasından çıkan çocuk (geçit dışında tepkili yaya) henüz yok.
 - Arabanın çarpışma biçimi iki daire (ön ve arka); görünen kutunun köşeleri dairelerin biraz dışında kalıyor. Yayanın görünen boyutu çarpışma boyutuyla aynı, ama köşeden sıyıran bir temas sayılmayabilir.
-- Gerçekçi görünümde eksikler: yarış pistlerinin çevresinde yalnızca ağaçlar var; dokular sıkıştırılmadan yükleniyor (yaklaşık 200 MB görüntü belleği). Car Concept bir konsept spor araba: şehirde gerçek bir sedan ya da hatchback daha inandırıcı olurdu (Poly Haven'ın CC0 "Covered Car" modeli ve Sketchfab'daki CC0 araçlar aday).
+- Gerçekçi görünümde eksikler: dokular sıkıştırılmadan yükleniyor (görüntü belleği yüksek); yayaların yürüyüşü basit (diz bükülmüyor); Car Concept bir konsept spor araba (şehirde gerçek bir sedan daha inandırıcı olurdu; brandalı araba park etmiş araçlara karıştı).
 - Garajda PPO, haritada "Ajanlarım" ve "Ayarlar" henüz yok.
 - Eski kabuk ("Serbest sürüş") hâlâ eski arayüzle; akademiye dönüş düğmesi var.
 - Oyuncu denemesi: önce ilk üç seviye, sonra kalanlar; tempo, metinler ve zorluk buna göre ayarlanacak.

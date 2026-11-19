@@ -1,0 +1,198 @@
+{
+  "format": "nnsim.course/0.1",
+  "name": "ucus_orman",
+  "start": {
+    "pos": [
+      0,
+      0,
+      1.5
+    ],
+    "yaw_deg": 90
+  },
+  "gate_half_m": 1.25,
+  "frame_m": 0.12,
+  "gates": [
+    {
+      "pos": [
+        0,
+        8,
+        2.2
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "pos": [
+        2.5,
+        20,
+        2.6
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "pos": [
+        -2.5,
+        32,
+        3.0
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "pos": [
+        2.5,
+        44,
+        2.6
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "pos": [
+        0,
+        56,
+        2.2
+      ],
+      "yaw_deg": 90
+    }
+  ],
+  "obstacles": [
+    {
+      "pos": [
+        -12.5,
+        6
+      ],
+      "radius_m": 2.4,
+      "height_m": 12.0,
+      "kind": "cam",
+      "jitter_m": 0.0
+    },
+    {
+      "pos": [
+        12.5,
+        11
+      ],
+      "radius_m": 2.4,
+      "height_m": 13.0,
+      "kind": "cam",
+      "jitter_m": 0.0
+    },
+    {
+      "pos": [
+        -13,
+        20
+      ],
+      "radius_m": 2.4,
+      "height_m": 14.0,
+      "kind": "cam",
+      "jitter_m": 0.0
+    },
+    {
+      "pos": [
+        13,
+        23
+      ],
+      "radius_m": 2.4,
+      "height_m": 12.0,
+      "kind": "cam",
+      "jitter_m": 0.0
+    },
+    {
+      "pos": [
+        -12.5,
+        32
+      ],
+      "radius_m": 2.4,
+      "height_m": 13.0,
+      "kind": "cam",
+      "jitter_m": 0.0
+    },
+    {
+      "pos": [
+        12.5,
+        35
+      ],
+      "radius_m": 2.4,
+      "height_m": 14.0,
+      "kind": "cam",
+      "jitter_m": 0.0
+    },
+    {
+      "pos": [
+        -13,
+        44
+      ],
+      "radius_m": 2.4,
+      "height_m": 12.0,
+      "kind": "cam",
+      "jitter_m": 0.0
+    },
+    {
+      "pos": [
+        13,
+        47
+      ],
+      "radius_m": 2.4,
+      "height_m": 13.0,
+      "kind": "cam",
+      "jitter_m": 0.0
+    },
+    {
+      "pos": [
+        -12.5,
+        56
+      ],
+      "radius_m": 2.4,
+      "height_m": 14.0,
+      "kind": "cam",
+      "jitter_m": 0.0
+    },
+    {
+      "pos": [
+        12.5,
+        58
+      ],
+      "radius_m": 2.4,
+      "height_m": 12.0,
+      "kind": "cam",
+      "jitter_m": 0.0
+    },
+    {
+      "pos": [
+        -18,
+        16
+      ],
+      "radius_m": 2.4,
+      "height_m": 13.0,
+      "kind": "cam",
+      "jitter_m": 0.0
+    },
+    {
+      "pos": [
+        18,
+        28
+      ],
+      "radius_m": 2.4,
+      "height_m": 14.0,
+      "kind": "cam",
+      "jitter_m": 0.0
+    },
+    {
+      "pos": [
+        -18,
+        40
+      ],
+      "radius_m": 2.4,
+      "height_m": 12.0,
+      "kind": "cam",
+      "jitter_m": 0.0
+    },
+    {
+      "pos": [
+        18,
+        52
+      ],
+      "radius_m": 2.4,
+      "height_m": 13.0,
+      "kind": "cam",
+      "jitter_m": 0.0
+    }
+  ]
+}

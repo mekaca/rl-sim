@@ -8,6 +8,8 @@ extends Node
 ##   --bot=hepsi-hazir   her seviyenin yalnızca hazır kurulumunu dener
 ##   --bot=tam           her seviyede önce "Ajan ol" ile kendisi sürer (LIDAR'a bakan basit bir
 ##                       refleks: açık yana direksiyon, önü daralınca fren), sonra ipuçlarıyla eğitir
+##   --bot=ucus_03       Uçuş Akademisi'nin o seviyesini ipuçlarına uyarak oynar
+##   --bot=ucus-hepsi    Uçuş Akademisi'nin bütün seviyelerini sırayla oynar ve özet yazar
 ## Tıklamalar gerçek fare olaylarıdır (Viewport.push_input): Düğmenin üstünü bir panel kapatıyorsa
 ## tıklama o panele gider; devre dışı düğmeye basılamaz. Kaydırıcılar oyuncunun sürüklediği gibi
 ## değer alır. Her adım "BOT" önekiyle standart çıktıya yazılır; ekranlardaki metinler de dökülür.
@@ -17,6 +19,12 @@ extends Node
 ## sonuç. Üç yıldız alana dek (en çok 4 eğitim) sonuç ekranındaki ipucuna uyar: ödül kartı, kamera,
 ## popülasyon, hız sınırı, uzun bekleme cezası, ışın (bütçeye ve "en çok N ışın" hedefine sığdığı
 ## kadar), menzil, görüş açısı, nöron ya da yalnızca yeniden eğit.
+##
+## Uçuş Akademisi'nde: haritada "Uçuş Akademisi"ni seç, seviye, brifing ve tahmin, garaj, seviyenin
+## hazır kurulumuyla eğitim (önce birkaç saniye gerçek zamanlı, sonra bütçe bitene dek Hızlı ileri),
+## sınav (birkaç saniye izler, sonra "Sonucu göster"), sonuç. Üç yıldız alana dek (en çok 4 eğitim)
+## ipucuna uyar: ödül kartı, öğrenme hızı, eğitimde rüzgâr, paralel drone sayısı, beyin, zaman ya da
+## enerji cezası, fazla dönme cezası ya da yalnızca yeniden eğit.
 
 var app
 var level_id := ""
@@ -238,6 +246,16 @@ func _run() -> void:
 			say("ÖZET:\n      " + "\n      ".join(summary))
 		"hepsi-hazir":
 			await _all_starters()
+		"ucus-hepsi":
+			var summary := []
+			for l in app.flight_levels:
+				if int(l["def"]["number"]) < from_level:
+					continue
+				var line: String = await _play_flight(String(l["def"]["id"]), "u%d_" % int(l["def"]["number"]))
+				summary.append(line)
+				await click("Akademiye dön")
+				await wait(1.0)
+			say("ÖZET:\n      " + "\n      ".join(summary))
 		"tam":
 			var summary := []
 			for l in app.levels:
@@ -252,7 +270,11 @@ func _run() -> void:
 				await wait(1.0)
 			say("ÖZET:\n      " + "\n      ".join(summary))
 		_:
-			var one: String = await _play_level(level_id, "")
+			var one: String
+			if level_id.begins_with("ucus_"):
+				one = await _play_flight(level_id, "")
+			else:
+				one = await _play_level(level_id, "")
 			say("ÖZET:\n      " + one)
 	await wait(1.0)
 	get_tree().quit()
@@ -540,6 +562,214 @@ func follow_hint(hint: String, d: Dictionary) -> bool:
 		await drag_slider("Işın sayısı", float(fit2))
 		_changes.append("bütçe için %d ışın" % fit2)
 	if not did and ("yeniden eğit" in h or "nesil daha" in h or "nesil dene" in h or "nesilde bitir" in h or "baştan doğru" in h):
+		did = true
+	await wait(0.4)
+	await shot("garaj_ipucu")
+	return did
+
+
+# ------------------------------------------------------------------ Uçuş Akademisi
+
+## Haritada Uçuş Akademisi'ni aç, seviyeyi seç, brifing ve tahmin, garaja git
+func _open_flight(id: String, tag: String) -> bool:
+	if String(app.academy) != "ucus":
+		await click("Uçuş Akademisi")
+		await wait(0.8)
+	if not await _select_on_map(id):
+		return false
+	await shot(tag + "harita_secili")
+	await click("Brifinge geç")
+	await wait(1.0)
+	await shot(tag + "brifing")
+	var d: Dictionary = app.level_def(id)
+	var pred = d.get("prediction", null)
+	if pred is Dictionary:
+		var answer: String = pred["options"][int(pred["answer"])]
+		await click(answer.substr(0, 20))
+		await wait(0.6)
+	await click("Garaja git")
+	await wait(1.0)
+	await shot(tag + "garaj")
+	return true
+
+
+## Hızlı ileri: tur bütçesi bitene dek
+func flight_train() -> void:
+	var h = app.hangar
+	var guard := 0
+	while guard < 80:
+		guard += 1
+		while h.ff_running() and bool(screen().get("user_ff")):
+			await wait(0.2)
+		await frames(3)
+		if h.generation() >= h.budget():
+			break
+		if not await click("Hızlı ileri"):
+			await wait(0.5)
+	say("eğitim bitti: %d / %d tur" % [h.generation(), h.budget()])
+
+
+## Eğit, sına, sonucu oku. Dönüş: bu sınavın yıldızı (_last'ta ayrıntı)
+func flight_attempt(tag: String) -> int:
+	_last = {"stars": -1, "end": "başlamadı", "lap": null}
+	if not await click("Eğitime başla"):
+		dump("garaj")
+		return -1
+	await wait(4.5)
+	await shot(tag + "_egitim_canli")
+	await flight_train()
+	await wait(2.5)
+	await shot(tag + "_egitim_bitti")
+	if not await click("Sınava geç"):
+		return -1
+	await wait(5.0)
+	await shot(tag + "_sinav")
+	# Sınav uçuşu erken biterse oyun sonuç ekranına kendisi geçer
+	if screen().get("res") == null:
+		if not await click("Sonucu göster"):
+			return -1
+		await wait(1.5)
+	await shot(tag + "_sonuc")
+	dump(tag + " sonuç")
+	var res = screen().get("res")
+	if res is Dictionary:
+		var ev: Dictionary = res.get("eval", {})
+		_last = {"stars": int(res.get("stars", 0)), "end": String(ev.get("end", "?")), "lap": ev.get("time_s", null) if String(ev.get("end", "")) == "finished" else null,
+			"time": float(ev.get("time_s", 0.0)), "gates": int(ev.get("gates", 0)), "hover": float(ev.get("hover_inside_s", 0.0))}
+	say("%s: %d yıldız (%s)" % [tag, int(_last["stars"]), _flight_text()])
+	return int(_last["stars"])
+
+
+func _flight_text() -> String:
+	var end := String(_last.get("end", "?"))
+	if end == "finished":
+		return "%d ★, parkur %.1f sn" % [int(_last.get("stars", 0)), float(_last.get("time", 0.0))]
+	if _last.has("hover") and float(_last.get("hover", 0.0)) > 0.0:
+		return "%d ★, %s, hedefte %.1f sn" % [int(_last.get("stars", 0)), end, float(_last["hover"])]
+	return "%d ★, %s, %d kapı, %.1f sn" % [int(_last.get("stars", 0)), end, int(_last.get("gates", 0)), float(_last.get("time", 0.0))]
+
+
+## Uçuş seviyesini ipuçlarına uyarak oyna. Dönüş: özet satırı
+func _play_flight(id: String, tag: String) -> String:
+	if not await _open_flight(id, tag):
+		return "%s: açılamadı" % id
+	var d: Dictionary = app.level_def(id)
+	var steps := []
+	var first: int = await flight_attempt(tag + "1_hazir")
+	var best: int = maxi(first, 0)
+	steps.append("hazır kurulum: " + _flight_text())
+	var tries := 1
+	while best < 3 and tries < 4:
+		var hint := current_hint()
+		say("ipucu: " + hint)
+		_changes = []
+		if not await follow_flight_hint(hint, d):
+			steps.append("ipucundan yapılacak bir şey çıkmadı („%s”)" % hint)
+			break
+		tries += 1
+		var s: int = await flight_attempt("%s%d_ipucu" % [tag, tries])
+		best = maxi(best, s)
+		steps.append("„%s” → %s → %s" % [hint, ", ".join(_changes) if _changes.size() > 0 else "değişiklik yok, yeniden eğit", _flight_text()])
+	var line := "%d · %s: en iyi %d ★, %d eğitim\n        %s" % [int(d["number"]), d["title"], best, tries, "\n        ".join(steps)]
+	say("BİTTİ: " + line)
+	return line
+
+
+## Uçuş garajında ipucunun söylediğini yapar (bir oyuncunun yapacağı gibi). Dönüş: bir şey yapıldı mı?
+func follow_flight_hint(hint: String, d: Dictionary) -> bool:
+	var h := hint.to_lower()
+	if h == "":
+		return false
+	if not await click("Garaja dön ve dene"):
+		return false
+	await wait(1.0)
+	var lim: Dictionary = d["limits"]
+	var g = screen()
+	var su: Dictionary = g.get("setup")
+	var did := false
+	# Ödül kartı: ipucunun seç dediği ödül programı ("Ödülü 'Kapıya yaklaş' yap"). Ödül değiştiyse
+	# başka bir şeye dokunmadan yeniden eğitir (oyuncu da önce tek şeyi dener).
+	for c in d.get("rewards", []):
+		var title := String(c["title"]).to_lower()
+		if h.contains("'" + title + "' yap") and String(su["reward"]) != String(c["file"]):
+			for pair in g.get("reward_cards"):
+				if String(pair[0]) == String(c["file"]):
+					if await click_button(pair[1]):
+						_changes.append("ödül: " + String(c["title"]))
+						did = true
+	if did:
+		await wait(0.4)
+		await shot("garaj_ipucu")
+		return true
+	# Öğrenme hızı
+	su = g.get("setup")
+	var lr := String(su.get("learning", "orta"))
+	if h.contains("öğrenme hız") or h.contains("hızlı'yı") or h.contains("daha hızlı öğrenme"):
+		var want := "hizli" if (h.contains("hızlı") or lr == "orta") else "orta"
+		if want != lr:
+			if await click("Hızlı" if want == "hizli" else "Orta"):
+				_changes.append("öğrenme hızı: " + ("hızlı" if want == "hizli" else "orta"))
+				did = true
+	# Eğitimde rüzgâr
+	if h.contains("eğitimde rüzgâr") and not bool(su.get("wind_training", false)):
+		if await click("Eğitimde rüzgâr"):
+			_changes.append("eğitimde rüzgâr açık")
+			did = true
+	# Paralel drone sayısı: ipucunda sayı varsa o, yoksa en çok
+	if h.contains("drone sayısı"):
+		var want_n := int(lim.get("max_drones", 64))
+		var rx := RegEx.new()
+		rx.compile("\\((\\d+)\\)")
+		var m := rx.search(hint)
+		if m != null:
+			want_n = int(m.get_string(1))
+		if await drag_slider("Paralel drone", float(want_n)):
+			_changes.append("%d drone" % want_n)
+			did = true
+	# Beyin: 2 katman ve bütçenin izin verdiği kadar nöron
+	if h.contains("büyük beyin") or h.contains("büyük bir beyin") or h.contains("beyni büyüt"):
+		su = g.get("setup")
+		var layers := int(su["brain"]["layers"])
+		if h.contains("2 katman") or layers < 2:
+			if layers < 2 and await drag_slider("Gizli katman", 2.0):
+				_changes.append("2 katman")
+				did = true
+				layers = 2
+		var top := int(lim["max_neurons"]) / maxi(layers, 1)
+		var n := int(g.get("setup")["brain"]["neurons"])
+		if n < top and await drag_slider("Katmandaki nöron", float(top)):
+			_changes.append("%d nöron" % top)
+			did = true
+	# Zaman cezası (ZAMAN): ekle ya da artır; azalt dendiyse ve ödül kartı değişmediyse azalt
+	if h.contains("zaman ceza"):
+		var z := _param_value("Geçen her saniyenin cezası", 0.0)
+		if h.contains("azalt"):
+			if not did and z > 0.0 and await drag_slider("Geçen her saniyenin cezası", maxf(0.0, z - 1.0)):
+				_changes.append("zaman cezası %s" % (z - 1.0))
+				did = true
+		elif await drag_slider("Geçen her saniyenin cezası", minf(10.0, z + 1.0)):
+			_changes.append("zaman cezası %s" % (z + 1.0))
+			did = true
+	# Enerji cezası: ipucunda değer varsa ("(0,010)") o, yoksa biraz artır
+	if h.contains("enerji ceza"):
+		var e := _param_value("Harcanan enerji (J başına)", 0.008)
+		var want_e := e * 1.25
+		var rxe := RegEx.new()
+		rxe.compile("\\((\\d+,\\d+)\\)")
+		var me := rxe.search(hint)
+		if me != null:
+			want_e = float(me.get_string(1).replace(",", "."))
+		if await drag_slider("Harcanan enerji (J başına)", want_e):
+			_changes.append("enerji cezası %.4f" % want_e)
+			did = true
+	# Fazla dönme cezası (beyin büyütülemiyorsa)
+	if h.contains("dönme ceza") and not did:
+		var dn := _param_value("Fazla dönme cezası", 0.02)
+		if await drag_slider("Fazla dönme cezası", dn * 2.0):
+			_changes.append("dönme cezası x2")
+			did = true
+	if not did and (h.contains("daha çok tur") or h.contains("tur gerek") or h.contains("tur eğit") or h.contains("daha büyük") or h.contains("yeniden eğit")):
+		# Tur bütçesi sabit: yeni tohumla yeniden eğit
 		did = true
 	await wait(0.4)
 	await shot("garaj_ipucu")

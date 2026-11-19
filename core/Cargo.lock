@@ -778,6 +778,7 @@ dependencies = [
  "nnsim-dsl",
  "nnsim-envs",
  "nnsim-nn",
+ "nnsim-physics",
  "rayon",
  "serde_json",
 ]

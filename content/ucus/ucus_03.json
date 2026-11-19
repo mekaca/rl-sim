@@ -1,0 +1,114 @@
+{
+  "format": "nnsim.ucus/0.1",
+  "id": "ucus_03",
+  "number": 3,
+  "title": "Halka Turu",
+  "concept": "Öğrenme hızı (hiperparametre)",
+  "story": "Sekiz kapılı bir halka. Ödül doğru, beyin yeterince büyük; ama beynin her turda ne kadar değiştiğini sen seçiyorsun. Çok yavaş öğrenen drone bütçe bitmeden turu kapatamaz.",
+  "new_feature": {
+    "title": "Öğrenme hızı",
+    "text": "Her güncellemede beynin ağırlıklarının ne kadar oynatılacağı. Yavaş: kararlı ama çok tur ister. Hızlı: çabuk öğrenir ama zıplayabilir. Ödül ya da sensör değil, öğrenme yönteminin bir ayarı: hiperparametre."
+  },
+  "course": "ucus_halka",
+  "episode_s": 30,
+  "finish_laps": 1,
+  "look": "tepe_ogle",
+  "limits": {
+    "rounds": 60,
+    "sensor_points": 0,
+    "max_neurons": 96,
+    "max_rays": 0,
+    "max_drones": 64
+  },
+  "garage": {
+    "rays": 0,
+    "ray_range_m": 10,
+    "brain": {
+      "layers": 2,
+      "neurons": 32
+    },
+    "drones": 64,
+    "learning": "yavas",
+    "wind_training": false,
+    "reward": "ucus_kapi_yaklas.py",
+    "params": {}
+  },
+  "solution": {
+    "rays": 0,
+    "ray_range_m": 10,
+    "brain": {
+      "layers": 2,
+      "neurons": 32
+    },
+    "drones": 64,
+    "learning": "hizli",
+    "wind_training": false,
+    "reward": "ucus_kapi_yaklas.py",
+    "params": {}
+  },
+  "goals": {
+    "texts": [
+      "Turu bitir",
+      "Tur 9 sn'den kısa",
+      "Tur 7 sn'den kısa"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "laps",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "lap_time",
+          "op": "<=",
+          "value": 9
+        }
+      ],
+      [
+        {
+          "metric": "lap_time",
+          "op": "<=",
+          "value": 7
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "frame",
+      "text": "Drone kapının çerçevesine çarpıyor: beyin henüz yeterince öğrenemedi. Öğrenme hızını artır ('Orta' ya da 'Hızlı')."
+    },
+    {
+      "when": "few_gates",
+      "text": "Bütçe bitti ama tur tamamlanmadı: öğrenme hızı çok düşük. Garajda 'Hızlı'yı dene."
+    },
+    {
+      "when": "ground",
+      "text": "Drone düştü: beyin yavaş öğreniyor. Öğrenme hızını artır."
+    },
+    {
+      "when": "slow",
+      "text": "Tur yavaş: daha hızlı öğrenme ya da ödüle zaman cezası (ZAMAN) dene."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "ucus_kapi_yaklas.py",
+      "title": "Kapıya yaklaş",
+      "text": "Kapıya yaklaştıkça puan, geçince ek puan, bitirince ödül. İstersen zaman cezası ekle."
+    }
+  ],
+  "prediction": {
+    "question": "Öğrenme hızı 'Yavaş'. 60 turda ne olur?",
+    "options": [
+      "Drone öğrenir ama bütçe yetmez",
+      "Drone hiç değişmez",
+      "Drone çok hızlı uçar"
+    ],
+    "answer": 0,
+    "explain": "Küçük adımlar kararlıdır ama yavaştır: bütçe bitmeden hedefe varamayabilirsin."
+  }
+}

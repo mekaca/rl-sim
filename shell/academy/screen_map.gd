@@ -1,6 +1,6 @@
 extends Control
-## Akademi haritası: kıvrılan yol üstünde sekiz seviye, yıldızlar, kilitler; seçili seviyenin
-## kartı; öğrenilen kavramlar.
+## Akademi haritası: üstte akademi seçici (Sürüş Akademisi, Uçuş Akademisi); kıvrılan yol üstünde
+## seçili akademinin seviyeleri, yıldızlar, kilitler; seçili seviyenin kartı; öğrenilen kavramlar.
 
 const UI := preload("res://academy/ui.gd")
 const Charts := preload("res://academy/charts.gd")
@@ -23,10 +23,19 @@ func open(_args: Dictionary) -> void:
 	# Üst çubuk
 	var top := UI.hbox(14)
 	top.add_child(UI.label("NN-SIM", 24, UI.ORANGE, true))
-	top.add_child(UI.label("Sürüş Akademisi", 20, UI.TEXT2))
+	var pick := UI.hbox(4)
+	for item in [["surus", "Sürüş Akademisi"], ["ucus", "Uçuş Akademisi"]]:
+		var ab := UI.button(item[1], "Toggle")
+		ab.toggle_mode = true
+		ab.button_pressed = app.academy == item[0]
+		ab.custom_minimum_size = Vector2(150, 38)
+		ab.disabled = item[0] == "ucus" and app.flight_levels.is_empty()
+		ab.pressed.connect(_switch_academy.bind(String(item[0])))
+		pick.add_child(ab)
+	top.add_child(pick)
 	top.add_child(UI.spacer())
 	var nav := UI.hbox(6)
-	for item in [["Akademi", true, true], ["Serbest sürüş", false, true], ["Ajanlarım", false, false], ["Ayarlar", false, false]]:
+	for item in [["Akademi", true, true], ["Serbest sürüş", false, true], ["Ajanlarım", false, false], ["Ayarlar", false, true]]:
 		var b := UI.button(item[0], "Toggle")
 		b.toggle_mode = true
 		b.button_pressed = item[1]
@@ -34,12 +43,14 @@ func open(_args: Dictionary) -> void:
 		b.custom_minimum_size = Vector2(120, 38)
 		if item[0] == "Serbest sürüş":
 			b.pressed.connect(_free_drive)
+		if item[0] == "Ayarlar":
+			b.pressed.connect(func() -> void: app.go("settings"))
 		if not item[2]:
 			b.tooltip_text = "Yakında"
 		nav.add_child(b)
 	top.add_child(nav)
 	top.add_child(UI.spacer())
-	top.add_child(UI.chip("★  %d / %d yıldız" % [app.total_stars(), app.levels.size() * 3], UI.STAR, UI.RAISED))
+	top.add_child(UI.chip("★  %d / %d yıldız" % [app.total_stars(app.academy), app.academy_levels().size() * 3], UI.STAR, UI.RAISED))
 	root.add_child(top)
 
 	var body := UI.hbox(18)
@@ -64,7 +75,7 @@ func open(_args: Dictionary) -> void:
 	flow.add_theme_constant_override("h_separation", 8)
 	flow.add_theme_constant_override("v_separation", 8)
 	var any := false
-	for l in app.levels:
+	for l in app.academy_levels():
 		var d: Dictionary = l["def"]
 		if app.stars_of(d["id"]) > 0:
 			flow.add_child(UI.chip(d["concept"], UI.ORANGE_XL, Color("2A1A0E")))
@@ -90,7 +101,7 @@ func open(_args: Dictionary) -> void:
 
 	_refresh_nodes()
 	selected_id = app.next_level_id()
-	if app.level_id != "" and app.level_index(app.level_id) >= 0:
+	if app.level_id != "" and app.level_index(app.level_id) >= 0 and app.is_flight(app.level_id) == (app.academy == "ucus"):
 		selected_id = app.level_id
 	_show_level(selected_id)
 
@@ -98,7 +109,7 @@ func open(_args: Dictionary) -> void:
 func _refresh_nodes() -> void:
 	var nodes := []
 	var next: String = app.next_level_id()
-	for l in app.levels:
+	for l in app.academy_levels():
 		var d: Dictionary = l["def"]
 		nodes.append({"number": d["number"], "title": d["title"], "stars": app.stars_of(d["id"]),
 			"locked": not app.unlocked(d["id"]), "next": d["id"] == next})
@@ -107,7 +118,7 @@ func _refresh_nodes() -> void:
 
 
 func _on_pick(i: int) -> void:
-	_show_level(app.levels[i]["def"]["id"])
+	_show_level(app.academy_levels()[i]["def"]["id"])
 
 
 func _show_level(id: String) -> void:
@@ -150,8 +161,10 @@ func _show_level(id: String) -> void:
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 12)
-	for item in [["Eğitim bütçesi", "%d nesil" % int(lim["generations"])],
-			["Sensör puanı", "en çok %s" % UI.num(float(lim["sensor_points"]), 0)],
+	var budget := "%d tur" % int(lim["rounds"]) if app.is_flight(id) else "%d nesil" % int(lim.get("generations", 0))
+	var points := float(lim["sensor_points"])
+	for item in [["Eğitim bütçesi", budget],
+			["Sensör puanı", "en çok %s" % UI.num(points, 0) if points > 0.0 or not app.is_flight(id) else "yok"],
 			["Beyin", "≤ %d nöron" % int(lim["max_neurons"])]]:
 		var c: Array = UI.card("", "Card2", 2)
 		c[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -164,9 +177,10 @@ func _show_level(id: String) -> void:
 	var go := UI.button("Brifinge geç", "Primary", _open_level.bind(id, "briefing"))
 	go.disabled = locked
 	card_box.add_child(go)
-	var drive := UI.button("Önce sen sür: Ajan ol", "", _open_level.bind(id, "manual"))
-	drive.disabled = locked
-	card_box.add_child(drive)
+	if not app.is_flight(id):
+		var drive := UI.button("Önce sen sür: Ajan ol", "", _open_level.bind(id, "manual"))
+		drive.disabled = locked
+		card_box.add_child(drive)
 
 
 func _open_level(id: String, where: String) -> void:
@@ -175,6 +189,12 @@ func _open_level(id: String, where: String) -> void:
 		app.go("training", {"mode": "manual", "back": "map"})
 	else:
 		app.go(where)
+
+
+## Haritada diğer akademiye geç
+func _switch_academy(which: String) -> void:
+	app.academy = which
+	app.go("map")
 
 
 func _free_drive() -> void:

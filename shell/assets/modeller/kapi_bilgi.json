@@ -1,0 +1,159 @@
+{
+  "aciklama": "Godot koordinatı, metre. Kapı açıklığın ortasında; açıklık X–Y düzleminde, uçuş yönü ±Z. Üretici: tools/blender/drone_varliklari.py",
+  "aciklik": [
+    2.0,
+    2.0
+  ],
+  "cerceve_kalinligi": 0.12,
+  "cerceve_derinligi": 0.1,
+  "dis_olcu": [
+    2.24,
+    2.24
+  ],
+  "kose_bloklari": "dış köşelerde 0,12 m'lik bloklar; köşede dış ölçü 2,32 m",
+  "sinir_kutusu": {
+    "min": [
+      -1.16,
+      -1.16,
+      -0.06
+    ],
+    "max": [
+      1.16,
+      1.16,
+      0.06
+    ]
+  },
+  "alt_kenar_y": -1.16,
+  "ayak": {
+    "dosya": "kapi_ayak.glb",
+    "x": [
+      -1.1,
+      1.1
+    ],
+    "z": 0.0,
+    "yukseklik": 1.0,
+    "olcekleme": "ayak zeminde (y = 0) durur ve Y'de (kapı merkezi y + alt_kenar_y) katına ölçeklenir; alt köşe bloklarının altına girer",
+    "boru_yaricap": 0.03,
+    "taban": [
+      0.36,
+      0.008,
+      0.36
+    ]
+  },
+  "malzemeler": {
+    "kapi_cerceve": [
+      "kapi",
+      "bant",
+      "led_kapi"
+    ],
+    "kapi_ayak": [
+      "taban",
+      "ayak"
+    ],
+    "kalkis_pisti": [
+      "pist",
+      "isaret",
+      "led"
+    ],
+    "ag_parcasi": [
+      "direk",
+      "ag",
+      "halat"
+    ],
+    "bayrak": [
+      "direk",
+      "bayrak",
+      "taban"
+    ]
+  },
+  "led_kapi": "ışıyan, beyaz (güç 3); iç yüzde 26 mm, ön ve arka yüzün iç kenarında 16 mm şerit; rengini oyun verir",
+  "pist": {
+    "dosya": "kalkis_pisti.glb",
+    "boyut": [
+      2.2,
+      2.2
+    ],
+    "ust_y": 0.03,
+    "led_konumlari": [
+      [
+        0.95,
+        0.05,
+        0.95
+      ],
+      [
+        0.95,
+        0.05,
+        -0.95
+      ],
+      [
+        -0.95,
+        0.05,
+        0.95
+      ],
+      [
+        -0.95,
+        0.05,
+        -0.95
+      ]
+    ],
+    "sinir_kutusu": {
+      "min": [
+        -1.1,
+        0.0,
+        -1.1
+      ],
+      "max": [
+        1.1,
+        0.0575,
+        1.1
+      ]
+    }
+  },
+  "ag": {
+    "dosya": "ag_parcasi.glb",
+    "uzunluk": 6.0,
+    "yukseklik": 3.0,
+    "direk_x": [
+      -3.0,
+      3.0
+    ],
+    "doku_tekrari_m": 0.3,
+    "not": "alfa MASK (eşik 0,5); uzaktan mipmap'le ipler incelir ve ağ silikleşir",
+    "sinir_kutusu": {
+      "min": [
+        -3.12,
+        0.0,
+        -0.12
+      ],
+      "max": [
+        3.12,
+        3.08,
+        0.12
+      ]
+    }
+  },
+  "bayrak": {
+    "dosya": "bayrak.glb",
+    "yukseklik": 2.807,
+    "sinir_kutusu": {
+      "min": [
+        -0.35,
+        0.0,
+        -0.35
+      ],
+      "max": [
+        0.6666,
+        2.807,
+        0.35
+      ]
+    }
+  },
+  "ucgen": {
+    "kapi_cerceve_lod0.glb": 1152,
+    "kapi_cerceve_lod1.glb": 144,
+    "kapi_ayak.glb": 64,
+    "kalkis_pisti.glb": 686,
+    "ag_parcasi.glb": 220,
+    "bayrak.glb": 300
+  }
+}

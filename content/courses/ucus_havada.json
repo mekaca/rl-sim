@@ -1,0 +1,20 @@
+{
+  "format": "nnsim.course/0.1",
+  "name": "ucus_havada",
+  "start": {
+    "pos": [
+      0,
+      0,
+      1.2
+    ],
+    "yaw_deg": 90
+  },
+  "hover": {
+    "pos": [
+      0,
+      0,
+      2.6
+    ],
+    "radius_m": 0.6
+  }
+}

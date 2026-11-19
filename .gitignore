@@ -18,3 +18,6 @@ _godot/
 
 # Logolu özgün araba modeli depoya girmez; indirme bağlantısı: tools/blender/kaynak/BENIOKU.md
 tools/blender/kaynak/*.glb
+
+# Poly Haven'dan indirilen ham dosyalar (CC0; yeniden indirme komutları tools/blender/kaynak/BENIOKU.md'de)
+tools/blender/kaynak/polyhaven/

@@ -1,0 +1,148 @@
+{
+  "format": "nnsim.ucus/0.1",
+  "id": "ucus_04",
+  "number": 4,
+  "title": "Rüzgârlı Tepe",
+  "concept": "Çeşitlilikle eğitmek (dayanıklılık)",
+  "story": "Tepedeki parkurda sınav günü sert, esintili bir rüzgâr var. Eğitim sakin havada yapılırsa drone rüzgârla ilk kez sınavda karşılaşır.",
+  "new_feature": {
+    "title": "Eğitimde rüzgâr",
+    "text": "Garajda açarsan drone eğitimde de esintiyle uçar. Eğitim zorlaşır ama sınavdaki sürprizler azalır: buna 'çeşitlilikle eğitmek' denir."
+  },
+  "course": "ucus_tepe",
+  "episode_s": 25,
+  "finish_laps": 1,
+  "look": "tepe_ogle",
+  "wind": {
+    "mean": [
+      1.3,
+      0.4
+    ],
+    "gust": 1.6,
+    "period_s": 3.5
+  },
+  "exam_wind": {
+    "mean": [
+      1.3,
+      0.4
+    ],
+    "gust": 1.6,
+    "period_s": 3.5
+  },
+  "limits": {
+    "rounds": 80,
+    "sensor_points": 0,
+    "max_neurons": 96,
+    "max_rays": 0,
+    "max_drones": 64,
+    "wind_option": true
+  },
+  "garage": {
+    "rays": 0,
+    "ray_range_m": 10,
+    "brain": {
+      "layers": 2,
+      "neurons": 48
+    },
+    "drones": 64,
+    "learning": "orta",
+    "wind_training": false,
+    "reward": "ucus_kapi_yaklas.py",
+    "params": {
+      "ZAMAN": 1.0
+    }
+  },
+  "solution": {
+    "rays": 0,
+    "ray_range_m": 10,
+    "brain": {
+      "layers": 2,
+      "neurons": 48
+    },
+    "drones": 64,
+    "learning": "orta",
+    "wind_training": true,
+    "reward": "ucus_kapi_yaklas.py",
+    "params": {
+      "ZAMAN": 1.0
+    }
+  },
+  "goals": {
+    "texts": [
+      "Rüzgârda parkuru bitir",
+      "16 sn'den kısa",
+      "12 sn'den kısa"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "laps",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "finish_time",
+          "op": "<=",
+          "value": 16
+        }
+      ],
+      [
+        {
+          "metric": "finish_time",
+          "op": "<=",
+          "value": 12
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "frame",
+      "wind": false,
+      "text": "Rüzgâr drone'u kapının çerçevesine savurdu: eğitimde rüzgâr yoktu. Garajda 'Eğitimde rüzgâr'ı aç."
+    },
+    {
+      "when": "lost",
+      "wind": false,
+      "text": "Drone rüzgârda yolunu kaybetti: hiç rüzgâr görmeden eğitildi. 'Eğitimde rüzgâr'ı aç."
+    },
+    {
+      "when": "ground",
+      "wind": false,
+      "text": "Esinti drone'u yere bastırdı: eğitimde rüzgâr yoktu. 'Eğitimde rüzgâr'ı aç."
+    },
+    {
+      "when": "few_gates",
+      "wind": false,
+      "text": "Sınavın rüzgârına hazırlıksız: 'Eğitimde rüzgâr'ı aç."
+    },
+    {
+      "when": "few_gates",
+      "wind": true,
+      "text": "Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene."
+    },
+    {
+      "when": "slow",
+      "text": "Parkuru bitiriyor ama yavaş: zaman cezasını artır."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "ucus_kapi_yaklas.py",
+      "title": "Kapıya yaklaş",
+      "text": "Kapıya yaklaştıkça puan, geçince ek puan, bitirince ödül. İstersen zaman cezası ekle."
+    }
+  ],
+  "prediction": {
+    "question": "Drone sakin havada eğitildi, sınav rüzgârlı. Ne olur?",
+    "options": [
+      "Rüzgârda savrulup hata yapar",
+      "Rüzgârdan etkilenmez",
+      "Daha hızlı uçar"
+    ],
+    "answer": 0,
+    "explain": "Ajan yalnızca gördüğü koşulları öğrenir. Eğitimde çeşitlilik, sınavdaki sürprize hazırlar."
+  }
+}

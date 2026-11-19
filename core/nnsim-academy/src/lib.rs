@@ -5,10 +5,15 @@
 pub mod exam;
 pub mod level;
 pub mod trainer;
+pub mod ucus;
 
 pub use exam::{end_label, exam_run, full_exam, ExamReport, ExamResult};
 pub use level::{BrainSetup, Level, LevelDef, LidarSetup, Limits, Prediction, Setup, ThirdStar, LEVEL_FORMAT};
 pub use trainer::{BestAgent, EndCounts, GenSummary, LiveGen, Practice, Trainer, PRACTICE_DRIVES};
+pub use ucus::{
+    compile_flight_reward, flight_exam, fly, grade, list_flight_levels, load_flight_reward, FlightEval, FlightExamReport, FlightLevel,
+    FlightLevelDef, FlightRound, FlightSetup, FlightTrainer, FLIGHT_FORMAT,
+};
 
 use nnsim_dsl::RewardProgram;
 use std::path::Path;

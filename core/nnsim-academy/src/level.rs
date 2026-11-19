@@ -19,9 +19,20 @@ pub struct LidarSetup {
 #[derive(Deserialize, Serialize, Clone, Debug, PartialEq)]
 pub struct BrainSetup {
     /// Gizli katman sayısı
+    #[serde(deserialize_with = "de_usize")]
     pub layers: usize,
     /// Katman başına nöron
+    #[serde(deserialize_with = "de_usize")]
     pub neurons: usize,
+}
+
+/// Tamsayı alanı: kabuktan gelen JSON'da sayılar ondalıklı (ör. 2.0) yazılabilir
+pub fn de_usize<'de, D: serde::Deserializer<'de>>(d: D) -> Result<usize, D::Error> {
+    let v = f64::deserialize(d)?;
+    if v < 0.0 || v.fract() != 0.0 {
+        return Err(serde::de::Error::custom(format!("tamsayı bekleniyordu: {v}")));
+    }
+    Ok(v as usize)
 }
 
 /// Oyuncunun garajda kurduğu araç: sensörler, beyin, ödül

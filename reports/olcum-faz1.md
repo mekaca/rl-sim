@@ -686,3 +686,40 @@ Proje GitHub'a yüklendi (`mekaca/rl-sim`, özel). `.github/workflows/windows.ym
 Determinizm platformlar arasında tutuyor: aynı tohum ve kurulumla Mac ve Windows aynı sürücüleri yetiştiriyor. İki bilgisayarda yapılan eğitimlerin (ve ileride liglerin) karşılaştırılabilmesi buna bağlı. Mac'teki duman testi 2 iş parçacığıyla, Windows'taki 4 iş parçacığıyla koştu; sonucu iş parçacığı sayısı da değiştirmiyor. Linux henüz denenmedi.
 
 Çekirdek testleri Windows'ta: 92 geçti, 0 kaldı, 1 atlandı (`cargo test --release --workspace --exclude nnsim-gpu --exclude nnsim-godot`). İlk çalışmanın süreleri (önbelleksiz): eklentinin derlenmesi 7 dk, duman testi 20 sn, çekirdek testleri 8 dk, determinizm 1 dk; toplam 17 dk. Derlenen `nnsim_godot.dll` 2 MB.
+
+## Gerçekçi ortam v2: kare hızı (19 Kasım 2026)
+
+Ortam baştan kuruldu (Poly Haven bitkileri ve binaları, seviyeye göre gökyüzü, hacimsel sis, yansıma, yol izleri, yağmur; ayrıntı: [yarış tasarımı 7c](../docs/yaris-tasarimi.md)). Apple M4 Pro, 1600 × 900, 1× hız, hazır çözümle eğitim ekranı, takip kamerası; saniyede kare (son 8 saniye):
+
+| Seviye | Yüksek | Ultra |
+|---|---|---|
+| 1 İlk Tur (yarış pisti, öğle) | 98–120 | 47–66 |
+| 7 Gece Sürüşü (yağmurlu gece) | — | 49–79 |
+| 8 Şehir Turu (şehir merkezi) | 87–120 | 39–78 |
+
+İlk ölçümde Ultra şehirde 27–42'ye düşüyordu; gölge süzgeci "Ultra"dan "Yüksek"e, gölge atlası 8192'den 4096'ya, hacimsel sis ızgarası 96'dan 64'e inince 39–78 oldu. Bu yüzden ilk açılış Yüksek; Ultra Ayarlar'dan seçiliyor.
+
+## Uçuş Akademisi kalibrasyonu (19 Kasım 2026)
+
+Altı drone seviyesi, PPO (64 drone × 128 adım = bir tur). `nnsim-bench ucus --level ucus_0N --setup garage|solution --seeds 4`; her tohum bütçenin tamamını eğitir (Hızlı ileri kipinde), en iyi beyin sınava girer. Ayrıntı ve öğrenilenler: [uçuş tasarımı](../docs/ucus-tasarimi.md).
+
+| Seviye | Kavram | Başlangıç kurulumu | Çözüm | Eğitim |
+|---|---|---|---|---|
+| 1 Havada Kal | Ödül davranışı belirler | 4 × ★ (hedeften 4–7 m) | 4 × ★★★ (sapma 0,12–0,14 m) | 2,6 sn |
+| 2 İlk Kapılar | Seyrek ve yol gösteren ödül | 3 × 0 ★, 1 × ★ | 3 × ★★★, 1 × ★ | 3,9 sn |
+| 3 Halka Turu | Öğrenme hızı | 3 × 0 ★, 1 × ★ | 4 × ★★★ (tur 6,2–6,8 sn) | 3,7 sn |
+| 4 Rüzgârlı Tepe | Eğitimde çeşitlilik | 2 × 0 ★, 2 × ★★★ | 4 × ★★★ | 7,8 sn |
+| 5 Orman Slalomu | Paralel deneyim (drone sayısı) | 4 × 0 ★ (16 drone) | 2 × ★★★, 1 × ★★, 1 × 0 ★ (64 drone) | 9,4 sn |
+| 6 Pil Yarışı | Hız ile enerji dengesi | 4 × ★ (pil ikinci turda biter) | 4 × ★★★ (hızlı öğrenme, enerji cezası 0,010) | 10,9 sn |
+
+Kalibrasyonda değişenler: öğrenme hızları (Yavaş 3e-4, Orta 1e-3, Hızlı 2e-3; önce Orta 3e-4'tü ve kapı parkurları bütçeye sığmıyordu), asılı kalma ödülü (yaklaşma + uzaklık cezası), rüzgâr (2,2 m/s ve 3 m/s esintide rüzgârla eğitilen drone da kalıyordu; 1,3 ve 1,6'ya indi), enerji modeli (hava direncinin gücü eklendi; yoksa hızlı uçmak daha az enerji harcıyordu), bitişin "kayboldu"dan önce sayılması (düz parkurda hata). Mesafe sensörüyle ağaçlardan kaçınma 100–220 turda öğrenilemedi (4 tohumun en çok 1'i); 5. seviye "paralel deneyim" dersine çevrildi.
+
+```bash
+cd core
+cargo run --release -p nnsim-bench -- ucus --level hepsi --setup garage --seeds 4
+cargo run --release -p nnsim-bench -- ucus --level hepsi --setup solution --seeds 4
+```
+
+**Oyuncu botuyla (pencerede, arayüzden):** Uçuş Akademisi'nin altı seviyesinin hepsi ipuçlarına uyularak ★★★ (1. ve 6. seviyede üç, ötekilerde iki eğitimde). Kare hızı (Ultra, 64 drone): takip kamerası 83–116, genel bakış 106–120, drone kamerası 93–118; çayırın bitki örtüsü yüzünden bazı anlarda bir saniyelik 45–60'a düşüş.
+
+**Sürüş Akademisi'nin botu yeni görünümle:** sekiz seviyenin hepsi bir ipucuyla ★★★ (sonuçlar öncekiyle aynı: eğitim belirli), hata yok; kare hızı ortancası 98 (Yüksek).

@@ -1,0 +1,336 @@
+{
+  "_aciklama": "NN-SIM gerçekçi yayaları (tools/blender/insanlar.py). Koordinatlar glTF/Godot: +Y yukarı, +X ileri (yaya +X'e bakar), +Z sağ, metre; taban y = 0. Her yaya üç dosyadan kurulur: gövde (orijin ayakların ortası, zeminde), bacak (orijin kalça ekleminde, bacak aşağı sarkar; iki bacak için aynı dosya), kol (orijin omuz ekleminde, kol aşağı sarkar; iki kol için aynı dosya). Bacak ve kol yerel Z (Godot) ekseni çevresinde salınır ve kendi Z = 0 düzlemine göre simetriktir (aynalanmadan iki yanda kullanılır). Oyun her parçayı 'oyun_olcegi' ile ölçekler, eklemleri ölçeksiz döndürür; şekiller bu ölçeğe göre önceden sıkıştırılmıştır (dosyadaki ölçü = oyundaki ölçü / oyun_olcegi), oyunda doğru oranda görünür. 'tisort' malzemesini oyun her yaya için yeniden boyar (gövde ve kol). 'yuz' malzemesi göz ve dudak atlasıdır (128 × 64 PNG, dosyaya gömülü).",
+  "eklem_sabitleri": {
+    "HIP_Y": 0.62,
+    "HIP_Z": 0.09,
+    "SHOULDER_Y": 1.06,
+    "SHOULDER_Z": 0.234,
+    "aciklama": "shell/academy/world_view.gd sabitleri; iki karakter için de geçerli (dosyadaki, ölçeksiz eklem yerleri). Oyundaki yer = sabit × oyun_olcegi."
+  },
+  "cocuk": {
+    "dosyalar": {
+      "govde": "insan_cocuk_govde.glb",
+      "bacak": "insan_cocuk_bacak.glb",
+      "kol": "insan_cocuk_kol.glb"
+    },
+    "oyun_olcegi": [
+      1.0,
+      1.0,
+      1.25
+    ],
+    "eklemler_dosyada": {
+      "kalca": [
+        [
+          0.0,
+          0.62,
+          -0.09
+        ],
+        [
+          0.0,
+          0.62,
+          0.09
+        ]
+      ],
+      "omuz": [
+        [
+          0.0,
+          1.06,
+          -0.234
+        ],
+        [
+          0.0,
+          1.06,
+          0.234
+        ]
+      ]
+    },
+    "eklemler_oyunda": {
+      "kalca": [
+        [
+          0.0,
+          0.62,
+          -0.1125
+        ],
+        [
+          0.0,
+          0.62,
+          0.1125
+        ]
+      ],
+      "omuz": [
+        [
+          0.0,
+          1.06,
+          -0.2925
+        ],
+        [
+          0.0,
+          1.06,
+          0.2925
+        ]
+      ]
+    },
+    "boy_oyunda_m": 1.304,
+    "boy_dosyada_m": 1.304,
+    "kafa_boyu_oyunda_m": 0.227,
+    "kafa_orani": "1/5.75",
+    "cene_yuksekligi_oyunda_m": 1.078,
+    "yan_genislik_oyunda_m": 0.709,
+    "kol_dis_kenari_oyunda_m": 0.355,
+    "el_ucu_yuksekligi_oyunda_m": 0.514,
+    "on_arka_oyunda_m": [
+      -0.241,
+      0.149
+    ],
+    "ucgen": {
+      "govde": 3922,
+      "bacak": 1160,
+      "kol": 960
+    },
+    "parca_ucgen": {
+      "govde": {
+        "kafa": 1380,
+        "sac": 470,
+        "kas": 80,
+        "dudak": 60,
+        "goz": 72,
+        "mont": 1180,
+        "kalca": 160,
+        "canta": 520
+      },
+      "bacak": {
+        "pantolon": 620,
+        "ayakkabi": 380,
+        "taban": 160
+      },
+      "kol": {
+        "kol": 540,
+        "el": 420
+      }
+    },
+    "malzemeler": {
+      "govde": [
+        "ten",
+        "sac",
+        "yuz",
+        "tisort",
+        "pantolon",
+        "canta"
+      ],
+      "bacak": [
+        "pantolon",
+        "ayakkabi",
+        "taban"
+      ],
+      "kol": [
+        "tisort",
+        "ten"
+      ]
+    },
+    "sinir_kutusu_dosyada": {
+      "govde": {
+        "min": [
+          -0.2409,
+          0.5613,
+          -0.2452
+        ],
+        "max": [
+          0.1131,
+          1.3045,
+          0.2455
+        ]
+      },
+      "bacak": {
+        "min": [
+          -0.0698,
+          -0.62,
+          -0.0563
+        ],
+        "max": [
+          0.1491,
+          0.0701,
+          0.056
+        ]
+      },
+      "kol": {
+        "min": [
+          -0.0656,
+          -0.5461,
+          -0.0498
+        ],
+        "max": [
+          0.0888,
+          0.0052,
+          0.0494
+        ]
+      }
+    }
+  },
+  "yetiskin": {
+    "dosyalar": {
+      "govde": "insan_yetiskin_govde.glb",
+      "bacak": "insan_yetiskin_bacak.glb",
+      "kol": "insan_yetiskin_kol.glb"
+    },
+    "oyun_olcegi": [
+      1.25,
+      1.35,
+      1.25
+    ],
+    "eklemler_dosyada": {
+      "kalca": [
+        [
+          0.0,
+          0.62,
+          -0.09
+        ],
+        [
+          0.0,
+          0.62,
+          0.09
+        ]
+      ],
+      "omuz": [
+        [
+          0.0,
+          1.06,
+          -0.234
+        ],
+        [
+          0.0,
+          1.06,
+          0.234
+        ]
+      ]
+    },
+    "eklemler_oyunda": {
+      "kalca": [
+        [
+          0.0,
+          0.837,
+          -0.1125
+        ],
+        [
+          0.0,
+          0.837,
+          0.1125
+        ]
+      ],
+      "omuz": [
+        [
+          0.0,
+          1.431,
+          -0.2925
+        ],
+        [
+          0.0,
+          1.431,
+          0.2925
+        ]
+      ]
+    },
+    "boy_oyunda_m": 1.752,
+    "boy_dosyada_m": 1.298,
+    "kafa_boyu_oyunda_m": 0.235,
+    "kafa_orani": "1/7.47",
+    "cene_yuksekligi_oyunda_m": 1.517,
+    "yan_genislik_oyunda_m": 0.71,
+    "kol_dis_kenari_oyunda_m": 0.355,
+    "el_ucu_yuksekligi_oyunda_m": 0.683,
+    "on_arka_oyunda_m": [
+      -0.121,
+      0.218
+    ],
+    "ucgen": {
+      "govde": 3932,
+      "bacak": 1146,
+      "kol": 980
+    },
+    "parca_ucgen": {
+      "govde": {
+        "kafa": 1500,
+        "sac": 420,
+        "kas": 80,
+        "dudak": 60,
+        "goz": 72,
+        "mont": 1500,
+        "kalca": 300
+      },
+      "bacak": {
+        "pantolon": 640,
+        "ayakkabi": 380,
+        "taban": 126
+      },
+      "kol": {
+        "kol": 560,
+        "el": 420
+      }
+    },
+    "malzemeler": {
+      "govde": [
+        "ten",
+        "sac",
+        "yuz",
+        "tisort",
+        "pantolon"
+      ],
+      "bacak": [
+        "pantolon",
+        "ayakkabi",
+        "taban"
+      ],
+      "kol": [
+        "tisort",
+        "ten"
+      ]
+    },
+    "sinir_kutusu_dosyada": {
+      "govde": {
+        "min": [
+          -0.0968,
+          0.5836,
+          -0.2469
+        ],
+        "max": [
+          0.1042,
+          1.2977,
+          0.2466
+        ]
+      },
+      "bacak": {
+        "min": [
+          -0.0692,
+          -0.62,
+          -0.0694
+        ],
+        "max": [
+          0.1747,
+          0.0626,
+          0.0692
+        ]
+      },
+      "kol": {
+        "min": [
+          -0.0526,
+          -0.5543,
+          -0.0498
+        ],
+        "max": [
+          0.1007,
+          0.0141,
+          0.0493
+        ]
+      }
+    }
+  },
+  "malzeme_aciklamasi": {
+    "ten": "deri (sıcak, hafif kırmızımsı ton; pürüzlülük 0,55)",
+    "sac": "saç ve kaşlar (koyu kahve, 0,6)",
+    "tisort": "mont/ceket ve kolları; oyun her yaya için yeniden boyar (0,85)",
+    "pantolon": "pantolon (0,85)",
+    "ayakkabi": "ayakkabının üstü",
+    "taban": "ayakkabı tabanı",
+    "canta": "çocuğun sırt çantası ve askıları (0,65)",
+    "yuz": "göz (iris, göz bebeği) ve dudak atlası (0,3)"
+  }
+}

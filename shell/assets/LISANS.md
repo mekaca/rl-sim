@@ -14,11 +14,45 @@ Bu klasördeki dokular ve gökyüzü görüntüleri [Poly Haven](https://polyhav
 | dokular/leafy_grass | Leafy Grass | 1K | çim |
 | dokular/painted_plaster_wall | Painted Plaster Wall | 1K | sıvalı cephe |
 | dokular/red_brick_03 | Red Brick 03 | 1K | tuğla cephe |
-| gokyuzu/kloofendal_48d_partly_cloudy_puresky_2k.hdr | Kloofendal 48d Partly Cloudy (Pure Sky) | 2K | gündüz gökyüzü |
-| gokyuzu/kloppenheim_02_puresky_2k.hdr | Kloppenheim 02 (Pure Sky) | 2K | gece gökyüzü |
+| dokular/aerial_asphalt_01 | Aerial Asphalt 01 | 2K | şehirde eskimiş asfalt |
+| dokular/patterned_brick_floor | Patterned Brick Floor | 2K | şehir kaldırımı (beton parke) |
+| dokular/grass_ground | Grass Ground | 2K | kırsal zemin (çimen ve toprak) |
+| dokular/gravel_ground_01 | Gravel Ground 01 | 2K | pist kenarı çakıl, şehir arsaları |
+| gokyuzu/kloofendal_48d_partly_cloudy_puresky_2k.hdr | Kloofendal 48d Partly Cloudy (Pure Sky) | 2K | yedek gündüz gökyüzü |
+| gokyuzu/kloppenheim_02_puresky_2k.hdr | Kloppenheim 02 (Pure Sky) | 2K | yedek gece gökyüzü |
+| gokyuzu/rural_asphalt_road_2k.hdr | Rural Asphalt Road | 2K | 1. seviye (öğle) |
+| gokyuzu/meadow_2_2k.hdr | Meadow 2 | 2K | 2. seviye (sabah), uçuş |
+| gokyuzu/golden_gate_hills_2k.hdr | Golden Gate Hills | 2K | 3. seviye, rüzgârlı tepe |
+| gokyuzu/lilienstein_2k.hdr | Lilienstein | 2K | 4. seviye (gün batımı), pil yarışı |
+| gokyuzu/urban_street_01_2k.hdr | Urban Street 01 | 2K | 5. seviye (bulutlu şehir) |
+| gokyuzu/wide_street_02_2k.hdr | Wide Street 02 | 2K | 6. seviye (güneşli şehir) |
+| gokyuzu/hansaplatz_2k.hdr | Hansaplatz | 2K | 7. seviye (yağmurlu gece) |
+| gokyuzu/potsdamer_platz_2k.hdr | Potsdamer Platz | 2K | 8. seviye (şehir merkezi) |
 
 Her dokuda üç harita var: `diff` (renk), `nor_gl` (normal, OpenGL düzeni), `arm` (ortam
 gölgelemesi, pürüzlülük, metallik).
+
+## Bitki ve şehir modelleri (Poly Haven, CC0)
+
+Aşağıdaki modeller [Poly Haven](https://polyhaven.com)'ın **CC0** (kamu malı) modellerinden bu
+projede oyuna uyarlandı (ayrıntı düzeyleri, uzak görünüm kartları, birleştirilmiş binalar). CC0:
+atıf gerekmez; yine de kaynakları burada listeliyoruz. 19 Kasım 2026'da indirildi. Ham dosyalar
+depoya girmez; indirme komutları `tools/blender/kaynak/polyhaven_bitki.md` ve
+`polyhaven_sehir.md` içinde, dönüştürme betikleri `tools/blender/bitki.py` ve `sehir.py`.
+
+| Oyundaki dosyalar | Poly Haven kaynağı |
+|---|---|
+| modeller/agac_ince_* | tree_small_02 |
+| modeller/agac_genis_* | jacaranda_tree |
+| modeller/agac_zeytin_* | island_tree_02 |
+| modeller/agac_cam_* | fir_tree_01 |
+| modeller/cali_1_*, cali_2_*, cali_3_* | shrub_02, shrub_04, searsia_lucida |
+| modeller/cimen_kart*.glb | grass_medium_01 |
+| modeller/bina_1 … bina_3 | modular_urban_apartments_facade, rollershutter_door |
+| modeller/bina_4, bina_5 | modular_factory_facade |
+| modeller/cop_kutusu, bank, yangin_musluk, elektrik_kutusu | metal_trash_can, modular_street_seating, fire_hydrant, utility_box_01 |
+| modeller/beton_bariyer, klima, kepenk | concrete_road_barrier_02, exterior_aircon_unit, rollershutter_door |
+| modeller/ortulu_araba_* | covered_car |
 
 ## Araba modeli: Car Concept (CC BY 4.0)
 
@@ -50,6 +84,9 @@ durur; oyuna eklenmez.
 
 ## Projede üretilen modeller
 
-Yaya, ağaç, sokak lambası ve yedek sedan modelleri bu projede Blender ile üretilir
-(`tools/blender/oyun_varliklari.py`); dış kaynaklı değildir. Car Concept dosyaları yoksa oyun bu
-sedana döner.
+Sokak lambası, yedek ağaç, yedek yaya ve yedek sedan modelleri bu projede Blender ile üretilir
+(`tools/blender/oyun_varliklari.py`); gerçekçi çocuk ve yetişkin yayalar da öyle
+(`tools/blender/insanlar.py`, `modeller/insan_*`). Bunlar dış kaynaklı değildir. Car Concept dosyaları yoksa oyun bu
+sedana döner. Uçuş Akademisi'nin drone'u, pervaneleri, yarış kapıları, kalkış pisti, güvenlik ağı ve
+bayrağı da projede üretilir (`tools/blender/drone_varliklari.py`). Trafik levhaları oyunun içinde
+SVG'den çizilir; yoldaki çatlak, yama, yağ lekesi, rögar ve su birikintisi izleri gürültüden üretilir.

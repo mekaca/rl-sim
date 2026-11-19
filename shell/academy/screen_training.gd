@@ -602,6 +602,8 @@ func _render(delta: float) -> void:
 	var alpha := clampf(acc, 0.0, 1.0)
 	var cam: PackedFloat32Array = app.acad.camera_info()
 	var lid: PackedFloat32Array = app.acad.lidar_info()
+	var act: PackedFloat32Array = manual_act if mode == "manual" else app.acad.action(sel)
+	world.hero_brake = act.size() > 1 and act[1] < -0.15
 	world.update_view(cars_prev, cars_cur, alpha, sel, app.acad.walkers(sel), app.acad.ray_angles(),
 		app.acad.lidar(sel), cam[2] if cam.size() >= 4 else 0.0, cam[3] if cam.size() >= 4 else 0.0, delta)
 	if lid.size() >= 3:
