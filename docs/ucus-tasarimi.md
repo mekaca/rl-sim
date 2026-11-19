@@ -73,9 +73,11 @@ Her satır dört tohum; eğitim süresi bütçenin tamamı, Hızlı ileri kipind
 - **Kapılar:** yarış kapısı çerçevesi ve iki ayak, LED şeritleri (sıradaki kapı yeşil), güvenlik ağları, bayraklar, kalkış pisti. Orman seviyesinde ağaçlar çam modeliyle çizilir.
 - **Drone:** 7 inçlik yarış drone'u (Blender'da üretildi, `tools/blender/drone_varliklari.py`): izlenen drone ayrıntılı (10,7 bin üçgen) ve dört pervanesi dönüyor (hızlıyken bulanık disk); kalabalık sade modelle (984 üçgen).
 - **Kameralar:** takip, genel bakış, drone'un kamerası (FPV, 25° yukarı eğik), yandan.
+- **Ekranlar:** harita (Sürüş / Uçuş Akademisi seçimi), brifing, garaj (mesafe sensörü yalnızca seviye izin veriyorsa; yoksa "drone'un gözü" önizlemesi), eğitim (drone'un gözü: yapay ufuk, pusula, yükseklik, pil; beynin kararı: itki, yatış, yunuslama, sapma; ödül terimleri; turlara göre deneme uçuşları; anlatıcı), sınav ve sonuç. Turun sonundaki PPO güncellemesi arka planda yapılır: görüntü donmaz. Kod: `shell/academy/ucus_*.gd`.
+- **Ekran görüntüleri:** `reports/ekran/ucus_harita.png`, `ucus_fpv.png`, `ucus_genel.png`, `ucus_yandan.png`, `ucus_sonuc.png`, `drone_onizleme.png`.
 
 ## 6. Bilinen eksikler
 
 - Mesafe sensörünün dersi yok (Bölüm 4b).
-- PPO güncellemesi izleme kipinde ana iş parçacığında yapılıyor: her turun sonunda (1× hızda 2,56 sn'de bir) görüntü çok kısa takılıyor.
+- Orman seviyesinde çayırın bitki örtüsü yüzünden takip ve FPV kamerasında zaman zaman bir saniyelik kare düşüşü (Ultra'da 45–60).
 - Uçak (pervaneli) henüz akademide değil; Hangar'ın ikinci aracı olarak sıradaki.

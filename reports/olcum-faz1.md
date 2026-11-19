@@ -723,3 +723,5 @@ cargo run --release -p nnsim-bench -- ucus --level hepsi --setup solution --seed
 **Oyuncu botuyla (pencerede, arayüzden):** Uçuş Akademisi'nin altı seviyesinin hepsi ipuçlarına uyularak ★★★ (1. ve 6. seviyede üç, ötekilerde iki eğitimde). Kare hızı (Ultra, 64 drone): takip kamerası 83–116, genel bakış 106–120, drone kamerası 93–118; çayırın bitki örtüsü yüzünden bazı anlarda bir saniyelik 45–60'a düşüş.
 
 **Sürüş Akademisi'nin botu yeni görünümle:** sekiz seviyenin hepsi bir ipucuyla ★★★ (sonuçlar öncekiyle aynı: eğitim belirli), hata yok; kare hızı ortancası 98 (Yüksek).
+
+**Windows (GitHub Actions, 20 Kasım 2026):** Gerçekçi ortam ve Uçuş Akademisi'yle birlikte: eklenti derlendi, iki duman testi geçti (Sürüş 6. seviye 3 nesil, Uçuş 3. seviye 3 tur), 98 çekirdek testi geçti (1 atlandı), üç determinizm özeti Mac'tekiyle aynı; iş 11 dakika.
