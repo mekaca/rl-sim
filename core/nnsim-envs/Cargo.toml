@@ -1,0 +1,15 @@
+[package]
+name = "nnsim-envs"
+description = "NN-SIM ortamları (Faz 1: araba) ve pist yükleyicisi"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+nnsim-core.workspace = true
+nnsim-physics.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rapier3d.workspace = true
+rayon.workspace = true
+libm.workspace = true

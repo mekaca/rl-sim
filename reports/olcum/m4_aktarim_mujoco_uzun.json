@@ -1,0 +1,38 @@
+{
+  "scenario": "rapier_to_mujoco_transfer",
+  "mujoco": "4.0.1",
+  "rows": [
+    {
+      "seed": 1000,
+      "policy": "../reports/olcum/m4_kopek_politika_uzun_1000.json",
+      "rapier": {
+        "progress_end_m": 19.027050018310547,
+        "alive_s": 20.0,
+        "mean_height_m": 0.3999544680118561
+      },
+      "mujoco": {
+        "dt_0.0100": {
+          "alive_s": 0.16,
+          "progress_10s_m": null,
+          "progress_end_m": 0.054760869299524,
+          "fell": true,
+          "mean_height_m": 0.4973806056523953
+        },
+        "dt_0.0040": {
+          "alive_s": 20.0,
+          "progress_10s_m": 2.013132393859812,
+          "progress_end_m": 8.839573980998475,
+          "fell": false,
+          "mean_height_m": 0.41211841358351264
+        },
+        "dt_0.0020": {
+          "alive_s": 20.0,
+          "progress_10s_m": 5.476514908513535,
+          "progress_end_m": -5.375538022496909,
+          "fell": false,
+          "mean_height_m": 0.3957733797384653
+        }
+      }
+    }
+  ]
+}

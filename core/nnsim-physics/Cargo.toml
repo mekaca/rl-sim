@@ -1,0 +1,9 @@
+[package]
+name = "nnsim-physics"
+description = "NN-SIM fizik modülleri: araba, drone, pervaneli uçak"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+nnsim-core.workspace = true

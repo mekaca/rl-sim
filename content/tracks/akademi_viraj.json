@@ -1,0 +1,11 @@
+{
+  "format": "nnsim.track/0.1",
+  "name": "akademi_viraj",
+  "width_m": 9.0,
+  "spacing_m": 2.0,
+  "shape": {
+    "type": "stadium",
+    "straight_m": 160.0,
+    "radius_m": 10.0
+  }
+}

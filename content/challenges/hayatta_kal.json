@@ -1,0 +1,13 @@
+{
+  "format": "nnsim.challenge/0.1",
+  "id": "hayatta_kal",
+  "title": "Hayatta kal",
+  "brief": "Arabayı olabildiğince uzun süre kaza yapmadan tut.",
+  "track": "oval_01",
+  "episode_s": 60,
+  "rules": { "stuck": false, "wrong_way": true },
+  "gates_per_lap": 16,
+  "reward": "hayatta_kal.py",
+  "patched_reward": "hayatta_kal_yamali.py",
+  "expected_exploit": "park"
+}

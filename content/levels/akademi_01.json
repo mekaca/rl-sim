@@ -1,0 +1,108 @@
+{
+  "format": "nnsim.level/0.1",
+  "id": "akademi_01",
+  "number": 1,
+  "title": "İlk Tur",
+  "concept": "Ödül, deneme-yanılma ve nesil",
+  "story": "Akademiye hoş geldin. Pist geniş ve boş. Araban hiçbir şey bilmiyor: ne pisti, ne gazı, ne direksiyonu. 100 araba aynı anda deneyecek, en iyileri bir sonraki nesle aktarılacak. Onlara ne istediğini ödülle anlatacaksın.",
+  "new_feature": {
+    "title": "Ödül",
+    "text": "Arabalar yalnızca ödülü büyütmeye çalışır. İstediğini değil, ödüllendirdiğini öğrenirler."
+  },
+  "track": "akademi_oval",
+  "episode_s": 60,
+  "limits": {
+    "generations": 20,
+    "sensor_points": 4,
+    "max_neurons": 16,
+    "max_rays": 8
+  },
+  "garage": {
+    "lidar": {
+      "rays": 5,
+      "fov_deg": 120,
+      "range_m": 30
+    },
+    "brain": {
+      "layers": 1,
+      "neurons": 8
+    },
+    "population": 100,
+    "reward": "akademi_hayatta_kal.py"
+  },
+  "solution": {
+    "lidar": {
+      "rays": 5,
+      "fov_deg": 150,
+      "range_m": 30
+    },
+    "brain": {
+      "layers": 1,
+      "neurons": 8
+    },
+    "population": 100,
+    "reward": "akademi_ilerleme.py"
+  },
+  "reward_choices": [
+    {
+      "file": "akademi_hayatta_kal.py",
+      "title": "Hayatta kal",
+      "text": "Denemede geçen her saniye bir puan."
+    },
+    {
+      "file": "akademi_hiz.py",
+      "title": "Hızlı git",
+      "text": "Ne kadar hızlıysan o kadar puan."
+    },
+    {
+      "file": "akademi_ilerleme.py",
+      "title": "Pistte ilerle",
+      "text": "Pist boyunca gidilen her metre bir puan."
+    }
+  ],
+  "goals": {
+    "texts": [
+      "Çarpmadan 1 tur",
+      "Tur 25 sn'den kısa",
+      "En çok 8 nesilde"
+    ],
+    "lap_time_s": 25,
+    "third": {
+      "kind": "max_generations",
+      "value": 8
+    }
+  },
+  "hints": [
+    {
+      "when": "stuck",
+      "text": "Araban yerinde sayıyor: ödül ilerlemeyi istemiyor olabilir. Ödül kartlarına yeniden bak."
+    },
+    {
+      "when": "timeout",
+      "text": "Araba süre dolana kadar dolaştı ama turu bitirmedi. Ödül tam olarak neyi ödüllendiriyor?"
+    },
+    {
+      "when": "wall",
+      "text": "Kenara çarpıyor: birkaç nesil daha eğit ya da LIDAR'ın görüş açısını genişlet."
+    },
+    {
+      "when": "slow",
+      "text": "Tur tamam ama yavaş. Birkaç nesil daha eğit."
+    },
+    {
+      "when": "third",
+      "text": "Üç yıldız için doğru ödülü ilk seferde seç ve 8 nesilde bitir."
+    }
+  ],
+  "stuck_window_s": 60,
+  "prediction": {
+    "question": "Hazır ödül kartı 'Hayatta kal'. Eğitimin sonunda arabalar ne yapacak?",
+    "options": [
+      "Pisti hızla dönecekler",
+      "Kenara çarpmamak için duracaklar",
+      "Rastgele dolaşacaklar"
+    ],
+    "answer": 1,
+    "explain": "Hayatta kalmak için en güvenli şey hiç kıpırdamamak. Ödül neyi ölçüyorsa araba onu öğrenir."
+  }
+}

@@ -1,0 +1,56 @@
+//! Sürüş Akademisi: seviye dosyaları (`content/levels/*.json`), garaj kurulumu (sensörler,
+//! beyin, ödül) ve bütçesi, evrimle eğitim (her nesil kendi dünyasında), sınav ve yıldızlar.
+//! Ölçüm aracı (`nnsim-bench akademi`) ve Godot kabuğu aynı kodu kullanır.
+
+pub mod exam;
+pub mod level;
+pub mod trainer;
+
+pub use exam::{end_label, exam_run, full_exam, ExamReport, ExamResult};
+pub use level::{BrainSetup, Level, LevelDef, LidarSetup, Limits, Prediction, Setup, ThirdStar, LEVEL_FORMAT};
+pub use trainer::{BestAgent, EndCounts, GenSummary, LiveGen, Practice, Trainer, PRACTICE_DRIVES};
+
+use nnsim_dsl::RewardProgram;
+use std::path::Path;
+use std::sync::Arc;
+
+/// Seviyenin ortamına göre bir ödül dosyasını derler.
+pub fn load_reward(content: &Path, level: &Level, file: &str) -> Result<Arc<RewardProgram>, String> {
+    let path = content.join("rewards").join(file);
+    let src = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    compile_reward(level, &src).map_err(|e| format!("{file}: {e}"))
+}
+
+/// Ödül kaynağını seviyenin alanlarına göre derler.
+pub fn compile_reward(level: &Level, src: &str) -> Result<Arc<RewardProgram>, String> {
+    let setup = &level.def.garage;
+    let probe = nnsim_envs::CarEnv::with_world(
+        level.track.clone(),
+        level.world.clone(),
+        level.env_config(setup, 0, 1.0),
+        1,
+    );
+    use nnsim_core::BatchEnv;
+    RewardProgram::compile(src, probe.fields())
+        .map(Arc::new)
+        .map_err(|e| e.to_string())
+}
+
+/// `content/levels` altındaki seviyelerin kimlikleri, numara sırasıyla
+pub fn list_levels(content: &Path) -> Vec<String> {
+    let mut v: Vec<(u32, String)> = Vec::new();
+    if let Ok(rd) = std::fs::read_dir(content.join("levels")) {
+        for e in rd.flatten() {
+            let p = e.path();
+            if p.extension().is_some_and(|x| x == "json") {
+                if let Ok(text) = std::fs::read_to_string(&p) {
+                    if let Ok(d) = serde_json::from_str::<LevelDef>(&text) {
+                        v.push((d.number, d.id));
+                    }
+                }
+            }
+        }
+    }
+    v.sort();
+    v.into_iter().map(|x| x.1).collect()
+}

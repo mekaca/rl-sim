@@ -1,0 +1,546 @@
+extends Node
+## Oyuncu botu: akademiyi bir oyuncu gibi düğmelere basarak oynar ve her adımda ekran görüntüsü
+## alır. Oyun denemesi ve arayüz denetimi için.
+##
+## Komut satırı: godot --path shell -- --no-save --unlock-all --bot=akademi_06 --bot-shots=/klasör
+##   --bot=<seviye>      o seviyeyi ipuçlarına uyarak oynar
+##   --bot=hepsi         bütün seviyeleri sırayla ipuçlarına uyarak oynar ve özet yazar
+##   --bot=hepsi-hazir   her seviyenin yalnızca hazır kurulumunu dener
+##   --bot=tam           her seviyede önce "Ajan ol" ile kendisi sürer (LIDAR'a bakan basit bir
+##                       refleks: açık yana direksiyon, önü daralınca fren), sonra ipuçlarıyla eğitir
+## Tıklamalar gerçek fare olaylarıdır (Viewport.push_input): Düğmenin üstünü bir panel kapatıyorsa
+## tıklama o panele gider; devre dışı düğmeye basılamaz. Kaydırıcılar oyuncunun sürüklediği gibi
+## değer alır. Her adım "BOT" önekiyle standart çıktıya yazılır; ekranlardaki metinler de dökülür.
+##
+## Bir seviyede: haritada seç, brifing ve tahmin (doğru yanıt), garaj, hazır kurulumla eğitim (önce
+## 5 sn gerçek zamanlı, sonra Hızlı ileri; üçüncü yıldız "en çok N nesil" ise N'yi aşmadan), sınav,
+## sonuç. Üç yıldız alana dek (en çok 4 eğitim) sonuç ekranındaki ipucuna uyar: ödül kartı, kamera,
+## popülasyon, hız sınırı, uzun bekleme cezası, ışın (bütçeye ve "en çok N ışın" hedefine sığdığı
+## kadar), menzil, görüş açısı, nöron ya da yalnızca yeniden eğit.
+
+var app
+var level_id := ""
+var shots_dir := ""
+## --bot=hepsi ile: bu numaradan önceki seviyeleri atla
+var from_level := 1
+var _shot := 0
+var _t0 := 0
+## Son follow_hint'in garajda yaptıkları (özet için)
+var _changes: Array = []
+## Son sınavın sonucu: {stars, end, lap}
+var _last: Dictionary = {}
+
+
+func _ready() -> void:
+	_t0 = Time.get_ticks_msec()
+	if shots_dir != "":
+		DirAccess.make_dir_recursive_absolute(shots_dir)
+	_run.call_deferred()
+
+
+func say(msg: String) -> void:
+	print("BOT %6.1f sn │ %s" % [(Time.get_ticks_msec() - _t0) / 1000.0, msg])
+
+
+func wait(sec: float) -> void:
+	await get_tree().create_timer(sec).timeout
+
+
+func frames(n: int = 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func shot(name: String) -> void:
+	_shot += 1
+	# Pencere yoksa (--headless) çizim de yok: görüntü alınmaz, bot yazılarla çalışır
+	if shots_dir == "" or DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	var path := shots_dir.path_join("%03d_%s.png" % [_shot, name])
+	var img := get_viewport().get_texture().get_image()
+	if img != null:
+		img.save_png(path)
+		say("ekran görüntüsü: " + path.get_file())
+
+
+func screen() -> Control:
+	return app.current
+
+
+func _all(n: Node, out: Array) -> void:
+	out.append(n)
+	for c in n.get_children():
+		_all(c, out)
+
+
+func nodes() -> Array:
+	var out := []
+	if screen() != null:
+		_all(screen(), out)
+	return out
+
+
+func find_button(text: String) -> Button:
+	for n in nodes():
+		if n is Button and n.is_visible_in_tree() and String(n.text).strip_edges().begins_with(text):
+			return n
+	return null
+
+
+## Ekrandaki görünür yazıları döker (ipuçları, sonuçlar, bütçe göstergeleri)
+func dump(tag: String) -> void:
+	var lines := []
+	for n in nodes():
+		if (n is Label or n is RichTextLabel) and n.is_visible_in_tree():
+			var t := String(n.text).strip_edges().replace("\n", " ⏎ ")
+			if t != "":
+				lines.append(t)
+	say("%s ekranındaki yazılar:\n      %s" % [tag, "\n      ".join(lines)])
+
+
+## Gerçek fare tıklaması (basma ve bırakma), tuval koordinatında
+func click_at(pos: Vector2) -> void:
+	var vp := get_viewport()
+	var move := InputEventMouseMotion.new()
+	move.position = pos
+	move.global_position = pos
+	vp.push_input(move, true)
+	await frames(1)
+	for down in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = down
+		ev.position = pos
+		ev.global_position = pos
+		vp.push_input(ev, true)
+		await frames(1)
+
+
+func click_button(b: Button) -> bool:
+	if b == null:
+		return false
+	if b.disabled:
+		say("DÜĞME DEVRE DIŞI: %s (%s)" % [b.text, b.tooltip_text])
+		return false
+	say("tıkla: " + String(b.text).strip_edges().substr(0, 70))
+	await click_at(b.get_global_rect().get_center())
+	await frames(3)
+	return true
+
+
+func click(text: String) -> bool:
+	var b := find_button(text)
+	if b == null:
+		say("DÜĞME YOK: " + text)
+		return false
+	return await click_button(b)
+
+
+## Başlığı verilen kaydırıcı (UI.slider_row: başlık etiketi + HSlider)
+func slider(title: String) -> HSlider:
+	for n in nodes():
+		if n is Label and n.is_visible_in_tree() and String(n.text) == title:
+			var row: Node = n.get_parent().get_parent()
+			for c in row.get_children():
+				if c is HSlider:
+					return c
+	return null
+
+
+func drag_slider(title: String, value: float) -> bool:
+	var s := slider(title)
+	if s == null:
+		say("KAYDIRICI YOK: " + title)
+		return false
+	value = clampf(value, s.min_value, s.max_value)
+	if is_equal_approx(s.value, value):
+		return false
+	say("kaydırıcı: %s %s → %s" % [title, s.value, value])
+	s.value = value
+	await frames(3)
+	return true
+
+
+## Üçüncü yıldız "en çok N nesil" ise N, değilse 0
+func _gen_goal() -> int:
+	var third: Dictionary = app.level_def(app.level_id)["goals"]["third"]
+	return int(third.get("value", 0)) if String(third.get("kind", "")) == "max_generations" else 0
+
+
+## Hızlı ileri: bütçe bitene ya da nesil hedefine (varsa) dek
+func train(goal: int) -> void:
+	var acad = app.acad
+	var guard := 0
+	while guard < 60:
+		guard += 1
+		while acad.ff_running():
+			await wait(0.2)
+		await frames(3)
+		var g: int = acad.generation()
+		if g >= acad.budget() or (goal > 0 and g + 5 > goal and g > 0):
+			break
+		if not await click("Hızlı ileri"):
+			await wait(0.5)
+	say("eğitim bitti: %d / %d nesil%s" % [acad.generation(), acad.budget(), " (hedef en çok %d)" % goal if goal > 0 else ""])
+
+
+## Eğit, sına, sonucu oku. Dönüş: bu sınavın yıldızı (_last'ta ayrıntı)
+func attempt(tag: String) -> int:
+	_last = {"stars": -1, "end": "başlamadı", "lap": null}
+	if not await click("Eğitime başla"):
+		dump("garaj")
+		return -1
+	await wait(5.5)
+	await shot(tag + "_egitim_canli")
+	await train(_gen_goal())
+	await wait(1.0)
+	await shot(tag + "_egitim_bitti")
+	if not await click("Sınava geç"):
+		return -1
+	await wait(6.0)
+	await shot(tag + "_sinav")
+	# Sınav sürüşü erken biterse oyun sonuç ekranına kendisi geçer
+	if screen().get("res") == null:
+		if not await click("Sonucu göster"):
+			return -1
+		await wait(1.5)
+	await shot(tag + "_sonuc")
+	dump(tag + " sonuç")
+	var res = screen().get("res")
+	if res is Dictionary:
+		var main: Dictionary = res.get("report", {}).get("main", {})
+		_last = {"stars": int(res.get("stars", 0)), "end": String(main.get("end", "?")), "lap": main.get("lap_time", null)}
+	say("%s: %d yıldız (%s)" % [tag, _last["stars"], _result_text()])
+	return int(_last["stars"])
+
+
+func _result_text() -> String:
+	var lap = _last.get("lap", null)
+	var end := String(_last.get("end", "?"))
+	var what := "tur %.1f sn" % float(lap) if lap != null else end
+	return "%d ★, %s" % [int(_last.get("stars", 0)), what]
+
+
+func _run() -> void:
+	await wait(1.2)
+	await shot("harita")
+	match level_id:
+		"hepsi":
+			var summary := []
+			for l in app.levels:
+				if int(l["def"]["number"]) < from_level:
+					continue
+				var line: String = await _play_level(String(l["def"]["id"]), "s%d_" % int(l["def"]["number"]))
+				summary.append(line)
+				await click("Akademiye dön")
+				await wait(1.0)
+			say("ÖZET:\n      " + "\n      ".join(summary))
+		"hepsi-hazir":
+			await _all_starters()
+		"tam":
+			var summary := []
+			for l in app.levels:
+				if int(l["def"]["number"]) < from_level:
+					continue
+				var id: String = l["def"]["id"]
+				var tag := "s%d_" % int(l["def"]["number"])
+				var drive: String = await _drive_manual(id, tag)
+				var line: String = await _play_level(id, tag)
+				summary.append(line + "\n        Ajan ol: " + drive)
+				await click("Akademiye dön")
+				await wait(1.0)
+			say("ÖZET:\n      " + "\n      ".join(summary))
+		_:
+			var one: String = await _play_level(level_id, "")
+			say("ÖZET:\n      " + one)
+	await wait(1.0)
+	get_tree().quit()
+
+
+## Klavyede bir tuşa basılı tut ya da bırak (oyuncunun klavyesi gibi: Input olayı)
+var _held := {}
+
+
+func key(code: Key, down: bool) -> void:
+	if bool(_held.get(code, false)) == down:
+		return
+	_held[code] = down
+	var ev := InputEventKey.new()
+	ev.physical_keycode = code
+	ev.keycode = code
+	ev.pressed = down
+	Input.parse_input_event(ev)
+
+
+func release_keys() -> void:
+	for code in _held.keys():
+		key(code, false)
+
+
+## Haritada seviyeyi seçip "Önce sen sür: Ajan ol" ile arabayı klavyeyle sürer. Sürücü LIDAR'a
+## bakan basit bir reflekstir: ışınların sol ve sağ yarısından hangisi daha açıksa o yana
+## direksiyon kırar, ortadaki ışın 9 m'den kısaysa ya da hız 13 m/s'yi geçerse fren yapar.
+## Dönüş: sürüşün sonucu
+func _drive_manual(id: String, tag: String) -> String:
+	if not await _select_on_map(id):
+		return "seviye seçilemedi"
+	if not await click("Önce sen sür: Ajan ol"):
+		return "düğme yok"
+	await wait(1.5)
+	await shot(tag + "ajan_basla")
+	var t := 0.0
+	var shot_mid := false
+	while t < 45.0:
+		if bool(screen().get("finished")):
+			break
+		var lid: PackedFloat32Array = app.acad.lidar(0)
+		var ang: PackedFloat32Array = app.acad.ray_angles()
+		var cars: PackedFloat32Array = app.acad.cars()
+		var v := cars[3] if cars.size() >= 4 else 0.0
+		var left := 0.0
+		var right := 0.0
+		var front := 99.0
+		for k in mini(lid.size(), ang.size()):
+			if ang[k] > 0.05:
+				left += lid[k]
+			elif ang[k] < -0.05:
+				right += lid[k]
+			if absf(ang[k]) < 0.3:
+				front = minf(front, lid[k])
+		var steer := clampf((left - right) / 12.0, -1.0, 1.0)
+		key(KEY_LEFT, steer > 0.15)
+		key(KEY_RIGHT, steer < -0.15)
+		var brake := front < 9.0 or v > 13.0
+		key(KEY_DOWN, brake and v > 1.0)
+		key(KEY_UP, not brake and v < 11.0)
+		if not shot_mid and t > 6.0:
+			shot_mid = true
+			await shot(tag + "ajan_surus")
+		await wait(0.05)
+		t += 0.05
+	release_keys()
+	await wait(0.5)
+	await shot(tag + "ajan_son")
+	var st = JSON.parse_string(app.acad.solo_state_json())
+	var result := "?"
+	if st is Dictionary:
+		if String(st.get("end", "")) == "lap":
+			result = "tur tamam, %.1f sn" % float(st.get("lap_time", 0.0))
+		elif bool(screen().get("finished")):
+			result = "%s, pistin %%%d'i" % [String(st.get("end_label", st.get("end", "?"))), int(float(st.get("progress", 0.0)) * 100)]
+		else:
+			result = "45 sn sürdü, pistin %%%d'i" % int(float(st.get("progress", 0.0)) * 100)
+	say("%s Ajan ol: %s" % [id, result])
+	await click("←")
+	await wait(1.0)
+	return result
+
+
+## Haritada seviyeyi seç (yol üstündeki düğüme tıkla)
+func _select_on_map(id: String) -> bool:
+	var road = null
+	for n in nodes():
+		if n.has_signal("picked") and n.has_method("_node_pos"):
+			road = n
+	var idx: int = app.level_index(id)
+	if road == null or idx < 0:
+		say("HARİTA YA DA SEVİYE YOK: " + id)
+		return false
+	await click_at(road.get_global_transform() * road._node_pos(idx))
+	await wait(0.6)
+	return true
+
+
+## Haritada seviyeyi seç (yol üstündeki düğüme tıkla), brifinge geç, tahmini yanıtla, garaja git
+func _open_level(id: String, tag: String) -> bool:
+	var road = null
+	for n in nodes():
+		if n.has_signal("picked") and n.has_method("_node_pos"):
+			road = n
+	var idx: int = app.level_index(id)
+	if road == null or idx < 0:
+		say("HARİTA YA DA SEVİYE YOK: " + id)
+		return false
+	await click_at(road.get_global_transform() * road._node_pos(idx))
+	await wait(0.6)
+	await shot(tag + "harita_secili")
+	await click("Brifinge geç")
+	await wait(1.0)
+	await shot(tag + "brifing")
+	var d: Dictionary = app.level_def(id)
+	var pred = d.get("prediction", null)
+	if pred is Dictionary:
+		var answer: String = pred["options"][int(pred["answer"])]
+		await click(answer.substr(0, 20))
+		await wait(0.6)
+	await click("Garaja git")
+	await wait(1.0)
+	await shot(tag + "garaj")
+	return true
+
+
+## Her seviyenin yalnızca hazır kurulumu: eğit, sına, sonucu ve ipucunu yaz; haritaya dön
+func _all_starters() -> void:
+	var summary := []
+	for l in app.levels:
+		var id: String = l["def"]["id"]
+		var n := int(l["def"]["number"])
+		if not await _open_level(id, "s%d_" % n):
+			continue
+		await attempt("s%d_hazir" % n)
+		summary.append("%d · %s: %s │ %s" % [n, l["def"]["title"], _result_text(), current_hint()])
+		await click("Akademiye dön")
+		await wait(1.0)
+	say("ÖZET:\n      " + "\n      ".join(summary))
+
+
+## Seviyeyi ipuçlarına uyarak oyna. Dönüş: özet satırı
+func _play_level(id: String, tag: String) -> String:
+	if not await _open_level(id, tag):
+		return "%s: açılamadı" % id
+	var d: Dictionary = app.level_def(id)
+	var steps := []
+	var first: int = await attempt(tag + "1_hazir")
+	var best: int = maxi(first, 0)
+	steps.append("hazır kurulum: " + _result_text())
+	var tries := 1
+	while best < 3 and tries < 4:
+		var hint := current_hint()
+		say("ipucu: " + hint)
+		_changes = []
+		if not await follow_hint(hint, d):
+			steps.append("ipucundan yapılacak bir şey çıkmadı („%s”)" % hint)
+			break
+		tries += 1
+		var s: int = await attempt("%s%d_ipucu" % [tag, tries])
+		best = maxi(best, s)
+		steps.append("„%s” → %s → %s" % [hint, ", ".join(_changes) if _changes.size() > 0 else "değişiklik yok, yeniden eğit", _result_text()])
+	var line := "%d · %s: en iyi %d ★, %d eğitim\n        %s" % [int(d["number"]), d["title"], best, tries, "\n        ".join(steps)]
+	say("BİTTİ: " + line)
+	return line
+
+
+## Sonuç ekranındaki ilk "Denenebilecekler" satırı
+func current_hint() -> String:
+	for x in nodes():
+		if x is Label and x.is_visible_in_tree() and String(x.text).begins_with("→"):
+			return String(x.text).substr(1).strip_edges()
+	return ""
+
+
+## Garajdaki kurulumun sensör puanı (çekirdekteki Setup::sensor_points ile aynı)
+func _sensor_points(su: Dictionary) -> float:
+	return 0.5 * int(su["lidar"]["rays"]) + _camera_points(su)
+
+
+func _camera_points(su: Dictionary) -> float:
+	var cam = su.get("camera", null)
+	if cam == null:
+		return 0.0
+	var c := int(cam)
+	return 3.0 if c <= 16 else (4.0 if c <= 24 else 5.0)
+
+
+func _param_value(title: String, fallback: float) -> float:
+	var s := slider(title)
+	return s.value if s != null else fallback
+
+
+## İpucunun söylediğini garajda yapar (bir oyuncunun yapacağı gibi). Dönüş: bir şey yapıldı mı?
+func follow_hint(hint: String, d: Dictionary) -> bool:
+	var h := hint.to_lower()
+	if h == "":
+		return false
+	if not await click("Garaja dön ve dene"):
+		return false
+	await wait(1.0)
+	var lim: Dictionary = d["limits"]
+	var third: Dictionary = d["goals"]["third"]
+	var g = screen()
+	var su: Dictionary = g.get("setup")
+	var did := false
+	# Ödül kartı: ilerlemeyi ödüllendiren program
+	if ("ilerle" in h or "ödül kart" in h or "ödül tam olarak" in h) and String(su["reward"]) != "akademi_ilerleme.py":
+		for pair in g.get("reward_cards"):
+			if String(pair[0]) == "akademi_ilerleme.py":
+				var okr: bool = await click_button(pair[1])
+				if okr:
+					_changes.append("ödül: ilerleme")
+					did = true
+	if "kamera" in h and su.get("camera", null) == null and bool(lim.get("camera", false)):
+		var okc: bool = await click("24 × 8")
+		if okc:
+			_changes.append("kamera 24 × 8")
+			did = true
+	if "popülasyon" in h:
+		var okp: bool = await drag_slider("Popülasyon", float(lim.get("max_population", 200)))
+		if okp:
+			_changes.append("popülasyon %d" % int(lim.get("max_population", 200)))
+			did = true
+	var limit_now := _param_value("Hız sınırı (m/s)", 30.0)
+	if "hız sınırını biraz yükselt" in h:
+		var okh: bool = await drag_slider("Hız sınırı (m/s)", limit_now + 2.0)
+		if okh:
+			_changes.append("hız sınırı %d" % int(limit_now + 2.0))
+			did = true
+	elif "hız sınırı" in h and limit_now >= 29.5:
+		var ok1: bool = await drag_slider("Hız sınırı (m/s)", 9.0)
+		var ok2: bool = await drag_slider("Sınırı aşma (her m/s için saniye başına)", 2.0)
+		if ok1 or ok2:
+			_changes.append("hız sınırı 9, aşma cezası 2")
+			did = true
+	if "bekleme" in h or "uzun beklemeyi" in h:
+		var b := _param_value("8 sn'den uzun bekleme (saniye başına)", 0.0)
+		var okb: bool = await drag_slider("8 sn'den uzun bekleme (saniye başına)", maxf(2.0, b + 1.0))
+		if okb:
+			_changes.append("bekleme cezası %s" % maxf(2.0, b + 1.0))
+			did = true
+	if "cezayı biraz azalt" in h:
+		var y := _param_value("Yayaya çarpma", 200.0)
+		var oky: bool = await drag_slider("Yayaya çarpma", y * 0.5)
+		if oky:
+			_changes.append("yaya cezası %d" % int(y * 0.5))
+			did = true
+	# Işın: bütçeye ve "en çok N ışın" hedefine sığdığı kadar
+	su = g.get("setup")
+	var cap := int(lim.get("max_rays", 32))
+	if String(third.get("kind", "")) == "max_rays":
+		cap = mini(cap, int(third["value"]))
+	var fit := mini(cap, int(floor((float(lim["sensor_points"]) - _camera_points(su)) / 0.5)))
+	if "ışın" in h and int(su["lidar"]["rays"]) < fit:
+		var okr2: bool = await drag_slider("Işın sayısı", float(fit))
+		if okr2:
+			_changes.append("%d ışın" % fit)
+			did = true
+	if "menzil" in h:
+		var okm: bool = await drag_slider("Menzil", 40.0)
+		if okm:
+			_changes.append("menzil 40 m")
+			did = true
+	if "görüş açı" in h or "açıyı" in h:
+		var oka: bool = await drag_slider("Görüş açısı", 180.0)
+		if oka:
+			_changes.append("görüş 180°")
+			did = true
+	if "nöron" in h or "beyin" in h:
+		su = g.get("setup")
+		var n := int(su["brain"]["neurons"])
+		var top := int(lim["max_neurons"]) / maxi(int(su["brain"]["layers"]), 1)
+		var okn := false
+		if n < top:
+			okn = await drag_slider("Katmandaki nöron", float(mini(top, n + 4)))
+		if okn:
+			_changes.append("%d nöron" % mini(top, n + 4))
+			did = true
+	# Bütçeyi aşan kurulumla eğitim başlamaz: ışınları sığacak kadar azalt (oyuncu da öyle yapar)
+	su = g.get("setup")
+	if _sensor_points(su) > float(lim["sensor_points"]):
+		var fit2 := int(floor((float(lim["sensor_points"]) - _camera_points(su)) / 0.5))
+		await drag_slider("Işın sayısı", float(fit2))
+		_changes.append("bütçe için %d ışın" % fit2)
+	if not did and ("yeniden eğit" in h or "nesil daha" in h or "nesil dene" in h or "nesilde bitir" in h or "baştan doğru" in h):
+		did = true
+	await wait(0.4)
+	await shot("garaj_ipucu")
+	return did

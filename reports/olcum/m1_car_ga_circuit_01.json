@@ -1,0 +1,92 @@
+{
+  "brain": [
+    11,
+    16,
+    16,
+    2
+  ],
+  "dt": 0.03333333507180214,
+  "elite": 10,
+  "episode_s": 60.0,
+  "machine": "Apple M4 Pro",
+  "mutation_std": 0.10000000149011612,
+  "params": 498,
+  "population": 200,
+  "scenario": "car_ga",
+  "seeds": [
+    {
+      "agent_steps": 380096,
+      "agent_steps_per_s": 2629740.4510877724,
+      "best_lap_time_s": 40.70000076293945,
+      "first_lap_time_s": 40.70000076293945,
+      "gen_first_lap": 5,
+      "gen_visible_progress": 1,
+      "generations": 6,
+      "seed": 1000,
+      "time_first_lap_s": 0.144537458,
+      "time_visible_progress_s": 0.031953916,
+      "train_time_s": 0.144537458
+    },
+    {
+      "agent_steps": 293819,
+      "agent_steps_per_s": 2199761.334591104,
+      "best_lap_time_s": 41.46666717529297,
+      "first_lap_time_s": 41.46666717529297,
+      "gen_first_lap": 4,
+      "gen_visible_progress": 1,
+      "generations": 5,
+      "seed": 1001,
+      "time_first_lap_s": 0.133568581,
+      "time_visible_progress_s": 0.028465999999999998,
+      "train_time_s": 0.133568581
+    },
+    {
+      "agent_steps": 429066,
+      "agent_steps_per_s": 2416192.201015009,
+      "best_lap_time_s": 55.13333511352539,
+      "first_lap_time_s": 55.13333511352539,
+      "gen_first_lap": 5,
+      "gen_visible_progress": 1,
+      "generations": 6,
+      "seed": 1002,
+      "time_first_lap_s": 0.17757941600000002,
+      "time_visible_progress_s": 0.045786166,
+      "train_time_s": 0.17757941600000002
+    },
+    {
+      "agent_steps": 267547,
+      "agent_steps_per_s": 2393273.1551595214,
+      "best_lap_time_s": 52.900001525878906,
+      "first_lap_time_s": 52.900001525878906,
+      "gen_first_lap": 3,
+      "gen_visible_progress": 1,
+      "generations": 4,
+      "seed": 1003,
+      "time_first_lap_s": 0.11179125100000001,
+      "time_visible_progress_s": 0.043309084,
+      "train_time_s": 0.11179125100000001
+    },
+    {
+      "agent_steps": 76575,
+      "agent_steps_per_s": 2420588.03772735,
+      "best_lap_time_s": 58.500003814697266,
+      "first_lap_time_s": 58.500003814697266,
+      "gen_first_lap": 1,
+      "gen_visible_progress": 1,
+      "generations": 2,
+      "seed": 1004,
+      "time_first_lap_s": 0.031634875,
+      "time_visible_progress_s": 0.031634875,
+      "train_time_s": 0.031634875
+    }
+  ],
+  "summary": {
+    "median_agent_steps_per_s": 2416192.201015009,
+    "median_gen_first_lap": 4.0,
+    "median_time_first_lap_s": 0.133568581,
+    "seeds_with_lap": 5
+  },
+  "threads": 14,
+  "track": "circuit_01",
+  "track_length_m": 502.8203430175781
+}

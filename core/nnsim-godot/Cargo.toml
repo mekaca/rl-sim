@@ -1,0 +1,20 @@
+[package]
+name = "nnsim-godot"
+description = "NN-SIM çekirdeğini Godot'ya NnsimSession sınıfı olarak sunan eklenti (GDExtension)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+godot = "0.5.5"
+nnsim-core.workspace = true
+nnsim-envs.workspace = true
+nnsim-nn.workspace = true
+nnsim-algos.workspace = true
+nnsim-dsl.workspace = true
+nnsim-academy.workspace = true
+rayon.workspace = true
+serde_json.workspace = true

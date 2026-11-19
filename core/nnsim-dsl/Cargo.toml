@@ -1,0 +1,10 @@
+[package]
+name = "nnsim-dsl"
+description = "NN-SIM ödül dili: Python'un katı alt kümesi, toplu yorumlayıcı"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+nnsim-core.workspace = true
+libm.workspace = true

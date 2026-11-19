@@ -1,0 +1,66 @@
+{
+  "autopilot_liftoff_s": 16.959999084472656,
+  "autopilot_third_waypoint_s": 73.04000091552734,
+  "control_hz": 25.0,
+  "hash_1": "6a6e86b4e14d6cf9",
+  "hash_n": "6a6e86b4e14d6cf9",
+  "machine": "Apple M4 Pro",
+  "noise_trials": [
+    {
+      "crashes": {},
+      "liftoffs": 64,
+      "noise": 0.0,
+      "success": 64,
+      "trials": 64
+    },
+    {
+      "crashes": {},
+      "liftoffs": 64,
+      "noise": 0.10000000149011612,
+      "success": 64,
+      "trials": 64
+    },
+    {
+      "crashes": {},
+      "liftoffs": 64,
+      "noise": 0.25,
+      "success": 64,
+      "trials": 64
+    },
+    {
+      "crashes": {},
+      "liftoffs": 64,
+      "noise": 0.5,
+      "success": 64,
+      "trials": 64
+    },
+    {
+      "crashes": {
+        "hard_landing": 1,
+        "nose": 9,
+        "wing_tip": 54
+      },
+      "liftoffs": 61,
+      "noise": 1.0,
+      "success": 1,
+      "trials": 64
+    },
+    {
+      "crashes": {
+        "hard_landing": 20,
+        "nose": 28,
+        "wing_tip": 16
+      },
+      "liftoffs": 46,
+      "noise": -1.0,
+      "success": 0,
+      "trials": 64
+    }
+  ],
+  "route": "rota_01",
+  "scenario": "plane_physics",
+  "steps_per_s_1": 1284389.0399149782,
+  "steps_per_s_n": 1334549.330198032,
+  "substeps": 4,
+  "threads": 14
+}

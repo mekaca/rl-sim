@@ -1,0 +1,169 @@
+{
+  "format": "nnsim.level/0.1",
+  "id": "akademi_04",
+  "number": 4,
+  "title": "Yol Çalışması",
+  "concept": "Genelleme: ezber yetmez",
+  "story": "Yol çalışması var: bariyerler şeritlerden birini kapatıyor, yol kenarına araçlar park etmiş. Üstelik her denemede başka yerde ve başka şeritte. Bir konumu ezberleyen araba bir sonraki denemede çarpar; engelleri görmeyi öğrenmesi gerek.",
+  "new_feature": {
+    "title": "Değişen dünya",
+    "text": "Her nesil başka bir engel dizilişi görür ve her araba birkaç farklı dizilişte denenir. Ezber işe yaramaz; araban gördüğüne göre karar vermeli."
+  },
+  "track": "circuit_01",
+  "episode_s": 75,
+  "world": {
+    "obstacles": [
+      {
+        "kind": "barrier",
+        "zone": {
+          "s": [
+            30,
+            70
+          ],
+          "d": [
+            1.9,
+            2.3
+          ]
+        },
+        "mirror": true,
+        "count": 1
+      },
+      {
+        "kind": "parked_car",
+        "zone": {
+          "s": [
+            190,
+            240
+          ],
+          "d": [
+            2.4,
+            3.0
+          ]
+        },
+        "mirror": true,
+        "count": 1
+      },
+      {
+        "kind": "barrier",
+        "zone": {
+          "s": [
+            300,
+            340
+          ],
+          "d": [
+            1.9,
+            2.3
+          ]
+        },
+        "mirror": true,
+        "count": 1
+      },
+      {
+        "kind": "parked_car",
+        "zone": {
+          "s": [
+            400,
+            460
+          ],
+          "d": [
+            2.4,
+            3.0
+          ]
+        },
+        "mirror": true,
+        "count": 1
+      }
+    ]
+  },
+  "limits": {
+    "generations": 30,
+    "sensor_points": 8,
+    "max_neurons": 24,
+    "max_rays": 16,
+    "worlds_per_generation": 3,
+    "max_population": 200
+  },
+  "garage": {
+    "lidar": {
+      "rays": 4,
+      "fov_deg": 120,
+      "range_m": 25
+    },
+    "brain": {
+      "layers": 1,
+      "neurons": 8
+    },
+    "population": 100,
+    "reward": "akademi_ilerleme.py"
+  },
+  "solution": {
+    "lidar": {
+      "rays": 15,
+      "fov_deg": 150,
+      "range_m": 25
+    },
+    "brain": {
+      "layers": 2,
+      "neurons": 10
+    },
+    "population": 200,
+    "reward": "akademi_ilerleme.py"
+  },
+  "tests": [
+    {
+      "name": "Yeni diziliş 1",
+      "seed": 111
+    },
+    {
+      "name": "Yeni diziliş 2",
+      "seed": 222
+    },
+    {
+      "name": "Yeni diziliş 3",
+      "seed": 333
+    }
+  ],
+  "goals": {
+    "texts": [
+      "Engellere çarpmadan 1 tur",
+      "Tur 35 sn'den kısa",
+      "Hiç görmediği üç dizilişte de"
+    ],
+    "lap_time_s": 35,
+    "third": {
+      "kind": "tests"
+    }
+  },
+  "hints": [
+    {
+      "when": "obstacle",
+      "text": "Araba engellere çarpıyor: ışınlar seyrekse engeli geç fark eder. Işın sayısını artır."
+    },
+    {
+      "when": "wall",
+      "text": "Konilerden kaçarken kenara çarpıyor: beyne biraz daha nöron ver."
+    },
+    {
+      "when": "stuck",
+      "text": "Araba engelin önünde duruyor: etrafından dolmayı öğrenmesi için birkaç nesil daha eğit."
+    },
+    {
+      "when": "slow",
+      "text": "Araba engelleri geç gördüğü için temkinli ve yavaş: daha çok LIDAR ışını ver, engeli uzaktan görsün."
+    },
+    {
+      "when": "third",
+      "text": "Hiç görmediği dizilişlerde zorlanıyor: daha çok ışın ve biraz daha büyük bir beyin dene."
+    }
+  ],
+  "prediction": {
+    "question": "Bariyerlerin ve park etmiş araçların yeri her denemede değişiyor. Ezberleyen bir araba ne yapar?",
+    "options": [
+      "Her denemede rahatça geçer",
+      "Bir dizilişte geçer, yenisinde çarpar",
+      "Hiç kalkmaz"
+    ],
+    "answer": 1,
+    "explain": "Ezber yalnızca gördüğün dünyada işe yarar. Yeri değişen engeller arabayı gerçekten görmeye zorlar."
+  }
+}

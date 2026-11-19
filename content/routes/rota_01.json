@@ -1,0 +1,16 @@
+{
+  "format": "nnsim.route/0.1",
+  "name": "rota_01",
+  "waypoint_radius_m": 50.0,
+  "runway": {
+    "pos": [0.0, 0.0],
+    "heading_deg": 0.0,
+    "length_m": 800.0,
+    "width_m": 30.0
+  },
+  "waypoints": [
+    [900.0, 0.0, 60.0],
+    [1600.0, 600.0, 120.0],
+    [900.0, 1200.0, 120.0]
+  ]
+}

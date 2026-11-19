@@ -1,0 +1,121 @@
+# Windows denetimi: oyunu Windows'ta çalıştıracak birinin yapacaklarının aynısı.
+#  1. Rust eklentisini derler (core/target/release/nnsim_godot.dll) ve "Artifacts" altına koyar (14 gün).
+#  2. Godot 4.7.2'yi indirir, eklentiyi kaydeder, duman testiyle oyunu başsız açar: 6. seviye,
+#     hazır çözüm, 3 nesil eğitim. Eğitim ilerlemezse ya da günlükte hata satırı varsa başarısız olur.
+#  3. Çekirdek testlerini çalıştırır.
+#  4. Determinizm: üç özet Mac'tekiyle aynı olmalı (core/README.md).
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "core/**"
+      - "shell/**"
+      - "content/**"
+      - ".github/workflows/windows.yml"
+  pull_request:
+    paths:
+      - "core/**"
+      - "shell/**"
+      - "content/**"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  GODOT_VERSION: 4.7.2-stable
+
+jobs:
+  windows:
+    name: Windows'ta derle ve dene
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust (kararlı sürüm)
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustc --version
+
+      - name: Cargo önbelleği
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            core/target
+          key: windows-cargo-${{ hashFiles('core/Cargo.lock') }}
+          restore-keys: windows-cargo-
+
+      - name: Eklentiyi derle (nnsim_godot.dll)
+        working-directory: core
+        run: cargo build --release -p nnsim-godot
+
+      - name: DLL'i sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: nnsim_godot-windows
+          path: core/target/release/nnsim_godot.dll
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Godot ${{ env.GODOT_VERSION }} indir
+        shell: pwsh
+        run: |
+          $zip = "Godot_v${env:GODOT_VERSION}_win64.exe.zip"
+          Invoke-WebRequest "https://github.com/godotengine/godot-builds/releases/download/${env:GODOT_VERSION}/$zip" -OutFile $zip
+          Expand-Archive $zip -DestinationPath _godot
+          Get-ChildItem _godot
+
+      - name: Oyunu Godot'ta başsız aç (6. seviye, hazır çözüm, 3 nesil)
+        run: |
+          G="./_godot/Godot_v${GODOT_VERSION}_win64_console.exe"
+          # İlk açılış eklentiyi kaydeder. Godot bu adımın sonunda kapanırken çökebiliyor (bir
+          # macOS denemesinde görüldü); kayıt yine de tamamlanır, aşağıda denetlenir.
+          "$G" --headless --path shell --import || echo "içe aktarma çıkış kodu: $?"
+          test -f shell/.godot/extension_list.cfg || { echo "::error::Eklenti kaydedilmedi (shell/.godot/extension_list.cfg yok)"; exit 1; }
+          # Duman testi: oyunu açar, 3 nesil eğitimi bekler; olmazsa çıkış kodu 1 (shell/tests/duman_testi.gd)
+          "$G" --headless --path shell --script res://tests/duman_testi.gd -- --no-save --screen=training --level=akademi_06 --setup=solution --warmup=3 2>&1 | tee godot.log
+          grep -q "duman testi tamam" godot.log
+          if grep -n -E "ERROR|Parse Error|Failed to|Cannot |Can't " godot.log; then
+            echo "::error::Godot günlüğünde hata var"
+            exit 1
+          fi
+          # Godot depoda olmayan dosya üretmemeli (ör. yeni bir betiğin .uid dosyası unutulduysa)
+          if [ -n "$(git status --porcelain --untracked-files=all -- shell)" ]; then
+            echo "::error::Godot depoda olmayan dosyalar üretti; bunları da depoya ekleyin:"
+            git status --short --untracked-files=all -- shell
+            exit 1
+          fi
+
+      - name: Çekirdek testleri
+        working-directory: core
+        run: cargo test --release --workspace --exclude nnsim-gpu --exclude nnsim-godot
+
+      - name: Determinizm (özetler Mac'tekiyle aynı olmalı)
+        working-directory: core
+        run: |
+          ozet() {
+            local beklenen=$1; shift
+            local cikti
+            cikti=$(cargo run --release -q -p nnsim-bench -- "$@")
+            echo "$cikti" | grep -E '[0-9a-f]{16}' | tail -n 2
+            if ! echo "$cikti" | grep -q "$beklenen"; then
+              echo "::error::'$*' özeti $beklenen değil (Mac ile farklı sonuç)"
+              return 1
+            fi
+          }
+          ozet ecca30428a29f3db hash --track circuit_01
+          ozet 527d1f3642d6e7c1 fizik
+          ozet 6a6e86b4e14d6cf9 ucak

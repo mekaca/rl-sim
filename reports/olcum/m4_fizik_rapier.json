@@ -1,0 +1,22 @@
+{
+  "agents": 64,
+  "control_steps_per_s_1t": 9191.767578123181,
+  "control_steps_per_s_nt": 68983.56841257363,
+  "hash_1t": "527d1f3642d6e7c1",
+  "hash_nt": "527d1f3642d6e7c1",
+  "machine": "Apple M4 Pro",
+  "random_explosions": 0,
+  "random_falls": 310,
+  "scenario": "fizik_quadruped_rapier",
+  "solver_iterations": 4,
+  "steps": 1000,
+  "still_drift_mm": 2.123209238052368,
+  "still_height_m": 0.41388407349586487,
+  "still_max_speed_last_mm_s": 0.0,
+  "substeps": 2,
+  "threads": 14,
+  "timestep_s": 0.009999999776482582,
+  "trot_fell": false,
+  "trot_progress_m": 7.1675028800964355,
+  "trot_resets": 64
+}

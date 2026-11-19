@@ -1,0 +1,96 @@
+# NN-SIM: Sürüş Akademisi
+
+Oyuncunun kendi yapay zekâ sürücüsünü tasarlayıp eğittiği bir oyun. Oyuncu arabanın sensörlerini (LIDAR ışınları, kamera), beynini (sinir ağı), ödül kodunu ve eğitim ayarlarını seçer; yüzlerce araba aynı anda dener ve evrimle öğrenir. Sürüş Akademisi'nin sekiz seviyesi boş pistten yaya geçidine, gece sürüşüne ve şehir turuna kadar gidiyor.
+
+- **Çekirdek (Rust, `core/`):** simülasyon, fizik, sinir ağı, genetik algoritma, PPO, ödül dili.
+- **Kabuk (Godot 4.7, `shell/`):** arayüz ve 3B görüntü; çekirdeği bir GDExtension olarak yükler.
+
+## Klasörler
+
+| Klasör | İçerik |
+|---|---|
+| `core/` | Rust çalışma alanı (10 paket). Ayrıntı: [core/README.md](core/README.md) |
+| `shell/` | Godot projesi: akademi ekranları (`academy/`), eski prototip kabuğu, modeller, dokular ve gökyüzü (`assets/`). Ayrıntı: [shell/README.md](shell/README.md) |
+| `content/` | Seviyeler, pistler, görevler, ödül programları (`rewards/*.py`) |
+| `docs/` | [Oyun planı](docs/oyun-plani.md), [yarış tasarımı](docs/yaris-tasarimi.md), [teknik tasarım](docs/teknik-tasarim.md), [prototip brifi](docs/prototip-brifi.md) |
+| `reports/` | Ölçümler ([olcum-faz1.md](reports/olcum-faz1.md)) ve ekran görüntüleri |
+| `research_notes/` | Benzer oyunlar, pazar ve teknik araştırma notları |
+| `python/` | İlk Python denemeleri (cartpole, PPO, MuJoCo ile dört bacaklı robot) |
+| `tools/blender/` | Araba, yaya ve sokak modellerini üreten Blender betikleri |
+
+## Gerekenler
+
+- **Rust**, kararlı sürüm: <https://rustup.rs>. Windows'ta rustup, Visual Studio Build Tools'un "C++ ile masaüstü geliştirme" bileşenini ister; kurulumun önerdiği gibi kurun.
+- **Godot 4.7.2**, standart sürüm (.NET değil): <https://godotengine.org/download>.
+- **Git**; Windows'ta "Git for Windows".
+
+## Windows'ta çalıştırma
+
+Komutlar PowerShell içindir ve Godot'un `C:\Godot` klasörüne açıldığını varsayar. Depoyu kısa bir yola klonlayın (ör. `C:\dev`); Windows'un 260 karakterlik yol sınırı derlemeyi bozabilir.
+
+1. Depoyu indirin. Depo özel olduğu için önce GitHub'da depoya eklenmiş olmanız gerekir; ilk seferde tarayıcıda GitHub girişi açılır.
+
+   ```powershell
+   git clone https://github.com/mekaca/rl-sim.git
+   ```
+
+2. Rust eklentisini derleyin. İlk derleme birkaç dakika sürer ve `core\target\release\nnsim_godot.dll` dosyasını üretir.
+
+   ```powershell
+   cd rl-sim\core
+   cargo build --release -p nnsim-godot
+   cd ..
+   ```
+
+3. Eklentiyi Godot'a kaydedin (yalnızca ilk seferde). Bunun yerine Godot'un proje yöneticisinde `shell\project.godot` dosyasını içe aktarmak da olur.
+
+   ```powershell
+   C:\Godot\Godot_v4.7.2-stable_win64_console.exe --headless --path shell --import
+   ```
+
+4. Oyunu açın (ya da düzenleyicide F5).
+
+   ```powershell
+   C:\Godot\Godot_v4.7.2-stable_win64.exe --path shell
+   ```
+
+Notlar:
+
+- Godot açıkken Windows DLL'i kilitler. Rust kodunu değiştirdikten sonra `cargo build`'den önce oyunu ve düzenleyiciyi kapatın.
+- Rust kurmadan denemek için: GitHub'da **Actions → Windows** altındaki son başarılı çalıştırmanın `nnsim_godot-windows` dosyasını indirin, içindeki DLL'i `core\target\release\` klasörüne koyun, sonra 3. ve 4. adımları yapın.
+- Kurulumun çalıştığını hızlıca görmek için duman testi (yarım dakika sürer, sonunda `duman testi tamam` yazmalı):
+
+  ```powershell
+  C:\Godot\Godot_v4.7.2-stable_win64_console.exe --headless --path shell --script res://tests/duman_testi.gd -- --no-save --screen=training --level=akademi_06 --setup=solution --warmup=3
+  ```
+
+- Oyuncunun ilerlemesi `%APPDATA%\Godot\app_userdata\NN-SIM\akademi_ilerleme.json` dosyasında. Deneme koşularında `--no-save` ilerlemeye dokunmaz: `... --path shell -- --no-save`.
+
+## macOS'ta (ve Linux'ta) çalıştırma
+
+```bash
+cd core && cargo build --release -p nnsim-godot && cd ..
+```
+
+```bash
+godot --headless --path shell --import
+```
+
+```bash
+godot --path shell
+```
+
+Komut satırı seçenekleri (seviyeye doğrudan gitme, oyuncu botu, ekran görüntüsü): [shell/README.md](shell/README.md).
+
+## Birlikte geliştirme
+
+- Önerilen akış: her iş için ayrı bir dal açın, `main`e Pull Request ile birleştirin.
+- Her Pull Request'te ve `main`e her gönderimde GitHub Actions ([.github/workflows/windows.yml](.github/workflows/windows.yml)) Windows'ta eklentiyi derler, oyunu Godot'ta başsız açıp kısa bir eğitim yapar, çekirdek testlerini çalıştırır ve determinizm özetlerini Mac'teki değerlerle karşılaştırır. Yalnızca `core/`, `shell/` ya da `content/` değiştiğinde çalışır.
+- Determinizm: aynı tohum her makinede aynı sonucu vermeli. `cargo run --release -p nnsim-bench -- hash --track circuit_01` komutunun son satırı her yerde `ecca30428a29f3db` olmalı (diğer özetler: [core/README.md](core/README.md)).
+- Satır sonları: `.gitattributes` metin dosyalarını Windows'ta da LF tutar.
+- Yeni bir betik ya da shader eklediğinizde Godot'un yanına ürettiği `.uid` dosyasını da depoya ekleyin; CI bunu denetler. `shell/assets/` klasörünü Godot içe aktarmaz (`.gdignore`); oyun oradaki modelleri ve dokuları kendisi okur.
+- Depoya girmeyenler: `core/target/`, `shell/.godot/`, `python/.venv/` ve logolu özgün `tools/blender/kaynak/CarConcept.glb` (indirme bağlantısı: [tools/blender/kaynak/BENIOKU.md](tools/blender/kaynak/BENIOKU.md)).
+
+## Lisanslar
+
+Kodun lisansı henüz seçilmedi; depo özel. Üçüncü taraf varlıklar: Poly Haven dokuları ve gökyüzü (CC0) ile Khronos'un "Car Concept" araba modeli (CC BY 4.0). Car Concept'in atıf satırı oyunda harita ekranının altında görünür ve kaldırılmamalı; ayrıntı: [shell/assets/LISANS.md](shell/assets/LISANS.md).

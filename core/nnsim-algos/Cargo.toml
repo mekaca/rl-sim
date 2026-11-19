@@ -1,0 +1,11 @@
+[package]
+name = "nnsim-algos"
+description = "NN-SIM öğrenme motorları (Faz 1: genetik algoritma; PPO 5–6. haftada)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+nnsim-core.workspace = true
+nnsim-nn.workspace = true
+rayon.workspace = true

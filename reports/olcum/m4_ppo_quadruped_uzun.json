@@ -1,0 +1,21 @@
+{
+  "machine": "Apple M4 Pro",
+  "rows": [
+    {
+      "best_progress_10s_m": 18.332656860351562,
+      "final_eval_alive_s": 20.0,
+      "final_eval_mean_height_m": 0.3999544680118561,
+      "final_eval_min_height_m": 0.3655618131160736,
+      "final_eval_progress_m": 19.027050018310547,
+      "progress_10s_m": 5.684309959411621,
+      "seed": 1000,
+      "steps": 5005312,
+      "steps_per_s": 30455.436150695277,
+      "success_step": 1433600,
+      "success_train_s": 52.470694586,
+      "train_s": 164.34872169399983
+    }
+  ],
+  "scenario": "ppo_quadruped",
+  "threads": 14
+}

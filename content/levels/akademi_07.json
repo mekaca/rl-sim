@@ -1,0 +1,199 @@
+{
+  "format": "nnsim.level/0.1",
+  "id": "akademi_07",
+  "number": 7,
+  "title": "Gece Sürüşü",
+  "concept": "Görüş mesafesi ve hız (fren mesafesi)",
+  "story": "Gece. Farlar yalnızca 15 m'yi aydınlatıyor, kamera da o kadarını görüyor; LIDAR'ın ölçümleri titriyor. Okul bölgesinde kaldırımda bekleyen çocuklar var ve araba yaklaşınca koşarak karşıya geçiyorlar.",
+  "new_feature": {
+    "title": "Hız sınırı",
+    "text": "Ödüle hız sınırı eklenebilir: sınırı aşan her m/s için saniye başına ceza. 18 m/s ile giden araba durmak için 11 m'den fazla yol ister; kamera 15 m görüyorsa yayayı gördüğünde artık geçtir."
+  },
+  "track": "akademi_okul",
+  "episode_s": 110,
+  "stuck_window_s": 20,
+  "world": {
+    "crosswalks": [
+      {
+        "s": 70,
+        "first_s": [
+          1,
+          6
+        ],
+        "gap_s": [
+          8,
+          18
+        ],
+        "react_m": [
+          8,
+          130
+        ],
+        "react_wait_m": 60,
+        "react_speed": [
+          2.5,
+          3.5
+        ],
+        "react_lead_s": [
+          0.2,
+          0.6
+        ]
+      },
+      {
+        "s": 250,
+        "first_s": [
+          1,
+          6
+        ],
+        "gap_s": [
+          8,
+          18
+        ],
+        "react_m": [
+          8,
+          130
+        ],
+        "react_wait_m": 60,
+        "react_speed": [
+          2.5,
+          3.5
+        ],
+        "react_lead_s": [
+          0.2,
+          0.6
+        ]
+      },
+      {
+        "s": 430,
+        "first_s": [
+          1,
+          6
+        ],
+        "gap_s": [
+          8,
+          18
+        ],
+        "react_m": [
+          8,
+          130
+        ],
+        "react_wait_m": 60,
+        "react_speed": [
+          2.5,
+          3.5
+        ],
+        "react_lead_s": [
+          0.2,
+          0.6
+        ]
+      }
+    ],
+    "obstacles": []
+  },
+  "pedestrian_safety": null,
+  "limits": {
+    "generations": 30,
+    "sensor_points": 10,
+    "max_neurons": 48,
+    "max_rays": 16,
+    "camera": true,
+    "camera_range_m": 15,
+    "lidar_noise_m": 0.6,
+    "worlds_per_generation": 3,
+    "max_population": 200
+  },
+  "garage": {
+    "lidar": {
+      "rays": 11,
+      "fov_deg": 150,
+      "range_m": 30
+    },
+    "brain": {
+      "layers": 2,
+      "neurons": 12
+    },
+    "population": 100,
+    "reward": "akademi_guvenli.py",
+    "camera": 24,
+    "params": {
+      "YAYA": 300,
+      "YAKIN_HIZ": 0.5,
+      "BEKLEME": 1.0
+    }
+  },
+  "solution": {
+    "lidar": {
+      "rays": 11,
+      "fov_deg": 150,
+      "range_m": 30
+    },
+    "brain": {
+      "layers": 2,
+      "neurons": 12
+    },
+    "population": 100,
+    "reward": "akademi_guvenli.py",
+    "camera": 24,
+    "params": {
+      "YAYA": 300,
+      "YAKIN_HIZ": 0.5,
+      "BEKLEME": 1.0,
+      "HIZ_SINIRI": 9,
+      "ASIM": 2
+    }
+  },
+  "tests": [
+    {
+      "name": "Gürültü iki katı",
+      "seed": 707,
+      "noise_scale": 2.0
+    }
+  ],
+  "goals": {
+    "texts": [
+      "Yayaya çarpmadan 1 tur",
+      "Tur 85 sn'den kısa",
+      "Gürültü iki katına çıkınca da"
+    ],
+    "lap_time_s": 85,
+    "third": {
+      "kind": "tests"
+    }
+  },
+  "hints": [
+    {
+      "when": "pedestrian",
+      "text": "Araba fırlayan bir çocuğa çarptı: gece kamera bekleyen çocuğu ancak 15 m'de görüyor ve araba o mesafede duramayacak kadar hızlı. Hız sınırı koy (HIZ_SINIRI ≈ 9 m/s, ASIM ≈ 2)."
+    },
+    {
+      "when": "stuck",
+      "text": "Araba geçitte bekleyip kalkmadı: BEKLEME cezasını artır ya da hız sınırını biraz yükselt."
+    },
+    {
+      "when": "timeout",
+      "text": "Süre doldu: araba çok yavaş. Hız sınırını biraz yükselt."
+    },
+    {
+      "when": "wall",
+      "text": "Kenara çarpıyor: gece LIDAR titriyor; hızlı giden araba kenarı da fırlayan çocukları da geç fark ediyor. Önce hız sınırı koy (HIZ_SINIRI ≈ 9 m/s, ASIM ≈ 2); sınır varken de çarpıyorsa daha fazla ışın ya da birkaç nesil daha dene."
+    },
+    {
+      "when": "slow",
+      "text": "Tur yavaş: hız sınırını biraz yükselt."
+    },
+    {
+      "when": "third",
+      "text": "Gürültü iki katına çıkınca zorlanıyor: daha fazla ışın (her nesneyi birden çok ışın görür) ya da daha büyük beyin dene."
+    }
+  ],
+  "prediction": {
+    "question": "Gece kamera yalnızca 15 m görüyor. Gündüz sürüşünü öğrenmiş araba kaldırımdan fırlayan çocuk karşısında ne yapar?",
+    "options": [
+      "Aynı hızda sürer, çocuğu görünce duramaz",
+      "Kendiliğinden yavaşlar",
+      "Farları yakar"
+    ],
+    "answer": 0,
+    "explain": "18 m/s ile giden araba durmak için 11 m'den fazla yol ister; tepki süresi de eklenince 15 m'lik görüş yetmez. Görüş kısaysa hız da düşmeli."
+  },
+  "night": true
+}

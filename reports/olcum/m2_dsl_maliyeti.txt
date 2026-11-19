@@ -1,0 +1,8 @@
+=== yerleşik ödül ===
+özet (3 tohum)
+  ilk tam tur: 3/3 tohumda │ süre medyan 0,14 sn, en kötü 0,16 sn │ nesil medyan 5
+  hız: saniyede medyan 2929012 araba-adımı (gerçek zamanın ~97634 katı, tek araba başına 30 Hz)
+=== ödül dili (ilerleme.py) ===
+özet (3 tohum)
+  ilk tam tur: 3/3 tohumda │ süre medyan 0,14 sn, en kötü 0,16 sn │ nesil medyan 5
+  hız: saniyede medyan 2910160 araba-adımı (gerçek zamanın ~97005 katı, tek araba başına 30 Hz)

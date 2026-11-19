@@ -1,0 +1,42 @@
+{
+  "machine": "Apple M4 Pro",
+  "rows": [
+    {
+      "recent_return": 476.45001220703125,
+      "seed": 1000,
+      "solved_at": 143360,
+      "steps": 143360,
+      "time_s": 2.7541323330000003
+    },
+    {
+      "recent_return": 475.20001220703125,
+      "seed": 1001,
+      "solved_at": 144384,
+      "steps": 144384,
+      "time_s": 2.760331416
+    },
+    {
+      "recent_return": 477.5,
+      "seed": 1002,
+      "solved_at": 151040,
+      "steps": 151040,
+      "time_s": 2.895826584
+    },
+    {
+      "recent_return": 475.04998779296875,
+      "seed": 1003,
+      "solved_at": 156672,
+      "steps": 156672,
+      "time_s": 3.02969775
+    },
+    {
+      "recent_return": 486.0,
+      "seed": 1004,
+      "solved_at": 163840,
+      "steps": 163840,
+      "time_s": 3.175411417
+    }
+  ],
+  "scenario": "ppo_cartpole",
+  "threads": 14
+}

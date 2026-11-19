@@ -1,0 +1,10 @@
+[package]
+name = "nnsim-nn"
+description = "NN-SIM sinir ağı kütüphanesi (Faz 1: tam bağlantılı ağ, ileri geçiş)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+nnsim-core.workspace = true
+libm.workspace = true

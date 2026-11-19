@@ -1,0 +1,16 @@
+[package]
+name = "nnsim-academy"
+description = "NN-SIM Sürüş Akademisi: seviyeler, garaj kurulumu, evrimle eğitim, sınav ve yıldızlar"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+nnsim-core.workspace = true
+nnsim-envs.workspace = true
+nnsim-nn.workspace = true
+nnsim-algos.workspace = true
+nnsim-dsl.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true

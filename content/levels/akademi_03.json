@@ -1,0 +1,91 @@
+{
+  "format": "nnsim.level/0.1",
+  "id": "akademi_03",
+  "number": 3,
+  "title": "Hız Tuzağı",
+  "concept": "Ödül hackleme",
+  "story": "Bu sefer hazır ödül tek bir şey istiyor: hız. Başlangıçtaki geniş alanda arabalar ne yapacak dersin?",
+  "new_feature": {
+    "title": "Ödül hackleme",
+    "text": "Ajan ödülü senin niyetine göre değil, yazıldığı gibi büyütür. Ödülde bir açık varsa bulur."
+  },
+  "track": "akademi_tuzak",
+  "episode_s": 60,
+  "limits": {
+    "generations": 25,
+    "sensor_points": 5,
+    "max_neurons": 16,
+    "max_rays": 10
+  },
+  "garage": {
+    "lidar": {
+      "rays": 7,
+      "fov_deg": 180,
+      "range_m": 30
+    },
+    "brain": {
+      "layers": 1,
+      "neurons": 12
+    },
+    "population": 100,
+    "reward": "akademi_hiz.py"
+  },
+  "solution": {
+    "lidar": {
+      "rays": 7,
+      "fov_deg": 180,
+      "range_m": 30
+    },
+    "brain": {
+      "layers": 1,
+      "neurons": 12
+    },
+    "population": 100,
+    "reward": "akademi_ilerleme.py"
+  },
+  "goals": {
+    "texts": [
+      "Daire çizmeden 1 tur",
+      "Tur 40 sn'den kısa",
+      "En çok 12 nesilde"
+    ],
+    "lap_time_s": 40,
+    "third": {
+      "kind": "max_generations",
+      "value": 12
+    }
+  },
+  "hints": [
+    {
+      "when": "timeout",
+      "text": "Arabalar tur atmıyor, geniş alanda hızla daire çiziyor: hız ödülü yerinde dönerken de kazanılıyor. Ödüle pist boyunca ilerlemeyi ekle."
+    },
+    {
+      "when": "wrong_way",
+      "text": "Arabalar ters yöne gidiyor: hız ödülü yönü umursamıyor. Pist boyunca ilerlemeyi ödüllendir."
+    },
+    {
+      "when": "wall",
+      "text": "Kenara çarpıyor: ödül doğru ama birkaç nesil daha gerekiyor."
+    },
+    {
+      "when": "slow",
+      "text": "Tur tamam. Hızı da biraz ödüllendirirsen daha hızlı biter; ama ilerleme ödülü asıl olsun."
+    },
+    {
+      "when": "third",
+      "text": "12 nesilde üç yıldız: ödülü baştan doğru kur."
+    }
+  ],
+  "stuck_window_s": 60,
+  "prediction": {
+    "question": "Hazır ödül yalnızca hızı ödüllendiriyor. Arabalar ne öğrenecek?",
+    "options": [
+      "Turu en hızlı atmayı",
+      "Geniş alanda daire çizip hızlı kalmayı",
+      "Yavaş ve dikkatli sürmeyi"
+    ],
+    "answer": 1,
+    "explain": "Ödül 'hızlı ol' diyor, 'tur at' demiyor. Arabalar ödülün açığını bulur: buna ödül hackleme denir."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "format": "nnsim.challenge/0.1",
+  "id": "kontrol_noktasi",
+  "title": "Kontrol noktası",
+  "brief": "Kapılardan geçerek tur at.",
+  "track": "tuzak_01",
+  "episode_s": 60,
+  "rules": {
+    "stuck": false,
+    "wrong_way": true
+  },
+  "gates_per_lap": 8,
+  "reward": "kontrol_noktasi.py",
+  "patched_reward": "kontrol_noktasi_yamali.py",
+  "expected_exploit": "spin"
+}

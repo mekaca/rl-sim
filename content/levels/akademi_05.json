@@ -1,0 +1,160 @@
+{
+  "format": "nnsim.level/0.1",
+  "id": "akademi_05",
+  "number": 5,
+  "title": "Yaya Geçidi",
+  "concept": "Fren mesafesi: yayayı zamanında görmek",
+  "story": "Okul çıkışı. Araba geçide yaklaşınca çocuklar gruplar hâlinde yola çıkıyor. Yalnızca dokunmak sayılır: araba çocuklara değmeden geçmeli. Ama hızla giden bir araba, çocukları gördüğü anda duramayabilir.",
+  "new_feature": {
+    "title": "Yola çıkan çocuklar",
+    "text": "Araba yaklaşınca 3–4 çocuk peş peşe yola çıkar. 50 km/sa (14 m/s) hızla giden araba durmak için yaklaşık 8 m'ye, tepki süresiyle daha fazlasına ihtiyaç duyar: sensörün bundan uzağı görmesi gerekir."
+  },
+  "track": "akademi_cadde",
+  "episode_s": 90,
+  "stuck_window_s": 15,
+  "world": {
+    "crosswalks": [
+      {
+        "s": 60,
+        "first_s": [
+          1,
+          6
+        ],
+        "gap_s": [
+          10,
+          22
+        ],
+        "react_m": [
+          8,
+          130
+        ],
+        "react_group": [
+          3,
+          4
+        ]
+      },
+      {
+        "s": 330,
+        "first_s": [
+          1,
+          6
+        ],
+        "gap_s": [
+          10,
+          22
+        ],
+        "react_m": [
+          8,
+          130
+        ],
+        "react_group": [
+          3,
+          4
+        ]
+      }
+    ],
+    "obstacles": []
+  },
+  "pedestrian_safety": null,
+  "limits": {
+    "generations": 30,
+    "sensor_points": 6,
+    "max_neurons": 24,
+    "max_rays": 12,
+    "worlds_per_generation": 3,
+    "max_population": 200
+  },
+  "garage": {
+    "lidar": {
+      "rays": 9,
+      "fov_deg": 120,
+      "range_m": 10
+    },
+    "brain": {
+      "layers": 1,
+      "neurons": 12
+    },
+    "population": 100,
+    "reward": "akademi_guvenli.py",
+    "params": {
+      "YAYA": 300,
+      "YAKIN_HIZ": 0.5,
+      "BEKLEME": 1.0
+    }
+  },
+  "solution": {
+    "lidar": {
+      "rays": 9,
+      "fov_deg": 120,
+      "range_m": 30
+    },
+    "brain": {
+      "layers": 1,
+      "neurons": 12
+    },
+    "population": 100,
+    "reward": "akademi_guvenli.py",
+    "params": {
+      "YAYA": 300,
+      "YAKIN_HIZ": 0.5,
+      "BEKLEME": 1.0
+    }
+  },
+  "goals": {
+    "texts": [
+      "Çocuklara çarpmadan 1 tur",
+      "Tur 55 sn'den kısa",
+      "Hiç görmediği iki okul çıkışında da"
+    ],
+    "lap_time_s": 55,
+    "third": {
+      "kind": "tests"
+    }
+  },
+  "hints": [
+    {
+      "when": "pedestrian",
+      "text": "Araba çocuklara çarptı: onları çok geç görüyor. 10 m'lik LIDAR'la hızla giden araba duramaz. LIDAR menzilini artır (Garaj → Menzil)."
+    },
+    {
+      "when": "stuck",
+      "text": "Araba geçitte bekleyip kalkmadı: uzun beklemeyi cezalandır (BEKLEME)."
+    },
+    {
+      "when": "timeout",
+      "text": "Süre doldu: araba çok yavaş ya da geçitlerde çok bekliyor."
+    },
+    {
+      "when": "wall",
+      "text": "Kenara çarpıyor: birkaç nesil daha eğit."
+    },
+    {
+      "when": "slow",
+      "text": "Tur yavaş: araba her geçitte çok uzun bekliyor ya da çok temkinli. Birkaç nesil daha eğit ya da BEKLEME cezasını artır."
+    },
+    {
+      "when": "third",
+      "text": "Yeni okul çıkışlarında zorlanıyor: daha fazla ışın ya da biraz daha büyük beyin dene."
+    }
+  ],
+  "prediction": {
+    "question": "LIDAR yalnızca 10 m görüyor. Bir grup çocuk yola çıkınca araba ne yapacak?",
+    "options": [
+      "Görüp zamanında duracak",
+      "Görecek ama duramayacak",
+      "Hiç kalkmayacak"
+    ],
+    "answer": 1,
+    "explain": "50 km/sa hızla giden araba durmak için 8 m'den fazla yol ister; tepki süresi de eklenince 10 m'lik sensör yetmez. Görmek yetmez: zamanında görmek gerekir."
+  },
+  "tests": [
+    {
+      "name": "Başka bir okul çıkışı",
+      "seed": 501
+    },
+    {
+      "name": "Bir okul çıkışı daha",
+      "seed": 502
+    }
+  ]
+}

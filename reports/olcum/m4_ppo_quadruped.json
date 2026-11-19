@@ -1,0 +1,77 @@
+{
+  "machine": "Apple M4 Pro",
+  "rows": [
+    {
+      "best_progress_10s_m": 8.488536834716797,
+      "final_eval_alive_s": 20.0,
+      "final_eval_mean_height_m": 0.42072412371635437,
+      "final_eval_min_height_m": 0.39797133207321167,
+      "final_eval_progress_m": 16.662790298461914,
+      "progress_10s_m": 8.488536834716797,
+      "seed": 1000,
+      "steps": 1064960,
+      "steps_per_s": 30759.703935817382,
+      "success_step": 1064960,
+      "success_train_s": 34.621919711,
+      "train_s": 34.621919711
+    },
+    {
+      "best_progress_10s_m": 5.009653568267822,
+      "final_eval_alive_s": 20.0,
+      "final_eval_mean_height_m": 0.4176325500011444,
+      "final_eval_min_height_m": 0.4036829471588135,
+      "final_eval_progress_m": 7.667961120605469,
+      "progress_10s_m": 5.009653568267822,
+      "seed": 1001,
+      "steps": 901120,
+      "steps_per_s": 30705.363581527647,
+      "success_step": 901120,
+      "success_train_s": 29.347315742000006,
+      "train_s": 29.347315742000006
+    },
+    {
+      "best_progress_10s_m": 5.803493499755859,
+      "final_eval_alive_s": 20.0,
+      "final_eval_mean_height_m": 0.4075848460197449,
+      "final_eval_min_height_m": 0.3903696537017822,
+      "final_eval_progress_m": 5.003323554992676,
+      "progress_10s_m": 5.803493499755859,
+      "seed": 1002,
+      "steps": 860160,
+      "steps_per_s": 30646.96878344218,
+      "success_step": 860160,
+      "success_train_s": 28.066723534,
+      "train_s": 28.066723534
+    },
+    {
+      "best_progress_10s_m": 5.481601238250732,
+      "final_eval_alive_s": 20.0,
+      "final_eval_mean_height_m": 0.4289577603340149,
+      "final_eval_min_height_m": 0.4085673689842224,
+      "final_eval_progress_m": 11.174126625061035,
+      "progress_10s_m": 5.481601238250732,
+      "seed": 1003,
+      "steps": 983040,
+      "steps_per_s": 30620.244106621252,
+      "success_step": 983040,
+      "success_train_s": 32.10425091900001,
+      "train_s": 32.10425091900001
+    },
+    {
+      "best_progress_10s_m": 6.570351600646973,
+      "final_eval_alive_s": 20.0,
+      "final_eval_mean_height_m": 0.4137089252471924,
+      "final_eval_min_height_m": 0.3954002559185028,
+      "final_eval_progress_m": 1.111110806465149,
+      "progress_10s_m": 6.570351600646973,
+      "seed": 1004,
+      "steps": 1187840,
+      "steps_per_s": 30698.43507897413,
+      "success_step": 1187840,
+      "success_train_s": 38.69382908100001,
+      "train_s": 38.69382908100001
+    }
+  ],
+  "scenario": "ppo_quadruped",
+  "threads": 14
+}

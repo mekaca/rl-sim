@@ -1,0 +1,21 @@
+# Metin dosyaları her işletim sisteminde LF satır sonuyla tutulur (Windows'ta da).
+* text=auto eol=lf
+
+# Windows betikleri CRLF ister
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# İkili dosyalar: satır sonu dönüştürmesi ve birleştirme yapılmaz
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.hdr binary
+*.exr binary
+*.glb binary
+*.blend binary
+*.dll binary
+*.dylib binary
+*.so binary
+*.zip binary

@@ -1,0 +1,22 @@
+{
+  "scenario": "fizik_quadruped_mujoco",
+  "mujoco": "4.0.1",
+  "machine": "Apple M4 Pro",
+  "threads": 14,
+  "agents": 64,
+  "steps": 1000,
+  "substeps": 5,
+  "timestep_s": 0.004,
+  "total_mass_kg": 8.203374362654682,
+  "control_steps_per_s_1t": 36781.35377455881,
+  "control_steps_per_s_nt": 357926.15206790005,
+  "hash_1t": "f7fb38749311e1d4",
+  "hash_nt": "f7fb38749311e1d4",
+  "still_height_m": 0.41315390780217814,
+  "still_drift_mm": 19.736219652325932,
+  "still_max_speed_last_mm_s": 0.0017262822480754718,
+  "random_falls": 524,
+  "random_explosions": 0,
+  "trot_progress_m": 6.759148942177017,
+  "trot_fell": false
+}

@@ -1,0 +1,7 @@
+{
+  "format": "nnsim.track/0.1",
+  "name": "oval_01",
+  "width_m": 12.0,
+  "spacing_m": 2.0,
+  "shape": { "type": "stadium", "straight_m": 100.0, "radius_m": 30.0 }
+}

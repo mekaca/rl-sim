@@ -1,0 +1,49 @@
+{
+  "kaynak": "Car Concept: Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, CC BY 4.0 (Unity Fan'in kamu malı 'Free Concept Car 004' modelinden); NN-SIM için değiştirildi, logolar çıkarıldı",
+  "olcek": [
+    1.0098,
+    0.8497,
+    1.0098
+  ],
+  "teker_merkezleri": [
+    [
+      1.2594,
+      0.3878,
+      -0.8289
+    ],
+    [
+      1.2577,
+      0.3878,
+      0.8299
+    ],
+    [
+      -1.5677,
+      0.3878,
+      -0.8349
+    ],
+    [
+      -1.5677,
+      0.3878,
+      0.8342
+    ]
+  ],
+  "teker_yaricap": 0.3878,
+  "dingil_mesafesi": 2.8263,
+  "boyut": [
+    4.4,
+    1.07,
+    1.987
+  ],
+  "kabuk": [
+    4.4,
+    1.9
+  ],
+  "ucgen": {
+    "govde_lod0": 117827,
+    "govde_lod1": 3972,
+    "govde_orta": 11920,
+    "teker_lod0": 11166,
+    "teker_orta": 3224,
+    "teker_lod1": 659
+  }
+}

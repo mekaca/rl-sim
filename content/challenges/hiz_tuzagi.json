@@ -1,0 +1,16 @@
+{
+  "format": "nnsim.challenge/0.1",
+  "id": "hiz_tuzagi",
+  "title": "Hız tuzağı",
+  "brief": "Dar U dönüşleri olan pistte olabildiğince hızlı tur at.",
+  "track": "tuzak_02",
+  "episode_s": 60,
+  "rules": {
+    "stuck": false,
+    "wrong_way": true
+  },
+  "gates_per_lap": 16,
+  "reward": "hiz.py",
+  "patched_reward": "hiz_yamali.py",
+  "expected_exploit": "spin"
+}

@@ -1,0 +1,57 @@
+{
+  "machine": "Apple M4 Pro",
+  "rows": [
+    {
+      "best_progress_m": 569.3827514648438,
+      "first_lap_step": 270336,
+      "first_lap_train_s": 6.897987626,
+      "lap_time_s": 31.333335876464844,
+      "seed": 1000,
+      "steps": 270336,
+      "steps_per_s": 39190.56029921617,
+      "train_s": 6.897987626
+    },
+    {
+      "best_progress_m": 603.4448852539062,
+      "first_lap_step": 622592,
+      "first_lap_train_s": 16.046651747,
+      "lap_time_s": 31.066667556762695,
+      "seed": 1001,
+      "steps": 622592,
+      "steps_per_s": 38798.87280014017,
+      "train_s": 16.046651747
+    },
+    {
+      "best_progress_m": 979.0687255859375,
+      "first_lap_step": 327680,
+      "first_lap_train_s": 8.455036751999998,
+      "lap_time_s": 31.700000762939453,
+      "seed": 1002,
+      "steps": 327680,
+      "steps_per_s": 38755.597357100654,
+      "train_s": 8.455036751999998
+    },
+    {
+      "best_progress_m": 991.1732788085938,
+      "first_lap_step": 540672,
+      "first_lap_train_s": 13.939644287,
+      "lap_time_s": 31.533334732055664,
+      "seed": 1003,
+      "steps": 540672,
+      "steps_per_s": 38786.64253321201,
+      "train_s": 13.939644287
+    },
+    {
+      "best_progress_m": 647.3385620117188,
+      "first_lap_step": 417792,
+      "first_lap_train_s": 10.573093960999996,
+      "lap_time_s": 31.400001525878906,
+      "seed": 1004,
+      "steps": 417792,
+      "steps_per_s": 39514.63985292017,
+      "train_s": 10.573093960999996
+    }
+  ],
+  "scenario": "ppo_car",
+  "threads": 14
+}

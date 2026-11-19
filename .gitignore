@@ -1,0 +1,20 @@
+# Derleme çıktıları (Rust)
+core/target/
+
+# Godot'un içe aktarma önbelleği (shell/.gitignore da dışlar)
+shell/.godot/
+
+# Python sanal ortamı ve önbellekler
+python/.venv/
+__pycache__/
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# CI'nin indirdiği Godot
+_godot/
+
+# Logolu özgün araba modeli depoya girmez; indirme bağlantısı: tools/blender/kaynak/BENIOKU.md
+tools/blender/kaynak/*.glb

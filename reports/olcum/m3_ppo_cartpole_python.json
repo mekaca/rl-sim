@@ -1,0 +1,40 @@
+{
+  "impl": "python-numpy",
+  "rows": [
+    {
+      "seed": 1000,
+      "solved_at": 91648,
+      "steps": 91648,
+      "recent_return": 475.25,
+      "time_s": 1.6897358894348145
+    },
+    {
+      "seed": 1001,
+      "solved_at": 183296,
+      "steps": 183296,
+      "recent_return": 479.3,
+      "time_s": 3.4071359634399414
+    },
+    {
+      "seed": 1002,
+      "solved_at": 69632,
+      "steps": 69632,
+      "recent_return": 476.05,
+      "time_s": 1.2879009246826172
+    },
+    {
+      "seed": 1003,
+      "solved_at": 187392,
+      "steps": 187392,
+      "recent_return": 478.45,
+      "time_s": 3.4548451900482178
+    },
+    {
+      "seed": 1004,
+      "solved_at": 161792,
+      "steps": 161792,
+      "recent_return": 476.85,
+      "time_s": 2.966789960861206
+    }
+  ]
+}

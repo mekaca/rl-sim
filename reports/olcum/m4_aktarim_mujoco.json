@@ -1,0 +1,166 @@
+{
+  "scenario": "rapier_to_mujoco_transfer",
+  "mujoco": "4.0.1",
+  "rows": [
+    {
+      "seed": 1000,
+      "policy": "../reports/olcum/m4_kopek_politika_1000.json",
+      "rapier": {
+        "progress_end_m": 16.662790298461914,
+        "alive_s": 20.0,
+        "mean_height_m": 0.42072412371635437
+      },
+      "mujoco": {
+        "dt_0.0100": {
+          "alive_s": 0.24,
+          "progress_10s_m": null,
+          "progress_end_m": -0.06931768204664687,
+          "fell": true,
+          "mean_height_m": 0.5740319229648229
+        },
+        "dt_0.0040": {
+          "alive_s": 20.0,
+          "progress_10s_m": -2.981589455060709,
+          "progress_end_m": -2.7529586585905936,
+          "fell": false,
+          "mean_height_m": 0.43641103890199157
+        },
+        "dt_0.0020": {
+          "alive_s": 20.0,
+          "progress_10s_m": 2.7625315550360243,
+          "progress_end_m": 7.604073301677599,
+          "fell": false,
+          "mean_height_m": 0.42715061837905044
+        }
+      }
+    },
+    {
+      "seed": 1001,
+      "policy": "../reports/olcum/m4_kopek_politika_1001.json",
+      "rapier": {
+        "progress_end_m": 7.667961120605469,
+        "alive_s": 20.0,
+        "mean_height_m": 0.4176325500011444
+      },
+      "mujoco": {
+        "dt_0.0100": {
+          "alive_s": 0.4,
+          "progress_10s_m": null,
+          "progress_end_m": 0.08625070171268533,
+          "fell": true,
+          "mean_height_m": 0.46352535201618095
+        },
+        "dt_0.0040": {
+          "alive_s": 18.12,
+          "progress_10s_m": -0.8634207581255997,
+          "progress_end_m": 0.4493203344147803,
+          "fell": true,
+          "mean_height_m": 0.4320118551243616
+        },
+        "dt_0.0020": {
+          "alive_s": 20.0,
+          "progress_10s_m": 2.168894641371268,
+          "progress_end_m": 1.1065924270920398,
+          "fell": false,
+          "mean_height_m": 0.4205584686546446
+        }
+      }
+    },
+    {
+      "seed": 1002,
+      "policy": "../reports/olcum/m4_kopek_politika_1002.json",
+      "rapier": {
+        "progress_end_m": 5.003323554992676,
+        "alive_s": 20.0,
+        "mean_height_m": 0.4075848460197449
+      },
+      "mujoco": {
+        "dt_0.0100": {
+          "alive_s": 0.32,
+          "progress_10s_m": null,
+          "progress_end_m": -0.031295095391647654,
+          "fell": true,
+          "mean_height_m": 0.5519920057998765
+        },
+        "dt_0.0040": {
+          "alive_s": 20.0,
+          "progress_10s_m": -1.8632881873113585,
+          "progress_end_m": -1.6106186530840854,
+          "fell": false,
+          "mean_height_m": 0.4301218745960941
+        },
+        "dt_0.0020": {
+          "alive_s": 20.0,
+          "progress_10s_m": 3.3027461034215686,
+          "progress_end_m": 6.558572143724768,
+          "fell": false,
+          "mean_height_m": 0.41535362791554165
+        }
+      }
+    },
+    {
+      "seed": 1003,
+      "policy": "../reports/olcum/m4_kopek_politika_1003.json",
+      "rapier": {
+        "progress_end_m": 11.174126625061035,
+        "alive_s": 20.0,
+        "mean_height_m": 0.4289577603340149
+      },
+      "mujoco": {
+        "dt_0.0100": {
+          "alive_s": 0.2,
+          "progress_10s_m": null,
+          "progress_end_m": 0.041371414638568624,
+          "fell": true,
+          "mean_height_m": 0.467579421078652
+        },
+        "dt_0.0040": {
+          "alive_s": 20.0,
+          "progress_10s_m": -1.1885675839836134,
+          "progress_end_m": -2.3217395554058378,
+          "fell": false,
+          "mean_height_m": 0.44153095223049305
+        },
+        "dt_0.0020": {
+          "alive_s": 20.0,
+          "progress_10s_m": -0.1506709456229923,
+          "progress_end_m": -1.0684196183804684,
+          "fell": false,
+          "mean_height_m": 0.4291862100497943
+        }
+      }
+    },
+    {
+      "seed": 1004,
+      "policy": "../reports/olcum/m4_kopek_politika_1004.json",
+      "rapier": {
+        "progress_end_m": 1.111110806465149,
+        "alive_s": 20.0,
+        "mean_height_m": 0.4137089252471924
+      },
+      "mujoco": {
+        "dt_0.0100": {
+          "alive_s": 0.32,
+          "progress_10s_m": null,
+          "progress_end_m": 0.12561782654568368,
+          "fell": true,
+          "mean_height_m": 0.4872016410770248
+        },
+        "dt_0.0040": {
+          "alive_s": 11.42,
+          "progress_10s_m": 0.7686755724573769,
+          "progress_end_m": 0.6438465963938013,
+          "fell": true,
+          "mean_height_m": 0.42518094907084814
+        },
+        "dt_0.0020": {
+          "alive_s": 20.0,
+          "progress_10s_m": 2.0448225841416945,
+          "progress_end_m": 2.130418090934982,
+          "fell": false,
+          "mean_height_m": 0.41297636171275354
+        }
+      }
+    }
+  ]
+}

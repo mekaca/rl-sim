@@ -1,0 +1,86 @@
+{
+  "format": "nnsim.level/0.1",
+  "id": "akademi_02",
+  "number": 2,
+  "title": "Virajlar",
+  "concept": "Sensör menzili ve görüş açısı",
+  "story": "Uzun düzlükler ve iğne gibi keskin dönüşler. Araban virajı ancak gördüğünde frene basabilir: düzlükte ne kadar hızlı gidebileceği, ne kadar uzağı gördüğüne bağlı.",
+  "new_feature": {
+    "title": "LIDAR ayarları",
+    "text": "Işın sayısı, görüş açısı ve menzil. Kısa menzilli LIDAR virajı geç görür; dar açılı LIDAR yanındaki duvarı görmez."
+  },
+  "track": "akademi_viraj",
+  "episode_s": 60,
+  "limits": {
+    "generations": 25,
+    "sensor_points": 5,
+    "max_neurons": 16,
+    "max_rays": 10
+  },
+  "garage": {
+    "lidar": {
+      "rays": 5,
+      "fov_deg": 90,
+      "range_m": 10
+    },
+    "brain": {
+      "layers": 1,
+      "neurons": 8
+    },
+    "population": 100,
+    "reward": "akademi_ilerleme.py"
+  },
+  "solution": {
+    "lidar": {
+      "rays": 7,
+      "fov_deg": 180,
+      "range_m": 30
+    },
+    "brain": {
+      "layers": 1,
+      "neurons": 12
+    },
+    "population": 100,
+    "reward": "akademi_ilerleme.py"
+  },
+  "goals": {
+    "texts": [
+      "Çarpmadan 1 tur",
+      "Tur 25 sn'den kısa",
+      "En çok 5 LIDAR ışınıyla"
+    ],
+    "lap_time_s": 25,
+    "third": {
+      "kind": "max_rays",
+      "value": 5
+    }
+  },
+  "hints": [
+    {
+      "when": "wall",
+      "text": "Araba virajı geç fark ediyor: LIDAR menzilini artır ya da görüş açısını genişlet."
+    },
+    {
+      "when": "stuck",
+      "text": "Araba duruyor: önünü göremediği için gaza basmaya korkuyor olabilir. Menzili artır."
+    },
+    {
+      "when": "slow",
+      "text": "Virajı geç gördüğü için düzlükte yavaş gidiyor: LIDAR menzilini artır, virajı uzaktan görsün."
+    },
+    {
+      "when": "third",
+      "text": "Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç."
+    }
+  ],
+  "prediction": {
+    "question": "LIDAR yalnızca 10 m uzağı görüyor. Keskin virajlarda ne olacak?",
+    "options": [
+      "Araba virajı geç görüp çarpacak ya da çok yavaşlayacak",
+      "Hiçbir şey değişmeyecek",
+      "Araba virajları ezberleyecek"
+    ],
+    "answer": 0,
+    "explain": "Menzil kısaysa viraj ancak son anda görünür. Daha uzağı gören sensör, daha erken karar demek."
+  }
+}

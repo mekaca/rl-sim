@@ -1,0 +1,284 @@
+{
+  "format": "nnsim.level/0.1",
+  "id": "akademi_06",
+  "number": 6,
+  "title": "Gören Göz",
+  "concept": "Kamera, görüntü işleme ve sensör birleştirme",
+  "story": "Okul çıkışı: caddede üç yaya geçidi. Her geçitte çocuklar kaldırımın kenarında ikişer üçer bekliyor; araba yaklaşınca peş peşe koşarak karşıya geçiyorlar. LIDAR kaldırım kenarının arkasını göremez; bekleyen çocukları yalnızca kamera görür.",
+  "new_feature": {
+    "title": "Kamera",
+    "text": "Düşük çözünürlüklü görüntü. Görüntü işleme her pikselin ne olduğunu söyler: yol kenarı, engel, yaya. Beyne en yakın 3 nesnenin uzaklığı, yönü ve türü gider. Kamera kaldırımda bekleyen çocuğu görür; LIDAR göremez. Kamera beyne 12 yeni girdi ekler: böyle bir beyni eğitmek için daha büyük popülasyon gerekebilir."
+  },
+  "track": "akademi_cadde",
+  "episode_s": 90,
+  "stuck_window_s": 20,
+  "world": {
+    "crosswalks": [
+      {
+        "s": 60,
+        "first_s": [
+          1,
+          6
+        ],
+        "gap_s": [
+          8,
+          18
+        ],
+        "react_m": [
+          8,
+          130
+        ],
+        "react_wait_m": 40,
+        "react_speed": [
+          2.5,
+          3.5
+        ],
+        "react_lead_s": [
+          0.2,
+          0.6
+        ],
+        "react_p": 1.0,
+        "react_group": [
+          2,
+          3
+        ]
+      },
+      {
+        "s": 140,
+        "first_s": [
+          1,
+          6
+        ],
+        "gap_s": [
+          8,
+          18
+        ],
+        "react_m": [
+          8,
+          130
+        ],
+        "react_wait_m": 40,
+        "react_speed": [
+          2.5,
+          3.5
+        ],
+        "react_lead_s": [
+          0.2,
+          0.6
+        ],
+        "react_p": 1.0,
+        "react_group": [
+          2,
+          3
+        ]
+      },
+      {
+        "s": 360,
+        "first_s": [
+          1,
+          6
+        ],
+        "gap_s": [
+          8,
+          18
+        ],
+        "react_m": [
+          8,
+          130
+        ],
+        "react_wait_m": 40,
+        "react_speed": [
+          2.5,
+          3.5
+        ],
+        "react_lead_s": [
+          0.2,
+          0.6
+        ],
+        "react_p": 1.0,
+        "react_group": [
+          2,
+          3
+        ]
+      }
+    ],
+    "obstacles": []
+  },
+  "pedestrian_safety": null,
+  "limits": {
+    "generations": 30,
+    "sensor_points": 10,
+    "max_neurons": 32,
+    "max_rays": 16,
+    "camera": true,
+    "camera_range_m": 25,
+    "worlds_per_generation": 3,
+    "max_population": 200
+  },
+  "garage": {
+    "lidar": {
+      "rays": 11,
+      "fov_deg": 150,
+      "range_m": 30
+    },
+    "brain": {
+      "layers": 1,
+      "neurons": 12
+    },
+    "population": 100,
+    "reward": "akademi_guvenli.py",
+    "params": {
+      "YAYA": 300,
+      "YAKIN_HIZ": 0.5,
+      "BEKLEME": 1.0
+    }
+  },
+  "solution": {
+    "lidar": {
+      "rays": 11,
+      "fov_deg": 150,
+      "range_m": 30
+    },
+    "brain": {
+      "layers": 1,
+      "neurons": 12
+    },
+    "population": 200,
+    "reward": "akademi_guvenli.py",
+    "camera": 24,
+    "params": {
+      "YAYA": 300,
+      "YAKIN_HIZ": 0.5,
+      "BEKLEME": 1.0
+    }
+  },
+  "tests": [
+    {
+      "name": "Başka bir okul bölgesi",
+      "track": "akademi_okul",
+      "world": {
+        "crosswalks": [
+          {
+            "s": 70,
+            "first_s": [
+              1,
+              6
+            ],
+            "gap_s": [
+              8,
+              18
+            ],
+            "react_m": [
+              8,
+              130
+            ],
+            "react_wait_m": 40,
+            "react_speed": [
+              2.5,
+              3.5
+            ],
+            "react_lead_s": [
+              0.2,
+              0.6
+            ],
+            "react_p": 1.0,
+            "react_group": [
+              2,
+              3
+            ]
+          },
+          {
+            "s": 250,
+            "first_s": [
+              1,
+              6
+            ],
+            "gap_s": [
+              8,
+              18
+            ],
+            "react_m": [
+              8,
+              130
+            ],
+            "react_wait_m": 40,
+            "react_speed": [
+              2.5,
+              3.5
+            ],
+            "react_lead_s": [
+              0.2,
+              0.6
+            ],
+            "react_p": 1.0,
+            "react_group": [
+              2,
+              3
+            ]
+          }
+        ],
+        "obstacles": []
+      },
+      "seed": 606
+    }
+  ],
+  "goals": {
+    "texts": [
+      "Çocuklara çarpmadan 1 tur",
+      "Tur 70 sn'den kısa",
+      "Hiç görmediği bir okul bölgesinde de"
+    ],
+    "lap_time_s": 70,
+    "third": {
+      "kind": "tests"
+    }
+  },
+  "hints": [
+    {
+      "when": "pedestrian",
+      "camera": false,
+      "text": "Araba kaldırımdan fırlayan çocuklara çarptı. LIDAR kaldırım kenarının arkasını göremez; çocukları ancak yola çıkınca fark ediyor. Kamera bekleyen çocukları görür: Garaj'dan kamera ekle."
+    },
+    {
+      "when": "pedestrian",
+      "camera": true,
+      "text": "Kamera çocukları görüyor ama araba onları görünce fren yapmayı öğrenemedi. Popülasyonu büyüt (200): ne kadar çok araba denerse frenlemeyi keşfeden bir arabanın çıkma olasılığı o kadar artar. Sonra yeniden eğit."
+    },
+    {
+      "when": "wall",
+      "camera": false,
+      "text": "Kenara çarptı: araba son anda fark ettiği çocuklardan direksiyonla kaçarken yoldan çıkıyor. LIDAR bekleyen çocukları göremez: Garaj'dan kamera ekle."
+    },
+    {
+      "when": "wall",
+      "camera": true,
+      "text": "Kenara çarptı: araba çocuklardan fren yerine direksiyonla kaçmaya çalışırken yoldan çıkıyor. Popülasyonu büyüt (200) ve yeniden eğit."
+    },
+    {
+      "when": "stuck",
+      "text": "Araba geçitte bekleyip kalkmadı: uzun beklemeyi cezalandır (BEKLEME)."
+    },
+    {
+      "when": "timeout",
+      "text": "Süre doldu: araba çok yavaş ya da geçitlerde çok bekliyor."
+    },
+    {
+      "when": "slow",
+      "text": "Tur yavaş: araba her geçitte çok uzun bekliyor. BEKLEME cezasını artır."
+    },
+    {
+      "when": "third",
+      "text": "Yeni okul bölgesinde zorlanıyor: araba bu caddeyi ezberlemiş olabilir. Yeniden eğit."
+    }
+  ],
+  "prediction": {
+    "question": "Araban yalnızca LIDAR'la görüyor. Kaldırımda bekleyen çocuklar araba yaklaşınca koşarak yola çıkarsa ne olacak?",
+    "options": [
+      "Çocukları önceden görüp yavaşlayacak",
+      "Çocukları ancak yola çıkınca görecek ve çoğu zaman duramayacak",
+      "Hiç kalkmayacak"
+    ],
+    "answer": 1,
+    "explain": "LIDAR kaldırım kenarını bir duvar gibi görür; arkasındaki çocukları göremez. Kamera görür ve beyne 'orada çocuklar var' der."
+  }
+}
