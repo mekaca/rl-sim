@@ -671,3 +671,18 @@ cargo run --release -p nnsim-bench -- akademi --level akademi_06 --setup solutio
 cargo run --release -p nnsim-bench -- akademi --level akademi_06 --setup solution --events 1
 cargo run --release -p nnsim-bench -- akademi --level akademi_06 --setup solution --seeds 2 --trace 6
 ```
+
+## Windows'ta aynı sonuç (19 Kasım 2026)
+
+Proje GitHub'a yüklendi (`mekaca/rl-sim`, özel). `.github/workflows/windows.yml` her gönderimde projeyi Windows'ta derleyip deniyor: GitHub'ın `windows-latest` makinesi, x86_64, Rust 1.100.0, Godot 4.7.2. İlk çalışmanın sonuçları bu Mac'le (Apple M4 Pro, ARM) karşılaştırmalı:
+
+| Denetim | Mac | Windows |
+|---|---|---|
+| Araba özeti (`hash --track circuit_01`: 64 ajan, 10.000 adım) | `ecca30428a29f3db` | `ecca30428a29f3db` |
+| Robot özeti (`fizik`, Rapier) | `527d1f3642d6e7c1` | `527d1f3642d6e7c1` |
+| Uçak özeti (`ucak`) | `6a6e86b4e14d6cf9` | `6a6e86b4e14d6cf9` |
+| Akademi eğitimi (6. seviye, hazır çözüm, 3 nesil; `shell/tests/duman_testi.gd`) | en iyi uygunluk 124,088776; ilerleme %29,57 | aynı |
+
+Determinizm platformlar arasında tutuyor: aynı tohum ve kurulumla Mac ve Windows aynı sürücüleri yetiştiriyor. İki bilgisayarda yapılan eğitimlerin (ve ileride liglerin) karşılaştırılabilmesi buna bağlı. Mac'teki duman testi 2 iş parçacığıyla, Windows'taki 4 iş parçacığıyla koştu; sonucu iş parçacığı sayısı da değiştirmiyor. Linux henüz denenmedi.
+
+Çekirdek testleri Windows'ta: 92 geçti, 0 kaldı, 1 atlandı (`cargo test --release --workspace --exclude nnsim-gpu --exclude nnsim-godot`). İlk çalışmanın süreleri (önbelleksiz): eklentinin derlenmesi 7 dk, duman testi 20 sn, çekirdek testleri 8 dk, determinizm 1 dk; toplam 17 dk. Derlenen `nnsim_godot.dll` 2 MB.
