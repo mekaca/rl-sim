@@ -1,0 +1,21 @@
+{
+  "format": "nnsim.route/0.1",
+  "name": "ucak_kalkis",
+  "waypoint_radius_m": 40.0,
+  "runway": {
+    "pos": [
+      0.0,
+      0.0
+    ],
+    "heading_deg": 0.0,
+    "length_m": 800.0,
+    "width_m": 30.0
+  },
+  "waypoints": [
+    [
+      1100.0,
+      0.0,
+      80.0
+    ]
+  ]
+}

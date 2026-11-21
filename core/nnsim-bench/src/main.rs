@@ -17,6 +17,9 @@
 //!   nnsim-bench ucus --level ucus_01|hepsi [--setup garage|solution] [--seeds 3] [--rounds N] [--rays N] [--range M]
 //!                    [--wind 0|1] [--reward DOSYA] [--param AD=DEĞER] [--learning yavas|orta|hizli] [--drones N]
 //!   nnsim-bench akademi --level akademi_01 [--setup garage|solution] [--seeds 5] [--gens N] [--json YOL] [--svg YOL]
+//!   nnsim-bench pilot --level ucak_01|hepsi [--setup garage|solution] [--seeds 3] [--rounds N] [--reward DOSYA]
+//!                     [--param AD=DEĞER,…] [--learning yavas|orta|hizli] [--explore az|orta|cok] [--curriculum 0..1]
+//!                     [--variety 0|1] [--wind 0|1] [--planes N] [--neurons N] [--layers N] [--every N] [--trace 1]
 //!
 //! `run`: arabayı genetik algoritmayla eğitir; ilk görünür ilerlemeye ve ilk tam tura kadar
 //! geçen süreyi ölçer. `--gens` verilirse ilk turdan sonra da o nesle kadar devam eder.
@@ -38,6 +41,8 @@
 //! `akademi`: Sürüş Akademisi. `tracks` pistleri denetler ve çizer, `check` seviyeleri yükler ve
 //! bütçelerini denetler; `--level` verilince seviyeyi hazır kurulumla (garage) ya da örnek
 //! çözümle (solution) evrimle eğitir, her nesilden sonra sınava sokar ve yıldızları ölçer.
+//! `ucus` ve `pilot`: Uçuş Akademisi (drone) ve Uçak Akademisi (pervaneli uçak) seviyelerini PPO ile
+//! bütçenin tamamı kadar eğitir, en iyi beyni sınava sokar; yıldızları, sınav ölçülerini ve ipucunu yazar.
 
 mod svg;
 
@@ -60,7 +65,7 @@ use std::time::Instant;
 use svg::Ghost;
 
 fn usage() -> String {
-    "kullanım: nnsim-bench <run|hash|istismar|ppo|fizik|ucak|gpu|akademi|ucus> [--seçenek değer]… (ayrıntı için kaynak koddaki açıklamaya bakın)"
+    "kullanım: nnsim-bench <run|hash|istismar|ppo|fizik|ucak|gpu|akademi|ucus|pilot> [--seçenek değer]… (ayrıntı için kaynak koddaki açıklamaya bakın)"
         .to_string()
 }
 
@@ -136,6 +141,7 @@ fn real_main() -> Result<(), String> {
         "gpu" => cmd_gpu(&args),
         "akademi" => cmd_academy(&args),
         "ucus" => cmd_flight(&args),
+        "pilot" => cmd_pilot(&args),
         _ => Err(usage()),
     }
 }
@@ -2273,6 +2279,235 @@ fn cmd_hash(args: &Args) -> Result<(), String> {
         }
     }
     println!("  son özet: {:016x} ({} sıfırlama)", env.state_hash(), resets);
+    Ok(())
+}
+
+
+/// Sınav uçuşunun saniye saniye dökümü (`pilot --trace`): pist eksenine göre konum, irtifa, hız,
+/// eylemler, tekerlekler
+fn trace_plane(lvl: &nnsim_academy::PlaneLevel, setup: &nnsim_academy::PlaneSetup, actor: &nnsim_nn::Mlp, params: &[f32]) -> String {
+    use nnsim_academy::Flight;
+    let mut env = PlaneEnv::new(lvl.exam_route.clone(), lvl.env_config_for(setup, Flight::Exam), 1);
+    env.reset(&[lvl.def.exam_seed]);
+    let mut obs = vec![0.0; env.spec().obs_dim];
+    let mut act = vec![0.0; 4];
+    let mut scratch = vec![0.0; actor.scratch_len()];
+    let mut out = String::new();
+    let mut k = 0u32;
+    while env.alive()[0] {
+        env.observations(&mut obs);
+        actor.forward(params, &obs, &mut scratch, &mut act);
+        if k % 25 == 0 {
+            let s = env.plane(0);
+            let (along, across) = env.route().runway_coords(s.pos.x, s.pos.y);
+            out.push_str(&format!(
+                "        {:>5.1} sn │ ileri {:>7.0} yan {:>6.1} irtifa {:>6.1} │ hız {:>5.1} dikey {:>5.1} │ yunuslama {:>5.1}° yatış {:>5.1}° │ eylem {:>5.2} {:>5.2} {:>5.2} {:>5.2} │ teker {}\n",
+                env.time_s(0),
+                along,
+                across,
+                s.pos.z - env.config().plane.rest_height,
+                s.vel.length(),
+                s.vel.z,
+                s.rot.pitch().to_degrees(),
+                s.rot.roll().to_degrees(),
+                act[0],
+                act[1],
+                act[2],
+                act[3],
+                env.wheels_on_ground(0)
+            ));
+        }
+        env.step(&act);
+        k += 1;
+    }
+    out.push_str(&format!("        bitiş: {} ({} sn)\n", env.end_reason(0).id(), tr(env.time_s(0) as f64, 1)));
+    out
+}
+
+/// `pilot`: Uçak Akademisi seviyelerini ölçer. Her tohumda kurulumla eğitir (bütçenin tamamı), en iyi
+/// beyni sınava sokar; yıldızları, sınav ölçülerini ve ipucunu yazar. Kurulum komut satırından
+/// değiştirilebilir (`--reward`, `--learning`, `--explore az|orta|cok`, `--curriculum 0.5`,
+/// `--wind 1`, `--planes`, `--neurons`, `--layers`, `--param K=V,…`, `--rounds`). `--every N` her N
+/// turda bir deneme uçuşunun özetini yazar. Tohumlar paralel eğitilir (`--serial` ile sırayla).
+fn cmd_pilot(args: &Args) -> Result<(), String> {
+    use nnsim_academy::{list_plane_levels, load_plane_reward, plane_exam, PlaneLevel, PlaneTrainer};
+    use rayon::prelude::*;
+    let content = content_dir(args);
+    let ids: Vec<String> = match args.get_str("level") {
+        None | Some("hepsi") => list_plane_levels(&content),
+        Some(id) => vec![id.to_string()],
+    };
+    let which = args.get_str("setup").unwrap_or("solution").to_string();
+    let seeds: u64 = args.get("seeds", 3)?;
+    let first: u64 = args.get("first-seed", 1)?;
+    let every: u32 = args.get("every", 0)?;
+    let serial = args.get_str("serial").is_some();
+    let ent: Option<f32> = args.get_opt("ent")?;
+    let gamma: Option<f32> = args.get_opt("gamma")?;
+    let rollout: Option<usize> = args.get_opt("rollout")?;
+    let no_anneal = args.get_str("no-anneal").is_some();
+    let trace = args.get_str("trace").is_some();
+    for id in ids {
+        let base = PlaneLevel::load(&content, &id)?;
+        let mut def = base.def.clone();
+        if let Some(r) = args.get_opt::<u32>("rounds")? {
+            def.limits.rounds = r;
+        }
+        let mut setup = if which == "garage" { def.garage.clone() } else { def.solution.clone() };
+        if let Some(w) = args.get_opt::<u32>("wind")? {
+            setup.wind_training = w == 1;
+        }
+        if let Some(r) = args.get_str("reward") {
+            setup.reward = r.to_string();
+        }
+        if let Some(l) = args.get_str("learning") {
+            setup.learning = l.to_string();
+        }
+        if let Some(l) = args.get_str("explore") {
+            setup.exploration = l.to_string();
+        }
+        if let Some(c) = args.get_opt::<f32>("curriculum")? {
+            setup.curriculum = c;
+        }
+        if let Some(v) = args.get_opt::<u32>("variety")? {
+            setup.variety = v == 1;
+        }
+        if let Some(n) = args.get_opt::<usize>("planes")? {
+            setup.planes = n;
+        }
+        if let Some(n) = args.get_opt::<usize>("neurons")? {
+            setup.brain.neurons = n;
+        }
+        if let Some(n) = args.get_opt::<usize>("layers")? {
+            setup.brain.layers = n;
+        }
+        if let Some(kv) = args.get_str("param") {
+            for part in kv.split(',') {
+                if let Some((k, v)) = part.split_once('=') {
+                    setup.params.insert(k.to_string(), v.parse().map_err(|_| format!("--param: {part}"))?);
+                }
+            }
+        }
+        // Kalibrasyonda sınırlar gevşek: yalnızca kurulumu ölçmek istiyoruz
+        def.limits.max_neurons = def.limits.max_neurons.max(setup.neurons());
+        def.limits.max_planes = def.limits.max_planes.max(setup.planes);
+        def.garage = setup.clone();
+        def.solution = setup.clone();
+        let lvl = Arc::new(PlaneLevel::from_def(&content, def)?);
+        let prog = load_plane_reward(&content, &lvl, &setup)?;
+        println!(
+            "{} · {} — kurulum {which}: beyin {}×{}, {} uçak, öğrenme {}, keşif {}, müfredat {}, rüzgârla eğitim {}, çeşitli yaklaşma {}, ödül {} {:?}, bütçe {} tur",
+            lvl.def.id,
+            lvl.def.title,
+            setup.brain.layers,
+            setup.brain.neurons,
+            setup.planes,
+            setup.learning,
+            setup.exploration,
+            tr(setup.curriculum as f64, 2),
+            if setup.wind_training { "açık" } else { "kapalı" },
+            if setup.variety { "açık" } else { "kapalı" },
+            setup.reward,
+            setup.params,
+            lvl.def.limits.rounds
+        );
+        let run = |seed: u64| -> String {
+            let t0 = Instant::now();
+            let mut t = PlaneTrainer::with_ppo(lvl.clone(), setup.clone(), prog.clone(), seed, |c| {
+                if let Some(e) = ent {
+                    c.ent_coef = e;
+                }
+                if let Some(g) = gamma {
+                    c.gamma = g;
+                }
+                if let Some(r) = rollout {
+                    c.num_steps = r;
+                    c.total_steps = lvl.def.limits.rounds as u64 * (r * setup.planes) as u64;
+                }
+                if no_anneal {
+                    c.anneal_lr = false;
+                }
+            });
+            let mut log = String::new();
+            while !t.finished() {
+                t.train_round();
+                let r = t.rounds.last().unwrap();
+                if every > 0 && r.round % every == 0 {
+                    let e = &r.eval;
+                    log.push_str(&format!(
+                        "      t{seed} tur {:>4}: {} {} sn │ kalkış {} │ nokta {} │ en yüksek {} m │ yol {} m │ teker {} │ getiri {} │ σ {}\n",
+                        r.round,
+                        if e.end.is_empty() { "-" } else { e.end.as_str() },
+                        tr(e.time_s as f64, 1),
+                        e.liftoff_s.map_or("-".to_string(), |x| format!("{} sn {} m", tr(x as f64, 1), tr(e.liftoff_along.unwrap_or(0.0) as f64, 0))),
+                        e.waypoints,
+                        tr(e.max_alt as f64, 0),
+                        tr(e.travel_m as f64, 0),
+                        e.touchdown_sink.map_or("-".to_string(), |s| format!(
+                            "{} m/s, {} m, eksen {} m",
+                            tr(s as f64, 2),
+                            tr(e.touchdown_along.unwrap_or(0.0) as f64, 0),
+                            tr(e.touchdown_offset.unwrap_or(0.0) as f64, 1)
+                        )),
+                        tr(r.mean_return as f64, 2),
+                        tr(t.exploration_sigma() as f64, 2),
+                    ));
+                }
+            }
+            let train_s = t0.elapsed().as_secs_f64();
+            let best_round = t.best.as_ref().map_or(0, |b| b.1);
+            let rep = plane_exam(&lvl, &setup, &t.ppo.actor, t.exam_params(), best_round);
+            if trace {
+                log.push_str(&trace_plane(&lvl, &setup, &t.ppo.actor, t.exam_params()));
+            }
+            let e = &rep.eval;
+            log.push_str(&format!(
+                "  tohum {seed}: {} yıldız │ sınav {} {} sn │ kalkış {} │ nokta {} │ en yüksek {} m │ yol {} m │ teker {} │ en iyi tur {} │ eğitim {} sn{}",
+                rep.stars,
+                if e.end.is_empty() { "-" } else { e.end.as_str() },
+                tr(e.time_s as f64, 1),
+                e.liftoff_s.map_or("-".to_string(), |x| format!("{} sn {} m", tr(x as f64, 1), tr(e.liftoff_along.unwrap_or(0.0) as f64, 0))),
+                e.waypoints,
+                tr(e.max_alt as f64, 0),
+                tr(e.travel_m as f64, 0),
+                e.touchdown_sink.map_or("-".to_string(), |s| format!(
+                    "{} m/s, {} m, eksen {} m{}",
+                    tr(s as f64, 2),
+                    tr(e.touchdown_along.unwrap_or(0.0) as f64, 0),
+                    tr(e.touchdown_offset.unwrap_or(0.0) as f64, 1),
+                    e.stop_along.map_or(String::new(), |x| format!(", durdu {} m", tr(x as f64, 0)))
+                )),
+                best_round,
+                tr(train_s, 1),
+                rep.hint.as_ref().map_or(String::new(), |h| format!(" │ ipucu ({}): {h}", rep.hint_when))
+            ));
+            format!("{}\t{}\t{}", rep.stars, train_s, log)
+        };
+        let seeds_v: Vec<u64> = (0..seeds).map(|s| first + s).collect();
+        let outs: Vec<String> = if serial {
+            seeds_v.iter().map(|&s| run(s)).collect()
+        } else {
+            seeds_v.par_iter().map(|&s| run(s)).collect()
+        };
+        let mut hist = [0u32; 4];
+        let mut times = Vec::new();
+        for o in outs {
+            let mut it = o.splitn(3, '\t');
+            let stars: usize = it.next().unwrap().parse().unwrap();
+            let ts: f64 = it.next().unwrap().parse().unwrap();
+            hist[stars] += 1;
+            times.push(ts);
+            println!("{}", it.next().unwrap());
+        }
+        println!(
+            "özet: 0★ {} · 1★ {} · 2★ {} · 3★ {} │ medyan eğitim {} sn\n",
+            hist[0],
+            hist[1],
+            hist[2],
+            hist[3],
+            tr(median(&times), 1)
+        );
+    }
     Ok(())
 }
 

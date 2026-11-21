@@ -1,0 +1,434 @@
+{
+  "aciklama": "Godot koordinatı: ön +X, yukarı +Y, sağ +Z; metre. Orijin ağırlık merkezi (fizikteki gövde ekseninin orijini). Üretici: tools/blender/ucak_varliklari.py",
+  "kutle_kg": 900.0,
+  "kanat_acikligi": 11.025,
+  "boy": 8.038,
+  "yukseklik": 2.698,
+  "sinir_kutusu": {
+    "min": [
+      -5.6183,
+      -0.999,
+      -5.5127
+    ],
+    "max": [
+      2.42,
+      1.698,
+      5.5127
+    ]
+  },
+  "govde_sinir_kutusu": {
+    "min": [
+      -5.5007,
+      -0.999,
+      -5.5127
+    ],
+    "max": [
+      2.42,
+      1.698,
+      5.5127
+    ]
+  },
+  "yerde_orijin_yuksekligi": 1.0,
+  "lastik_temas_noktalari": {
+    "burun": [
+      1.4,
+      -1.0,
+      0.0
+    ],
+    "sol_ana": [
+      -0.35,
+      -1.0,
+      -1.25
+    ],
+    "sag_ana": [
+      -0.35,
+      -1.0,
+      1.25
+    ]
+  },
+  "lastik_temas_fizik": {
+    "burun": [
+      1.4,
+      -1.05,
+      0.0
+    ],
+    "sol_ana": [
+      -0.35,
+      -1.05,
+      -1.25
+    ],
+    "sag_ana": [
+      -0.35,
+      -1.05,
+      1.25
+    ],
+    "not": "fizikteki yay boştaki temas noktaları; yerde yaylar ≈ 5 cm sıkışır, modelde lastik altı y = -1,00"
+  },
+  "teker_yaricap": {
+    "burun": 0.19,
+    "ana": 0.215
+  },
+  "teker_merkezleri": {
+    "burun": [
+      1.4,
+      -0.81,
+      0.0
+    ],
+    "sol_ana": [
+      -0.35,
+      -0.785,
+      -1.25
+    ],
+    "sag_ana": [
+      -0.35,
+      -0.785,
+      1.25
+    ]
+  },
+  "kuyruk_pabucu": [
+    -5.0,
+    -0.05,
+    0.0
+  ],
+  "burun_sert_noktasi": [
+    2.3,
+    -0.75,
+    0.0
+  ],
+  "kanat_ucu_model": [
+    [
+      0.2925,
+      0.9728,
+      -5.497
+    ],
+    [
+      0.2925,
+      0.9728,
+      5.497
+    ]
+  ],
+  "kanat_ucu_fizik": [
+    [
+      0.2,
+      0.8,
+      -5.5
+    ],
+    [
+      0.2,
+      0.8,
+      5.5
+    ]
+  ],
+  "kanat": {
+    "aciklik": 11.0,
+    "alan_m2": 16.514,
+    "veter_kok": 1.61,
+    "veter_uc": 1.15,
+    "hucum_kenari_x": 0.58,
+    "ceyrek_veter_alan_merkezi_x": 0.201,
+    "kok_ceyrek_veter_y": 0.8,
+    "dihedral_derece": 2.0,
+    "takilma_derece": 2.0,
+    "profil": "NACA 2412",
+    "flap": "sabit (kapalı), gövde ortasından 0.58–2.88 m açıklıkta"
+  },
+  "yatay_kuyruk": {
+    "alan_m2": 2.992,
+    "aciklik": 3.4,
+    "ceyrek_veter_alan_merkezi": [
+      -4.6021,
+      0.1,
+      0.0
+    ],
+    "profil": "NACA 0009",
+    "irtifa_dumeni_payi": 0.374
+  },
+  "dikey_kuyruk": {
+    "alan_m2": 1.495,
+    "ceyrek_veter_alan_merkezi": [
+      -4.7121,
+      0.9012,
+      0.0
+    ],
+    "istikamet_dumeni_payi": 0.375,
+    "profil": "NACA 0009"
+  },
+  "pervane": {
+    "dosya": "ucak_pervane.glb",
+    "disk_dosyasi": "ucak_pervane_disk.glb",
+    "gobek_merkezi": [
+      2.13,
+      0.2,
+      0.0
+    ],
+    "yaricap": 0.95,
+    "kanat_sayisi": 2,
+    "hatve_m": 1.5,
+    "eksen": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "donus": "kokpitten (arkadan) bakınca saat yönünde: Godot'da +X çevresinde pozitif, rotate_object_local(Vector3.RIGHT, +hiz * dt). Dosyaların orijini göbek merkezi.",
+    "yerde_kanat_ucu_payi": 0.25,
+    "konik": "pervane konisi (spinner) ucak_lod0.glb içinde, dönmeyen yüzey ('serit' malzemesi); uç x = 2.42"
+  },
+  "kumanda_yuzeyleri": {
+    "kanatcik_sol": {
+      "dosya": "ucak_kanatcik_sol.glb",
+      "aciklama": "sol kanatçık: +1 (sağa yatış) firar kenarını AŞAĞI indirir",
+      "mentese_merkezi": [
+        -0.4944,
+        0.9121,
+        -3.9482
+      ],
+      "mentese_ekseni": [
+        0.17416,
+        0.03833,
+        -0.98397
+      ],
+      "mentese_uclari": [
+        [
+          -0.6766,
+          0.872,
+          -2.9189
+        ],
+        [
+          -0.3123,
+          0.9522,
+          -4.9774
+        ]
+      ],
+      "pozitif_komut_isareti": -1,
+      "azami_sapma_derece": 20.0,
+      "ucgen": 104
+    },
+    "kanatcik_sag": {
+      "dosya": "ucak_kanatcik_sag.glb",
+      "aciklama": "sağ kanatçık: +1 (sağa yatış) firar kenarını YUKARI kaldırır",
+      "mentese_merkezi": [
+        -0.4944,
+        0.9121,
+        3.9482
+      ],
+      "mentese_ekseni": [
+        0.17416,
+        0.03833,
+        0.98397
+      ],
+      "mentese_uclari": [
+        [
+          -0.6766,
+          0.872,
+          2.9189
+        ],
+        [
+          -0.3123,
+          0.9522,
+          4.9774
+        ]
+      ],
+      "pozitif_komut_isareti": -1,
+      "azami_sapma_derece": 20.0,
+      "ucgen": 104
+    },
+    "irtifa_dumeni": {
+      "dosya": "ucak_irtifa_dumeni.glb",
+      "aciklama": "irtifa dümeni (iki yarı tek parça): +1 (burun yukarı) firar kenarını YUKARI kaldırır",
+      "mentese_merkezi": [
+        -4.8999,
+        0.1066,
+        0.0
+      ],
+      "mentese_ekseni": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "mentese_uclari": [
+        [
+          -4.8999,
+          0.1066,
+          -1.7
+        ],
+        [
+          -4.8999,
+          0.1066,
+          1.7
+        ]
+      ],
+      "pozitif_komut_isareti": -1,
+      "azami_sapma_derece": 25.0,
+      "ucgen": 424
+    },
+    "istikamet_dumeni": {
+      "dosya": "ucak_istikamet_dumeni.glb",
+      "aciklama": "istikamet dümeni: +1 (burun sağa) firar kenarını SAĞA (Godot +Z) götürür",
+      "mentese_merkezi": [
+        -5.2,
+        0.92,
+        0.0
+      ],
+      "mentese_ekseni": [
+        -0.0995,
+        0.99504,
+        0.0
+      ],
+      "mentese_uclari": [
+        [
+          -5.13,
+          0.22,
+          0.0
+        ],
+        [
+          -5.27,
+          1.62,
+          0.0
+        ]
+      ],
+      "pozitif_komut_isareti": 1,
+      "azami_sapma_derece": 25.0,
+      "ucgen": 428
+    }
+  },
+  "kumanda_kullanimi": "Parçayı uçağın düğümüne çocuk olarak 'mentese_merkezi' konumuna koyun; dosyanın orijini menteşe çizgisinin ortası, eksenleri uçağınkiyle aynı. Açı = pozitif_komut_isareti × komut (−1…1) × azami_sapma_derece; parca.transform.basis = Basis(mentese_ekseni, deg_to_rad(açı)). Fizik komutları: irtifa +1 burun yukarı, kanatçık +1 sağa yatış, istikamet +1 burun sağa.",
+  "fenerler": {
+    "sol_kirmizi": [
+      0.4647,
+      0.9784,
+      -5.4928
+    ],
+    "sag_yesil": [
+      0.4647,
+      0.9784,
+      5.4928
+    ],
+    "kuyruk_beyaz": [
+      -5.495,
+      0.13,
+      0.0
+    ],
+    "beacon_kirmizi": [
+      -5.04,
+      1.673,
+      0.0
+    ],
+    "inis_feneri": [
+      0.5798,
+      0.8706,
+      -2.1685
+    ],
+    "inis_feneri_yonu": [
+      0.9982,
+      -0.05989,
+      0.0
+    ],
+    "not": "malzemeler fener_sol, fener_sag, fener_beyaz, beacon, inis_feneri ışıyan (emission); beacon'ı ve iniş fenerini oyun açıp kapatabilir"
+  },
+  "kokpit_gozu": {
+    "konum": [
+      0.05,
+      0.54,
+      -0.26
+    ],
+    "bakis": [
+      0.9982,
+      -0.05989,
+      0.0
+    ],
+    "onerilen_fov": 70,
+    "not": "sol koltuk, pilotun gözü: pilot figürünün başının içinde, yüzün ≈ 3 cm gerisinde (baş tek yüzlü olduğundan içeriden görünmez); mikrofon kolu görünmesin diye yakın kırpma 0,05 m önerilir ya da bu kamerada pilot gizlenebilir"
+  },
+  "takip_kamerasi": {
+    "konum": [
+      -13.0,
+      2.6,
+      0.0
+    ],
+    "bakis_noktasi": [
+      1.0,
+      0.4,
+      0.0
+    ],
+    "fov": 55,
+    "not": "uçağa göre; yumuşak izleme için konumu birkaç karede yaklaştırın"
+  },
+  "kanat_dikmesi": [
+    [
+      -0.12,
+      -0.32,
+      -0.5
+    ],
+    [
+      0.1445,
+      0.8012,
+      -2.5512
+    ]
+  ],
+  "ucgen": {
+    "ucak_lod0.glb": 26710,
+    "ucak_lod1.glb": 2012,
+    "ucak_pervane.glb": 1184,
+    "ucak_pervane_disk.glb": 48,
+    "ucak_kanatcik_sol.glb": 104,
+    "ucak_kanatcik_sag.glb": 104,
+    "ucak_irtifa_dumeni.glb": 424,
+    "ucak_istikamet_dumeni.glb": 428
+  },
+  "malzemeler": {
+    "ucak_lod0": [
+      "govde",
+      "serit",
+      "cam",
+      "ic",
+      "lastik",
+      "inis_feneri",
+      "metal",
+      "fener_beyaz",
+      "fener_sol",
+      "fener_sag",
+      "beacon"
+    ],
+    "ucak_lod1": [
+      "govde",
+      "serit",
+      "cam",
+      "lastik",
+      "metal",
+      "fener_beyaz",
+      "fener_sol",
+      "fener_sag",
+      "beacon",
+      "pervane_disk"
+    ],
+    "ucak_pervane": [
+      "pervane"
+    ],
+    "ucak_pervane_disk": [
+      "pervane_disk"
+    ],
+    "ucak_kanatcik_sol": [
+      "govde"
+    ],
+    "ucak_kanatcik_sag": [
+      "govde"
+    ],
+    "ucak_irtifa_dumeni": [
+      "govde"
+    ],
+    "ucak_istikamet_dumeni": [
+      "govde",
+      "serit"
+    ]
+  },
+  "malzeme_notlari": {
+    "govde": "beyaz boya (kanat, kuyruk, kaportalar, dikmeler de)",
+    "serit": "gövde yanındaki iki şerit, dikey kuyruk bantları, kuyruk kodu yazısı (TC-NNS, uydurma) ve pervane konisi; oyun her uçak için yeniden boyar",
+    "cam": "LOD0'da yarı saydam (alfa BLEND, içerisi görünür); LOD1'de opak koyu cam",
+    "ic": "kabin içi ve pilot: 512 piksellik renk atlası (+ ışıma atlası: kadran çizgileri ve telsiz ekranları hafifçe ışır); kaporta hava girişlerinin koyu içi de bu malzemede",
+    "lastik": "lastikler, kapı ve kaporta aralık çizgileri, antenler",
+    "metal": "jantlar, burun dikmesi, egzoz, yakıt kapakları, pitot, bağlama halkaları",
+    "pervane": "pervane kanatları (uçta açık bant dokusu)",
+    "pervane_disk": "dönen pervane diski (alfa BLEND, iki yüzlü)"
+  }
+}

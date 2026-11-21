@@ -202,6 +202,25 @@ impl Wind {
     pub fn is_calm(&self) -> bool {
         self.mean == [0.0, 0.0] && self.gust == 0.0
     }
+
+    /// `t` anındaki rüzgâr; `phase` her denemede tohumdan çekilen üç evre
+    pub fn at(&self, phase: &[f32; 3], t: f32) -> V3 {
+        if self.is_calm() {
+            return V3::ZERO;
+        }
+        let ph = phase;
+        let p = self.period_s.max(0.5);
+        let a1 = 6.2832 * t / p + ph[0];
+        let a2 = 6.2832 * t / (p * 0.37) + ph[1];
+        // Esintinin yönü yavaşça döner
+        let dir = 0.4 * t / p + ph[2];
+        let g1 = self.gust * (0.65 * math::sin(a1) + 0.35 * math::sin(a2));
+        V3::new(
+            self.mean[0] + g1 * math::cos(dir),
+            self.mean[1] + g1 * math::sin(dir),
+            0.15 * self.gust * math::sin(a2 * 1.3),
+        )
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -543,22 +562,7 @@ impl DroneEnv {
     }
 
     fn wind_at(&self, i: usize, t: f32) -> V3 {
-        let w = &self.cfg.wind;
-        if w.is_calm() {
-            return V3::ZERO;
-        }
-        let ph = self.wind_phase[i];
-        let p = w.period_s.max(0.5);
-        let a1 = 6.2832 * t / p + ph[0];
-        let a2 = 6.2832 * t / (p * 0.37) + ph[1];
-        // Esintinin yönü yavaşça döner
-        let dir = 0.4 * t / p + ph[2];
-        let g1 = w.gust * (0.65 * math::sin(a1) + 0.35 * math::sin(a2));
-        V3::new(
-            w.mean[0] + g1 * math::cos(dir),
-            w.mean[1] + g1 * math::sin(dir),
-            0.15 * w.gust * math::sin(a2 * 1.3),
-        )
+        self.cfg.wind.at(&self.wind_phase[i], t)
     }
 
     /// Ajanın bu denemedeki engelleri (görünüm için)

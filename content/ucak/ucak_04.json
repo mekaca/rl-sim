@@ -1,0 +1,140 @@
+{
+  "format": "nnsim.ucak/0.1",
+  "id": "ucak_04",
+  "number": 4,
+  "title": "Tepe ve Vadi",
+  "concept": "Yardımcı ödül asıl hedefin önüne geçerse",
+  "story": "Rota önce tepeye tırmanıyor, sonra vadiye iniyor. Ödüle bir 'tırmanma' terimi eklendi: tırmanan uçak puan alıyor, alçalan kaybediyor. İlk bakışta mantıklı: uçak yükselmeli. Peki rota inerken?",
+  "new_feature": null,
+  "route": "ucak_tepe",
+  "task": "route",
+  "episode_s": 120,
+  "finish_waypoints": 3,
+  "look": "kir_ogle",
+  "limits": {
+    "rounds": 200,
+    "max_neurons": 128,
+    "max_planes": 64,
+    "curriculum_option": true
+  },
+  "garage": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "planes": 64,
+    "learning": "hizli",
+    "exploration": "orta",
+    "curriculum": 0.5,
+    "wind_training": false,
+    "variety": true,
+    "reward": "ucak_tirman.py",
+    "params": {}
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "planes": 64,
+    "learning": "hizli",
+    "exploration": "orta",
+    "curriculum": 0.5,
+    "wind_training": false,
+    "variety": true,
+    "reward": "ucak_izle.py",
+    "params": {}
+  },
+  "goals": {
+    "texts": [
+      "İki rota noktasına var",
+      "Rotayı bitir",
+      "Rotayı 100 sn'den kısa sürede bitir"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "waypoints",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      [
+        {
+          "metric": "finished",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "finish_time",
+          "op": "<=",
+          "value": 100
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "climb",
+      "reward": "ucak_tirman.py",
+      "text": "Uçak durmadan tırmanıyor ve rota noktalarının üstünden geçiyor: 'Tırmanma' terimi noktaya varmaktan daha çok puan getiriyor, alçalmak da puan kaybettiriyor. Ödülü 'Rotayı izle' yap: orada noktanın yüksekliğine gitmek ödüllü, nokta aşağıdaysa alçalmak da."
+    },
+    {
+      "when": "few_waypoints",
+      "reward": "ucak_tirman.py",
+      "text": "Uçak noktaları kaçırıyor: tırmanma terimi yüzünden hep noktaların üstünden geçiyor. Ödülü 'Rotayı izle' yap."
+    },
+    {
+      "when": "nose",
+      "text": "Uçak burnunu yere vurdu: kalkıştan sonra ya da dönüşte fazla alçaldı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar."
+    },
+    {
+      "when": "wing_tip",
+      "text": "Kanat ucu yere değdi: uçak alçakta fazla yattı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar."
+    },
+    {
+      "when": "hard_landing",
+      "text": "Uçak havalandıktan sonra yere sert çarptı: tırmanmayı sürdüremedi."
+    },
+    {
+      "when": "lost",
+      "text": "Uçak rotadan uzaklaştı: noktayı kaçırıp başka yöne uçtu."
+    },
+    {
+      "when": "few_waypoints",
+      "text": "Uçak bazı noktaları kaçırıyor: müfredatın açık olduğundan emin ol ve yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "slow",
+      "text": "Rotayı bitirdin ama yavaş: uçak noktalara geniş kavislerle dönüyor. Yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "third",
+      "text": "Bir yıldız kaldı: dönüşleri daha erken başlatmak gerekiyor."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "ucak_tirman.py",
+      "title": "Tırman ve uç",
+      "text": "Yaklaşma, havada kalma ve tırmanma ödüllü; alçalmak aynı oranda cezalı."
+    },
+    {
+      "file": "ucak_izle.py",
+      "title": "Rotayı izle",
+      "text": "Yaklaşma, havada kalma, noktanın yüksekliğine gitme (yukarıdaysa tırman, aşağıdaysa alçal) ve varış ödüllü; kaza cezalı."
+    }
+  ],
+  "prediction": {
+    "question": "Ödülde 'tırmanma' terimi var: tırmanan uçak puan alıyor, alçalan kaybediyor. Rota inerken uçak ne yapar?",
+    "options": [
+      "Rotayı izler, noktaya iner",
+      "Yükselmeye devam eder, noktayı kaçırır",
+      "Yere iner"
+    ],
+    "answer": 1,
+    "explain": "Ajan her terimi getirdiği puan kadar ciddiye alır. Tırmanma puanı noktaya varmaktan büyükse uçak tırmanır; alçalmak puan götürdüğü için vadideki noktaya inmez. Yardımcı terimler asıl hedefe hizmet etmeli: 'noktanın yüksekliğine git' gibi."
+  }
+}

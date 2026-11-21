@@ -1,0 +1,147 @@
+{
+  "format": "nnsim.ucak/0.1",
+  "id": "ucak_03",
+  "number": 3,
+  "title": "Üçgen Rota",
+  "concept": "Müfredat: zor görevi kolay parçalardan öğretmek",
+  "story": "Pistten kalk ve üç rota noktasından oluşan üçgeni uç. Ödül doğru, ama uçakların çoğu daha uçmayı bilmeden düşüyor ya da kalkışta oyalanıyor: beyin havada geçen pek az saniyeden öğrenmeye çalışıyor.",
+  "new_feature": {
+    "title": "Müfredat: havada başlat",
+    "text": "Eğitim uçuşlarının bir kısmı pistte değil, kalkıştan hemen sonra havada (25 m yükseklikte, tırmanırken) başlar. Beyin önce uçmayı, sonra kalkmayı öğrenir. Deneme uçuşları ve sınav yine pistten başlar."
+  },
+  "route": "ucak_ucgen",
+  "task": "route",
+  "episode_s": 120,
+  "finish_waypoints": 3,
+  "look": "tepe_ogle",
+  "limits": {
+    "rounds": 200,
+    "max_neurons": 128,
+    "max_planes": 64,
+    "curriculum_option": true
+  },
+  "garage": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "planes": 64,
+    "learning": "hizli",
+    "exploration": "orta",
+    "curriculum": 0.0,
+    "wind_training": false,
+    "variety": true,
+    "reward": "ucak_izle.py",
+    "params": {}
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "planes": 64,
+    "learning": "hizli",
+    "exploration": "orta",
+    "curriculum": 0.5,
+    "wind_training": false,
+    "variety": true,
+    "reward": "ucak_izle.py",
+    "params": {}
+  },
+  "goals": {
+    "texts": [
+      "İlk rota noktasına var",
+      "Üçgeni bitir",
+      "Üçgeni 100 sn'den kısa sürede bitir"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "waypoints",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "finished",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "finish_time",
+          "op": "<=",
+          "value": 100
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "few_waypoints",
+      "curriculum": false,
+      "text": "Uçaklar havada çok az zaman geçiriyor: kalkışı öğrenmeden uçmayı, uçmayı öğrenmeden de kalkışı öğrenemiyorlar. Garajda müfredatı aç: eğitim uçuşlarının yarısı havada başlasın."
+    },
+    {
+      "when": "nose",
+      "curriculum": false,
+      "text": "Uçak düştü: beyin uçmayı öğrenecek kadar havada kalamadı. Garajda müfredatı aç: eğitim uçuşlarının yarısı havada başlasın."
+    },
+    {
+      "when": "wing_tip",
+      "curriculum": false,
+      "text": "Uçak kanat ucunu yere vurdu: beyin uçmayı öğrenecek kadar havada kalamadı. Garajda müfredatı aç."
+    },
+    {
+      "when": "nose",
+      "text": "Uçak burnunu yere vurdu: kalkıştan sonra ya da dönüşte fazla alçaldı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar."
+    },
+    {
+      "when": "wing_tip",
+      "text": "Kanat ucu yere değdi: uçak alçakta fazla yattı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar."
+    },
+    {
+      "when": "hard_landing",
+      "text": "Uçak havalandıktan sonra yere sert çarptı: tırmanmayı sürdüremedi."
+    },
+    {
+      "when": "lost",
+      "text": "Uçak rotadan uzaklaştı: noktayı kaçırıp başka yöne uçtu."
+    },
+    {
+      "when": "few_waypoints",
+      "text": "Müfredat açık ama bütçe yetmedi: oranı %50 civarında tut, öğrenme hızını 'Hızlı' yap."
+    },
+    {
+      "when": "taxi",
+      "text": "Uçak pistten zamanında havalanamadı: müfredat açıksa bile kalkışı da öğrenmeli; oranı %50'den fazla yapma."
+    },
+    {
+      "when": "slow",
+      "text": "Üçgeni bitirdin ama yavaş: uçak noktalara geniş kavislerle dönüyor. Yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "third",
+      "text": "Bir yıldız kaldı: dönüşleri daha erken başlatmak gerekiyor."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "ucak_izle.py",
+      "title": "Rotayı izle",
+      "text": "Yaklaşma, havada kalma, noktanın yüksekliğine gitme (yukarıdaysa tırman, aşağıdaysa alçal) ve varış ödüllü; kaza cezalı."
+    }
+  ],
+  "prediction": {
+    "question": "Eğitim uçuşlarının yarısı havada başlarsa sınavda (pistten) ne olur?",
+    "options": [
+      "Uçak kalkmayı hiç öğrenemez",
+      "Havada öğrendiğini kalkıştan sonra da kullanır",
+      "Sınav da havada başlar"
+    ],
+    "answer": 1,
+    "explain": "Havada başlayan uçuşlar beyne uçmayı çabuk öğretir, pistten başlayanlar kalkışı. İkisi birleşince sınavda uçak hem kalkar hem rotayı uçar. Zor görevi parçalara bölüp kolay ucundan başlamaya müfredat denir."
+  }
+}

@@ -26,6 +26,44 @@ const ROAD_LAYER := 2
 ## 4,6 m, geniş ağaç 19,5 m, zeytin 3,4 m, çam 19 m, küçük çalı 0,2 m)
 const SPECIES_SCALE := {"agac_ince": 1.75, "agac_genis": 0.55, "agac_zeytin": 1.45, "agac_cam": 0.8, "cali_1": 1.0, "cali_2": 4.5, "cali_3": 1.0}
 
+## Tarla: köşe rengi parselin rengi (alfa: ekin sıralarının belirginliği), UV ekin sıralarının yönü.
+## Sıralar 2,5 m aralıklı; uzaktan bakınca (piksel başına birden çok sıra) titreşmesin diye söner.
+const TARLA_SHADER := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D detail_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+varying vec3 wpos;
+varying vec4 col;
+varying vec2 rdir;
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	col = COLOR;
+	rdir = UV;
+}
+
+void fragment() {
+	float n_big = texture(noise_tex, wpos.xz * 0.0021).r;
+	float n_mid = texture(noise_tex, wpos.xz * 0.013 + vec2(0.3, 0.6)).r;
+	vec3 det = texture(detail_tex, wpos.xz * 0.16).rgb;
+	float lum = dot(det, vec3(0.3333));
+	vec2 rd = normalize(rdir + vec2(1e-4));
+	float ph = dot(wpos.xz, vec2(rd.x, -rd.y)) / 2.5;
+	float w = fwidth(ph);
+	float rows = 0.5 + 0.5 * cos(ph * 6.2832);
+	rows = mix(rows, 0.5, clamp(w * 1.6, 0.0, 1.0));
+	vec3 base = col.rgb * (0.86 + 0.28 * n_mid) * (0.92 + 0.16 * n_big);
+	base *= mix(1.0, 0.8 + 0.32 * rows, col.a);
+	base *= 0.62 + 0.5 * lum;
+	float g = dot(base, vec3(0.333));
+	base = mix(vec3(g), base, 1.25);
+	ALBEDO = base;
+	ROUGHNESS = 0.93;
+	SPECULAR = 0.25;
+}
+"""
+
 static var _noise: ImageTexture
 static var _decals := {}
 static var _foliage := {}
@@ -52,6 +90,8 @@ var _grid := {}
 var lamp_lights: Array = []
 ## Ölçüm ve sınama için sayımlar
 var stats := {}
+## Havaalanında uçuş hattının parçaları (build_airfield)
+var _segs: Array = []
 var _bitki := {}
 var _sehir := {}
 
@@ -338,6 +378,217 @@ func build_field(view, pts: PackedVector2Array, clear_m: float, atmos: Dictionar
 	stats["kurulum_ms"] = Time.get_ticks_msec() - t0
 
 
+## Havaalanının çevresi (Uçak Akademisi): geniş düz arazi ve uzakta ormanlık tepeler, tarlalar (ekin
+## sıralı, renkleri karışık; kenarlarında yer yer ağaç sıraları), ağaç kümeleri, çalılar, pistin
+## yanlarında çimen. `segs`: uçuş hattının parçaları ([a, b], çekirdek ekseninde x, y: pist, yaklaşma
+## ve kalkış yolu, rota noktalarına giden yol); bunlara `clear_m`'den yakın yere ağaç konmaz.
+## `allow(q, tür)`: görünümün kuralı ("agac", "cali", "cimen", "tarla"; pist şeridi, apron ve yaklaşma
+## yolu yasak); `near`: çimenin serpildiği bölge (çekirdek ekseninde). Saha kilometrelerce geniş ve
+## kamera çoğunlukla havada: ağaçların yakın modeli (25 bin üçgen) kullanılmaz, hücreler büyük
+## (az çizim çağrısı). Dönen sözlük: {mid, r0} (düz arazinin merkezi ve yarıçapı).
+func build_airfield(view, segs: Array, clear_m: float, allow: Callable, near: Rect2, atmos: Dictionary, def: Dictionary) -> Dictionary:
+	v = view
+	root = view.track_root
+	city = false
+	night = bool(atmos.get("gece", false))
+	rain = bool(atmos.get("yagmur", false))
+	road_half = 0.0
+	_segs = segs
+	lo = Vector2(INF, INF)
+	hi = Vector2(-INF, -INF)
+	for sg in segs:
+		for q: Vector2 in sg:
+			lo = Vector2(minf(lo.x, q.x), minf(lo.y, q.y))
+			hi = Vector2(maxf(hi.x, q.x), maxf(hi.y, q.y))
+	rng.seed = hash(String(def.get("id", "")) + str(segs.size()) + "hava")
+	_bitki = _json(M + "bitki_bilgi.json")
+	var t0 := Time.get_ticks_msec()
+	# Arazi: uçuş hattının çevresi düz, uzakta tepeler (uçaklar kilometrelerce uzağı görür)
+	var mid := (lo + hi) * 0.5
+	var ext := hi - lo
+	var r0 := maxf(ext.x, ext.y) * 0.5 + 1100.0
+	var mat := _terrain_material(false)
+	var flat_mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(r0 * 2.0, r0 * 2.0)
+	pm.subdivide_width = 16
+	pm.subdivide_depth = 16
+	flat_mi.mesh = pm
+	flat_mi.position = p3(mid, -0.03)
+	flat_mi.material_override = mat
+	root.add_child(flat_mi)
+	_hills(p3(mid), r0 * 0.95, r0 + 5600.0, 60.0, mat, 4200, 1400.0)
+	var dens := Ayarlar.tree_density()
+	# Tarlalar (düz arazinin içinde)
+	var trees := {}
+	_fields(mid, r0 * 0.88, allow, clear_m, trees)
+	# Ağaç kümeleri: uçuş hattından ve havaalanından uzakta
+	var placed := 0
+	var tries := 0
+	var reach := r0 * 0.85
+	while placed < int(70 * dens) and tries < 3000:
+		tries += 1
+		var cc := mid + Vector2.from_angle(rng.randf_range(0, TAU)) * reach * sqrt(rng.randf())
+		if _seg_dist(cc) < clear_m + 30.0 or not allow.call(cc, "agac"):
+			continue
+		placed += 1
+		var kind: String = ["agac_genis", "agac_cam", "agac_ince", "agac_zeytin", "agac_genis"][rng.randi() % 5]
+		var rad := rng.randf_range(12.0, 40.0)
+		for k in rng.randi_range(6, 18):
+			var q := cc + Vector2.from_angle(rng.randf_range(0, TAU)) * rad * sqrt(rng.randf())
+			if _seg_dist(q) < clear_m or not allow.call(q, "agac"):
+				continue
+			var sp: String = kind if rng.randf() < 0.8 else ["agac_ince", "agac_genis"][rng.randi() % 2]
+			if not trees.has(sp):
+				trees[sp] = []
+			trees[sp].append(_rand_tf(q, 0.0, 0.8, 1.3, sp))
+	var lod_end: float = [180.0, 240.0, 300.0, 360.0][Ayarlar.level()]
+	var nt := 0
+	for sp in trees:
+		nt += trees[sp].size()
+		var info := _tree_info(sp)
+		var h := float(info.get("height_m", 8.0))
+		var l1 := foliage(M + sp + "_lod1.glb", 0.07, h)
+		var lf := foliage(M + sp + "_uzak.glb", 0.0, h)
+		if l1 == null:
+			var old: Mesh = v._glb_mesh(M + "agac.glb")
+			scatter(trees[sp], [[old, 0.0, 3000.0, true]], 300.0)
+			continue
+		scatter(trees[sp], [[l1, 0.0, lod_end, true]], 160.0)
+		if lf != null:
+			scatter(trees[sp], [[lf, lod_end, 4500.0, false]], 700.0)
+	stats["agac"] = nt
+	# Pistin yanlarında çimen kümeleri (kamera yalnızca kalkışta ve inişte yere yakın)
+	var gd := Ayarlar.grass_density()
+	var grass: Array = []
+	var dry: Array = []
+	if gd > 0.0:
+		var want := int(near.get_area() / 14.0 * gd)
+		var tries_g := 0
+		while grass.size() + dry.size() < mini(want, 16000) and tries_g < want * 3:
+			tries_g += 1
+			var q := Vector2(rng.randf_range(near.position.x, near.end.x), rng.randf_range(near.position.y, near.end.y))
+			if not allow.call(q, "cimen"):
+				continue
+			(dry if rng.randf() < 0.4 else grass).append(_rand_tf(q, 0.0, 0.8, 1.6))
+		var ge: float = [0.0, 50.0, 70.0, 90.0][Ayarlar.level()]
+		var g := foliage(M + "cimen_kart.glb", 0.06, 0.45)
+		var gk := foliage(M + "cimen_kart_kuru.glb", 0.06, 0.45)
+		if g != null:
+			scatter(grass, [[g, 0.0, ge, false]], 64.0)
+		if gk != null:
+			scatter(dry, [[gk, 0.0, ge, false]], 64.0)
+	stats["cimen"] = grass.size() + dry.size()
+	# Çalılar: tarla aralarında ve çimenli bölgenin dışında
+	var shrubs := {}
+	for k in int(260 * dens):
+		var q := mid + Vector2.from_angle(rng.randf_range(0, TAU)) * reach * 0.6 * sqrt(rng.randf())
+		if _seg_dist(q) < clear_m * 0.6 or not allow.call(q, "cali"):
+			continue
+		var name: String = ["cali_1", "cali_2", "cali_3"][rng.randi() % 3]
+		if not shrubs.has(name):
+			shrubs[name] = []
+		shrubs[name].append(_rand_tf(q, 0.0, 0.9, 1.6, name))
+	for name in shrubs:
+		var l := _shrub_lods(name)
+		if not l.is_empty():
+			scatter(shrubs[name], l, 250.0)
+	stats["kurulum_ms"] = Time.get_ticks_msec() - t0
+	return {"mid": mid, "r0": r0}
+
+
+## Uçuş hattına (build_airfield'in parçaları) uzaklık
+func _seg_dist(q: Vector2) -> float:
+	var best := INF
+	for sg in _segs:
+		var a: Vector2 = sg[0]
+		var b: Vector2 = sg[1]
+		var ab := b - a
+		var t := clampf((q - a).dot(ab) / maxf(ab.length_squared(), 1e-6), 0.0, 1.0)
+		best = minf(best, q.distance_squared_to(a + ab * t))
+	return sqrt(best)
+
+
+## Tarlalar: hafifçe döndürülmüş bir ızgarada 150–340 m'lik parseller. Her parselin rengi (olgun
+## buğday, anız, sürülmüş toprak, genç ekin, yeşil çayır) ve ekin sıralarının yönü ayrı; parseller
+## arasında çimenli sınır, bazı sınırlarda ağaç sırası (ağaçlar `trees`e eklenir).
+func _fields(mid: Vector2, radius: float, allow: Callable, clear_m: float, trees: Dictionary) -> void:
+	var palette := [Color(0.80, 0.69, 0.40), Color(0.72, 0.62, 0.43), Color(0.40, 0.30, 0.21),
+		Color(0.45, 0.56, 0.27), Color(0.33, 0.47, 0.22), Color(0.62, 0.60, 0.30), Color(0.52, 0.42, 0.28)]
+	var ang := rng.randf_range(-0.2, 0.2)
+	var ax := Vector2.from_angle(ang)
+	var ay := Vector2(-ax.y, ax.x)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var count := 0
+	var x := -radius
+	while x < radius:
+		var wx := rng.randf_range(150.0, 340.0)
+		var y := -radius
+		while y < radius:
+			var wy := rng.randf_range(150.0, 340.0)
+			var c := mid + ax * (x + wx * 0.5) + ay * (y + wy * 0.5)
+			var ok := (c - mid).length() < radius - 120.0 and rng.randf() > 0.18
+			# Dört köşe ve merkez serbest olmalı (havaalanı ve pist şeridi tarlasız)
+			var corners := [c + ax * wx * 0.5 + ay * wy * 0.5, c - ax * wx * 0.5 + ay * wy * 0.5,
+				c - ax * wx * 0.5 - ay * wy * 0.5, c + ax * wx * 0.5 - ay * wy * 0.5]
+			if ok:
+				ok = allow.call(c, "tarla")
+				for q in corners:
+					ok = ok and allow.call(q, "tarla")
+			if ok:
+				var col: Color = palette[rng.randi() % palette.size()]
+				col = col.lerp(Color(col.r * 0.9, col.g * 1.05, col.b * 0.9), rng.randf())
+				col.a = rng.randf_range(0.25, 0.8)
+				var rd := ax if rng.randf() < 0.5 else ay
+				var inset := 3.5
+				var hx := wx * 0.5 - inset
+				var hy := wy * 0.5 - inset
+				var q0 := c + ax * hx + ay * hy
+				var q1 := c - ax * hx + ay * hy
+				var q2 := c - ax * hx - ay * hy
+				var q3 := c + ax * hx - ay * hy
+				for q in [q0, q2, q1, q0, q3, q2]:
+					st.set_color(col)
+					st.set_uv(rd)
+					st.add_vertex(p3(q, 0.02))
+				count += 1
+				# Ağaç sırası: parselin bir kenarında
+				if rng.randf() < 0.3:
+					var edges := [[q0, q1], [q1, q2], [q2, q3], [q3, q0]]
+					var e: Array = edges[rng.randi() % 4]
+					var e0: Vector2 = e[0]
+					var e1: Vector2 = e[1]
+					var kind: String = ["agac_genis", "agac_ince", "agac_zeytin"][rng.randi() % 3]
+					var n := int(e0.distance_to(e1) / rng.randf_range(11.0, 18.0))
+					for k in n:
+						var q: Vector2 = e0.lerp(e1, (k + rng.randf_range(0.2, 0.8)) / float(maxi(n, 1)))
+						if _seg_dist(q) < clear_m or not allow.call(q, "agac"):
+							continue
+						if not trees.has(kind):
+							trees[kind] = []
+						trees[kind].append(_rand_tf(q, 0.0, 0.75, 1.2, kind))
+			y += wy
+		x += wx
+	stats["tarla"] = count
+	if count == 0:
+		return
+	var sm := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = TARLA_SHADER
+	sm.shader = sh
+	sm.set_shader_parameter("noise_tex", noise_texture())
+	var dirt := find_texture(["grass_ground", "aerial_grass", "ground", "soil"])
+	if dirt != "":
+		sm.set_shader_parameter("detail_tex", _tex_maps(dirt)[0])
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = sm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mi)
+
+
 ## Tek bir ağacın gösterimi (uçuş parkurundaki engel ağaçları için): türün yakın ve uzak modelleri,
 ## verilen dönüşümlerle. Model yoksa false.
 func trees_at(view, kind: String, transforms: Array) -> bool:
@@ -398,7 +649,9 @@ func _terrain() -> void:
 	_hills(p3(mid), r0 * 0.92, 2600.0, amp, mat)
 
 
-func _hills(c: Vector3, r0: float, r1: float, amp: float, mat: Material) -> void:
+## Uzak tepeler halkası. `far_count`: tepelerdeki uzak ağaç kartı sayısı (yoğunluk çarpanından önce),
+## `far_cell`: kartların çizim hücresi (m; büyük sahada büyük hücre, az çizim çağrısı)
+func _hills(c: Vector3, r0: float, r1: float, amp: float, mat: Material, far_count: int = 2600, far_cell: float = 260.0) -> void:
 	var noise := FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	noise.frequency = 0.0022
@@ -442,7 +695,7 @@ func _hills(c: Vector3, r0: float, r1: float, amp: float, mat: Material) -> void
 	var forest := FastNoiseLite.new()
 	forest.frequency = 0.004
 	forest.seed = rng.randi()
-	var want := int(2600 * Ayarlar.tree_density())
+	var want := int(far_count * Ayarlar.tree_density())
 	var tries := 0
 	while far.size() < want and tries < want * 6:
 		tries += 1
@@ -466,7 +719,7 @@ func _hills(c: Vector3, r0: float, r1: float, amp: float, mat: Material) -> void
 		var m := foliage(M + s + "_uzak.glb", 0.0, 8.0)
 		if m == null:
 			m = v._glb_mesh(M + "agac.glb")
-		scatter(per[s], [[m, 0.0, 0.0, false]], 260.0)
+		scatter(per[s], [[m, 0.0, 0.0, false]], far_cell)
 
 
 # ------------------------------------------------------------------ bitki örtüsü

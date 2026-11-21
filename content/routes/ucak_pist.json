@@ -1,0 +1,15 @@
+{
+  "format": "nnsim.route/0.1",
+  "name": "ucak_pist",
+  "waypoint_radius_m": 40.0,
+  "runway": {
+    "pos": [
+      0.0,
+      0.0
+    ],
+    "heading_deg": 0.0,
+    "length_m": 800.0,
+    "width_m": 45.0
+  },
+  "waypoints": []
+}

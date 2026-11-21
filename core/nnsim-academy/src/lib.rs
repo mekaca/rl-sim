@@ -5,6 +5,7 @@
 pub mod exam;
 pub mod level;
 pub mod trainer;
+pub mod ucak;
 pub mod ucus;
 
 pub use exam::{end_label, exam_run, full_exam, ExamReport, ExamResult};
@@ -13,6 +14,11 @@ pub use trainer::{BestAgent, EndCounts, GenSummary, LiveGen, Practice, Trainer, 
 pub use ucus::{
     compile_flight_reward, flight_exam, fly, grade, list_flight_levels, load_flight_reward, FlightEval, FlightExamReport, FlightLevel,
     FlightLevelDef, FlightRound, FlightSetup, FlightTrainer, FLIGHT_FORMAT,
+};
+
+pub use ucak::{
+    compile_plane_reward, fly_plane, grade_plane, Flight, list_plane_levels, load_plane_reward, plane_exam, PlaneEval, PlaneExamReport,
+    PlaneLevel, PlaneLevelDef, PlaneRound, PlaneSetup, PlaneTrainer, PLANE_FORMAT,
 };
 
 use nnsim_dsl::RewardProgram;

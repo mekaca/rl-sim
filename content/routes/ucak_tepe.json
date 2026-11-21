@@ -1,0 +1,31 @@
+{
+  "format": "nnsim.route/0.1",
+  "name": "ucak_tepe",
+  "waypoint_radius_m": 45.0,
+  "runway": {
+    "pos": [
+      0.0,
+      0.0
+    ],
+    "heading_deg": 0.0,
+    "length_m": 800.0,
+    "width_m": 30.0
+  },
+  "waypoints": [
+    [
+      1000.0,
+      0.0,
+      100.0
+    ],
+    [
+      1600.0,
+      600.0,
+      150.0
+    ],
+    [
+      600.0,
+      1400.0,
+      100.0
+    ]
+  ]
+}

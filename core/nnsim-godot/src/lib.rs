@@ -13,6 +13,7 @@
 //! Drone, dört bacaklı robot ve uçak `arena` modülündeki `NnsimArena` sınıfındadır.
 
 mod academy;
+mod airfield;
 mod arena;
 mod hangar;
 

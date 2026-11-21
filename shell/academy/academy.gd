@@ -1,17 +1,20 @@
 extends Control
-## NN-SIM akademileri: Sürüş Akademisi (arabalar, evrim; `NnsimAcademy`) ve Uçuş Akademisi
-## (drone'lar, pekiştirmeli öğrenme; `NnsimHangar`). Ekranlar arası geçiş, iki akademinin seviye
-## listeleri, oyuncunun ilerlemesi ve garaj kurulumlarının kaydı (user://akademi_ilerleme.json; iki
-## akademinin seviye adları ayrı: akademi_*, ucus_*). Uçuş seviyesi seçiliyken brifing, garaj, eğitim
-## ve sonuç ekranları uçuş ekranlarıdır (ucus_*.gd); harita ikisinde ortak.
+## NN-SIM akademileri: Sürüş Akademisi (arabalar, evrim; `NnsimAcademy`), Uçuş Akademisi
+## (drone'lar, pekiştirmeli öğrenme; `NnsimHangar`) ve Uçak Akademisi (pervaneli eğitim uçağı,
+## pekiştirmeli öğrenme; `NnsimAirfield`). Ekranlar arası geçiş, akademilerin seviye listeleri,
+## oyuncunun ilerlemesi ve garaj kurulumlarının kaydı (user://akademi_ilerleme.json; akademilerin
+## seviye adları ayrı: akademi_*, ucus_*, ucak_*). Uçuş seviyesi seçiliyken brifing, garaj, eğitim ve
+## sonuç ekranları uçuş ekranlarıdır (ucus_*.gd), uçak seviyesi seçiliyken uçak ekranları (ucak_*.gd);
+## harita hepsinde ortak.
 ##
 ## Komut satırı (godot --path shell -- …):
-##   --screen=map|briefing|garage|training|exam|result|manual   --level=akademi_06 (ya da ucus_03)
-##   --academy=ucus (haritayı Uçuş Akademisi'yle açar)
-##   --warmup=N (eğitim ekranında önce N nesil Hızlı ileri)   --setup=solution (hazır çözümle)
+##   --screen=map|briefing|garage|training|exam|result|manual   --level=akademi_06 (ya da ucus_03, ucak_02)
+##   --academy=ucus|ucak (haritayı Uçuş ya da Uçak Akademisi'yle açar)
+##   --warmup=N (eğitim ekranında önce N nesil ya da tur Hızlı ileri)   --setup=solution (hazır çözümle)
 ##   --unlock-all   --screenshot=/yol/resim.png   --shot-delay=4   --size=1280x720
 ##   --no-save (oyuncunun ilerlemesini okumaz ve yazmaz: denetim ve ekran görüntüsü koşuları için)
-##   --bot=akademi_06|hepsi|hepsi-hazir|ucus_03|ucus-hepsi --bot-shots=/klasör (oyuncu botu düğmelere basarak, ipuçlarına uyarak oynar; bot.gd)
+##   --bot=akademi_06|hepsi|hepsi-hazir|ucus_03|ucus-hepsi|ucak_03|ucak-hepsi|ucak-hepsi-hazir
+##     --bot-shots=/klasör (oyuncu botu düğmelere basarak, ipuçlarına uyarak oynar; bot.gd)
 
 const UI := preload("res://academy/ui.gd")
 const Ayarlar := preload("res://academy/ayarlar.gd")
@@ -30,15 +33,25 @@ const FLIGHT_SCREENS := {
 	"training": preload("res://academy/ucus_training.gd"),
 	"result": preload("res://academy/ucus_result.gd"),
 }
+## Uçak seviyesi seçiliyken bu ekranlar açılır (harita ortak)
+const PLANE_SCREENS := {
+	"briefing": preload("res://academy/ucak_briefing.gd"),
+	"garage": preload("res://academy/ucak_garage.gd"),
+	"training": preload("res://academy/ucak_training.gd"),
+	"result": preload("res://academy/ucak_result.gd"),
+}
 const SAVE_PATH := "user://akademi_ilerleme.json"
 
 var acad
 ## Uçuş Akademisi'nin çekirdeği (NnsimHangar) ve seviyeleri
 var hangar
+## Uçak Akademisi'nin çekirdeği (NnsimAirfield) ve seviyeleri
+var airfield
 var content_dir := ""
 var levels: Array = []
 var flight_levels: Array = []
-## Haritada açık akademi: "surus" ya da "ucus"
+var plane_levels: Array = []
+## Haritada açık akademi: "surus", "ucus" ya da "ucak"
 var academy := "surus"
 ## id → {stars, best_lap, attempts, setup}
 var progress: Dictionary = {}
@@ -86,16 +99,28 @@ func _ready() -> void:
 		hangar.set_content_dir(content_dir)
 		var fl = JSON.parse_string(hangar.levels_json())
 		flight_levels = fl if fl is Array else []
+	if ClassDB.class_exists("NnsimAirfield"):
+		airfield = ClassDB.instantiate("NnsimAirfield")
+		airfield.set_content_dir(content_dir)
+		var pl = JSON.parse_string(airfield.levels_json())
+		plane_levels = pl if pl is Array else []
 	_load_progress()
 	var start: String = opts.get("screen", "map")
-	if String(opts.get("academy", "")) == "ucus" or String(opts.get("level", "")).begins_with("ucus_"):
+	var lvl_opt := String(opts.get("level", ""))
+	if String(opts.get("academy", "")) == "ucus" or lvl_opt.begins_with("ucus_"):
 		academy = "ucus"
+	elif String(opts.get("academy", "")) == "ucak" or lvl_opt.begins_with("ucak_"):
+		academy = "ucak"
 	var lid: String = opts.get("level", next_level_id())
 	if start != "map":
 		select_level(lid)
 		if opts.get("setup", "") == "solution":
 			var d := level_def(lid)
-			if is_flight(lid):
+			if is_plane(lid):
+				var perr: String = airfield.set_setup_json(plane_setup_json(d["solution"]))
+				if perr != "":
+					push_warning("çözüm kurulumu kullanılamadı: " + perr)
+			elif is_flight(lid):
 				hangar.set_setup_json(flight_setup_json(d["solution"]))
 			else:
 				acad.set_setup_json(UI.setup_to_json(d["solution"]))
@@ -110,7 +135,8 @@ func _ready() -> void:
 			core.start_training(attempt_seed(lid))
 			go("training", {"mode": "train", "warmup": int(opts.get("warmup", "5")), "then": start})
 		"manual":
-			go("garage" if is_flight(lid) else "training", {} if is_flight(lid) else {"mode": "manual"})
+			var air := is_flight(lid) or is_plane(lid)
+			go("garage" if air else "training", {} if air else {"mode": "manual"})
 		_:
 			go(start)
 	if opts.has("bot"):
@@ -136,7 +162,11 @@ func _process(delta: float) -> void:
 func go(screen: String, args: Dictionary = {}) -> void:
 	if current != null:
 		current.queue_free()
-	var table: Dictionary = FLIGHT_SCREENS if is_flight(level_id) and FLIGHT_SCREENS.has(screen) else SCREENS
+	var table: Dictionary = SCREENS
+	if is_flight(level_id) and FLIGHT_SCREENS.has(screen):
+		table = FLIGHT_SCREENS
+	elif is_plane(level_id) and PLANE_SCREENS.has(screen):
+		table = PLANE_SCREENS
 	var s: Control = table[screen].new()
 	s.set("app", self)
 	add_child(s)
@@ -152,19 +182,41 @@ static func is_flight(id: String) -> bool:
 	return id.begins_with("ucus_")
 
 
-## Seviyenin çekirdeği: uçuşta NnsimHangar, sürüşte NnsimAcademy
+## Uçak seviyelerinin adı "ucak_" ile başlar
+static func is_plane(id: String) -> bool:
+	return id.begins_with("ucak_")
+
+
+## Seviyenin akademisi: "surus", "ucus" ya da "ucak"
+static func academy_of(id: String) -> String:
+	if is_flight(id):
+		return "ucus"
+	if is_plane(id):
+		return "ucak"
+	return "surus"
+
+
+## Seviyenin çekirdeği: uçuşta NnsimHangar, uçakta NnsimAirfield, sürüşte NnsimAcademy
 func core_for(id: String):
-	return hangar if is_flight(id) else acad
+	if is_flight(id):
+		return hangar
+	if is_plane(id):
+		return airfield
+	return acad
 
 
 ## Bir akademinin seviyeleri ("" ise haritada açık olan)
 func academy_levels(which: String = "") -> Array:
 	var a := which if which != "" else academy
-	return flight_levels if a == "ucus" else levels
+	if a == "ucus":
+		return flight_levels
+	if a == "ucak":
+		return plane_levels
+	return levels
 
 
 func _list_of(id: String) -> Array:
-	return flight_levels if is_flight(id) else levels
+	return academy_levels(academy_of(id))
 
 
 ## Uçuş garajının kurulumunu çekirdeğe gidecek JSON'a çevirir (JSON'dan gelen sayılar ondalıklıdır)
@@ -176,6 +228,22 @@ static func flight_setup_json(setup: Dictionary) -> String:
 	s["brain"]["neurons"] = int(s["brain"]["neurons"])
 	s["drones"] = int(s.get("drones", 64))
 	s["wind_training"] = bool(s.get("wind_training", false))
+	if not s.has("params") or not s["params"] is Dictionary:
+		s["params"] = {}
+	return JSON.stringify(s)
+
+
+## Uçak garajının kurulumunu çekirdeğe gidecek JSON'a çevirir (NnsimAirfield'in PlaneSetup'ı)
+static func plane_setup_json(setup: Dictionary) -> String:
+	var s := setup.duplicate(true)
+	s["brain"]["layers"] = int(s["brain"]["layers"])
+	s["brain"]["neurons"] = int(s["brain"]["neurons"])
+	s["planes"] = int(s.get("planes", 64))
+	s["learning"] = String(s.get("learning", "orta"))
+	s["exploration"] = String(s.get("exploration", "orta"))
+	s["curriculum"] = clampf(float(s.get("curriculum", 0.0)), 0.0, 1.0)
+	s["wind_training"] = bool(s.get("wind_training", false))
+	s["variety"] = bool(s.get("variety", true))
 	if not s.has("params") or not s["params"] is Dictionary:
 		s["params"] = {}
 	return JSON.stringify(s)
@@ -244,6 +312,14 @@ func select_level(id: String) -> void:
 		return
 	level_id = id
 	var saved = progress.get(id, {}).get("setup", null)
+	if is_plane(id):
+		academy = "ucak"
+		airfield.load_level(id)
+		if saved is Dictionary:
+			var perr: String = airfield.set_setup_json(plane_setup_json(saved))
+			if perr != "":
+				push_warning("kaydedilmiş kurulum kullanılamadı: " + perr)
+		return
 	if is_flight(id):
 		academy = "ucus"
 		hangar.load_level(id)
@@ -285,11 +361,15 @@ func record_result(id: String, res: Dictionary) -> void:
 	if lap != null:
 		var best = p.get("best_lap", null)
 		p["best_lap"] = float(lap) if best == null else minf(float(best), float(lap))
-	# Uçuş: parkuru bitirme süresi
+	# Uçuş ve uçak: parkuru ya da rotayı bitirme süresi
 	var ev = res.get("eval", null)
 	if ev is Dictionary and String(ev.get("end", "")) == "finished":
 		var bt = p.get("best_time", null)
 		p["best_time"] = float(ev["time_s"]) if bt == null else minf(float(bt), float(ev["time_s"]))
+	# Uçak: pistte durduysa en yumuşak teker koyma (alçalma hızı, m/s)
+	if ev is Dictionary and String(ev.get("end", "")) == "landed" and ev.get("touchdown_sink", null) != null:
+		var bs = p.get("best_sink", null)
+		p["best_sink"] = float(ev["touchdown_sink"]) if bs == null else minf(float(bs), float(ev["touchdown_sink"]))
 	progress[id] = p
 	_save_progress()
 

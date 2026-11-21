@@ -128,6 +128,8 @@ pub struct PlaneParams {
     pub gear_c: f32,
     /// Yuvarlanma direnci katsayısı
     pub rolling: f32,
+    /// Tam frende ana tekerleklere eklenen sürtünme katsayısı (`step_plane_ext`)
+    pub brake_mu: f32,
     /// Lastiğin yana sürtünme katsayısı ve yana kaymadaki sönümü (N·s/m)
     pub tire_mu: f32,
     pub tire_c: f32,
@@ -217,6 +219,7 @@ impl PlaneParams {
             gear_k: 50_000.0,
             gear_c: 4_000.0,
             rolling: 0.02,
+            brake_mu: 0.45,
             tire_mu: 0.8,
             tire_c: 20_000.0,
             max_steer: 0.26,
@@ -310,6 +313,14 @@ impl StepInfo {
 
 /// Bir uçağı `dt` saniye ilerletir. Eylemler [-1, 1]: irtifa dümeni, kanatçık, istikamet dümeni, gaz.
 pub fn step_plane(p: &PlaneParams, dt: f32, s: &mut PlaneState, action: &[f32]) -> StepInfo {
+    step_plane_ext(p, dt, s, action, V3::ZERO, 0.0)
+}
+
+/// `step_plane`, rüzgâr ve tekerlek freniyle. Rüzgâr (dünya ekseninde, m/s) yalnızca aerodinamiği
+/// etkiler: yüzeyler uçağın havaya göre hızını görür, tekerlekler yere göre hızını. Fren (0..1) ana
+/// tekerleklerin yuvarlanma direncine `brake_mu` kadar sürtünme ekler (burun tekerleği frenlenmez).
+/// Rüzgâr sıfır ve fren 0 iken sonuç `step_plane`'inkiyle bit düzeyinde aynıdır.
+pub fn step_plane_ext(p: &PlaneParams, dt: f32, s: &mut PlaneState, action: &[f32], wind: V3, brake: f32) -> StepInfo {
     let u = [
         action[0].clamp(-1.0, 1.0),
         action[1].clamp(-1.0, 1.0),
@@ -322,7 +333,8 @@ pub fn step_plane(p: &PlaneParams, dt: f32, s: &mut PlaneState, action: &[f32]) 
     let k = (dt / p.engine_tau).min(1.0);
     s.engine += (throttle - s.engine) * k;
 
-    let v_body = s.body_velocity();
+    // Havaya göre hız (rüzgâr sıfırken yere göre hızın kendisi)
+    let v_body = s.rot.inverse_rotate(s.vel.sub(wind));
     let mut force = V3::ZERO; // gövde ekseni
     let mut torque = V3::ZERO; // gövde ekseni
 
@@ -387,7 +399,12 @@ pub fn step_plane(p: &PlaneParams, dt: f32, s: &mut PlaneState, action: &[f32]) 
         let side_dir = V3::new(-roll_dir.y, roll_dir.x, 0.0);
         let v_long = v_c.dot(roll_dir);
         let v_lat = v_c.dot(side_dir);
-        let f_roll = -p.rolling * fn_ * math::tanh(v_long / 0.5);
+        let mu = if brake > 0.0 && !w.steer {
+            p.rolling + brake.min(1.0) * p.brake_mu
+        } else {
+            p.rolling
+        };
+        let f_roll = -mu * fn_ * math::tanh(v_long / 0.5);
         let lim = p.tire_mu * fn_;
         let f_lat = (-p.tire_c * v_lat).clamp(-lim, lim);
         let f = V3::new(0.0, 0.0, fn_)
@@ -685,5 +702,66 @@ mod tests {
         let (a, b) = (run(), run());
         assert_eq!(a.pos.x.to_bits(), b.pos.x.to_bits());
         assert_eq!(a.rot.w.to_bits(), b.rot.w.to_bits());
+    }
+
+    #[test]
+    fn calm_ext_matches_step_plane_bit_for_bit() {
+        let p = PlaneParams::trainer();
+        let mut a = PlaneState::on_ground(&p, 0.0, 0.0, 0.2);
+        let mut b = a;
+        for k in 0..2000 {
+            let t = k as f32 * DT;
+            let act = [0.4 * math::sin(t), 0.2 * math::cos(0.7 * t), 0.1 * math::sin(1.9 * t), 1.0];
+            let i1 = step_plane(&p, DT, &mut a, &act);
+            let i2 = step_plane_ext(&p, DT, &mut b, &act, V3::ZERO, 0.0);
+            assert_eq!(i1, i2);
+        }
+        for (x, y) in [(a.pos, b.pos), (a.vel, b.vel), (a.omega, b.omega)] {
+            assert_eq!([x.x.to_bits(), x.y.to_bits(), x.z.to_bits()], [y.x.to_bits(), y.y.to_bits(), y.z.to_bits()]);
+        }
+        assert_eq!(a.rot.w.to_bits(), b.rot.w.to_bits());
+    }
+
+    #[test]
+    fn brakes_stop_a_rolling_plane_sooner() {
+        let p = PlaneParams::trainer();
+        let roll = |brake: f32| {
+            let mut s = PlaneState::on_ground(&p, 0.0, 0.0, 0.0);
+            s.vel = V3::new(25.0, 0.0, 0.0);
+            let mut k = 0;
+            while s.vel.length() > 1.0 && k < 20_000 {
+                step_plane_ext(&p, DT, &mut s, &[-0.2, 0.0, 0.0, -1.0], V3::ZERO, brake);
+                k += 1;
+            }
+            s.pos.x
+        };
+        let free = roll(0.0);
+        let braked = roll(1.0);
+        assert!(braked < 140.0, "frenle {braked} m");
+        assert!(free > 2.5 * braked, "frensiz {free} m, frenle {braked} m");
+    }
+
+    #[test]
+    fn headwind_lifts_a_parked_plane_and_crosswind_yaws_it() {
+        // Rüzgâr yalnızca aerodinamiği etkiler: karşıdan esen rüzgâr duran uçağın kanatlarına hava
+        // akıtır, tekerleklerin yükü azalır (amortisörler açılır); yandan esen rüzgâr dikey kuyruğu
+        // iter, burun rüzgâra döner (rüzgâr gülü etkisi).
+        let p = PlaneParams::trainer();
+        let settle = |wind: V3| {
+            let mut s = PlaneState::on_ground(&p, 0.0, 0.0, 0.0);
+            for _ in 0..800 {
+                step_plane_ext(&p, DT, &mut s, &[0.0, 0.0, 0.0, -1.0], wind, 1.0);
+            }
+            s
+        };
+        let calm = settle(V3::ZERO);
+        let head = settle(V3::new(-25.0, 0.0, 0.0));
+        assert!(head.pos.z > calm.pos.z + 0.004, "sakin {} m, karşıdan rüzgâr {} m", calm.pos.z, head.pos.z);
+        let mut s = airborne(40.0, 300.0);
+        for _ in 0..150 {
+            step_plane_ext(&p, DT, &mut s, &[0.0, 0.0, 0.0, 0.2], V3::new(0.0, -8.0, 0.0), 0.0);
+        }
+        // Rüzgâr −y yönüne esiyor, yani +y'den (soldan) geliyor: burun sola (+ sapma) döner
+        assert!(s.rot.yaw() > 0.02, "sapma {}", s.rot.yaw());
     }
 }

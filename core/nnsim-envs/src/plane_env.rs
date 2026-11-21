@@ -1,14 +1,26 @@
-//! Pervaneli uçak: pistten kalkış ve rota noktaları. N uçak aynı rotada, birbirini görmeden uçar.
+//! Pervaneli uçak: pistten kalkış, rota noktaları ve iniş. N uçak aynı rotada, birbirini görmeden uçar.
 //!
-//! Gözlem (20): sıradaki ve ondan sonraki rota noktasının gövde eksenindeki yönü ve uzaklığı,
-//! gövde eksenindeki hız, gövde eksenindeki "yukarı" yönü, açısal hız, irtifa, motor gücü,
-//! tekerleklerin yere değip değmediği.
+//! İki görev var:
+//! - **Rota** (varsayılan): uçak pistte durur, kalkar ve rota noktalarına sırayla uçar. Rota
+//!   noktaları bir döngüdür (sonuncudan sonra yine birinciye gidilir). `finish_waypoints` > 0 ise
+//!   o kadar noktaya varınca bölüm başarıyla biter.
+//! - **İniş** (`landing`): uçak son yaklaşmada, süzülüş yolunun üstünde başlar; piste teker koyup
+//!   pistte durmalıdır. Pistin dışında yere değmek, sert iniş, burun ya da kanat ucu kazadır.
+//!   Gaz yarının altındayken ana tekerlekler frenlenir: gaz kolu ne kadar geride ise fren o kadar
+//!   güçlü (−1'de, rölantide, tam fren).
+//!
+//! Gözlem (20): sıradaki ve ondan sonraki hedefin gövde eksenindeki yönü ve uzaklığı (rotada rota
+//! noktaları; inişte pistteki nişan noktası ve pistin sonu), gövde eksenindeki hız, gövde eksenindeki
+//! "yukarı" yönü, açısal hız, irtifa, motor gücü, tekerleklerin yere değip değmediği. İniş görevinde
+//! 25: yere yakın hassas irtifa (radar altimetre, 0–20 m), dikey hız ve aletli iniş sisteminin (ILS)
+//! göstergeleri (pist ekseninden ve süzülüş yolundan sapma, burnun pist yönünden sapması) eklenir.
 //! Eylem (4, [-1, 1]): irtifa dümeni, kanatçık, istikamet dümeni, gaz.
-//! Rotalar `content/routes/*.json` dosyalarından yüklenir; rota noktaları bir döngüdür (sonuncudan
-//! sonra yine birinciye gidilir).
+//! Rotalar `content/routes/*.json` dosyalarından yüklenir. İsteğe bağlı rüzgâr (drone ortamındakiyle
+//! aynı model) yalnızca aerodinamiği etkiler; tekerlekler yere göre hızı görür.
 
+use crate::drone_env::Wind;
 use nnsim_core::{math, BatchEnv, EnvSpec, FieldTable, RenderFrame, Rng, StateHasher};
-use nnsim_physics::plane::{step_plane, Crash, PlaneParams, PlaneState, Quat, V3};
+use nnsim_physics::plane::{step_plane_ext, Crash, PlaneParams, PlaneState, Quat, V3};
 use rayon::prelude::*;
 use serde::Deserialize;
 use std::path::Path;
@@ -16,6 +28,10 @@ use std::sync::Arc;
 
 pub const ROUTE_FORMAT: &str = "nnsim.route/0.1";
 pub const PLANE_OBS: usize = 20;
+/// İniş görevinde gözleme beş öğe eklenir: yere yakınken hassas irtifa (radar altimetre, 0–20 m),
+/// dikey hız ve aletli iniş sisteminin (ILS) göstergeleri: pist ekseninden yana sapma (localizer),
+/// süzülüş yolundan sapma (glide slope) ve burnun pist yönünden sapması
+pub const PLANE_OBS_LANDING: usize = 25;
 
 #[derive(Deserialize, Clone, Debug)]
 pub struct RunwayDef {
@@ -32,6 +48,8 @@ pub struct RouteDef {
     pub name: String,
     pub waypoint_radius_m: f32,
     pub runway: RunwayDef,
+    /// Rota noktaları (iniş görevinde boş olabilir)
+    #[serde(default)]
     pub waypoints: Vec<[f32; 3]>,
 }
 
@@ -58,11 +76,11 @@ impl Route {
         if def.format != ROUTE_FORMAT {
             return Err(format!("bilinmeyen rota biçimi: {}", def.format));
         }
-        if def.waypoints.is_empty() {
-            return Err("rotada en az bir nokta olmalı".into());
-        }
         if def.waypoint_radius_m <= 0.0 {
             return Err("rota noktası yarıçapı pozitif olmalı".into());
+        }
+        if def.runway.length_m <= 0.0 || def.runway.width_m <= 0.0 {
+            return Err("pistin uzunluğu ve genişliği pozitif olmalı".into());
         }
         Ok(Route {
             name: def.name.clone(),
@@ -75,15 +93,67 @@ impl Route {
         })
     }
 
-    /// Yatay düzlemdeki (x, y) noktası pistin üstünde mi. Pist, uçağın başladığı noktanın 10 m
-    /// gerisinden başlar.
-    pub fn on_runway(&self, x: f32, y: f32) -> bool {
+    /// Pistin yönü (yatay birim vektör)
+    pub fn runway_dir(&self) -> V3 {
+        V3::new(math::cos(self.runway_heading), math::sin(self.runway_heading), 0.0)
+    }
+
+    /// Pist eksenine göre konum: (pist başından ileri, eksenden sola) m
+    pub fn runway_coords(&self, x: f32, y: f32) -> (f32, f32) {
         let (c, s) = (math::cos(self.runway_heading), math::sin(self.runway_heading));
         let dx = x - self.runway_start.x;
         let dy = y - self.runway_start.y;
-        let along = dx * c + dy * s;
-        let across = -dx * s + dy * c;
+        (dx * c + dy * s, -dx * s + dy * c)
+    }
+
+    /// Pistin ekseninde, pist başından `along` m ilerideki nokta, `z` yüksekliğinde
+    pub fn runway_point(&self, along: f32, z: f32) -> V3 {
+        let d = self.runway_dir();
+        V3::new(self.runway_start.x + d.x * along, self.runway_start.y + d.y * along, z)
+    }
+
+    /// Yatay düzlemdeki (x, y) noktası pistin üstünde mi. Pist, uçağın başladığı noktanın 10 m
+    /// gerisinden başlar.
+    pub fn on_runway(&self, x: f32, y: f32) -> bool {
+        let (along, across) = self.runway_coords(x, y);
         along >= -10.0 && along <= self.runway_length && across.abs() <= 0.5 * self.runway_width
+    }
+}
+
+/// İniş görevi: süzülüş yolu, başlangıç ve "durdu" ölçütü
+#[derive(Clone, Debug)]
+pub struct LandingConfig {
+    /// Süzülüş yolunun açısı (rad)
+    pub glide: f32,
+    /// Nişan noktasının pist başından uzaklığı (m): süzülüş yolu piste bu noktada değer
+    pub aim_m: f32,
+    /// Başlangıç: nişan noktasına uzaklık (m), hız (m/s), motor gücü (0..1)
+    pub start_dist: f32,
+    pub start_speed: f32,
+    pub start_engine: f32,
+    /// Başlangıçta süzülüş yoluna göre sabit sapmalar: yana (m, sola +), irtifa (m), yön (rad, sola +)
+    pub offset: [f32; 3],
+    /// Eğitimde her bölüme eklenen rastgele sapmaların genliği (aynı sırayla)
+    pub jitter: [f32; 3],
+    /// Müfredat: bölümlerin bu oranı piste yakın başlar (nişan noktasına 40 m ile `start_dist` arası)
+    pub near_start: f32,
+    /// Pistte üç tekerlek yerdeyken yer hızı bunun altına inince "indi" sayılır (m/s)
+    pub stop_speed: f32,
+}
+
+impl Default for LandingConfig {
+    fn default() -> Self {
+        LandingConfig {
+            glide: 3.0f32.to_radians(),
+            aim_m: 250.0,
+            start_dist: 1000.0,
+            start_speed: 33.0,
+            start_engine: 0.15,
+            offset: [0.0; 3],
+            jitter: [0.0; 3],
+            near_start: 0.0,
+            stop_speed: 3.0,
+        }
     }
 }
 
@@ -94,13 +164,18 @@ pub struct PlaneEnvConfig {
     /// Denetim adımı başına fizik alt adımı
     pub substeps: u32,
     pub episode_s: f32,
-    /// Sıradaki rota noktasından bu kadar uzaklaşan uçak "kayboldu" sayılır (m)
+    /// Sıradaki hedeften bu kadar uzaklaşan uçak "kayboldu" sayılır (m)
     pub max_distance: f32,
-    /// Müfredat: bölümlerin bu oranı pistte değil havada başlar (pistin 350 m ilerisinde, 25 m
-    /// irtifada, 38 m/s ile tırmanırken). Uçuşu havadan başlayan bölümlerden, kalkışı pistten
-    /// başlayanlardan öğrenir. Ölçümdeki değerlendirme her zaman pistten başlar.
+    /// Müfredat (rota görevi): bölümlerin bu oranı pistte değil havada başlar (pistin 350 m
+    /// ilerisinde, 25 m irtifada, 38 m/s ile tırmanırken). Uçuşu havadan başlayan bölümlerden,
+    /// kalkışı pistten başlayanlardan öğrenir. Ölçümdeki değerlendirme her zaman pistten başlar.
     pub airborne_start: f32,
     pub plane: PlaneParams,
+    pub wind: Wind,
+    /// Rota görevinde bu kadar rota noktasına varınca bölüm başarıyla biter (0 = süre dolana kadar)
+    pub finish_waypoints: u32,
+    /// İniş görevi (yoksa kalkış ve rota)
+    pub landing: Option<LandingConfig>,
 }
 
 impl Default for PlaneEnvConfig {
@@ -112,7 +187,134 @@ impl Default for PlaneEnvConfig {
             max_distance: 2500.0,
             airborne_start: 0.0,
             plane: PlaneParams::trainer(),
+            wind: Wind::default(),
+            finish_waypoints: 0,
+            landing: None,
         }
+    }
+}
+
+/// Bölümün bitiş nedeni
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PlaneEnd {
+    #[default]
+    None,
+    /// Burun ya da pervane yere değdi
+    Nose,
+    /// Kanat ucu yere değdi
+    WingTip,
+    /// Tekerlek yere çok hızlı vurdu
+    HardLanding,
+    /// Hedeften çok uzaklaştı
+    Lost,
+    /// İniş görevinde tekerlekler pistin dışında yere değdi
+    OffRunway,
+    /// Süre doldu
+    Timeout,
+    /// Rota görevinde istenen sayıda rota noktasına vardı
+    Finished,
+    /// İniş görevinde pistte durdu
+    Landed,
+}
+
+impl PlaneEnd {
+    pub fn id(self) -> &'static str {
+        match self {
+            PlaneEnd::None => "",
+            PlaneEnd::Nose => "nose",
+            PlaneEnd::WingTip => "wing_tip",
+            PlaneEnd::HardLanding => "hard_landing",
+            PlaneEnd::Lost => "lost",
+            PlaneEnd::OffRunway => "off_runway",
+            PlaneEnd::Timeout => "timeout",
+            PlaneEnd::Finished => "finished",
+            PlaneEnd::Landed => "landed",
+        }
+    }
+
+    /// Kaza ya da başarısızlık (kayboldu, pistten çıktı dahil)
+    pub fn is_failure(self) -> bool {
+        matches!(
+            self,
+            PlaneEnd::Nose | PlaneEnd::WingTip | PlaneEnd::HardLanding | PlaneEnd::Lost | PlaneEnd::OffRunway
+        )
+    }
+
+    /// Görünüm için sayı: 0 sürüyor, 1 burun, 2 kanat ucu, 3 sert iniş, 4 kayboldu, 5 pistten çıktı,
+    /// 6 süre doldu, 7 rotayı bitirdi, 8 indi ve durdu
+    pub fn code(self) -> u32 {
+        match self {
+            PlaneEnd::None => 0,
+            PlaneEnd::Nose => 1,
+            PlaneEnd::WingTip => 2,
+            PlaneEnd::HardLanding => 3,
+            PlaneEnd::Lost => 4,
+            PlaneEnd::OffRunway => 5,
+            PlaneEnd::Timeout => 6,
+            PlaneEnd::Finished => 7,
+            PlaneEnd::Landed => 8,
+        }
+    }
+
+    fn from_crash(c: Crash) -> Self {
+        match c {
+            Crash::None => PlaneEnd::None,
+            Crash::Nose => PlaneEnd::Nose,
+            Crash::WingTip => PlaneEnd::WingTip,
+            Crash::HardLanding => PlaneEnd::HardLanding,
+        }
+    }
+}
+
+/// İniş görevinin nişan noktası (ağırlık merkezinin yerde dururken yüksekliğinde)
+fn aim_point(route: &Route, l: &LandingConfig, rest: f32) -> V3 {
+    route.runway_point(l.aim_m, rest)
+}
+
+/// Gözlemdeki iki hedef ve sıradaki hedef
+fn targets(cfg: &PlaneEnvConfig, route: &Route, next: usize) -> [V3; 2] {
+    match &cfg.landing {
+        Some(l) => {
+            let rest = cfg.plane.rest_height;
+            [aim_point(route, l, rest), route.runway_point(route.runway_length, rest)]
+        }
+        None => {
+            let n = route.waypoints.len();
+            [route.waypoints[next], route.waypoints[(next + 1) % n]]
+        }
+    }
+}
+
+/// Son yaklaşmada, süzülüş yolunun üstünde başlayan uçak
+fn approach_state(cfg: &PlaneEnvConfig, l: &LandingConfig, route: &Route, seed: u64) -> PlaneState {
+    let mut rng = Rng::derive(seed, 0x1a2d_1e55);
+    let mut dist = l.start_dist;
+    if l.near_start > 0.0 && rng.uniform() < l.near_start {
+        dist = rng.range(40.0f32.min(l.start_dist), l.start_dist);
+    }
+    let mut jit = [0.0f32; 3];
+    for k in 0..3 {
+        if l.jitter[k] > 0.0 {
+            jit[k] = rng.range(-l.jitter[k], l.jitter[k]);
+        }
+    }
+    let lat = l.offset[0] + jit[0];
+    let alt = (dist * math::tan(l.glide) + l.offset[1] + jit[1]).max(5.0);
+    let hdg = route.runway_heading + l.offset[2] + jit[2];
+    let d = route.runway_dir();
+    let left = V3::new(-d.y, d.x, 0.0);
+    let p = aim_point(route, l, 0.0).sub(d.scale(dist)).add(left.scale(lat));
+    let (c, s) = (math::cos(hdg), math::sin(hdg));
+    let v = l.start_speed;
+    let (cg, sg) = (math::cos(l.glide), math::sin(l.glide));
+    // Süzülüşte burun hücum açısı kadar yukarıda, süzülüş açısı kadar aşağıda: ≈ 4°
+    let pitch = 0.075;
+    PlaneState {
+        pos: V3::new(p.x, p.y, cfg.plane.rest_height + alt),
+        vel: V3::new(c * v * cg, s * v * cg, -v * sg),
+        rot: Quat::from_yaw(hdg).mul(Quat::from_axis_angle(V3::new(0.0, 1.0, 0.0), -pitch)),
+        omega: V3::ZERO,
+        engine: l.start_engine,
     }
 }
 
@@ -125,10 +327,8 @@ struct Craft {
     prev_dist: f32,
     alive: bool,
     ended_now: bool,
-    crashed: bool,
-    /// Kazanın türü; `lost` sıradaki noktadan çok uzaklaştığı için bitirildiğini söyler
-    crash: Crash,
-    lost: bool,
+    /// Bitiş nedeni (sürerken `None`)
+    end: PlaneEnd,
     t: u32,
     // son adımın olayları
     progress: f32,
@@ -136,39 +336,62 @@ struct Craft {
     stalled: bool,
     tail_strike: bool,
     wheels: u8,
+    touchdown_now: bool,
     /// İlk kez yerden kesildiği an (s)
     liftoff_s: f32,
+    /// Havada bulundu mu (yere değmesi "teker koyma" sayılsın diye)
+    airborne: bool,
+    /// Havadan sonra tekerleğin yere ilk değdiği an (s; −1 = henüz değil), o anki alçalma hızı
+    /// (m/s) ve yeri
+    touchdown_s: f32,
+    touchdown_sink: f32,
+    touchdown_pos: V3,
+    wind_phase: [f32; 3],
+    /// Bu adımdaki rüzgâr (dünya ekseni, m/s)
+    wind: V3,
+    /// Son eylem (görünüm için: kumanda yüzeyleri ve gaz)
+    action: [f32; 4],
 }
 
 impl Craft {
     fn new(cfg: &PlaneEnvConfig, route: &Route, seed: u64) -> Self {
-        let airborne = cfg.airborne_start > 0.0
-            && Rng::derive(seed, 0x0a1b_0e5e).uniform() < cfg.airborne_start;
-        let st = if airborne {
-            let h = route.runway_heading;
-            let (c, s) = (math::cos(h), math::sin(h));
-            let (dist, alt, speed, climb, pitch) = (350.0, 25.0, 38.0, 0.05, 0.08);
-            PlaneState {
-                pos: V3::new(
-                    route.runway_start.x + c * dist,
-                    route.runway_start.y + s * dist,
-                    cfg.plane.rest_height + alt,
-                ),
-                vel: V3::new(c * speed, s * speed, speed * climb),
-                // Burun yukarı: gövde y (sol) ekseni etrafında negatif dönüş
-                rot: Quat::from_yaw(h).mul(Quat::from_axis_angle(V3::new(0.0, 1.0, 0.0), -pitch)),
-                omega: V3::ZERO,
-                engine: 1.0,
-            }
+        let st = if let Some(l) = &cfg.landing {
+            approach_state(cfg, l, route, seed)
         } else {
-            PlaneState::on_ground(
-                &cfg.plane,
-                route.runway_start.x,
-                route.runway_start.y,
-                route.runway_heading,
-            )
+            let airborne = cfg.airborne_start > 0.0
+                && Rng::derive(seed, 0x0a1b_0e5e).uniform() < cfg.airborne_start;
+            if airborne {
+                let h = route.runway_heading;
+                let (c, s) = (math::cos(h), math::sin(h));
+                let (dist, alt, speed, climb, pitch) = (350.0, 25.0, 38.0, 0.05, 0.08);
+                PlaneState {
+                    pos: V3::new(
+                        route.runway_start.x + c * dist,
+                        route.runway_start.y + s * dist,
+                        cfg.plane.rest_height + alt,
+                    ),
+                    vel: V3::new(c * speed, s * speed, speed * climb),
+                    // Burun yukarı: gövde y (sol) ekseni etrafında negatif dönüş
+                    rot: Quat::from_yaw(h).mul(Quat::from_axis_angle(V3::new(0.0, 1.0, 0.0), -pitch)),
+                    omega: V3::ZERO,
+                    engine: 1.0,
+                }
+            } else {
+                PlaneState::on_ground(
+                    &cfg.plane,
+                    route.runway_start.x,
+                    route.runway_start.y,
+                    route.runway_heading,
+                )
+            }
         };
-        let prev_dist = route.waypoints[0].sub(st.pos).length();
+        let wind_phase = if cfg.wind.is_calm() {
+            [0.0; 3]
+        } else {
+            let mut r = Rng::derive(seed, 0x0a1b_3d11);
+            [r.range(0.0, 6.283), r.range(0.0, 6.283), r.range(0.0, 6.283)]
+        };
+        let prev_dist = targets(cfg, route, 0)[0].sub(st.pos).length();
         Craft {
             st,
             next: 0,
@@ -176,16 +399,22 @@ impl Craft {
             prev_dist,
             alive: true,
             ended_now: false,
-            crashed: false,
-            crash: Crash::None,
-            lost: false,
+            end: PlaneEnd::None,
             t: 0,
             progress: 0.0,
             reached_now: false,
             stalled: false,
             tail_strike: false,
-            wheels: 3,
+            wheels: if cfg.landing.is_some() { 0 } else { 3 },
+            touchdown_now: false,
             liftoff_s: -1.0,
+            airborne: cfg.landing.is_some(),
+            touchdown_s: -1.0,
+            touchdown_sink: 0.0,
+            touchdown_pos: V3::ZERO,
+            wind_phase,
+            wind: V3::ZERO,
+            action: [0.0; 4],
         }
     }
 
@@ -193,22 +422,37 @@ impl Craft {
         self.ended_now = false;
         self.progress = 0.0;
         self.reached_now = false;
+        self.touchdown_now = false;
         if !self.alive {
             self.stalled = false;
             self.tail_strike = false;
             return;
         }
+        for (k, x) in self.action.iter_mut().enumerate() {
+            *x = a[k].clamp(-1.0, 1.0);
+        }
         let sub_dt = cfg.dt / cfg.substeps as f32;
+        // Rüzgâr denetim adımı boyunca sabit; fren yalnızca iniş görevinde
+        self.wind = cfg.wind.at(&self.wind_phase, self.t as f32 * cfg.dt);
+        let brake = if cfg.landing.is_some() { (-a[3]).clamp(0.0, 1.0) } else { 0.0 };
         let mut stalled = false;
         let mut tail = false;
         let mut wheels = 0;
+        let mut crash = Crash::None;
         for _ in 0..cfg.substeps {
-            let info = step_plane(&cfg.plane, sub_dt, &mut self.st, a);
+            let vz = self.st.vel.z;
+            let info = step_plane_ext(&cfg.plane, sub_dt, &mut self.st, a, self.wind, brake);
             stalled |= info.stalled && info.wheels_on_ground == 0;
             tail |= info.tail_strike;
             wheels = info.wheels_on_ground;
+            if wheels > 0 && self.airborne && self.touchdown_s < 0.0 {
+                self.touchdown_s = (self.t + 1) as f32 * cfg.dt;
+                self.touchdown_sink = (-vz).max(0.0);
+                self.touchdown_pos = self.st.pos;
+                self.touchdown_now = true;
+            }
             if info.crashed() {
-                self.crash = info.crash;
+                crash = info.crash;
                 break;
             }
         }
@@ -216,38 +460,62 @@ impl Craft {
         self.stalled = stalled;
         self.tail_strike = tail;
         self.wheels = wheels;
-        if self.liftoff_s < 0.0 && wheels == 0 && self.st.pos.z > cfg.plane.rest_height + 1.0 {
+        let lifted = wheels == 0 && self.st.pos.z > cfg.plane.rest_height + 1.0;
+        if self.liftoff_s < 0.0 && lifted {
             self.liftoff_s = self.t as f32 * cfg.dt;
         }
+        self.airborne |= lifted;
 
-        let n = route.waypoints.len();
-        let dist = route.waypoints[self.next].sub(self.st.pos).length();
-        self.progress = self.prev_dist - dist;
-        if dist <= route.radius {
-            self.reached += 1;
-            self.reached_now = true;
-            self.next = (self.next + 1) % n;
-            self.prev_dist = route.waypoints[self.next].sub(self.st.pos).length();
-        } else {
+        let mut end = PlaneEnd::from_crash(crash);
+        if let Some(l) = &cfg.landing {
+            let dist = aim_point(route, l, cfg.plane.rest_height).sub(self.st.pos).length();
+            self.progress = self.prev_dist - dist;
             self.prev_dist = dist;
+            if end == PlaneEnd::None && wheels > 0 {
+                let p = self.st.pos;
+                let v = self.st.vel;
+                if !route.on_runway(p.x, p.y) {
+                    end = PlaneEnd::OffRunway;
+                } else if wheels >= 3 && math::sqrt(v.x * v.x + v.y * v.y) < l.stop_speed {
+                    end = PlaneEnd::Landed;
+                }
+            }
+        } else {
+            let n = route.waypoints.len();
+            let dist = route.waypoints[self.next].sub(self.st.pos).length();
+            self.progress = self.prev_dist - dist;
+            if dist <= route.radius {
+                self.reached += 1;
+                self.reached_now = true;
+                self.next = (self.next + 1) % n;
+                self.prev_dist = route.waypoints[self.next].sub(self.st.pos).length();
+            } else {
+                self.prev_dist = dist;
+            }
+            if end == PlaneEnd::None && cfg.finish_waypoints > 0 && self.reached >= cfg.finish_waypoints {
+                end = PlaneEnd::Finished;
+            }
         }
 
         let st = self.st;
         let bad = !(st.pos.x.is_finite() && st.vel.length().is_finite());
-        self.lost = self.prev_dist > cfg.max_distance || bad;
-        let crashed = self.crash != Crash::None || self.lost;
-        if crashed || self.t >= episode_steps {
+        if end == PlaneEnd::None && (self.prev_dist > cfg.max_distance || bad) {
+            end = PlaneEnd::Lost;
+        }
+        if end == PlaneEnd::None && self.t >= episode_steps {
+            end = PlaneEnd::Timeout;
+        }
+        if end != PlaneEnd::None {
             self.alive = false;
             self.ended_now = true;
-            self.crashed = crashed;
+            self.end = end;
         }
     }
 
     fn observe(&self, cfg: &PlaneEnvConfig, route: &Route, o: &mut [f32]) {
         let s = &self.st;
-        let n = route.waypoints.len();
         let mut k = 0;
-        for w in [route.waypoints[self.next], route.waypoints[(self.next + 1) % n]] {
+        for w in targets(cfg, route, self.next) {
             let d = w.sub(s.pos);
             let dist = d.length().max(1e-3);
             let dir = s.rot.inverse_rotate(d.scale(1.0 / dist));
@@ -266,10 +534,30 @@ impl Craft {
             o[k + 2] = v.z;
             k += 3;
         }
-        o[k] = ((s.pos.z - cfg.plane.rest_height) / 100.0).min(5.0);
+        let alt = s.pos.z - cfg.plane.rest_height;
+        o[k] = (alt / 100.0).min(5.0);
         o[k + 1] = s.engine;
         o[k + 2] = if self.wheels > 0 { 1.0 } else { 0.0 };
+        if let Some(l) = &cfg.landing {
+            o[k + 3] = (alt / 20.0).clamp(0.0, 1.0);
+            o[k + 4] = (s.vel.z / 5.0).clamp(-2.0, 2.0);
+            let (along, across) = route.runway_coords(s.pos.x, s.pos.y);
+            let glide_err = alt - (l.aim_m - along).max(0.0) * math::tan(l.glide);
+            o[k + 5] = (across / 30.0).clamp(-2.0, 2.0);
+            o[k + 6] = (glide_err / 15.0).clamp(-2.0, 2.0);
+            o[k + 7] = math::wrap_angle(s.rot.yaw() - route.runway_heading).clamp(-1.0, 1.0);
+        }
     }
+}
+
+/// Gövde eksenindeki hava hızından hücum ve yana kayma açıları (rad)
+fn air_angles(v: V3) -> (f32, f32) {
+    let speed = v.length();
+    if speed < 1e-3 {
+        return (0.0, 0.0);
+    }
+    let s = (-v.y / speed).clamp(-1.0, 1.0);
+    (math::atan2(-v.z, v.x), math::atan2(s, math::sqrt(1.0 - s * s)))
 }
 
 struct FieldIdx {
@@ -294,6 +582,35 @@ struct FieldIdx {
     angular_rate_sq: usize,
     time_alive: usize,
     dt: usize,
+    ground_speed: usize,
+    wind_speed: usize,
+    centerline: usize,
+    heading_error: usize,
+    aim_distance: usize,
+    glide_error: usize,
+    touchdown: usize,
+    touchdown_sink: usize,
+    landed: usize,
+    off_runway: usize,
+    finished: usize,
+}
+
+/// Bir uçağın en son biten denemesi: bitiş nedeni, o ana kadar biten deneme sayısı, bittiği yer
+#[derive(Clone, Copy, Debug)]
+pub struct LastEnd {
+    pub end: PlaneEnd,
+    pub count: u32,
+    pub pos: V3,
+}
+
+impl Default for LastEnd {
+    fn default() -> Self {
+        LastEnd {
+            end: PlaneEnd::None,
+            count: 0,
+            pos: V3::ZERO,
+        }
+    }
 }
 
 pub struct PlaneEnv {
@@ -301,6 +618,8 @@ pub struct PlaneEnv {
     cfg: PlaneEnvConfig,
     route: Arc<Route>,
     crafts: Vec<Craft>,
+    /// Her uçağın son biten denemesi (yeni deneme başlasa da kalır; görünüm için)
+    last_ends: Vec<LastEnd>,
     alive: Vec<bool>,
     episode_steps: u32,
     steps: u64,
@@ -310,6 +629,10 @@ pub struct PlaneEnv {
 
 impl PlaneEnv {
     pub fn new(route: Arc<Route>, cfg: PlaneEnvConfig, n: usize) -> Self {
+        assert!(
+            cfg.landing.is_some() || !route.waypoints.is_empty(),
+            "rota görevinde en az bir rota noktası olmalı"
+        );
         let mut fields = FieldTable::new(n);
         let f = FieldIdx {
             airspeed: fields.define("airspeed", 1),
@@ -333,14 +656,26 @@ impl PlaneEnv {
             angular_rate_sq: fields.define("angular_rate_sq", 1),
             time_alive: fields.define("time_alive", 1),
             dt: fields.define("dt", 1),
+            ground_speed: fields.define("ground_speed", 1),
+            wind_speed: fields.define("wind_speed", 1),
+            centerline: fields.define("centerline", 1),
+            heading_error: fields.define("heading_error", 1),
+            aim_distance: fields.define("aim_distance", 1),
+            glide_error: fields.define("glide_error", 1),
+            touchdown: fields.define("touchdown", 1),
+            touchdown_sink: fields.define("touchdown_sink", 1),
+            landed: fields.define("landed", 1),
+            off_runway: fields.define("off_runway", 1),
+            finished: fields.define("finished", 1),
         };
         fields.get_mut(f.dt).fill(cfg.dt);
         let episode_steps = (cfg.episode_s / cfg.dt).round() as u32;
         let crafts = (0..n).map(|_| Craft::new(&cfg, &route, 0)).collect();
+        let obs_dim = if cfg.landing.is_some() { PLANE_OBS_LANDING } else { PLANE_OBS };
         let mut env = PlaneEnv {
             spec: EnvSpec {
                 name: format!("plane/{}", route.name),
-                obs_dim: PLANE_OBS,
+                obs_dim,
                 act_dim: 4,
                 discrete_actions: 0,
                 dt: cfg.dt,
@@ -348,6 +683,7 @@ impl PlaneEnv {
             cfg,
             route,
             crafts,
+            last_ends: vec![LastEnd::default(); n],
             alive: vec![true; n],
             episode_steps,
             steps: 0,
@@ -380,20 +716,31 @@ impl PlaneEnv {
         self.crafts[i].next
     }
 
-    pub fn crashed(&self, i: usize) -> bool {
-        self.crafts[i].crashed
+    /// Sıradaki hedef: rota görevinde rota noktası, iniş görevinde pistteki nişan noktası
+    pub fn target(&self, i: usize) -> V3 {
+        targets(&self.cfg, &self.route, self.crafts[i].next)[0]
     }
 
-    /// Bölüm kazayla bittiyse nedeni: `nose`, `wing_tip`, `hard_landing` ya da `lost` (kayboldu)
+    /// İniş görevinin nişan noktası
+    pub fn aim_point(&self) -> Option<V3> {
+        self.cfg.landing.as_ref().map(|l| aim_point(&self.route, l, self.cfg.plane.rest_height))
+    }
+
+    /// Bölüm kazayla ya da başarısızlıkla bittiyse `true` (kayboldu ve pistten çıktı dahil)
+    pub fn crashed(&self, i: usize) -> bool {
+        self.crafts[i].end.is_failure()
+    }
+
+    /// Bölüm kazayla bittiyse nedeni: `nose`, `wing_tip`, `hard_landing`, `lost` (kayboldu) ya da
+    /// `off_runway` (pistin dışına değdi)
     pub fn crash_reason(&self, i: usize) -> Option<&'static str> {
-        let c = &self.crafts[i];
-        if !c.crashed {
-            None
-        } else if c.crash != Crash::None {
-            Some(c.crash.id())
-        } else {
-            Some("lost")
-        }
+        let e = self.crafts[i].end;
+        e.is_failure().then_some(e.id())
+    }
+
+    /// Bitiş nedeni (sürüyorsa `PlaneEnd::None`)
+    pub fn end_reason(&self, i: usize) -> PlaneEnd {
+        self.crafts[i].end
     }
 
     /// İlk kez yerden kesildiği an (s)
@@ -402,22 +749,79 @@ impl PlaneEnv {
         (t >= 0.0).then_some(t)
     }
 
+    /// Havadan sonra ilk teker koyma: (an, alçalma hızı m/s, yer)
+    pub fn touchdown(&self, i: usize) -> Option<(f32, f32, V3)> {
+        let c = &self.crafts[i];
+        (c.touchdown_s >= 0.0).then_some((c.touchdown_s, c.touchdown_sink, c.touchdown_pos))
+    }
+
+    pub fn wheels_on_ground(&self, i: usize) -> u8 {
+        self.crafts[i].wheels
+    }
+
+    /// Bu adımdaki rüzgâr (dünya ekseni, m/s)
+    pub fn wind(&self, i: usize) -> V3 {
+        self.crafts[i].wind
+    }
+
     pub fn steps_alive(&self, i: usize) -> u32 {
         self.crafts[i].t
+    }
+
+    /// Son eylem: irtifa dümeni, kanatçık, istikamet dümeni, gaz (−1…1)
+    pub fn last_action(&self, i: usize) -> [f32; 4] {
+        self.crafts[i].action
+    }
+
+    /// `i`. uçağın en son biten denemesi (eğitimde bölüm bitince uçak hemen yeniden başlar; bitişin
+    /// nedeni ve yeri burada kalır)
+    pub fn last_end(&self, i: usize) -> LastEnd {
+        self.last_ends[i]
+    }
+
+    fn note_ends(&mut self) {
+        for (c, e) in self.crafts.iter().zip(self.last_ends.iter_mut()) {
+            if c.ended_now {
+                e.end = c.end;
+                e.count += 1;
+                e.pos = c.st.pos;
+            }
+        }
+    }
+
+    /// Bölüm sürüyor mu
+    pub fn is_alive(&self, i: usize) -> bool {
+        self.crafts[i].alive
+    }
+
+    pub fn time_s(&self, i: usize) -> f32 {
+        self.crafts[i].t as f32 * self.cfg.dt
     }
 
     fn write_fields(&mut self, i: usize) {
         let c = &self.crafts[i];
         let s = &c.st;
         let p = &self.cfg.plane;
-        let wp = self.route.waypoints[c.next];
+        let wp = targets(&self.cfg, &self.route, c.next)[0];
         let rel = wp.sub(s.pos);
         let on_ground = c.wheels > 0;
+        let alt = s.pos.z - p.rest_height;
+        let air = s.vel.sub(c.wind);
+        let (aoa, slip) = air_angles(s.rot.inverse_rotate(air));
+        let (along, across) = self.route.runway_coords(s.pos.x, s.pos.y);
+        let (aim_dist, glide_err) = match &self.cfg.landing {
+            Some(l) => {
+                let d = l.aim_m - along;
+                (d, alt - d.max(0.0) * math::tan(l.glide))
+            }
+            None => (0.0, 0.0),
+        };
+        let ended = |e: PlaneEnd| if c.ended_now && c.end == e { 1.0 } else { 0.0 };
         let vals = [
-            (self.f.airspeed, s.vel.length()),
-            (self.f.angle_of_attack, s.angle_of_attack()),
-            (self.f.sideslip, s.sideslip()),
-            (self.f.altitude, s.pos.z - p.rest_height),
+            (self.f.airspeed, air.length()),
+            (self.f.angle_of_attack, aoa),
+            (self.f.sideslip, slip),
+            (self.f.altitude, alt),
             (self.f.vertical_speed, s.vel.z),
             (self.f.pitch, s.rot.pitch()),
             (self.f.roll, s.rot.roll()),
@@ -429,13 +833,24 @@ impl PlaneEnv {
             ),
             (self.f.stalled, if c.stalled { 1.0 } else { 0.0 }),
             (self.f.tail_strike, if c.tail_strike { 1.0 } else { 0.0 }),
-            (self.f.crashed, if c.ended_now && c.crashed { 1.0 } else { 0.0 }),
+            (self.f.crashed, if c.ended_now && c.end.is_failure() { 1.0 } else { 0.0 }),
             (self.f.waypoint_distance, rel.length()),
             (self.f.waypoint_progress, c.progress),
             (self.f.waypoint_reached, if c.reached_now { 1.0 } else { 0.0 }),
             (self.f.waypoints_reached, c.reached as f32),
             (self.f.angular_rate_sq, if c.alive || c.ended_now { s.omega.dot(s.omega) } else { 0.0 }),
             (self.f.time_alive, c.t as f32 * self.cfg.dt),
+            (self.f.ground_speed, math::sqrt(s.vel.x * s.vel.x + s.vel.y * s.vel.y)),
+            (self.f.wind_speed, c.wind.length()),
+            (self.f.centerline, across),
+            (self.f.heading_error, math::wrap_angle(s.rot.yaw() - self.route.runway_heading)),
+            (self.f.aim_distance, aim_dist),
+            (self.f.glide_error, glide_err),
+            (self.f.touchdown, if c.touchdown_now { 1.0 } else { 0.0 }),
+            (self.f.touchdown_sink, c.touchdown_sink),
+            (self.f.landed, ended(PlaneEnd::Landed)),
+            (self.f.off_runway, ended(PlaneEnd::OffRunway)),
+            (self.f.finished, ended(PlaneEnd::Finished)),
         ];
         for (f, v) in vals {
             self.fields.get_mut(f)[i] = v;
@@ -486,6 +901,7 @@ impl BatchEnv for PlaneEnv {
         for i in 0..self.crafts.len() {
             self.write_fields(i);
         }
+        self.note_ends();
         self.steps += 1;
     }
 
@@ -494,15 +910,19 @@ impl BatchEnv for PlaneEnv {
     }
 
     fn observations(&self, out: &mut [f32]) {
+        let d = self.spec.obs_dim;
         for (i, c) in self.crafts.iter().enumerate() {
-            c.observe(&self.cfg, &self.route, &mut out[i * PLANE_OBS..(i + 1) * PLANE_OBS]);
+            c.observe(&self.cfg, &self.route, &mut out[i * d..(i + 1) * d]);
         }
     }
 
+    /// Kaza, kaybolma, pistten çıkma, rotayı bitirme ve pistte durma bölümü sonlandırır (gelecek
+    /// yok); süre dolması kesmedir (gelecek tahminle sürer).
     fn terminations(&self, terminated: &mut [bool], truncated: &mut [bool]) {
         for (i, c) in self.crafts.iter().enumerate() {
-            terminated[i] = c.ended_now && c.crashed;
-            truncated[i] = c.ended_now && !c.crashed;
+            let timeout = c.end == PlaneEnd::Timeout;
+            terminated[i] = c.ended_now && !timeout;
+            truncated[i] = c.ended_now && timeout;
         }
     }
 
@@ -531,7 +951,12 @@ impl BatchEnv for PlaneEnv {
             if mask[i] && c.alive {
                 c.alive = false;
                 c.ended_now = true;
+                c.end = PlaneEnd::Timeout;
                 self.alive[i] = false;
+                let e = &mut self.last_ends[i];
+                e.end = PlaneEnd::Timeout;
+                e.count += 1;
+                e.pos = c.st.pos;
             }
         }
     }
@@ -586,6 +1011,51 @@ pub fn autopilot_action(s: &PlaneState, target: V3, out: &mut [f32]) {
         (-2.0 * dyaw + 0.5 * s.omega.z).clamp(-1.0, 1.0)
     };
     out[3] = 1.0;
+}
+
+/// İniş için basit bir otopilot (testlerde ve ölçüm aracında taban çizgisi): süzülüş yolunu ve pist
+/// eksenini izler, hızı gazla tutar; 6 m'nin altında burnu kaldırıp gazı keser (yuvarlama), yerde
+/// burun tekerleğiyle eksende kalır ve frenler. `wind` uçağın bu adımdaki rüzgârı.
+pub fn landing_autopilot(s: &PlaneState, route: &Route, l: &LandingConfig, rest: f32, on_ground: bool, wind: V3, out: &mut [f32]) {
+    let alt = s.pos.z - rest;
+    let (along, across) = route.runway_coords(s.pos.x, s.pos.y);
+    let glide_alt = (l.aim_m - along).max(0.0) * math::tan(l.glide);
+    let yaw = s.rot.yaw();
+    let pitch = s.rot.pitch();
+    let roll = s.rot.roll();
+    let air = s.rot.inverse_rotate(s.vel.sub(wind));
+    let airspeed = air.length();
+    // Eksenden sola sapınca sağa dön (sapma açısı küçülür); yan rüzgâra karşı burnu rüzgâra çevir
+    let d = route.runway_dir();
+    let cross_wind = -wind.x * d.y + wind.y * d.x;
+    let crab = math::atan2(-cross_wind, airspeed.max(20.0));
+    let track = route.runway_heading + (-0.006 * across).clamp(-0.35, 0.35);
+    if on_ground {
+        // Yerde tekerlekler yere göre gider: rüzgâr düzeltmesi yok
+        let dyaw = math::wrap_angle(track - yaw);
+        out[0] = -0.2;
+        out[1] = (-2.5 * roll - 0.5 * s.omega.x).clamp(-1.0, 1.0);
+        out[2] = (-2.0 * dyaw + 0.5 * s.omega.z).clamp(-1.0, 1.0);
+        out[3] = -1.0;
+        return;
+    }
+    let dyaw = math::wrap_angle(track + crab - yaw);
+    let flare = alt < 6.0;
+    let pitch_target = if flare {
+        0.13 - 0.01 * alt
+    } else {
+        0.06 + (0.015 * (glide_alt - alt)).clamp(-0.08, 0.1)
+    };
+    let roll_target = if flare { 0.0 } else { (-1.5 * dyaw).clamp(-0.4, 0.4) };
+    let (_, slip) = air_angles(air);
+    out[0] = (6.0 * (pitch_target - pitch) + 1.0 * s.omega.y + 0.8 * roll.abs()).clamp(-1.0, 1.0);
+    out[1] = (2.5 * (roll_target - roll) - 0.5 * s.omega.x).clamp(-1.0, 1.0);
+    out[2] = (1.0 * s.omega.z + 2.0 * slip).clamp(-1.0, 1.0);
+    out[3] = if flare {
+        -1.0
+    } else {
+        (-0.7 + 0.15 * (33.0 - airspeed) + 0.03 * (glide_alt - alt)).clamp(-1.0, 1.0)
+    };
 }
 
 #[cfg(test)]
@@ -704,5 +1174,177 @@ mod tests {
             })
         };
         assert_eq!(run(1), run(4));
+    }
+
+    fn landing_env(cfg: LandingConfig, wind: Wind, n: usize) -> PlaneEnv {
+        let c = PlaneEnvConfig {
+            episode_s: 70.0,
+            landing: Some(cfg),
+            wind,
+            ..PlaneEnvConfig::default()
+        };
+        PlaneEnv::new(route(), c, n)
+    }
+
+    fn fly_landing(env: &mut PlaneEnv) {
+        let r = route();
+        let l = env.config().landing.clone().unwrap();
+        let rest = env.config().plane.rest_height;
+        let mut a = [0.0; 4];
+        while env.alive()[0] {
+            let s = env.plane(0);
+            landing_autopilot(&s, &r, &l, rest, env.wheels_on_ground(0) > 0, env.wind(0), &mut a);
+            env.step(&a);
+        }
+    }
+
+    #[test]
+    fn landing_starts_on_the_glide_path() {
+        let env = landing_env(LandingConfig::default(), Wind::default(), 1);
+        let f = env.fields();
+        let alt = f.get(f.index("altitude").unwrap())[0];
+        assert!((alt - 1000.0 * 3.0f32.to_radians().tan()).abs() < 0.5, "irtifa {alt}");
+        assert!(f.get(f.index("glide_error").unwrap())[0].abs() < 0.5);
+        assert!((f.get(f.index("aim_distance").unwrap())[0] - 1000.0).abs() < 0.5);
+        assert_eq!(f.get(f.index("on_ground").unwrap())[0], 0.0);
+    }
+
+    #[test]
+    fn landing_autopilot_lands_and_stops_on_the_runway() {
+        let mut env = landing_env(LandingConfig::default(), Wind::default(), 1);
+        fly_landing(&mut env);
+        assert_eq!(env.end_reason(0), PlaneEnd::Landed, "durum {:?}", env.plane(0));
+        let (t, sink, p) = env.touchdown(0).unwrap();
+        let (along, across) = env.route().runway_coords(p.x, p.y);
+        assert!(sink < 2.5, "alçalma {sink} m/s");
+        assert!(along > 100.0 && along < 550.0, "teker koyma {along} m");
+        assert!(across.abs() < 3.0, "eksenden {across} m");
+        assert!(t > 20.0 && t < 45.0, "teker koyma anı {t} sn");
+        let mut term = [false];
+        let mut trunc = [false];
+        env.terminations(&mut term, &mut trunc);
+        assert!(term[0] && !trunc[0]);
+    }
+
+    #[test]
+    fn landing_with_offset_and_crosswind_still_lands() {
+        let cfg = LandingConfig {
+            offset: [40.0, 10.0, 0.1],
+            ..LandingConfig::default()
+        };
+        let wind = Wind {
+            mean: [0.0, -4.0],
+            gust: 1.0,
+            period_s: 4.0,
+        };
+        let mut env = landing_env(cfg, wind, 1);
+        fly_landing(&mut env);
+        assert_eq!(env.end_reason(0), PlaneEnd::Landed, "durum {:?}", env.plane(0));
+        assert!(env.wind(0).length() > 1.0);
+    }
+
+    #[test]
+    fn touching_down_beside_the_runway_ends_the_episode() {
+        // Pistin 60 m solundan, eksene dönmeden in
+        let cfg = LandingConfig {
+            offset: [60.0, 0.0, 0.0],
+            ..LandingConfig::default()
+        };
+        let mut env = landing_env(cfg, Wind::default(), 1);
+        let r = route();
+        let l = env.config().landing.clone().unwrap();
+        let rest = env.config().plane.rest_height;
+        let mut a = [0.0; 4];
+        while env.alive()[0] {
+            let s = env.plane(0);
+            // Otopilotun dikey kumandası, yanal kumanda yok: pistin yanına iner
+            landing_autopilot(&s, &r, &l, rest, env.wheels_on_ground(0) > 0, V3::ZERO, &mut a);
+            a[1] = (-2.5 * s.rot.roll() - 0.5 * s.omega.x).clamp(-1.0, 1.0);
+            a[2] = 0.0;
+            env.step(&a);
+        }
+        assert_eq!(env.end_reason(0), PlaneEnd::OffRunway);
+        assert!(env.crashed(0));
+        assert_eq!(env.crash_reason(0), Some("off_runway"));
+        let f = env.fields();
+        assert_eq!(f.get(f.index("off_runway").unwrap())[0], 1.0);
+        assert_eq!(f.get(f.index("crashed").unwrap())[0], 1.0);
+    }
+
+    #[test]
+    fn route_finishes_after_the_requested_waypoints() {
+        let r = route();
+        let cfg = PlaneEnvConfig {
+            finish_waypoints: 2,
+            ..PlaneEnvConfig::default()
+        };
+        let mut env = PlaneEnv::new(r.clone(), cfg, 1);
+        let mut a = [0.0; 4];
+        while env.alive()[0] {
+            autopilot_action(&env.plane(0), r.waypoints[env.next_waypoint(0)], &mut a);
+            env.step(&a);
+        }
+        assert_eq!(env.end_reason(0), PlaneEnd::Finished);
+        assert_eq!(env.waypoints_reached(0), 2);
+        assert!(!env.crashed(0));
+        let mut term = [false];
+        let mut trunc = [false];
+        env.terminations(&mut term, &mut trunc);
+        assert!(term[0] && !trunc[0]);
+        let f = env.fields();
+        assert_eq!(f.get(f.index("finished").unwrap())[0], 1.0);
+    }
+
+    #[test]
+    fn calm_config_matches_the_old_environment_bit_for_bit() {
+        // Rüzgâr, fren ve iniş eklenince rota görevi değişmemeli (özet `6a6e86b4e14d6cf9` bunu
+        // ölçüm aracında da denetler): sakin rüzgârda aynı eylemler aynı durumu verir.
+        let a = PlaneEnvConfig::default();
+        let b = PlaneEnvConfig {
+            wind: Wind {
+                mean: [0.0, 0.0],
+                gust: 0.0,
+                period_s: 9.0,
+            },
+            ..PlaneEnvConfig::default()
+        };
+        let mut e1 = PlaneEnv::new(route(), a, 4);
+        let mut e2 = PlaneEnv::new(route(), b, 4);
+        let mut acts = vec![0.0f32; 16];
+        for k in 0..800 {
+            for (i, x) in acts.chunks_mut(4).enumerate() {
+                let t = k as f32 * 0.04 + i as f32;
+                x[0] = 0.4 * math::sin(t);
+                x[1] = 0.2 * math::cos(0.5 * t);
+                x[2] = 0.1 * math::sin(t);
+                x[3] = 1.0;
+            }
+            e1.step(&acts);
+            e2.step(&acts);
+        }
+        assert_eq!(e1.state_hash(), e2.state_hash());
+    }
+
+    #[test]
+    fn last_end_survives_the_reset() {
+        let mut env = PlaneEnv::new(route(), PlaneEnvConfig::default(), 1);
+        let r = route();
+        let mut a = [0.0; 4];
+        while env.plane(0).pos.z < 40.0 && env.alive()[0] {
+            autopilot_action(&env.plane(0), r.waypoints[0], &mut a);
+            env.step(&a);
+        }
+        while env.alive()[0] {
+            env.step(&[-1.0, 0.0, 0.0, 1.0]);
+        }
+        let e = env.last_end(0);
+        assert_eq!(e.count, 1);
+        assert!(e.end.is_failure() && e.end.code() >= 1 && e.end.code() <= 3);
+        let crash_pos = e.pos;
+        env.reset_agents(&[true], &[5]);
+        assert!(env.alive()[0]);
+        let e2 = env.last_end(0);
+        assert_eq!((e2.count, e2.end), (1, e.end));
+        assert_eq!(e2.pos.x, crash_pos.x);
     }
 }
