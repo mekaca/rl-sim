@@ -1,11 +1,12 @@
 extends Control
 ## Akademi haritası: üstte akademi seçici (Sürüş: arabalar, Uçuş: drone, Uçak: pervaneli uçak, Robot:
 ## dört bacaklı robot, Uzay Üssü: Ay'a ve Mars'a inen roket; düğmelerde kısa adlar, tam adı ipucunda);
-## kıvrılan yol üstünde seçili akademinin seviyeleri, yıldızlar, kilitler; seçili seviyenin kartı;
-## öğrenilen kavramlar.
+## kıvrılan yol üstünde seçili akademinin seviyeleri, yıldızlar, kilitler; seçili seviyenin kartı
+## (seviyenin kavramı seviye geçilince açılır; kesif.gd); öğrenilen kavramlar.
 
 const UI := preload("res://academy/ui.gd")
 const Charts := preload("res://academy/charts.gd")
+const Kesif := preload("res://academy/kesif.gd")
 const CREDITS := "Araba modeli: “Car Concept”, Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, " \
 		+ "CC BY 4.0 (creativecommons.org/licenses/by/4.0); kaynak: github.com/KhronosGroup/glTF-Sample-Assets. " \
 		+ "Oyun için değiştirildi: logolar çıkarıldı, ölçüsü ve ayrıntısı uyarlandı. " \
@@ -144,7 +145,8 @@ func _show_level(id: String) -> void:
 	card_box.add_child(UI.label("SEVİYE %d" % int(d["number"]), 13, UI.MUTED, true))
 	card_box.add_child(UI.label(d["title"], 34, UI.TEXT, true))
 	var cp := UI.hbox(8)
-	cp.add_child(UI.chip(d["concept"], UI.SKY_L, Color("10202A")))
+	# Kavram seviye geçilince açılır (önce oyuncu kendisi keşfetsin)
+	cp.add_child(Kesif.concept_chip(app, id))
 	cp.add_child(UI.stars(app.stars_of(id), 18))
 	card_box.add_child(cp)
 	card_box.add_child(UI.para(d["story"], 16, UI.TEXT2))

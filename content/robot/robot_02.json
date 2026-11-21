@@ -2,12 +2,12 @@
   "format": "nnsim.robot/0.1",
   "id": "robot_02",
   "number": 2,
-  "title": "Düşmek Serbest",
+  "title": "İkinci Adımlar",
   "concept": "Deneme ne zaman biter? Erken bitirme de ödül tasarımıdır",
-  "story": "Bu sefer düşen robotun denemesi bitmiyor: yerde yatarken de saniye başına puan topluyor. Sınavda ise gövde yere değerse ya da robot devrilirse deneme biter.",
+  "story": "Aynı köpek robot, bu kez 'Yürü' ödülüyle: ileri gittiği her metre puan. Hedef yine 20 saniyede düşmeden 8 metre.",
   "new_feature": {
     "title": "Düşünce denemeyi bitir",
-    "text": "Açıkken gövdesi yere değen ya da devrilen robotun denemesi biter, yeni bir deneme başlar. Kapalıyken robot yerde devam eder. Denemenin ne zaman bittiği de ödülün bir parçasıdır: biten deneme sonraki puanları da götürür."
+    "text": "Garajdaki yeni anahtar, eğitimde denemenin ne zaman biteceğini seçer. Açıkken gövdesi yere değen ya da devrilen robotun denemesi biter ve robot başlangıç çizgisinden yeniden başlar. Kapalıyken düşen robot yerde devam eder; deneme 20 saniye dolunca biter. Sınavda düşen robotun denemesi her zaman biter."
   },
   "episode_s": 20,
   "look": "cayir_sabah",
@@ -101,33 +101,44 @@
     {
       "when": "still",
       "end_on_fall": false,
-      "text": "Robot yürümeyi öğrenemedi: eğitimde düşmek denemeyi bitirmiyordu ve yerde yatan robot da 'ayakta kalma' puanı topluyordu. Düşmek pahalı olmayınca dengede kalmayı öğrenmek için bir sebep yok. Garajda 'Düşünce denemeyi bitir'i aç."
+      "text": "Robot yürümeyi öğrenemedi: eğitimde düşmek denemeyi bitirmiyordu ve yerde yatan robot da 'ayakta kalma' puanı topluyordu. Düşmek pahalı olmayınca dengede kalmayı öğrenmek için bir sebep yok. Garajda 'Düşünce denemeyi bitir'i aç.",
+      "observe": "Robot 20 saniye ayakta kaldı ama neredeyse hiç ilerlemedi. Eğitimde düşen robotları izle: yerde yatarken ne yapıyorlar? 'Ödül · Bu deneme' panelinde düşmüş bir robotun puanına bak.",
+      "question": "Eğitimde yere düşen bir robot ne kaybediyor? Düşmenin bedeli yoksa beyin dengede kalmayı neden öğrensin?"
     },
     {
       "when": "short",
       "end_on_fall": false,
-      "text": "Robot birkaç adım atıp kalıyor: eğitimde düşmek denemeyi bitirmediği için yerde yatmak da puan getiriyordu. 'Düşünce denemeyi bitir'i aç."
+      "text": "Robot birkaç adım atıp kalıyor: eğitimde düşmek denemeyi bitirmediği için yerde yatmak da puan getiriyordu. 'Düşünce denemeyi bitir'i aç.",
+      "observe": "Robot düşmedi ama 4 metreye varamadı. Eğitimde düşen robotları izle: yerdeyken denemeleri nasıl sürüyor, puanları ne oluyor?",
+      "question": "Eğitimde yere düşen bir robot ne kaybediyor? Düşmenin bedeli yoksa beyin dengede kalmayı neden öğrensin?"
     },
     {
       "when": "fallen",
       "end_on_fall": false,
-      "text": "Robot sınavda düştü: eğitimde düşmenin bir bedeli yoktu. 'Düşünce denemeyi bitir'i aç."
+      "text": "Robot sınavda düştü: eğitimde düşmenin bir bedeli yoktu. 'Düşünce denemeyi bitir'i aç.",
+      "observe": "Robot sınavda düştü. Eğitimde düşen robotlara bak: orada düşmek denemeyi bitiriyor muydu?",
+      "question": "Eğitimde düşmenin sonucu sınavdakiyle aynı mıydı?"
     },
     {
       "when": "fallen",
-      "text": "Robot düştü: dengesini koruyamadı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+      "text": "Robot düştü: dengesini koruyamadı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Robot sınavda düştü. Yürüyüşü izle: ne zaman ve hangi adımda dengesini kaybetti?"
     },
     {
       "when": "slow",
-      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir."
+      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir.",
+      "observe": "Robot düşmedi ama hedef mesafeye varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
     },
     {
       "when": "third",
-      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir."
+      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir.",
+      "observe": "Robot düşmeden yürüdü ama son hedefe varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
     },
     {
       "when": "drift",
-      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene."
+      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene. Robot 4 metreye bile varamıyorsa önce garajdaki deneme kuralına bak.",
+      "observe": "Robot yürürken 2 metreden fazla yana kaydı; sonuç ekranında 'Yol' ve 'Yana kayma' satırlarına bak.",
+      "question": "Robot yana kaymasa bile hedefe yetecek kadar yol alıyor mu?"
     }
   ],
   "rewards": [
@@ -138,13 +149,13 @@
     }
   ],
   "prediction": {
-    "question": "Düşen robotun denemesi bitmiyor ve yerde yatarken de puan alıyor. Ne olur?",
+    "question": "Bu kurulumla eğitilen robot sınavda ne yapar?",
     "options": [
-      "Robot daha cesur yürür",
-      "Robot yürümeyi öğrenemez",
-      "Robot daha hızlı koşar"
+      "8 metreyi rahatça yürür",
+      "Ayakta kalır ama birkaç adım atıp kalır",
+      "İlk saniyede düşer"
     ],
     "answer": 1,
-    "explain": "Düşmek bir şey kaybettirmeyince beyin dengede kalmanın değerini öğrenemez. Deneme düşünce biterse, düşmek sonraki bütün puanları götürür: ayakta kalmak değerli olur."
+    "explain": "Eğitimde düşmek denemeyi bitirmiyordu ve yerde yatan robot da 'ayakta kalma' puanı topluyordu. Düşmek bir şey kaybettirmeyince beyin dengede kalmanın değerini öğrenemez. Deneme düşünce biterse, düşmek sonraki bütün puanları götürür: ayakta kalmak değerli olur."
   }
 }

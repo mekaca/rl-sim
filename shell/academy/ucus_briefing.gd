@@ -2,8 +2,11 @@ extends Control
 ## Uçuş Akademisi'nin brifingi: hikâye, drone'un neyi bilip neyi bilmediği (pusula, uçuş bilgisayarı,
 ## varsa mesafe sensörü), "drone parkuru bilmiyor", tahmin sorusu, üstten parkur haritası, hedefler,
 ## kurallar ve bütçe. Sürüş Akademisi'nin brifingiyle aynı düzen.
+## Önce keşif (kesif.gd): tahmin kaydedilir, cevabı ve açıklaması ilk sınavdan sonra gelir; seviyenin
+## kavramı seviye geçilince açılır (o zamana dek "Kavram: seviyeyi geçince açılır").
 
 const UI := preload("res://academy/ui.gd")
+const Kesif := preload("res://academy/kesif.gd")
 const UcusCharts := preload("res://academy/ucus_charts.gd")
 
 var app
@@ -28,6 +31,7 @@ func open(_args: Dictionary) -> void:
 	tt.add_child(UI.label(d["title"], 30, UI.TEXT, true))
 	top.add_child(tt)
 	top.add_child(UI.spacer())
+	top.add_child(Kesif.concept_chip(app, app.level_id))
 	top.add_child(UI.stars(app.stars_of(app.level_id), 20))
 	root.add_child(top)
 
@@ -76,24 +80,10 @@ func open(_args: Dictionary) -> void:
 	warn[1].add_child(UI.para("Bu haritayı yalnızca sen görüyorsun. Drone dünyayı pusulası ve uçuş bilgisayarıyla bilir. Neyin iyi olduğunu ona yalnızca ödül söyler: hakem parkuru bilir, ödülü o verir.", 14, Color("D9C3AE")))
 	left.add_child(warn[0])
 
+	# Tahmin: seçim kaydedilir, cevap ve açıklaması ilk sınavdan sonra (kesif.gd)
 	var pred = d.get("prediction", null)
 	if pred is Dictionary:
-		var qc: Array = UI.card("TAHMİN ET: EĞİTİMDE NE OLACAK?", "", 8)
-		qc[1].add_child(UI.para(pred["question"], 15, UI.TEXT))
-		var answer_label := UI.para("", 14, UI.TEXT2)
-		var buttons: Array = []
-		var opts: Array = pred["options"]
-		for k in opts.size():
-			var b := UI.button(opts[k], "Toggle")
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.custom_minimum_size.y = 38
-			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			buttons.append(b)
-			qc[1].add_child(b)
-		qc[1].add_child(answer_label)
-		for k in buttons.size():
-			(buttons[k] as Button).pressed.connect(_on_predict.bind(k, buttons, pred, answer_label))
-		left.add_child(qc[0])
+		left.add_child(Kesif.prediction_card(app, app.level_id, pred, "TAHMİN ET: EĞİTİMDE NE OLACAK?"))
 
 	# ---------------------------------------------------------------- sağ sütun
 	var right := UI.vbox(14)
@@ -158,20 +148,6 @@ func open(_args: Dictionary) -> void:
 	gb.custom_minimum_size.x = 220
 	bottom.add_child(gb)
 	root.add_child(bottom)
-
-
-func _on_predict(k: int, buttons: Array, pred: Dictionary, answer_label: Label) -> void:
-	var right := int(pred["answer"])
-	var opts: Array = pred["options"]
-	for j in buttons.size():
-		var bj: Button = buttons[j]
-		bj.disabled = true
-		if j == right:
-			bj.add_theme_color_override("font_disabled_color", UI.GREEN)
-		elif j == k:
-			bj.add_theme_color_override("font_disabled_color", UI.RED)
-	var head := "Doğru tahmin! " if k == right else "Aslında: %s. " % opts[right]
-	answer_label.text = head + String(pred["explain"])
 
 
 static func _course_info(course: Dictionary, d: Dictionary) -> String:

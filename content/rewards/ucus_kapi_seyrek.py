@@ -1,4 +1,4 @@
-# Yalnızca kapıdan geçince puan (seyrek ödül): drone kapıyı rastgele bulana kadar hiçbir ipucu almaz.
+# Yalnızca kapı: drone bir kapıdan geçince puan alır; çarpınca ceza.
 KAPI = param(10.0, min=0.0, max=50.0, label="Kapıdan geçiş")
 
 def reward(s):

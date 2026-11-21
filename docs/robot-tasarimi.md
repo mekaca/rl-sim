@@ -23,10 +23,10 @@ Dersler robota özgü: ödülün davranışı belirlemesi, denemenin ne zaman bi
 | # | Seviye | Kavram | Başlangıç kurulumu | Çözüm | Yıldızlar | Bütçe |
 |---|---|---|---|---|---|---|
 | 1 | İlk Adımlar | Ödül davranışı belirler | "Ayakta dur" ödülü: robot olduğu yerde dikilir | ödülü "Yürü" yap | 20 sn düşmeden dur · 4 m · 8 m | 200 tur |
-| 2 | Düşmek Serbest | Deneme ne zaman biter? Erken bitirme de ödül tasarımıdır | düşen robotun denemesi bitmiyor, yerde de puan topluyor: yürümeyi öğrenemez | "Düşünce denemeyi bitir"i aç | aynı | 200 tur |
-| 3 | Küçük Beyin | Beyin büyüklüğü | 1 katman × 8 nöron | 2 × 64 | aynı | 200 tur |
-| 4 | Robotun Duyuları | Hangi bilgi olmadan yürünmez? | denge sensörü (IMU) ve eklem hızı sensörleri kapalı | ikisini de aç | aynı | 200 tur |
-| 5 | Motor Gücü | Donanım da önemli | zayıf motorlar (8 Nm) | güçlü motorlar | aynı | 200 tur |
+| 2 | İkinci Adımlar | Deneme ne zaman biter? Erken bitirme de ödül tasarımıdır | düşen robotun denemesi bitmiyor, yerde de puan topluyor: yürümeyi öğrenemez | "Düşünce denemeyi bitir"i aç | aynı | 200 tur |
+| 3 | Misafir Robot | Beyin büyüklüğü | 1 katman × 8 nöron | 2 × 64 | aynı | 200 tur |
+| 4 | Ucuz Robot | Hangi bilgi olmadan yürünmez? | denge sensörü (IMU) ve eklem hızı sensörleri kapalı | ikisini de aç | aynı | 200 tur |
+| 5 | Kısık Bütçe | Donanım da önemli | zayıf motorlar (8 Nm) | güçlü motorlar | aynı | 200 tur |
 | 6 | Mezuniyet Koşusu | Her şey bir arada | beş hata birden (yanlış ödül, düşmek serbest, 8 nöronlu beyin, sensörler kapalı, zayıf motorlar) | hepsini düzelt | 20 sn düşmeden · 5 m · 10 m | 200 tur |
 
 Bütün seviyelerde keşif "çok" (σ 1) ve öğrenme "yavaş" (3e-4) gelir: robot bu ayarlarla güvenilir öğreniyor (Bölüm 4b). Seviyeler `content/robot/robot_0N.json`, ödüller `content/rewards/robot_ayakta.py` ve `robot_yuru.py`.
@@ -42,10 +42,10 @@ Bütün seviyelerde keşif "çok" (σ 1) ve öğrenme "yavaş" (3e-4) gelir: rob
 | Seviye | Kavram | Başlangıç kurulumu | Çözüm |
 |---|---|---|---|
 | 1 İlk Adımlar | Ödül davranışı belirler | 8 × ★ | 7 × ★★★, 1 × ★★ |
-| 2 Düşmek Serbest | Erken bitirme | 1 × ★★★, 7 × ★ | 7 × ★★★, 1 × ★★ |
-| 3 Küçük Beyin | Beyin büyüklüğü | 8 × ★ | 7 × ★★★, 1 × ★★ |
-| 4 Robotun Duyuları | Sensörler | 8 × ★ | 7 × ★★★, 1 × ★★ |
-| 5 Motor Gücü | Donanım (motor gücü) | 1 × ★★★, 1 × ★★, 6 × ★ | 7 × ★★★, 1 × ★★ |
+| 2 İkinci Adımlar | Erken bitirme | 1 × ★★★, 7 × ★ | 7 × ★★★, 1 × ★★ |
+| 3 Misafir Robot | Beyin büyüklüğü | 8 × ★ | 7 × ★★★, 1 × ★★ |
+| 4 Ucuz Robot | Sensörler | 8 × ★ | 7 × ★★★, 1 × ★★ |
+| 5 Kısık Bütçe | Donanım (motor gücü) | 1 × ★★★, 1 × ★★, 6 × ★ | 7 × ★★★, 1 × ★★ |
 | 6 Mezuniyet Koşusu | Hepsi bir arada | 8 × ★ | 7 × ★★★, 1 × ★★ |
 
 Tek eğitimin süresi (çözüm kurulumu, 200 tur, bir tohum; oyundaki Hızlı ileriye yakın): 1. seviye 96 sn, 6. seviye 80 sn. İzleme kipinde (1× = gerçek zaman) bir tur 2,56 sn: 200 tur 8,5 dk. Ham çıktılar: `reports/olcum/robot_lab/`.

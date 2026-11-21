@@ -2,12 +2,12 @@
   "format": "nnsim.robot/0.1",
   "id": "robot_05",
   "number": 5,
-  "title": "Motor Gücü",
+  "title": "Kısık Bütçe",
   "concept": "Donanım da önemli: en iyi beyin bile zayıf motorla yürüyemez",
-  "story": "Bütçe kısıldı: robota ucuz, zayıf motorlar takıldı (en çok 8 Nm). Beyin ne kadar iyi öğrenirse öğrensin, bacaklar onu taşıyabilecek mi?",
+  "story": "Laboratuvarın bütçesi kısıldı; bu robot daha ucuza kuruldu. Hedef yine 20 saniyede düşmeden 8 metre.",
   "new_feature": {
     "title": "Motorlar",
-    "text": "Her eklemdeki motorun en büyük torku: zayıf 8 Nm, orta 15 Nm, güçlü 25 Nm. Zayıf motor robotu ayakta tutar, ama yürürken gereken ani güçleri veremez."
+    "text": "Garajda eklem motorları seçilir: zayıf (en çok 8 Nm), orta (15 Nm) ya da güçlü (25 Nm). Tork, motorun eklemi ne kadar kuvvetle döndürebildiğidir: 8 kg'lık gövdeyi taşımak da, bir bacağı hızla öne savurmak da tork ister."
   },
   "episode_s": 20,
   "look": "cayir_sabah",
@@ -101,28 +101,38 @@
     {
       "when": "still",
       "motors": "zayif",
-      "text": "Robot yürüyemiyor: zayıf motorlar adım atarken gereken gücü veremiyor, gövde çöküyor. Garajda motorları güçlendir."
+      "text": "Robot yürüyemiyor: zayıf motorlar adım atarken gereken gücü veremiyor, gövde çöküyor. Garajda motorları güçlendir.",
+      "observe": "Robot 20 saniye ayakta kaldı ama neredeyse hiç ilerlemedi. Eğitimde 'Robotun göstergeleri'nde gövde yüksekliğine ve motor gücüne bak; 'Beynin kararı' panelinde istenen açıları bacakların yetiştirip yetiştiremediğini izle.",
+      "question": "Beyin doğru hareketi istese bile bacaklar onu yapabilecek güçte mi? Gövdesi çöken bir robotta sorun beyinde mi, gövdede mi?"
     },
     {
       "when": "short",
       "motors": "zayif",
-      "text": "Robot birkaç adımda kalıyor: motorlar zayıf. Garajda 'orta' ya da 'güçlü' motor seç."
+      "text": "Robot birkaç adımda kalıyor: motorlar zayıf. Garajda 'orta' ya da 'güçlü' motor seç.",
+      "observe": "Robot düşmedi ama 4 metreye varamadı. Sonuç ekranında 'Gövde yüksekliği' satırına bak: dimdik duran robotun gövdesi 0,41 m yükseklikte. Eğitimde motor gücü göstergesini ve bacakları izle.",
+      "question": "Beyin doğru hareketi istese bile bacaklar onu yapabilecek güçte mi? Gövdesi çöken bir robotta sorun beyinde mi, gövdede mi?"
     },
     {
       "when": "fallen",
-      "text": "Robot düştü: dengesini koruyamadı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+      "text": "Robot düştü: dengesini koruyamadı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Robot sınavda düştü. Yürüyüşü izle: ne zaman ve hangi adımda dengesini kaybetti?"
     },
     {
       "when": "slow",
-      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir."
+      "text": "Robot yürüyor ama yavaş. Motorlar zayıfsa güçlendir; değilse yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir.",
+      "observe": "Robot 4 metreyi geçti ama 8 metreye varamadı. Sonuç ekranında ortalama hıza ve gövde yüksekliğine bak.",
+      "question": "Robotun adımları neden kısa: beyin mi böyle istiyor, yoksa bacaklar daha hızlı sallanamıyor mu?"
     },
     {
       "when": "third",
-      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir."
+      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir.",
+      "observe": "Robot düşmeden yürüdü ama son hedefe varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
     },
     {
       "when": "drift",
-      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene."
+      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene.",
+      "observe": "Robot yürürken yolundan saptı; sonuç ekranında 'Yana kayma' satırına ve üstten haritaya bak.",
+      "question": "Bu ödülde yana kaymanın bedeli ne kadar?"
     }
   ],
   "rewards": [
@@ -133,13 +143,13 @@
     }
   ],
   "prediction": {
-    "question": "Motorlar zayıfsa daha uzun eğitmek yürümeyi öğretir mi?",
+    "question": "Bu kurulumla eğitilen robot sınavda ne yapar?",
     "options": [
-      "Evet, sonunda öğrenir",
-      "Hayır, donanım yetmez",
-      "Robot koşmayı öğrenir"
+      "Rahatça 8 metre yürür",
+      "Ayakta kalır ama kısa, yavaş adımlarla 4 metreye varamaz",
+      "İlk adımda düşer"
     ],
     "answer": 1,
-    "explain": "Beyin yalnızca vücudun yapabildiklerini öğrenebilir. Motor gereken torku veremiyorsa en iyi beyin de yürütemez: robotun gövdesi ve beyni birlikte tasarlanır."
+    "explain": "Motorlar zayıftı (en çok 8 Nm). Beyin yalnızca vücudun yapabildiklerini öğrenebilir: motor gereken torku veremiyorsa en iyi beyin de yürütemez. Robotun gövdesi ve beyni birlikte tasarlanır."
   }
 }

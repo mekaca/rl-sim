@@ -4,10 +4,10 @@
   "number": 6,
   "title": "Zor Yaklaşma",
   "concept": "Eğitimde çeşitlilik: sınav eğitimdekinden farklı olabilir",
-  "story": "Bu sabah kule seni pistin hizasından vermiyor: yaklaşma pistin 45 m solundan, biraz yüksekten ve açılı başlıyor. Eğitimdeki bütün yaklaşmalar hep aynı yerden başlarsa beyin bunu hiç görmemiş olur.",
+  "story": "Bu sabah kule seni pistin hizasından vermiyor: sınavda yaklaşma pistin 45 m solundan, süzülüş yolunun 8 m üstünden ve burnu pist yönünden 6° sapmış başlıyor. Piste dön, yumuşak teker koy ve pistte dur.",
   "new_feature": {
     "title": "Çeşitli yaklaşmalar",
-    "text": "Açıkken her eğitim uçuşu biraz farklı bir yerden başlar: pist ekseninin 50 m sağına ya da soluna kadar, süzülüş yolunun 10 m altından üstüne kadar, burun 8° sağa ya da sola dönük. Beyin tek bir durumu ezberlemek yerine her durumda piste dönmeyi öğrenir. Deneme uçuşları hizadan, sınav yandan başlar."
+    "text": "Garajdaki yeni anahtar. Açıkken her eğitim uçuşu biraz farklı bir yerden başlar: pist ekseninin 50 m sağına ya da soluna kadar, süzülüş yolunun 10 m altından üstüne kadar, burun 8° sağa ya da sola dönük. Kapalıyken bütün eğitim uçuşları süzülüş yolunun tam üstünden, pistle hizalı başlar. Deneme uçuşları her zaman hizadan başlar."
   },
   "route": "ucak_pist",
   "task": "landing",
@@ -119,76 +119,100 @@
     {
       "when": "off_runway",
       "variety": false,
-      "text": "Uçak pistin yanına indi: eğitimde hep pistin tam hizasından başladığı için yandan gelmeyi hiç görmedi. Garajda 'Çeşitli yaklaşmalar'ı aç."
+      "text": "Uçak pistin yanına indi: eğitimde hep pistin tam hizasından başladığı için yandan gelmeyi hiç görmedi. Garajda 'Çeşitli yaklaşmalar'ı aç.",
+      "observe": "Uçak teker koydu ama pistin yanına indi. Üstten haritada yaklaşmanın nereden başladığına ve eksene ne zaman döndüğüne bak. Eğitimde uçaklar yaklaşmaya nereden başlıyordu?",
+      "question": "Beyin eğitimde pistin yanından başlayan bir yaklaşma gördü mü? Hiç görmediği bir durumda ne yapacağını nereden bilsin?"
     },
     {
       "when": "nose",
       "variety": false,
-      "text": "Uçak yandan gelince ne yapacağını bilemedi ve düştü: eğitimde hep pistin hizasından başladı. Garajda 'Çeşitli yaklaşmalar'ı aç."
+      "text": "Uçak yandan gelince ne yapacağını bilemedi ve düştü: eğitimde hep pistin hizasından başladı. Garajda 'Çeşitli yaklaşmalar'ı aç.",
+      "observe": "Uçak yandan başlayan yaklaşmada düştü. Sınav uçuşunu izle, sonra eğitimdeki uçuşlarla karşılaştır. Eğitimde uçaklar yaklaşmaya nereden başlıyordu?",
+      "question": "Beyin eğitimde pistin yanından başlayan bir yaklaşma gördü mü? Hiç görmediği bir durumda ne yapacağını nereden bilsin?"
     },
     {
       "when": "wing_tip",
       "variety": false,
-      "text": "Uçak pistin eksenine dönmeye çalışırken kanat ucunu yere vurdu: yandan yaklaşmayı hiç öğrenmedi. Garajda 'Çeşitli yaklaşmalar'ı aç."
+      "text": "Uçak pistin eksenine dönmeye çalışırken kanat ucunu yere vurdu: yandan yaklaşmayı hiç öğrenmedi. Garajda 'Çeşitli yaklaşmalar'ı aç.",
+      "observe": "Uçak yaklaşmanın ilk saniyelerinde pist eksenine dönmeye çalışırken kanat ucunu yere vurdu. Sınav uçuşunu izle, sonra eğitimdeki uçuşlarla karşılaştır. Eğitimde uçaklar yaklaşmaya nereden başlıyordu?",
+      "question": "Beyin eğitimde pistin yanından başlayan bir yaklaşma gördü mü? Hiç görmediği bir durumda ne yapacağını nereden bilsin?"
     },
     {
       "when": "hard_landing",
       "variety": false,
-      "text": "Uçak sert indi: yandan ve yüksekten gelmeyi eğitimde hiç görmedi. Garajda 'Çeşitli yaklaşmalar'ı aç."
+      "text": "Uçak sert indi: yandan ve yüksekten gelmeyi eğitimde hiç görmedi. Garajda 'Çeşitli yaklaşmalar'ı aç.",
+      "observe": "Uçak piste sert vurdu. Sınav uçuşunu izle: yandan ve yüksekten gelişi nasıl düzeltmeye çalıştı? Eğitimde uçaklar yaklaşmaya nereden başlıyordu?",
+      "question": "Beyin eğitimde pistin yanından başlayan bir yaklaşma gördü mü? Hiç görmediği bir durumda ne yapacağını nereden bilsin?"
     },
     {
       "when": "offset",
       "variety": false,
-      "text": "Uçak pistin kenarına indi: yandan başlayan yaklaşmayı hiç görmediği için eksene dönemedi. Garajda 'Çeşitli yaklaşmalar'ı aç."
+      "text": "Uçak pistin kenarına indi: yandan başlayan yaklaşmayı hiç görmediği için eksene dönemedi. Garajda 'Çeşitli yaklaşmalar'ı aç.",
+      "observe": "Uçak pistin kenarına indi. Üstten haritada eksene ne kadar geç döndüğüne bak. Eğitimde uçaklar yaklaşmaya nereden başlıyordu?",
+      "question": "Beyin eğitimde pistin yanından başlayan bir yaklaşma gördü mü? Hiç görmediği bir durumda ne yapacağını nereden bilsin?"
     },
     {
       "when": "no_touchdown",
       "variety": false,
-      "text": "Uçak piste inemedi: yandan başlayan yaklaşmayı eğitimde hiç görmedi. Garajda 'Çeşitli yaklaşmalar'ı aç."
+      "text": "Uçak piste inemedi: yandan başlayan yaklaşmayı eğitimde hiç görmedi. Garajda 'Çeşitli yaklaşmalar'ı aç.",
+      "observe": "Uçak piste inemedi. Üstten haritada ve yandan profilde yaklaşmanın nereden başladığına bak. Eğitimde uçaklar yaklaşmaya nereden başlıyordu?",
+      "question": "Beyin eğitimde pistin yanından başlayan bir yaklaşma gördü mü? Hiç görmediği bir durumda ne yapacağını nereden bilsin?"
     },
     {
       "when": "off_runway",
-      "text": "Uçak pistten çıktı: çeşitlilik açık ama beyin yeterince öğrenemedi. Yeniden eğit: her eğitim farklı başlar."
+      "text": "Uçak pistten çıktı: çeşitlilik açık ama beyin yeterince öğrenemedi. Yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak pistten çıktı; sonuç ekranında 'Eksenden' ve 'Durduğu yer' satırlarına bak."
     },
     {
       "when": "hard_landing",
-      "text": "Uçak piste sert vurdu: son metrelerde alçalmayı yavaşlatmalı. Yeniden eğit: her eğitim farklı başlar."
+      "text": "Uçak piste sert vurdu: son metrelerde alçalmayı yavaşlatmalı. Yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak piste sert vurdu; yandan profilde son metrelerde ne kadar hızlı alçaldığına bak."
     },
     {
       "when": "nose",
-      "text": "Uçak burnunu piste vurdu: teker koyarken burnu fazla aşağıdaydı. Son metrelerde burnu biraz kaldırmalı (yuvarlama)."
+      "text": "Uçak burnunu piste vurdu: teker koyarken burnu fazla aşağıdaydı. Son metrelerde burnu biraz kaldırmalı (yuvarlama).",
+      "observe": "Uçak burnunu piste vurdu; sınav uçuşunu izle: teker koyarken burnu nerede?"
     },
     {
       "when": "wing_tip",
-      "text": "Kanat ucu yere değdi: uçak piste yatık değdi ya da yerdeyken savruldu."
+      "text": "Kanat ucu yere değdi: uçak piste yatık değdi ya da yerdeyken savruldu.",
+      "observe": "Uçak kanat ucunu yere vurdu; sınav uçuşunu izle: piste ne kadar yatık değdi?"
     },
     {
       "when": "lost",
-      "text": "Uçak pistten uzaklaştı: iniş yerine pas geçip uzaklara uçtu."
+      "text": "Uçak pistten uzaklaştı: iniş yerine pas geçip uzaklara uçtu.",
+      "observe": "Uçak inmek yerine pistten uzaklaştı; yandan profilde ve üstten haritada nereden ayrıldığına bak."
     },
     {
       "when": "timeout",
-      "text": "Süre doldu ama uçak durmadı: ya hiç teker koymadı ya da pistte yavaşlamadı. Gaz kolu yarının altındayken tekerlekler frenlenir."
+      "text": "Süre doldu ama uçak durmadı: ya hiç teker koymadı ya da pistte yavaşlamadı. Gaz kolu yarının altındayken tekerlekler frenlenir.",
+      "observe": "Süre doldu ve uçak durmadı; sonuç ekranında 'Teker koyma' ve 'Durduğu yer' satırlarına bak."
     },
     {
       "when": "hard",
-      "text": "İndin ama sert: son metrelerde burnu biraz kaldırıp alçalmayı yavaşlatmalı."
+      "text": "İndin ama sert: son metrelerde burnu biraz kaldırıp alçalmayı yavaşlatmalı. 'Çeşitli yaklaşmalar' kapalıysa önce onu aç; açıksa yeniden eğit.",
+      "observe": "Uçak indi ama sert teker koydu (saniyede 2 m'den hızlı alçalma); sonuç ekranında 'Teker koyma' satırına, sınav uçuşunda son metrelere bak.",
+      "question": "Beyin son metrelerde yavaşlamayı hangi yaklaşmalarda öğrendi? Eğitimdeki yaklaşmalar sınavdakine benziyor muydu?"
     },
     {
       "when": "short",
-      "text": "Piste nişan noktasından önce değdin: yandan gelirken süzülüş yolunun altına düştün."
+      "text": "Piste nişan noktasından önce değdin: yandan gelirken süzülüş yolunun altına düştün.",
+      "observe": "Uçak piste nişan noktasından önce değdi; yandan profilde süzülüş yolunun neresinde kaldığına bak."
     },
     {
       "when": "long",
-      "text": "Piste nişan noktasını çok geçip değdin: yüksekten gelişi düzeltemedin."
+      "text": "Piste nişan noktasını çok geçip değdin: yüksekten gelişi düzeltemedin.",
+      "observe": "Uçak piste nişan noktasını çok geçip değdi; yandan profilde süzülüş yolunun neresinde kaldığına bak."
     },
     {
       "when": "offset",
-      "text": "Pistin kenarına yakın indin: eksene daha erken dön."
+      "text": "Pistin kenarına yakın indin: eksene daha erken dön.",
+      "observe": "Uçak pistin kenarına yakın teker koydu; sonuç ekranında 'Eksenden' satırına bak."
     },
     {
       "when": "third",
-      "text": "Bir yıldız kaldı: nişan noktasına ve pist eksenine daha yakın teker koy."
+      "text": "Bir yıldız kaldı: nişan noktasına ve pist eksenine daha yakın teker koy.",
+      "observe": "Uçak yumuşak indi ama nişan noktasına ya da eksene yeterince yakın değil; sonuç ekranında 'Nişan noktası' ve 'Eksenden' satırlarına bak."
     }
   ],
   "rewards": [
@@ -199,13 +223,13 @@
     }
   ],
   "prediction": {
-    "question": "Beyin hep pistin tam hizasından başlayan yaklaşmalarla eğitildi. Sınavda yaklaşma pistin 45 m solundan başlarsa?",
+    "question": "Bu kurulumla eğitilen uçak, sınavda pistin 45 m solundan başlayan yaklaşmada ne yapar?",
     "options": [
       "Eksene döner ve iner",
-      "Pistin yanına iner ya da düşer",
-      "Sınav da hizadan başlar"
+      "Pistin yanına iner ya da dönmeye çalışırken düşer",
+      "Pas geçip yeniden dener"
     ],
     "answer": 1,
-    "explain": "Beyin yalnızca gördüğü durumları iyi bilir. Eğitimde hiç yandan gelmediyse sınavda ne yapacağını bilemez. Eğitimde çeşitlilik (domain randomization) beyni sınavın sürprizlerine hazırlar."
+    "explain": "Eğitim yaklaşmalarının hepsi pistin tam hizasından başlıyordu. Beyin yalnızca gördüğü durumları iyi bilir: eğitimde hiç yandan gelmediyse sınavda ne yapacağını bilemez. Eğitimde çeşitlilik (domain randomization) beyni sınavın sürprizlerine hazırlar."
   }
 }

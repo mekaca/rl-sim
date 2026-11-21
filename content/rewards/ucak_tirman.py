@@ -1,6 +1,5 @@
-# Uçak Akademisi · "Tırman ve uç": yaklaşma, havada kalma ve varış ödülüne bir de tırmanma terimi
-# eklendi. Tırmanan uçak puan alır, alçalan aynı oranda kaybeder. İlk bakışta mantıklı: uçak
-# yükselmeli. Ama rota bir yerde alçalıyorsa?
+# Uçak Akademisi · "Tırman ve uç": rota noktasına yaklaşma, havada kalma ve varış ödüllü; ayrıca
+# tırmanan uçak puan alır, alçalan aynı oranda kaybeder; kaza cezalı.
 YAKLASMA = param(1.0, min=0.0, max=5.0, label="Rota noktasına yaklaşma (100 m başına)")
 YERDE = param(0.25, min=0.0, max=1.0, label="Yerde yaklaşmanın payı")
 HAVADA = param(0.1, min=0.0, max=1.0, label="Havada kalma (saniye başına)")

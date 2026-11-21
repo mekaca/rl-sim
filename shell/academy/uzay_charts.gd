@@ -738,8 +738,8 @@ class RocketDiagram extends Control:
 		var lx := cx + 2.4 * sc
 		var rows := [["motor 18 kN · yalpa ±8°", UI.ORANGE_L], ["RCS: gövdeyi çevirir", UI.TEXT2],
 			["4 ayak: en çok 3,5 m/s", UI.TEXT2],
-			["hız sensörü (Doppler)" + ("" if velocity else ": yok"), UI.GREEN if velocity else UI.DIM],
-			["yerçekimi sensörü" + ("" if gravity else ": yok"), UI.GREEN if gravity else UI.DIM],
+			["hız sensörü (Doppler)" + ("" if velocity else ": kapalı"), UI.GREEN if velocity else UI.DIM],
+			["yerçekimi sensörü" + ("" if gravity else ": kapalı"), UI.GREEN if gravity else UI.DIM],
 			[("uçuş bilgisayarı" if control != "elle" else "elle denetim (yalpa)"), UI.SKY_L]]
 		var y := 16.0
 		for r in rows:

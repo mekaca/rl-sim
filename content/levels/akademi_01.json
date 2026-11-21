@@ -4,10 +4,10 @@
   "number": 1,
   "title": "İlk Tur",
   "concept": "Ödül, deneme-yanılma ve nesil",
-  "story": "Akademiye hoş geldin. Pist geniş ve boş. Araban hiçbir şey bilmiyor: ne pisti, ne gazı, ne direksiyonu. 100 araba aynı anda deneyecek, en iyileri bir sonraki nesle aktarılacak. Onlara ne istediğini ödülle anlatacaksın.",
+  "story": "Akademiye hoş geldin. Pist geniş ve boş. Araban hiçbir şey bilmiyor: ne pisti, ne gazı, ne direksiyonu. 100 araba aynı anda deneyecek, en iyileri bir sonraki nesle aktarılacak. Onlara ne istediğini ödülle anlatacaksın. Hedef: çarpmadan, 25 saniyenin altında bir tur.",
   "new_feature": {
     "title": "Ödül",
-    "text": "Arabalar yalnızca ödülü büyütmeye çalışır. İstediğini değil, ödüllendirdiğini öğrenirler."
+    "text": "Ödül, arabanın bir denemede topladığı puandır. Her nesilde en çok puan toplayan arabalar seçilir; bir sonraki nesil onların biraz değiştirilmiş kopyalarıdır. Garajda üç ödül kartından birini seçersin: her kart puanı başka bir şey için verir."
   },
   "track": "akademi_oval",
   "episode_s": 60,
@@ -75,34 +75,43 @@
   "hints": [
     {
       "when": "stuck",
-      "text": "Araban yerinde sayıyor: ödül ilerlemeyi istemiyor olabilir. Ödül kartlarına yeniden bak."
+      "text": "Araban yerinde sayıyor: seçili ödül ilerlemeyi ödüllendirmiyor olabilir. 'Hayatta kal' duran arabaya da her saniye puan verir. Garajda ödülü 'Pistte ilerle' yap.",
+      "observe": "Araban sınavda başlangıçtan pek ayrılmadı. Eğitimde bir arabayı izleyip 'Ödül · Bu deneme' paneline bak: puanı neyle artıyor? Nesil grafiğinde pistte ilerleme nesiller boyunca arttı mı?",
+      "question": "Bu ödülle hiç kıpırdamayan bir araba mı, tur atmaya çalışırken kenara çarpan bir araba mı daha çok puan alır? Evrim hangisini seçer?"
     },
     {
       "when": "timeout",
-      "text": "Araba süre dolana kadar dolaştı ama turu bitirmedi. Ödül tam olarak neyi ödüllendiriyor?"
+      "text": "Araba süre dolana kadar oyalandı ama turu bitirmedi: seçili ödül turu bitirmeyi ödüllendirmiyor. Garajda ödülü 'Pistte ilerle' yap; ödül zaten buysa birkaç nesil daha eğit.",
+      "observe": "Araba 60 saniye boyunca pistte kaldı ama turu bitirmedi. Sonuç haritasında nereye kadar gittiğine, eğitimde 'Ödül · Bu deneme' panelinde puanın nereden geldiğine bak.",
+      "question": "Bu ödülle süre dolana kadar oyalanan araba, turu bitirmeye çalışan arabadan daha az puan mı alıyor? Ödül 'tur at' diyor mu?"
     },
     {
       "when": "wall",
-      "text": "Kenara çarpıyor: birkaç nesil daha eğit ya da LIDAR'ın görüş açısını genişlet."
+      "text": "Kenara çarpıyor: birkaç nesil daha eğit ya da LIDAR'ın görüş açısını genişlet.",
+      "observe": "Araba kenara çarptı; sonuç haritasında yerine bak. Eğitimde 'Işınlar'ı aç: araba virajdayken ışınlar dış kenarı ne zaman görüyor?",
+      "question": "Araban virajın dış kenarını ne kadar önceden görüyor? Nesil grafiğinde en iyi araba eğitimin sonunda hâlâ gelişiyor muydu?"
     },
     {
       "when": "slow",
-      "text": "Tur tamam ama yavaş. Birkaç nesil daha eğit."
+      "text": "Tur tamam ama yavaş. Birkaç nesil daha eğit.",
+      "observe": "Tur kazasız ama 25 saniyeden uzun. Nesil grafiğine bak: en iyi arabanın ilerlemesi eğitimin sonunda hâlâ artıyor muydu?"
     },
     {
       "when": "third",
-      "text": "Üç yıldız için doğru ödülü ilk seferde seç ve 8 nesilde bitir."
+      "text": "Üç yıldız için eğitim en çok 8 nesil sürmeli: doğru ödülle yeniden eğit ve 8. nesilden önce sınava geç. Doğru kurulumla araba ilk turunu birkaç nesilde atar.",
+      "observe": "Tur hızlı ve kazasız, ama eğitim 8 nesilden uzun sürdü. Sonuç ekranında 'Kullanılan nesil' ile 'En iyi nesil'e bak.",
+      "question": "En iyi sürücün kaçıncı nesilde çıktı? Ondan sonraki nesiller sınav sonucunu değiştirdi mi?"
     }
   ],
   "stuck_window_s": 60,
   "prediction": {
-    "question": "Hazır ödül kartı 'Hayatta kal'. Eğitimin sonunda arabalar ne yapacak?",
+    "question": "Hazır ödül kartı 'Hayatta kal': denemede geçen her saniye bir puan. Eğitimin sonunda arabalar ne yapacak?",
     "options": [
       "Pisti hızla dönecekler",
-      "Kenara çarpmamak için duracaklar",
-      "Rastgele dolaşacaklar"
+      "Bir yerde durup bekleyecekler",
+      "Pistte yavaşça tur atacaklar"
     ],
     "answer": 1,
-    "explain": "Hayatta kalmak için en güvenli şey hiç kıpırdamamak. Ödül neyi ölçüyorsa araba onu öğrenir."
+    "explain": "Hayatta kalmak için en güvenli şey hiç kıpırdamamak: duran araba çarpmaz ve süre dolana kadar puan toplar. Ödül neyi ölçüyorsa araba onu öğrenir."
   }
 }

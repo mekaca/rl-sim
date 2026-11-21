@@ -1,9 +1,12 @@
 extends Control
 ## Sınav sonucu: yıldızlar, eğitim pistindeki ve (varsa) hiç görmediği pistteki sürüş, "Ne
 ## oldu?", hedefler, kullanılan bütçe ve öğrenilen kavram.
+## Önce keşif (kesif.gd): ipucu kademeli (gözlem, soru, çözüm; "İpucunun devamını göster"), seviyenin ilk
+## sınavından sonra "Tahminin" kartı, kavram yalnızca geçen sınavda ("Öğrendiğin kavram").
 
 const UI := preload("res://academy/ui.gd")
 const TrackMap := preload("res://academy/track_map.gd")
+const Kesif := preload("res://academy/kesif.gd")
 
 const HEADLINES := ["Henüz olmadı", "Tur tamam! Ama daha iyisi var", "İyi sürüş, ama henüz usta değil", "Usta sürücü!"]
 
@@ -39,10 +42,7 @@ func open(args: Dictionary) -> void:
 	root.add_child(body)
 
 	# ---------------------------------------------------------------- sol: sürüşler
-	var left := UI.vbox(14)
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 1.35
-	body.add_child(left)
+	var left := Kesif.column(body, 1.35)
 	var drives := UI.hbox(14)
 	drives.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(drives)
@@ -53,19 +53,18 @@ func open(args: Dictionary) -> void:
 		drives.add_child(_drive_card(String(level_tests[k]["name"]), r, k + 1, not r.is_empty()))
 
 	var wc: Array = UI.card("NE OLDU?", "", 8)
-	var hints: Array = rep.get("hints", [])
 	var what := _what_happened(main, star_flags, def)
 	wc[1].add_child(UI.para(what, 15, UI.TEXT))
-	if hints.size() > 0:
-		wc[1].add_child(UI.label("Denenebilecekler", 14, UI.ORANGE_L, true))
-		for h in hints:
-			wc[1].add_child(UI.para("→  " + String(h), 15, UI.TEXT2))
+	# Kademeli ipucu: gözlem, soru, çözüm (raporun hints, hints_observe, hints_question dizileri)
+	wc[1].add_child(Kesif.hint_box(app, app.level_id, Kesif.hint_entries(res, def), what, stars))
 	left.add_child(wc[0])
 
 	# ---------------------------------------------------------------- sağ: hedefler ve bütçe
-	var right := UI.vbox(14)
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(right)
+	var right := Kesif.column(body)
+	# Seviyenin ilk sınavından sonra: brifingdeki tahmin, doğru muydu, açıklaması
+	var pc := Kesif.prediction_result_card(app, app.level_id, def)
+	if pc != null:
+		right.add_child(pc)
 	var g: Array = UI.card("HEDEFLER", "", 8)
 	var texts: Array = def["goals"]["texts"]
 	for k in 3:
@@ -92,12 +91,10 @@ func open(args: Dictionary) -> void:
 		c[1].add_child(UI.label(item[1], 20, UI.TEXT, true))
 		grid.add_child(c[0])
 	right.add_child(grid)
-	var lc: Array = UI.card("", "Callout", 6)
-	var concept_head := "Öğrendiğin kavram: " if stars >= 1 else "Bu seviyenin kavramı: "
-	lc[1].add_child(UI.label(concept_head + String(def["concept"]).to_lower(), 16, UI.ORANGE_L, true))
-	var nf = def.get("new_feature", null)
-	lc[1].add_child(UI.para(String(nf["text"]) if nf is Dictionary else String(def["story"]), 14, Color("D9C3AE")))
-	right.add_child(lc[0])
+	# Kavram seviye geçilince açılır
+	var lc := Kesif.concept_card(app, app.level_id, def, stars)
+	if lc != null:
+		right.add_child(lc)
 	right.add_child(UI.spacer())
 
 	var bottom := UI.hbox(12)

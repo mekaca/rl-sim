@@ -2,9 +2,9 @@
   "format": "nnsim.robot/0.1",
   "id": "robot_03",
   "number": 3,
-  "title": "Küçük Beyin",
+  "title": "Misafir Robot",
   "concept": "Beyin büyüklüğü: sekiz eklemi birlikte yönetmek",
-  "story": "Robotun beyni çok küçük: tek katmanda 8 nöron. Sekiz eklemi aynı anda ve uyum içinde oynatması gerekiyor.",
+  "story": "Başka bir ekip kendi köpek robotunu sınamaya getirdi. Yürümek için sekiz eklemini aynı anda ve uyum içinde oynatması gerekiyor. Hedef: 20 saniyede düşmeden 8 metre.",
   "new_feature": null,
   "episode_s": 20,
   "look": "cayir_sabah",
@@ -96,27 +96,36 @@
   "hints": [
     {
       "when": "still",
-      "text": "Robot yürümeyi öğrenemedi: 8 nöronluk beyin sekiz eklemi uyum içinde oynatmaya yetmiyor. Garajda beyni büyüt (ör. 2 katman × 64 nöron)."
+      "text": "Robot yürümeyi öğrenemedi: 8 nöronluk beyin sekiz eklemi uyum içinde oynatmaya yetmiyor. Garajda beyni büyüt (ör. 2 katman × 64 nöron).",
+      "observe": "Robot 20 saniye ayakta kaldı ama neredeyse hiç ilerlemedi. Eğitimde 'Beynin kararı · Eklemlerin hedef açısı' panelini izle: bacaklar birbiriyle uyumlu sallanıyor mu? Garajdaki beyin şemasına da bak.",
+      "question": "Garajdaki beyin şemasında girdilerle çıkışların arasında ne var? Sekiz eklemi uyum içinde oynatmaya bu yeter mi?"
     },
     {
       "when": "short",
-      "text": "Robot birkaç adımdan öteye gidemiyor: beyin küçük. Garajda nöron ve katman sayısını artır."
+      "text": "Robot birkaç adımdan öteye gidemiyor: beyin küçük. Garajda nöron ve katman sayısını artır.",
+      "observe": "Robot düşmedi ama birkaç adımdan öteye gidemedi. 'Beynin kararı' panelinde dört bacağın hedef açılarını izle: adımlar düzenli mi?",
+      "question": "Garajdaki beyin şemasında girdilerle çıkışların arasında ne var? Sekiz eklemi uyum içinde oynatmaya bu yeter mi?"
     },
     {
       "when": "fallen",
-      "text": "Robot düştü: dengesini koruyamadı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+      "text": "Robot düştü: dengesini koruyamadı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Robot sınavda düştü. Yürüyüşü izle: ne zaman ve hangi adımda dengesini kaybetti?"
     },
     {
       "when": "slow",
-      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir."
+      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir.",
+      "observe": "Robot düşmedi ama hedef mesafeye varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
     },
     {
       "when": "third",
-      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir."
+      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir.",
+      "observe": "Robot düşmeden yürüdü ama son hedefe varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
     },
     {
       "when": "drift",
-      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene."
+      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene.",
+      "observe": "Robot yürürken yolundan saptı; sonuç ekranında 'Yana kayma' satırına ve üstten haritaya bak.",
+      "question": "Bu ödülde yana kaymanın bedeli ne kadar?"
     }
   ],
   "rewards": [
@@ -127,13 +136,13 @@
     }
   ],
   "prediction": {
-    "question": "8 nöronluk beyin, 8 eklemli robota yürümeyi öğrenebilir mi?",
+    "question": "Bu kurulumla eğitilen robot sınavda ne yapar?",
     "options": [
-      "Evet, kolayca",
-      "Hayır, beyin yetmez",
-      "Ancak çok yavaş"
+      "Düzenli adımlarla 8 metre yürür",
+      "Ayakta kalır ama birkaç adımdan öteye gidemez",
+      "Sürünerek ilerler"
     ],
     "answer": 1,
-    "explain": "Yürüyüş, 26 sensör girdisini sekiz motorun zamanlamasına çeviren karmaşık bir eşlemedir. Çok küçük bir beyin bu eşlemeyi temsil edemez; ne kadar eğitirsen eğit yürüyemez."
+    "explain": "Beyin tek katmanda 8 nörondu. Yürüyüş, 26 sensör girdisini sekiz motorun zamanlamasına çeviren karmaşık bir eşlemedir. Çok küçük bir beyin bu eşlemeyi temsil edemez; ne kadar eğitirsen eğit yürüyemez."
   }
 }

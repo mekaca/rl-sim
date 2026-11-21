@@ -4,14 +4,17 @@ extends Control
 ## hızı, nişan noktasına ve eksene göre yeri, durduğu yer), bitiş nedeni, "Ne oldu?" ve ipucu,
 ## hedefler, kullanılan bütçe, eğitimdeki deneme uçuşları ve öğrenilen kavram. Uçuş Akademisi'nin
 ## sonuç ekranıyla aynı düzen.
+## Önce keşif (kesif.gd): ipucu kademeli (gözlem, soru, çözüm; "İpucunun devamını göster"), seviyenin ilk
+## sınavından sonra "Tahminin" kartı, kavram yalnızca geçen sınavda ("Öğrendiğin kavram").
 
 const UI := preload("res://academy/ui.gd")
 const UcakCharts := preload("res://academy/ucak_charts.gd")
+const Kesif := preload("res://academy/kesif.gd")
 
 const HEADLINES := ["Henüz olmadı", "İlk yıldız! Ama daha iyisi var", "İyi uçuş, ama henüz usta değil", "Usta pilot!"]
 
 var app
-## Sınav raporu: {stars, star_ok, hint, eval, end_label, best_round}
+## Sınav raporu: {stars, star_ok, hint, hint_observe, hint_question, hint_when, eval, end_label, best_round}
 var res: Dictionary = {}
 var path := PackedVector3Array()
 
@@ -46,10 +49,7 @@ func open(args: Dictionary) -> void:
 	root.add_child(body)
 
 	# ---------------------------------------------------------------- sol: uçuş
-	var left := UI.vbox(14)
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 1.35
-	body.add_child(left)
+	var left := Kesif.column(body, 1.35)
 	var fc: Array = UI.card("", "", 8)
 	fc[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var h := UI.hbox(8)
@@ -105,17 +105,18 @@ func open(args: Dictionary) -> void:
 	left.add_child(fc[0])
 
 	var wc: Array = UI.card("NE OLDU?", "", 8)
-	wc[1].add_child(UI.para(what_happened(ev, flags, def, route), 15, UI.TEXT))
-	var hint = res.get("hint", null)
-	if hint != null and String(hint) != "" and stars < 3:
-		wc[1].add_child(UI.label("Denenebilecekler", 14, UI.ORANGE_L, true))
-		wc[1].add_child(UI.para("→  " + String(hint), 15, UI.TEXT2))
+	var what := what_happened(ev, flags, def, route)
+	wc[1].add_child(UI.para(what, 15, UI.TEXT))
+	# Kademeli ipucu: gözlem, soru, çözüm
+	wc[1].add_child(Kesif.hint_box(app, app.level_id, Kesif.hint_entries(res, def), what, stars))
 	left.add_child(wc[0])
 
 	# ---------------------------------------------------------------- sağ: hedefler ve bütçe
-	var right := UI.vbox(14)
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(right)
+	var right := Kesif.column(body)
+	# Seviyenin ilk sınavından sonra: brifingdeki tahmin, doğru muydu, açıklaması
+	var pc := Kesif.prediction_result_card(app, app.level_id, def)
+	if pc != null:
+		right.add_child(pc)
 	var g: Array = UI.card("HEDEFLER", "", 8)
 	var texts: Array = def["goals"]["texts"]
 	for k in 3:
@@ -157,7 +158,8 @@ func open(args: Dictionary) -> void:
 		chart.goals = def.get("goals", {})
 		chart.setup = su
 		chart.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		chart.custom_minimum_size.y = 110
+		# İlk sınavda üstte "Tahminin" kartı da var: grafik biraz kısalır, sütun taşmasın
+		chart.custom_minimum_size.y = 76 if pc != null else 110
 		rc[1].add_child(chart)
 		var lg := UI.hbox(12)
 		lg.add_child(UI.label("■ %s" % ("indi, durdu" if landing else "bitirdi"), 12, UI.GREEN))
@@ -166,12 +168,10 @@ func open(args: Dictionary) -> void:
 		lg.add_child(UI.label("En iyisi sınava girdi: %d. tur" % int(res.get("best_round", 0)), 12, UI.TEXT2))
 		rc[1].add_child(lg)
 		right.add_child(rc[0])
-	var lc: Array = UI.card("", "Callout", 6)
-	var concept_head := "Öğrendiğin kavram: " if stars >= 1 else "Bu seviyenin kavramı: "
-	lc[1].add_child(UI.label(concept_head + String(def["concept"]).to_lower(), 16, UI.ORANGE_L, true))
-	var nf = def.get("new_feature", null)
-	lc[1].add_child(UI.para(String(nf["text"]) if nf is Dictionary else String(def["story"]), 14, Color("D9C3AE")))
-	right.add_child(lc[0])
+	# Kavram seviye geçilince açılır
+	var lc := Kesif.concept_card(app, app.level_id, def, stars)
+	if lc != null:
+		right.add_child(lc)
 
 	var bottom := UI.hbox(12)
 	bottom.add_child(UI.button("Garaja dön ve dene", "", func() -> void: app.go("garage")))
@@ -259,7 +259,7 @@ static func what_happened(ev: Dictionary, flags: Array, def: Dictionary, route: 
 			if travel < 60.0:
 				out = "Uçak pistin başında bekledi, hiç kalkmadı."
 			else:
-				out = "Uçak hiç havalanmadı: yerde %d m gitti. Taksi yapmak da noktaya yaklaştırıyor; ödül uçmayı mı istiyor, yaklaşmayı mı?" % int(round(travel))
+				out = "Uçak hiç havalanmadı: yerde %d m gitti." % int(round(travel))
 		elif la != null and float(la) > float(ev.get("runway_m", 800.0)):
 			out = "Uçak pistin sonunu geçip çimde havalandı (%d m'de)." % int(round(float(la)))
 		else:

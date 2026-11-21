@@ -4,10 +4,10 @@
   "number": 3,
   "title": "Üçgen Rota",
   "concept": "Müfredat: zor görevi kolay parçalardan öğretmek",
-  "story": "Pistten kalk ve üç rota noktasından oluşan üçgeni uç. Ödül doğru, ama uçakların çoğu daha uçmayı bilmeden düşüyor ya da kalkışta oyalanıyor: beyin havada geçen pek az saniyeden öğrenmeye çalışıyor.",
+  "story": "Pistten kalk ve üç rota noktasından oluşan üçgeni uç: önce 60 m'ye tırman, sonra iki uzun dönüş. Hedef: üçgeni 100 saniyenin altında bitirmek. Bütçe 200 tur.",
   "new_feature": {
     "title": "Müfredat: havada başlat",
-    "text": "Eğitim uçuşlarının bir kısmı pistte değil, kalkıştan hemen sonra havada (25 m yükseklikte, tırmanırken) başlar. Beyin önce uçmayı, sonra kalkmayı öğrenir. Deneme uçuşları ve sınav yine pistten başlar."
+    "text": "Garajdaki yeni kaydırıcı: eğitim uçuşlarının yüzde kaçı pistte değil, kalkıştan hemen sonra havada (pistin 350 m ilerisinde, 25 m yükseklikte, tırmanırken) başlasın? Deneme uçuşları ve sınav her zaman pistten başlar."
   },
   "route": "ucak_ucgen",
   "task": "route",
@@ -82,49 +82,65 @@
     {
       "when": "few_waypoints",
       "curriculum": false,
-      "text": "Uçaklar havada çok az zaman geçiriyor: kalkışı öğrenmeden uçmayı, uçmayı öğrenmeden de kalkışı öğrenemiyorlar. Garajda müfredatı aç: eğitim uçuşlarının yarısı havada başlasın."
+      "text": "Uçaklar havada çok az zaman geçiriyor: kalkışı öğrenmeden uçmayı, uçmayı öğrenmeden de kalkışı öğrenemiyorlar. Garajda müfredatı aç: eğitim uçuşlarının yarısı havada başlasın.",
+      "observe": "Uçak kalktı ama üçgeni bitiremedi: bir ya da iki noktada kaldı. Eğitimdeki uçuşları izle ve deneme uçuşları grafiğine bak: uçaklar bir denemede havada kaç saniye geçirebiliyor?",
+      "question": "Beyin dönmeyi ancak havada uçarken öğrenebilir. Eğitim uçuşlarının hepsi pistten başlıyor ve çoğu kalkışta bitiyorsa, beyin havada ne kadar deneyim toplar?"
     },
     {
       "when": "nose",
       "curriculum": false,
-      "text": "Uçak düştü: beyin uçmayı öğrenecek kadar havada kalamadı. Garajda müfredatı aç: eğitim uçuşlarının yarısı havada başlasın."
+      "text": "Uçak düştü: beyin uçmayı öğrenecek kadar havada kalamadı. Garajda müfredatı aç: eğitim uçuşlarının yarısı havada başlasın.",
+      "observe": "Uçak burnunu yere vurdu; yandan profilde nerede alçaldığına bak. Eğitimde deneme uçuşları grafiğindeki kazalar turlar boyunca azaldı mı?",
+      "question": "Eğitimdeki uçakların çoğu daha kalkışta düşüyorsa, beyin havada uçmayı hangi deneyimden öğrenecek?"
     },
     {
       "when": "wing_tip",
       "curriculum": false,
-      "text": "Uçak kanat ucunu yere vurdu: beyin uçmayı öğrenecek kadar havada kalamadı. Garajda müfredatı aç."
+      "text": "Uçak kanat ucunu yere vurdu: beyin uçmayı öğrenecek kadar havada kalamadı. Garajda müfredatı aç.",
+      "observe": "Uçak kanat ucunu yere vurdu; sınav uçuşunu izle: hangi dönüşte, ne kadar alçakta? Eğitimde deneme uçuşları grafiğindeki kazalar turlar boyunca azaldı mı?",
+      "question": "Eğitimdeki uçakların çoğu daha kalkışta düşüyorsa, beyin havada uçmayı hangi deneyimden öğrenecek?"
     },
     {
       "when": "nose",
-      "text": "Uçak burnunu yere vurdu: kalkıştan sonra ya da dönüşte fazla alçaldı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar."
+      "text": "Uçak burnunu yere vurdu: kalkıştan sonra ya da dönüşte fazla alçaldı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar.",
+      "observe": "Uçak burnunu yere vurdu; yandan profilde nerede alçaldığına bak."
     },
     {
       "when": "wing_tip",
-      "text": "Kanat ucu yere değdi: uçak alçakta fazla yattı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar."
+      "text": "Kanat ucu yere değdi: uçak alçakta fazla yattı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar.",
+      "observe": "Uçak kanat ucunu yere vurdu; sınav uçuşunu izle: hangi dönüşte, ne kadar alçakta?"
     },
     {
       "when": "hard_landing",
-      "text": "Uçak havalandıktan sonra yere sert çarptı: tırmanmayı sürdüremedi."
+      "text": "Uçak havalandıktan sonra yere sert çarptı: tırmanmayı sürdüremedi. Yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak havalandı ama yeniden yere sert çarptı; yandan profilde ne kadar yükseldiğine bak."
     },
     {
       "when": "lost",
-      "text": "Uçak rotadan uzaklaştı: noktayı kaçırıp başka yöne uçtu."
+      "text": "Uçak rotadan uzaklaştı: noktayı kaçırıp başka yöne uçtu. Yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak bir noktayı kaçırıp rotadan uzaklaştı; üstten haritada nereden saptığına bak."
     },
     {
       "when": "few_waypoints",
-      "text": "Müfredat açık ama bütçe yetmedi: oranı %50 civarında tut, öğrenme hızını 'Hızlı' yap."
+      "text": "Müfredat açık ama bütçe yetmedi: oranı %50 civarında tut, öğrenme hızını 'Hızlı' yap.",
+      "observe": "Müfredat açık, ama uçak üçgeni bitiremedi. Sınav uçuşunu izle: kalkış mı, dönüşler mi zorluyor? Garajda müfredat oranına bak.",
+      "question": "Eğitim uçuşlarının çok azı havada başlarsa ne olur, çoğu havada başlarsa ne olur? Beyin hem kalkmayı hem uçmayı öğrenmeli."
     },
     {
       "when": "taxi",
-      "text": "Uçak pistten zamanında havalanamadı: müfredat açıksa bile kalkışı da öğrenmeli; oranı %50'den fazla yapma."
+      "text": "Uçak pistten zamanında havalanamadı: müfredat açıksa bile kalkışı da öğrenmeli; oranı %50'den fazla yapma.",
+      "observe": "Uçak pistin bitiminden önce havalanamadı; sonuç ekranında 'Kalkış' satırına bak. Garajda eğitim uçuşlarının yüzde kaçının havada başladığına bak.",
+      "question": "Eğitim uçuşlarının çoğu havada başlıyorsa beyin pistten kalkmayı ne zaman öğrenir?"
     },
     {
       "when": "slow",
-      "text": "Üçgeni bitirdin ama yavaş: uçak noktalara geniş kavislerle dönüyor. Yeniden eğit: her eğitim farklı başlar."
+      "text": "Üçgeni bitirdin ama yavaş: uçak noktalara geniş kavislerle dönüyor. Yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak üçgeni bitirdi ama 100 saniyeden uzun sürdü; üstten haritada dönüşlerine bak."
     },
     {
       "when": "third",
-      "text": "Bir yıldız kaldı: dönüşleri daha erken başlatmak gerekiyor."
+      "text": "Bir yıldız kaldı: dönüşleri daha erken başlatmak gerekiyor.",
+      "observe": "Uçak üçgeni bitirdi ama 100 saniyeden uzun sürdü; üstten haritada dönüşlerin ne kadar geniş olduğuna bak."
     }
   ],
   "rewards": [
@@ -135,13 +151,13 @@
     }
   ],
   "prediction": {
-    "question": "Eğitim uçuşlarının yarısı havada başlarsa sınavda (pistten) ne olur?",
+    "question": "Bu kurulumla eğitilen uçak üçgen rotada ne yapar?",
     "options": [
-      "Uçak kalkmayı hiç öğrenemez",
-      "Havada öğrendiğini kalkıştan sonra da kullanır",
-      "Sınav da havada başlar"
+      "Pistten kalkar ve üçgeni bitirir",
+      "Kalkar, ama bir ya da iki noktadan sonra üçgeni bitiremez",
+      "Hiç kalkmaz, pistte bekler"
     ],
     "answer": 1,
-    "explain": "Havada başlayan uçuşlar beyne uçmayı çabuk öğretir, pistten başlayanlar kalkışı. İkisi birleşince sınavda uçak hem kalkar hem rotayı uçar. Zor görevi parçalara bölüp kolay ucundan başlamaya müfredat denir."
+    "explain": "Eğitim uçuşlarının hepsi pistten başlıyordu: uçakların çoğu daha uçmayı bilmeden düşüyor ya da kalkışta oyalanıyor, beyin havada geçen pek az saniyeden öğrenmeye çalışıyor. Uçuşların bir kısmını havada başlatmak beyne uçmayı çabuk öğretir; pistten başlayanlar kalkışı öğretir. Zor görevi parçalara bölüp kolay ucundan başlamaya müfredat denir."
   }
 }

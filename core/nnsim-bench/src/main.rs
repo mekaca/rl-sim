@@ -2591,6 +2591,8 @@ fn cmd_space(args: &Args) -> Result<(), String> {
     let trace = args.get_str("trace").is_some();
     let ent: Option<f32> = args.get_opt("ent")?;
     let lr: Option<f32> = args.get_opt("lr")?;
+    // Bütçenin tamamını değil bu kadar turu eğit, sonra sınava gir (oyunda erken "Sınava geç")
+    let stop_at: Option<u32> = args.get_opt("stop-at")?;
     for id in ids {
         let base = SpaceLevel::load(&content, &id)?;
         let mut def = base.def.clone();
@@ -2626,6 +2628,12 @@ fn cmd_space(args: &Args) -> Result<(), String> {
         if let Some(p) = args.get_str("planets") {
             setup.planets = p.to_string();
             def.limits.planet_option = true;
+        }
+        if let Some(a) = args.get_str("also") {
+            def.also = Some(nnsim_academy::uzay::AlsoExam {
+                planet: a.to_string(),
+                start: None,
+            });
         }
         if let Some(n) = args.get_opt::<usize>("rockets")? {
             setup.rockets = n;
@@ -2679,7 +2687,7 @@ fn cmd_space(args: &Args) -> Result<(), String> {
                 }
             });
             let mut log = String::new();
-            while !t.finished() {
+            while !t.finished() && stop_at.is_none_or(|n| t.rounds_done() < n) {
                 t.train_round();
                 let r = t.rounds.last().unwrap();
                 if every > 0 && r.round % every == 0 {
@@ -2705,10 +2713,18 @@ fn cmd_space(args: &Args) -> Result<(), String> {
             }
             let train_s = t0.elapsed().as_secs_f64();
             let best_round = t.best.as_ref().map_or(0, |b| b.1);
-            let rep = space_exam(&lvl, &setup, &t.ppo.actor, t.exam_params(), best_round);
+            let rep = space_exam(&lvl, &setup, &t.ppo.actor, t.exam_params(), best_round, t.rounds_done());
             let e = &rep.eval;
+            let also = e.also_planet.as_ref().map_or(String::new(), |p| {
+                format!(
+                    " │ {p}'da da: {} {} m/s alan {} m",
+                    e.also_end,
+                    tr(e.also_touchdown_speed as f64, 2),
+                    tr(e.also_pad_distance as f64, 1)
+                )
+            });
             log.push_str(&format!(
-                "  tohum {seed}: {} yıldız │ sınav ({}) {} {} sn │ değme {} m/s ×{} │ alan {} m │ yakıt %{}{} │ asılı {} sn │ en iyi tur {} │ eğitim {} sn{}",
+                "  tohum {seed}: {} yıldız │ sınav ({}) {} {} sn │ değme {} m/s ×{} │ alan {} m │ yakıt %{}{} │ asılı {} sn{also} │ en iyi tur {} │ eğitim {} sn{}",
                 rep.stars,
                 e.planet,
                 e.end,
@@ -2716,7 +2732,7 @@ fn cmd_space(args: &Args) -> Result<(), String> {
                 tr(e.touchdown_speed as f64, 2),
                 e.touchdowns,
                 tr(e.pad_distance as f64, 1),
-                tr(e.fuel_left as f64, 0),
+                tr(e.fuel_left as f64, 1),
                 if e.fuel_out { " (bitti)" } else { "" },
                 tr(e.hover_s as f64, 1),
                 best_round,

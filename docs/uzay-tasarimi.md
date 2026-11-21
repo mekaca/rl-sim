@@ -17,41 +17,63 @@ Dersler rokete özgü: ödülün davranışı belirlemesi (hayatta kalmayı öd�
 - **Ortam** (`core/nnsim-envs/src/rocket_env.rs`): her deneme iniş alanının (merkez orijinde, yarıçap 10 m) üstünde 90–130 m yükseklikte, alana en çok 40 m uzakta, 5–10 m/s düşerek, en çok 4 m/s yatay hızla ve 5°'ye kadar yatık başlar; sınavda başlangıç sabittir. Bitişler: indi (en az üç ayak yerde, roket dik ve kıpırtısız, 1 sn), ayak kırıldı, gövde yere vurdu, devrildi, kayboldu (alandan 150 m uzaklaştı ya da başladığı yerin 100 m üstüne çıktı), süre doldu (60 sn).
 - **Gözlem (19):** iniş alanına göre konum (yatay ve ayakların yüksekliği), hız (hız sensörü kapalıysa 0), gövdenin yukarı ve yan ekseni, açısal hız, kalan yakıt, yere değen ayaklar, motorun itkisi, yerçekimi (yerçekimi sensörü kapalıysa 0). **Eylem (3):** gaz ve iki yanal komut.
 - **Ödül alanları:** `altitude`, `vertical_speed`, `descent_speed`, `horizontal_speed`, `speed`, `pad_distance`, `pad_progress` (bu adımda alana yaklaşma), `descent` (bu adımda alçalma), `tilt`, `angular_rate_sq`, `fuel`, `fuel_burn` (bu adımda yanan kg), `throttle`, `legs_down`, `airborne`, `touchdown` (havadan yere değiş), `touchdown_speed`, `max_impact`, `landed`, `on_pad`, `crashed`, `lost`, `time_alive`, `dt`, `gravity`.
-- **Ödüller** (`content/rewards/`): `roket_hayatta.py` ("Hayatta kal": kazasız her saniye puan), `roket_temas.py` ("Ayaklar yere değsin": yaklaşma, alçalma, her yere değişte yumuşaklığa göre büyük ödül), `roket_inis.py` ("İn ve dur": alana yaklaşma ve alçalma puanı, güvenli düşüş hızını — 1 m/s + yüksekliğin %15'i — aşma, yatma, havada geçen zaman ve yakıt cezası; inip durunca büyük ödül, alanın merkezine yakınlık ve yumuşak değme ek ödülü; kaza cezası).
+- **Ödüller** (`content/rewards/`): `roket_hayatta.py` ("Hayatta kal": kazasız her saniye puan), `roket_temas.py` ("Ayaklar yere değsin": yaklaşma, alçalma, her yere değişte yumuşaklığa göre büyük ödül), `roket_inis.py` ("İn ve dur": alana yaklaşma ve alçalma puanı, güvenli düşüş hızını — 1 m/s + yüksekliğin %15'i — aşma, yatma ve yakıt cezası; inip durunca büyük ödül, alanın merkezine yakınlık ve yumuşak değme ek ödülü; kaza cezası).
 
 ## 3. Seviyeler
 
 | # | Seviye | Kavram | Başlangıç kurulumu | Çözüm | Yıldızlar | Bütçe |
 |---|---|---|---|---|---|---|
-| 1 | İlk İniş | Ödül davranışı belirler | "Hayatta kal" ödülü: roket havada bekler ya da uzaklaşır | ödülü "İn ve dur" yap | inmek · alana inmek · alana 1,5 m/s'den yavaş | 300 tur |
-| 2 | Zıplayan Roket | Ödül istismarı: sonucu ödüllendir | "Ayaklar yere değsin" ödülü: roket alanda durmadan zıplar | ödülü "İn ve dur" yap | aynı | 300 tur |
-| 3 | Hız Göstergesi | Gözlem tasarımı | hız sensörü kapalı | hız sensörünü aç | aynı | 300 tur |
-| 4 | Uzak Görüş | Ufuk (γ) | kısa ufuk (γ 0,9, ~1 sn) | uzun ufuk (γ 0,99, ~10 sn) | inmek · alana inmek · alanın merkezine 4 m, 1,5 m/s'den yavaş | 300 tur |
-| 5 | Kızıl Gezegen | Eğitim ve sınavın dünyası (dağılım kayması) | Ay'da eğitim, sınav Mars'ta | Mars'ta eğit (ya da ikisinde birden + yerçekimi sensörü) | Mars'a inmek · alana 2 m/s'den yavaş · 1,5 m/s'den yavaş | 300 tur |
+| 1 | İlk İniş | Ödül davranışı belirler | "Hayatta kal" ödülü: roket havada bekler ya da uzaklaşır | ödülü "İn ve dur" yap | inmek · alana 1,5 m/s'den yavaş · ustalık: en çok 100 turluk eğitimle | 300 tur |
+| 2 | Mühendisin Ödülü | Ödül istismarı: sonucu ödüllendir | "Ayaklar yere değsin" ödülü: roket alanda durmadan zıplar | ödülü "İn ve dur" yap | inmek · alana 1,5 m/s'den yavaş · ustalık: 0,6 m/s'den yavaş değ | 300 tur |
+| 3 | Alacakaranlık | Gözlem tasarımı | hız sensörü kapalı | hız sensörünü aç | inmek · alana 1,5 m/s'den yavaş · ustalık: en çok 32 nöronlu beyin | 300 tur |
+| 4 | Uzaktan Yaklaşma | Ufuk (γ) | kısa ufuk (γ 0,9, ~1 sn) | uzun ufuk (γ 0,99, ~10 sn) | inmek · alana 1,5 m/s'den yavaş · ustalık: merkeze 1 m | 300 tur |
+| 5 | Kızıl Gezegen | Eğitim ve sınavın dünyası (dağılım kayması) | Ay'da eğitim, sınav Mars'ta | Mars'ta eğit | Mars'a inmek · alana 1,5 m/s'den yavaş · ustalık: aynı beyin Ay'da da insin | 300 tur |
 | 6 | Mezuniyet: Mars İnişi | Hepsi bir arada | dört hata: "Hayatta kal" ödülü, hız sensörü kapalı, kısa ufuk, Ay'da eğitim | hepsini düzelt | Mars'a inmek · alana 2 m/s'den yavaş · merkezin 3 m içine 1 m/s'den yavaş | 300 tur |
 
 Bütün seviyelerde beyin 2 × 64, 32 paralel roket, öğrenme "orta" (1e-3), keşif "orta" (σ 0,5), uçuş bilgisayarı gelir. Seviyeler `content/uzay/uzay_0N.json`.
 
-**Sınav:** en iyi beyin sınavın gezegeninde, seviyenin sabit başlangıcından gürültüsüz iner. Yıldız ölçüleri: `landed`, `on_pad`, `pad_distance`, `touchdown_speed` (ilk yere değişin dikey hızı), `fuel_left`, `fuel_used`, `time`, `touchdowns`, `hover`. İpucu bitiş nedenine ve duruma ("hover", "hop", "crash", "fuel_out", "off_pad", "hard", "slow", "third") ve kuruluma (ödül, denetim, sensörler, gezegen, ufuk) göre seçilir.
+**Sınav:** en iyi beyin sınavın gezegeninde, seviyenin sabit başlangıcından gürültüsüz iner (5. seviyede ardından Ay'da da). Yıldız ölçüleri: `landed`, `on_pad`, `pad_distance`, `touchdown_speed` (ilk yere değişin dikey hızı), `fuel_left`, `fuel_used`, `time`, `touchdowns`, `hover`, `rounds` (sınava girilene kadar eğitilen tur), `neurons`, `also_landed`, `also_on_pad`, `also_touchdown_speed`. İpucu bitiş nedenine ve duruma ("hover", "hop", "crash", "fuel_out", "off_pad", "hard", "also", "third", "slow") ve kuruluma (ödül, denetim, sensörler, gezegen, ufuk) göre seçilir.
+
+## 3b. Keşfettiren akış ve ustalık yıldızları (21 Kasım 2026, [öğrenme denetimi](ogrenme-denetimi.md) sonrası)
+
+Uzay Üssü, denetimin önerilerini deneyen pilot akademi:
+
+- **Metinler hatayı söylemiyor.** Hikâyeler ve seviye adları durumu ve hedefi anlatıyor; kavram başlığı seviye geçilince açılıyor; tahmin sorusu sensör ve ufuk seviyelerinde "bu kurulumla eğitilen roket ne yapar?" diye soruyor, açıklaması ilk eğitimden sonra geliyor. Mezuniyet hikâyesi hataları saymıyor. Ödül dosyalarının başlıkları yalnızca neyin puanlandığını anlatıyor.
+- **Garaj birikimli.** Önceki seviyelerde açılan seçenekler sonrakilerde kalıyor: 3. seviyede üç ödül kartı, hız ve yerçekimi sensörü; 4. seviyede ayrıca ufuk; 5. ve 6. seviyede ayrıca eğitimin gezegeni. Oyuncu hangi düğmenin sorun olduğunu kendisi bulmalı.
+- **Kademeli ipucu.** Her ipucunun üç katmanı var: gözlem (`observe`: ne oldu, nereye bakmalı), yönlendiren soru (`question`), açık çözüm (`text`). Kabuk sınavın kaçıncı başarısız denemesi olduğuna göre birini gösterir; "İpucunun devamını göster" bir sonrakini açar.
+- **Ustalık yıldızı.** Üçüncü yıldız hatayı düzeltmekle değil, düşünerek bir şeyi değiştirmekle geliyor (8 tohum; "düz çözüm" seviyenin çözüm kurulumu):
+
+| Seviye | Ustalık (★★★) | Düz çözüm | Ne işe yarıyor |
+|---|---|---|---|
+| 1 İlk İniş | aynısını en çok 100 turluk eğitimle | 0/8 (300 tur eğitirse) | 100. turdan önce "Sınava geç": 8/8. Deneme grafiğini okumak, gerektiğinden fazla eğitmemek |
+| 2 Mühendisin Ödülü | ilk değiş ≤ 0,6 m/s | 1/8 | "Yumuşak değme" 100 + "Güvenli düşüş hızını aşma" 5: 6/8 (yalnızca biri: 2–4/8) |
+| 3 Alacakaranlık | en çok 32 nöronlu beyin | 0/8 (128 nöron) | 1 × 32: 6/8 (eğitim 60 sn yerine 13 sn); 2 × 16: 5/8; 1 × 16: 4/8 |
+| 4 Uzaktan Yaklaşma | merkeze ≤ 1 m | 3/8 | "İniş alanına yaklaşma" 8: 6/8 (6: 5/8; "İniş alanının merkezine yakınlık" 80: 3/8) |
+| 5 Kızıl Gezegen | aynı beyin Ay'da da insin (ikinci sınav) | 0/8 (Mars'ta eğitilen beyin Ay'da asılı kalıyor) | İki gezegen + yerçekimi sensörü: 7/8 |
+| 6 Mezuniyet | merkeze ≤ 3 m, ≤ 1 m/s | 7/8 | mezuniyetin ustalığı dört hatayı bulmak |
+
+  Denenip alınmayanlar: yakıt verimliliği (yakıt cezasını 0,1'den 0,3'e çıkarmak kalan yakıtı değiştirmiyor, %91–96; 0,5'te 8 eğitimin 2'si bozuluyor). Sonuç ekranı ustalık ölçüsünün başka eğitimlerdeki dağılımını (`goals.histogram`) oyuncunun sonucuyla gösteriyor.
+- **İkinci sınav** (`also`): 5. seviyede sınavdan sonra aynı beyin Ay'da da iniyor; ölçüler `also_landed`, `also_on_pad`, `also_touchdown_speed`; ipucu durumu "also".
+- **Kullanılan tur** (`rounds`): sınava girilene kadar eğitilen tur; ölçüm aracında `--stop-at N`.
 
 ## 4. Kalibrasyon
 
-Ölçüm aracı: `nnsim-bench uzay --level uzay_0N --setup garage|solution --seeds 8` (kurulumu değiştiren seçenekler: `--reward`, `--learning`, `--explore`, `--horizon`, `--control elle|bilgisayar`, `--velocity 0|1`, `--gravity 0|1`, `--planets ay|mars|ikisi`, `--rockets`, `--neurons`, `--layers`, `--param K=V,…`, `--rounds`, `--every N`, `--trace 1`).
+Ölçüm aracı: `nnsim-bench uzay --level uzay_0N --setup garage|solution --seeds 8` (kurulumu değiştiren seçenekler: `--reward`, `--learning`, `--explore`, `--horizon`, `--control elle|bilgisayar`, `--velocity 0|1`, `--gravity 0|1`, `--planets ay|mars|ikisi`, `--also ay|mars`, `--rockets`, `--neurons`, `--layers`, `--param K=V,…`, `--rounds`, `--stop-at N`, `--every N`, `--trace 1`).
 
 ### 4a. Sonuçlar (Apple M4 Pro, 8 tohum)
 
-| Seviye | Kavram | Başlangıç kurulumu | Çözüm |
-|---|---|---|---|
-| 1 İlk İniş | Ödül davranışı belirler | 8 × 0★ (havada bekler ya da uzaklaşır) | 8 × ★★★ |
-| 2 Zıplayan Roket | Ödül istismarı | 8 × 0★ (alanda 80–130 kez zıplar, süre dolar) | 7 × ★★★, 1 × 0★ |
-| 3 Hız Göstergesi | Gözlem tasarımı | 8 × 0★ (motoru fazla yakıp yükselir, kaybolur) | 8 × ★★★ |
-| 4 Uzak Görüş | Ufuk | 3 × ★, 4 × ★★, 1 × ★★★ (iner ama merkezi 3–21 m kaçırır) | 8 × ★★★ |
-| 5 Kızıl Gezegen | Eğitimin dünyası | 7 × ★ (Mars'a 2,1–3,5 m/s'yle sert iner), 1 × 0★ (ayak kırılır) | 8 × ★★★ (Mars'ta eğitim) |
-| 6 Mezuniyet: Mars İnişi | Hepsi bir arada | 8 × 0★ | 7 × ★★★, 1 × ★★ |
+| Seviye | Kavram | Başlangıç kurulumu | Düz çözüm | Ustalık ayarıyla ★★★ |
+|---|---|---|---|---|
+| 1 İlk İniş | Ödül davranışı belirler | 8 × 0★ (havada bekler ya da uzaklaşır) | 8 × ★★ (300 tur eğitir) | 100. turdan önce sınava: 8/8 |
+| 2 Mühendisin Ödülü | Ödül istismarı | 8 × 0★ (alanda 80–130 kez zıplar, süre dolar) | 1 × ★★★, 6 × ★★, 1 × 0★ | "Yumuşak değme" 100 + "Güvenli düşüş" 5: 6/8 |
+| 3 Alacakaranlık | Gözlem tasarımı | 8 × 0★ (motoru fazla yakıp yükselir, kaybolur) | 8 × ★★ (128 nöron) | 1 × 32 beyin: 6/8 |
+| 4 Uzaktan Yaklaşma | Ufuk | 4 × ★, 4 × ★★ (iner ama merkezi 3–21 m kaçırır) | 3 × ★★★, 5 × ★★ | "İniş alanına yaklaşma" 8: 6/8 |
+| 5 Kızıl Gezegen | Eğitimin dünyası | 7 × ★ (Mars'a 2,1–3,5 m/s'yle sert iner), 1 × 0★ | 8 × ★★ (Mars'ta eğitilen beyin Ay'da inemez) | İki gezegen + yerçekimi sensörü: 7/8 |
+| 6 Mezuniyet: Mars İnişi | Hepsi bir arada | 8 × 0★ | 7 × ★★★, 1 × ★★ | — |
 
-Beşinci seviyenin öteki seçenekleri: iki gezegende eğitim + yerçekimi sensörü 7 × ★★★, 1 × ★★; iki gezegende sensörsüz eğitim 4 × 0★ (Mars'ta iniş alanının üstünde asılı kalır), 1 × ★, 2 × ★★, 1 × ★★★.
+Kalibrasyon ustalık yıldızlarından sonra yeniden yapıldı (`kal_v5`); ustalık ayarlarının ölçümleri `ustalik/`. Beşinci seviyede iki gezegende sensörsüz eğitim 4 × 0★ verir (Mars'ta iniş alanının üstünde asılı kalır).
 
-Tek eğitimin süresi (çözüm kurulumu, 300 tur, bir tohum; oyundaki Hızlı ileriye yakın): ~35 sn. İzleme kipinde (1× = gerçek zaman) bir tur 12,8 sn: 300 tur 64 dk (8× ile 8 dk). Ham çıktılar: `reports/olcum/uzay_ussu/` (son kalibrasyon `kal_v4/`).
+Tek eğitimin süresi (çözüm kurulumu, 300 tur, bir tohum; oyundaki Hızlı ileriye yakın): ~35 sn. İzleme kipinde (1× = gerçek zaman) bir tur 12,8 sn: 300 tur 64 dk (8× ile 8 dk). Ham çıktılar: `reports/olcum/uzay_ussu/` (son kalibrasyon `kal_v5/`, ustalık deneyleri `ustalik/`).
 
 ### 4b. Kalibrasyondan öğrenilenler
 

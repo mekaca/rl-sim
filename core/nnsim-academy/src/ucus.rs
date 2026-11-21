@@ -116,6 +116,22 @@ pub struct FlightGoals {
     pub texts: [String; 3],
     /// Her yıldızın koşulları (hepsi sağlanmalı; yıldızlar sırayla kazanılır)
     pub stars: [Vec<StarCond>; 3],
+    /// Sonuç ekranında gösterilecek dağılım: başka eğitimlerin bu ölçüdeki sonuçları (ustalık yıldızı
+    /// için oyuncu kendi sonucunu bunlarla karşılaştırır)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub histogram: Option<GoalHistogram>,
+}
+
+/// Bir ölçünün başka eğitimlerdeki dağılımı (kalibrasyondan)
+#[derive(Deserialize, Serialize, Clone, Debug)]
+pub struct GoalHistogram {
+    /// Yıldız ölçüsünün adı (ör. "touchdown_speed")
+    pub metric: String,
+    pub label: String,
+    pub unit: String,
+    /// "higher" ya da "lower": hangisi daha iyi
+    pub better: String,
+    pub values: Vec<f32>,
 }
 
 #[derive(Deserialize, Serialize, Clone, Debug)]
@@ -124,6 +140,11 @@ pub struct FlightHint {
     /// ("drift", "slow", "few_gates", "third")
     pub when: String,
     pub text: String,
+    /// Kademeli ipucu: gözlem (birinci kademe) ve yönlendiren soru (ikinci kademe); `text` açık çözüm
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observe: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub question: Option<String>,
     /// Yalnızca mesafe sensörü varken (true) ya da yokken (false)
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rays: Option<bool>,
@@ -555,6 +576,8 @@ pub struct FlightExamReport {
     pub stars: u32,
     pub star_ok: [bool; 3],
     pub hint: Option<String>,
+    pub hint_observe: Option<String>,
+    pub hint_question: Option<String>,
     pub hint_when: String,
     pub best_round: u32,
 }
@@ -603,10 +626,14 @@ pub fn grade(level: &FlightLevel, setup: &FlightSetup, eval: FlightEval, best_ro
     }
     let mut hint = None;
     let mut hint_when = String::new();
+    let mut hint_observe = None;
+    let mut hint_question = None;
     'outer: for w in &whens {
         for h in &level.def.hints {
             if h.applies(w, setup) {
                 hint = Some(h.text.clone());
+                hint_observe = h.observe.clone();
+                hint_question = h.question.clone();
                 hint_when = w.clone();
                 break 'outer;
             }
@@ -617,6 +644,8 @@ pub fn grade(level: &FlightLevel, setup: &FlightSetup, eval: FlightEval, best_ro
         stars,
         star_ok: ok,
         hint,
+        hint_observe,
+        hint_question,
         hint_when,
         best_round,
     }

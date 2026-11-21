@@ -1,7 +1,7 @@
 # Uzay Üssü · "İn ve dur": iniş alanına yaklaştıkça ve alçaldıkça puan. Yere yaklaştıkça yavaşlamak
 # gerekir: güvenli düşüş hızını (1 m/s + yüksekliğin %15'i) aşmak cezalı. Yakılan yakıt az da olsa
-# cezalı: roket havada boşuna beklemez. Yere inip kıpırdamadan durmak büyük ödül; iniş alanının
-# merkezine yakın ve yumuşak inmek ek ödül (bunlar iniş onaylanınca bir kez verilir). Kaza büyük ceza.
+# cezalı. Yere inip kıpırdamadan durmak büyük ödül; iniş alanının merkezine yakın ve yumuşak inmek ek
+# ödül (bunlar iniş onaylanınca bir kez verilir). Kaza büyük ceza.
 YAKLASMA = param(4.0, min=0.0, max=10.0, label="İniş alanına yaklaşma (10 m başına)")
 ALCALMA = param(1.0, min=0.0, max=5.0, label="Alçalma (10 m başına)")
 HIZ = param(2.0, min=0.0, max=10.0, label="Güvenli düşüş hızını aşma (m/s, saniyede)")

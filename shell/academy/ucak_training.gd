@@ -8,8 +8,9 @@ extends Control
 ##   adımlardan akmaya devam eder. Biten denemeler çekirdeğin bitiş kodlarından (`last_ends`): kazada
 ##   enkaz ve duman, rotayı bitiren ya da pistte duran uçak bir an yeşil. Anlatıcı her turun deneme
 ##   uçuşunu, sürünün o turdaki bitişlerini ve dikkat çeken davranışları (havalanmadan taksi, durmadan
-##   tırmanma, acele iniş, kanat ucu kazaları…) anlatır. Bütçe bitince en iyi beyin deneme uçuşlarını
-##   tekrar tekrar uçar.
+##   tırmanma, acele iniş, kanat ucu kazaları…) anlatır: nedenini değil, davranışı (teşhis oyuncunun).
+##   Ortalama ödül belirgin biçimde artıp deneme uçuşu hedefe yaklaşmıyorsa bir kez "ödül hackleniyor
+##   olabilir" der (kesif.gd). Bütçe bitince en iyi beyin deneme uçuşlarını tekrar tekrar uçar.
 ## - "exam": en iyi beynin sınav uçuşu (gerçek zamanlı), sonra sonuç ekranı. "replay": aynı uçuşu
 ##   yeniden izlemek (sonuç ekranından).
 ## Her kipte: 3D görünüm (ucak_view.gd), uçağın göstergeleri (birincil uçuş ekranı gibi), beynin kararı
@@ -20,6 +21,7 @@ extends Control
 ## alıp kapanır).
 
 const UI := preload("res://academy/ui.gd")
+const Kesif := preload("res://academy/kesif.gd")
 const UcakView := preload("res://academy/ucak_view.gd")
 const UcakCharts := preload("res://academy/ucak_charts.gd")
 const Ayarlar := preload("res://academy/ayarlar.gd")
@@ -81,6 +83,9 @@ var _flight_over := false
 var _end_wait := 0.0
 var _ghost_t := 0.0
 var _best_score := -INF
+## Ödül hackleme uyarısı söylendi mi (eğitim başına bir kez)
+var _hack_said := false
+var hack_note: Label
 var _fps_t := 0.0
 var _reward_file := ""
 var _observe_t := 0.0
@@ -378,6 +383,9 @@ func open(a: Dictionary) -> void:
 	if mode == "train":
 		var rc: Array = UI.card("ÖDÜL · BU DENEME", "", 4)
 		rc[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
+		# Ödül hackleme uyarısı burada kalıcı (anlatıcıda bir kez söylenir)
+		hack_note = Kesif.hack_note()
+		rc[1].add_child(hack_note)
 		# Terimler kaydırılabilir: sağ sütun pencereden uzayıp alttaki anlatıcıyı ve grafiği taşırmasın
 		var rsc := ScrollContainer.new()
 		rsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1362,12 +1370,38 @@ func _after_rounds(count: int) -> void:
 			toast_label.text = "%d. tur bitti · beyin güncellendi · deneme uçuşu: %s" % [int(r["round"]), _short(r)]
 			toast.visible = true
 			_toast_t = 2.6
+	_hack_check(hist)
 	if count > 0:
 		_round_ends.clear()
 	_show_lines()
 	if count > 0 or hist.size() > 0:
 		view.set_ghost(airfield.ghost())
 	_refresh_top()
+
+
+## Ödül hackleme uyarısı (bir kez): son ~10 turun ortalama ödülü eğitimin başındakinden belirgin
+## biçimde yüksek ama deneme uçuşu hedefe yaklaşmadı (rotada varılan nokta, inişte pistte durmak)
+func _hack_check(hist: Array) -> void:
+	if _hack_said or mode != "train" or hist.size() < 10:
+		return
+	var rw: Array = []
+	var gl: Array = []
+	for r in hist:
+		var e: Dictionary = r.get("eval", {})
+		var end := String(e.get("end", ""))
+		rw.append(float(r.get("mean_return", 0.0)))
+		if landing:
+			gl.append(1.0 if end == "landed" else (0.5 if e.get("touchdown_sink", null) != null else 0.0))
+		else:
+			gl.append(float(e.get("waypoints", 0)) + (1.0 if end == "finished" else 0.0))
+	var full := 1.0
+	if not landing:
+		full = float(finish_wp if finish_wp > 0 else route.get("waypoints", []).size()) + 1.0
+	if Kesif.reward_hacking(rw, gl, full, int(airfield.budget())):
+		_hack_said = true
+		lines.append(Kesif.hack_line())
+		if hack_note != null:
+			hack_note.visible = true
 
 
 func _show_lines() -> void:
@@ -1486,7 +1520,8 @@ func _narrate(r: Dictionary) -> String:
 	return out
 
 
-## Sürüye bakıp dikkat çeken bir davranışı anlatır (aynı gözlem en erken 40 sn sonra tekrarlanır)
+## Sürüye bakıp dikkat çeken bir davranışı anlatır (aynı gözlem en erken 40 sn sonra tekrarlanır).
+## Anlatıcı davranışı söyler, nedenini değil: teşhis oyuncunun (kesif.gd).
 func _observe() -> void:
 	var n := _plane_count()
 	if n == 0 or shown_prev.size() != shown_cur.size():
@@ -1518,22 +1553,22 @@ func _observe() -> void:
 			if not ground and p.y - rest_h > top_wp + 80.0:
 				counts["climb"] += 1
 	var texts := {
-		"taxi": "Uçakların bir kısmı (%d / %d) havalanmadan pistin sonuna doğru hızla gidiyor. Yerde yaklaşmak da puan getiriyorsa uçmak gereksiz görünür.",
-		"idle": "Uçakların bir kısmı (%d / %d) pistin başında bekliyor. Denemek ceza getiriyorsa beklemek en güvenli yol gibi görünür.",
-		"climb": "Uçakların bir kısmı (%d / %d) en yüksek rota noktasının çok üstüne tırmandı. Tırmanmak her zaman puan getiriyorsa nokta aşağıda kalsa da yükselmeye devam ederler.",
-		"rush": "Uçakların bir kısmı (%d / %d) 42 m/s'den hızlı yaklaşıyor (yaklaşma hızı 33 m/s): acele ediyorlar. Çok hızlı teker koyan uçak pistte duramaz.",
+		"taxi": "Uçakların bir kısmı (%d / %d) havalanmadan pistin sonuna doğru hızla gidiyor: yerde kalıyorlar.",
+		"idle": "Uçakların bir kısmı (%d / %d) pistin başında bekliyor, hiç kıpırdamıyor.",
+		"climb": "Uçakların bir kısmı (%d / %d) en yüksek rota noktasının çok üstüne tırmandı ve yükselmeye devam ediyor.",
+		"rush": "Uçakların bir kısmı (%d / %d) 42 m/s'den hızlı yaklaşıyor (yaklaşma hızı 33 m/s): acele ediyorlar.",
 		"high": "Uçakların bir kısmı (%d / %d) piste yakınken süzülüş yolunun çok üstünde: inmeyi geciktiriyorlar.",
-		"overrun": "Uçakların bir kısmı (%d / %d) pistte hızla pistin sonuna doğru gidiyor: durmak için gazı tamamen kısmak (fren) gerekiyor.",
+		"overrun": "Uçakların bir kısmı (%d / %d) pistte hızla pistin sonuna doğru gidiyor, duramıyorlar.",
 	}
 	# Son gözlemden beri biten denemeler (çekirdeğin bitiş kodları): oranları sürünün kendisine göre
 	var ended := 0
 	for code in _obs_ends:
 		ended += int(_obs_ends[code])
 	var ends_texts := {
-		"e_wing": [2, "Biten denemelerin çoğu (%d / %d) kanat ucunun yere değmesiyle bitiyor: uçaklar yere yakınken yatışı düzeltmeyi henüz bilmiyor."],
-		"e_nose": [1, "Biten denemelerin çoğu (%d / %d) burnun yere vurmasıyla bitiyor: uçaklar alçalırken burnu kaldırmayı henüz bilmiyor."],
-		"e_hard": [3, "Biten denemelerin bir kısmı (%d / %d) sert inişle bitiyor: teker koymadan önce alçalmayı yavaşlatmak gerekiyor."],
-		"e_off": [5, "Biten denemelerin bir kısmı (%d / %d) pistin dışına teker koyarak bitiyor: eksene hizalanmayı henüz öğrenmediler."],
+		"e_wing": [2, "Biten denemelerin çoğu (%d / %d) kanat ucunun yere değmesiyle bitiyor: uçaklar yere yakınken yatıyor."],
+		"e_nose": [1, "Biten denemelerin çoğu (%d / %d) burnun yere vurmasıyla bitiyor."],
+		"e_hard": [3, "Biten denemelerin bir kısmı (%d / %d) sert inişle bitiyor: uçaklar yere hızla alçalarak değiyor."],
+		"e_off": [5, "Biten denemelerin bir kısmı (%d / %d) pistin dışına teker koyarak bitiyor."],
 		"e_lost": [4, "Biten denemelerin bir kısmı (%d / %d) rotadan uzaklaşarak bitiyor: uçaklar noktayı ıskalayıp uçup gidiyor."],
 		"e_landed": [8, "Biten denemelerin bir kısmı (%d / %d) artık pistte durarak bitiyor: iniş oturuyor."],
 		"e_finished": [7, "Biten denemelerin bir kısmı (%d / %d) rotayı bitirerek bitiyor."],

@@ -6,8 +6,11 @@ extends Control
 ## ufuk, paralel roket sayısı), ödül (seviyenin ödül kartları; seviye kart vermiyorsa başlangıç ve
 ## çözüm kurulumlarının ödülleri, adları ödül dosyasının ilk satırından; kaydırıcılar, "Kodu göster").
 ## Nöron göstergesi canlı.
+## İlk eğitim (seviye hiç sınanmadıysa): bütün denetimler kapalı, hazır kurulum eğitilir; garaj ilk
+## sınavdan sonra açılır (kesif.gd).
 
 const UI := preload("res://academy/ui.gd")
+const Kesif := preload("res://academy/kesif.gd")
 const UzayCharts := preload("res://academy/uzay_charts.gd")
 const UzayVitrin := preload("res://academy/uzay_vitrin.gd")
 
@@ -22,9 +25,9 @@ const EXPLORATION := [
 	["cok", "Çok", "σ 1: gazı ve yanal komutları büyük bir rastgelelikle oynatır. Başta roketler savrulur, ama çok şey dener."],
 ]
 const HORIZON := [
-	["kisa", "Kısa", "γ 0,9: beyin yaklaşık 1 saniye ilerisini düşünür. Yere çakılmanın bedelini son anda fark eder."],
+	["kisa", "Kısa", "γ 0,9: beyin yaklaşık 1 saniye ilerisini düşünür."],
 	["orta", "Orta", "γ 0,97: yaklaşık 3 saniye ilerisini düşünür."],
-	["uzun", "Uzun", "γ 0,99: yaklaşık 10 saniye ilerisini düşünür: bugünkü hızın birazdan yere değişe etkisini görür."],
+	["uzun", "Uzun", "γ 0,99: yaklaşık 10 saniye ilerisini düşünür."],
 ]
 const CONTROL := [
 	["bilgisayar", "Uçuş bilgisayarı", "Beyin roketin ne yana ne kadar eğileceğini söyler; uçuş bilgisayarı motorun yalpasını ve RCS'yi kullanarak gövdeyi o eğime getirir ve tutar. Gerçek iniş araçlarında güdüm ile denetim böyle ayrılır."],
@@ -33,7 +36,7 @@ const CONTROL := [
 const PLANETS := [
 	["ay", "Ay", "Eğitim Ay'da: yerçekimi 1,62 m/s², hava yok."],
 	["mars", "Mars", "Eğitim Mars'ta: yerçekimi 3,71 m/s² (Ay'ın 2,3 katı), ince hava."],
-	["ikisi", "İkisi", "Her denemede gezegen rastgele: roketlerin yarısı Ay'da, yarısı Mars'ta iner. Beyin iki yerçekimine de alışır."],
+	["ikisi", "İkisi", "Her denemede gezegen rastgele: roketlerin yarısı Ay'da, yarısı Mars'ta iner."],
 ]
 
 var app
@@ -79,7 +82,8 @@ func open(_args: Dictionary) -> void:
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var top := UI.hbox(18)
-	top.add_child(UI.button("←  Brifing", "Ghost", func() -> void: app.go("briefing")))
+	var back_btn := UI.button("←  Brifing", "Ghost", func() -> void: app.go("briefing"))
+	top.add_child(back_btn)
 	var tt := UI.vbox(0)
 	tt.add_child(UI.label("Seviye %d · %s" % [int(def["number"]), def["title"]], 13, UI.MUTED))
 	tt.add_child(UI.label("Garaj", 30, UI.TEXT, true))
@@ -112,10 +116,10 @@ func open(_args: Dictionary) -> void:
 	sc.add_child(_fixed_sensor("Her zaman açık", UI.SKY_L, fixed))
 	if bool(lim.get("sensor_option", false)):
 		vel_btn = _toggle(sc, "Hız sensörü (Doppler radar)", _toggle_key.bind("velocity_sensor"))
-		sc.add_child(UI.para("Roketin hızını üç eksende ölçer (3 giriş). Kapalıyken bu girişler hep 0: beyin nerede olduğunu bilir, ama ne kadar hızlı düştüğünü bilmez.", 13, UI.MUTED))
+		sc.add_child(UI.para("Roketin hızını üç eksende ölçer (3 giriş). Kapalıyken bu girişler hep 0.", 13, UI.MUTED))
 	if bool(lim.get("gravity_option", false)):
 		grav_btn = _toggle(sc, "Yerçekimi sensörü", _toggle_key.bind("gravity_sensor"))
-		sc.add_child(UI.para("Gezegenin yerçekimini ölçer (1 giriş): beyin Ay'da mı Mars'ta mı olduğunu bilir. Kapalıyken bu giriş hep 0.", 13, UI.MUTED))
+		sc.add_child(UI.para("Gezegenin yerçekimini ölçer (1 giriş). Kapalıyken bu giriş hep 0.", 13, UI.MUTED))
 	if bool(lim.get("control_option", false)):
 		sc.add_child(HSeparator.new())
 		sc.add_child(UI.label("Denetim", 14, UI.TEXT2))
@@ -223,6 +227,10 @@ func open(_args: Dictionary) -> void:
 
 	_build_reward_cards()
 	_changed()
+	# İlk eğitim olduğu gibi: seviye hiç sınanmadıysa denetimler kapalı, hazır kurulum eğitilir; garaj
+	# ilk sınavdan sonra açılır (kesif.gd)
+	if app.first_training(app.level_id):
+		Kesif.lock_garage(root, [back_btn, start_btn, code_btn])
 
 
 func _column(parent: Control, title: String) -> VBoxContainer:

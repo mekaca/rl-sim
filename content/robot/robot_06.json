@@ -4,8 +4,11 @@
   "number": 6,
   "title": "Mezuniyet Koşusu",
   "concept": "Her şey bir arada: ödül, deneme kuralı, beyin, sensörler, motorlar",
-  "story": "Mezuniyet sınavı: robot sıfırdan kuruldu ve kurulumda birden çok hata var. Ödülü, deneme kuralını, beyni, sensörleri ve motorları gözden geçir. Hedef: 20 saniyede 10 metre.",
-  "new_feature": null,
+  "story": "Mezuniyet sınavı: laboratuvar robotu sıfırdan kurdu ve kurulumda birden çok sorun var. Hangilerinin olduğunu bulmak sana kalmış. Hedef: 20 saniyede düşmeden 10 metre.",
+  "new_feature": {
+    "title": "Mezuniyet",
+    "text": "Önceki seviyelerde açılan bütün seçenekler garajda. Bir sorunu düzeltmek yetmeyebilir: her sınavdan sonra sonuç ekranı, o an en baskın sorunun izini gösterir."
+  },
   "episode_s": 20,
   "look": "gun_batimi",
   "limits": {
@@ -100,46 +103,63 @@
     {
       "when": "still",
       "reward": "robot_ayakta.py",
-      "text": "Robot kıpırdamıyor: ödül yalnızca ayakta kalmayı istiyor. Önce ödülü 'Yürü' yap; sonra deneme kuralını, beyni, sensörleri ve motorları denetle."
+      "text": "Robot kıpırdamıyor: ödül yalnızca ayakta kalmayı istiyor. Önce ödülü 'Yürü' yap; sonra deneme kuralını, beyni, sensörleri ve motorları denetle.",
+      "observe": "Robot 20 saniye boyunca ayakta kaldı ama yerinden hiç kıpırdamadı. Eğitimde 'Ödül · Bu deneme' panelinde puanın nereden geldiğine bak.",
+      "question": "Bu ödülle yerinde duran robot mu, yürümeyi deneyen robot mu daha çok puan alır?"
     },
     {
       "when": "still",
       "end_on_fall": false,
-      "text": "Robot yürümeyi öğrenemedi: düşmek denemeyi bitirmiyor. 'Düşünce denemeyi bitir'i aç; beyni, sensörleri ve motorları da denetle."
+      "text": "Robot yürümeyi öğrenemedi: düşmek denemeyi bitirmiyor. 'Düşünce denemeyi bitir'i aç; beyni, sensörleri ve motorları da denetle.",
+      "observe": "Robot yine yerinden pek kıpırdamadı. Eğitimde düşen robotları izle: yerde yatarken denemeleri ve puanları ne oluyor?",
+      "question": "Eğitimde yere düşen bir robot ne kaybediyor?"
     },
     {
       "when": "still",
       "imu": false,
-      "text": "Robot yürümeyi öğrenemedi: sensörler kapalı. Denge sensörünü (IMU) ve eklem hızı sensörlerini aç; beyni ve motorları da denetle."
+      "text": "Robot yürümeyi öğrenemedi: sensörler kapalı. Denge sensörünü (IMU) ve eklem hızı sensörlerini aç; beyni ve motorları da denetle.",
+      "observe": "Robot yine yürümeyi öğrenemedi. Garajdaki beyin şemasının girdilerine bak: hangileri soluk?",
+      "question": "Bu beyin gövdesinin nereye yattığını ve bacaklarının ne hızla döndüğünü biliyor mu?"
     },
     {
       "when": "still",
       "motors": "zayif",
-      "text": "Robot yürümeyi öğrenemedi: motorlar zayıf. Motorları güçlendir; beyni de denetle."
+      "text": "Robot yürümeyi öğrenemedi: motorlar zayıf. Motorları güçlendir; beyni de denetle.",
+      "observe": "Robot yine yürümeyi öğrenemedi. Sonuç ekranında gövde yüksekliğine, eğitimde motor gücü göstergesine bak; garajda robotun etiketini oku.",
+      "question": "Beyin doğru hareketi istese bile bacaklar onu yapabilecek güçte mi?"
     },
     {
       "when": "still",
-      "text": "Robot yürümeyi öğrenemedi: beyin küçük olabilir (en az 2 katman × 32 nöron dene)."
+      "text": "Robot yürümeyi öğrenemedi: beyin küçük olabilir (en az 2 katman × 32 nöron dene).",
+      "observe": "Robot yine yürümeyi öğrenemedi. Eğitimde 'Beynin kararı' panelinde dört bacağın hedef açılarını izle: adımlar uyumlu mu? Garajdaki beyin şemasına da bak.",
+      "question": "Garajdaki beyin şemasında girdilerle çıkışların arasında ne var? Sekiz eklemi uyum içinde oynatmaya bu yeter mi?"
     },
     {
       "when": "short",
-      "text": "Robot birkaç adımda kalıyor: kurulumdaki hataları tek tek düzelt (ödül, deneme kuralı, beyin, sensörler, motorlar)."
+      "text": "Robot birkaç adımda kalıyor: kurulumdaki hataları tek tek düzelt (ödül, deneme kuralı, beyin, sensörler, motorlar).",
+      "observe": "Robot düşmedi ama 5 metreye varamadı. Eğitimde 'Robotun göstergeleri'ni ve 'Beynin kararı'nı izle: robot nasıl adım atıyor?",
+      "question": "Önceki beş seviyenin her biri yürümeyi engelleyen bir şey gösterdi. Bu kurulumda hâlâ hangisi var?"
     },
     {
       "when": "fallen",
-      "text": "Robot düştü: dengesini koruyamadı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+      "text": "Robot düştü: dengesini koruyamadı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Robot sınavda düştü. Yürüyüşü izle: ne zaman ve hangi adımda dengesini kaybetti?"
     },
     {
       "when": "slow",
-      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir."
+      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir.",
+      "observe": "Robot düşmedi ama hedef mesafeye varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
     },
     {
       "when": "third",
-      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir."
+      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir.",
+      "observe": "Robot düşmeden yürüdü ama son hedefe varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
     },
     {
       "when": "drift",
-      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene."
+      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene.",
+      "observe": "Robot yürürken yolundan saptı; sonuç ekranında 'Yana kayma' satırına ve üstten haritaya bak.",
+      "question": "Bu ödülde yana kaymanın bedeli ne kadar?"
     }
   ],
   "rewards": [
@@ -155,13 +175,13 @@
     }
   ],
   "prediction": {
-    "question": "Kurulumda birden çok hata var. Biri düzeltilmeden robot yürür mü?",
+    "question": "Bu kurulumla eğitilen robot sınavda ne yapar?",
     "options": [
-      "Evet, beyin telafi eder",
-      "Hayır, her biri tek başına engel",
-      "Belki biraz"
+      "10 metreyi yürür",
+      "Yerinde dikilir, neredeyse hiç kıpırdamaz",
+      "Sürünerek birkaç metre gider"
     ],
     "answer": 1,
-    "explain": "Önceki seviyelerde gördüğün gibi: yanlış ödül, bedeli olmayan düşmek, küçük beyin, eksik sensör ya da zayıf motor tek başına yürümeyi engeller. Hepsi doğru olmalı."
+    "explain": "Robot yerinde dikildi: hazır ödül 'Ayakta dur' yürümeyi istemiyor. Ama kurulumdaki tek sorun bu değil. Önceki seviyelerde gördüğün gibi her biri tek başına yürümeyi engelleyebilir: hepsi doğru olmalı."
   }
 }

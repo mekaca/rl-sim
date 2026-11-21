@@ -4,10 +4,10 @@
   "number": 6,
   "title": "Pil Yarışı",
   "concept": "Verimlilik: hız ile enerji dengesi",
-  "story": "Altı kapılı halkada iki tur, ama pil küçük. Tam gaz uçan drone ikinci turu göremeden pistin çimine iner.",
+  "story": "Gün batımı. Altı kapılı halkada iki tur atılacak ve pil küçük. Hedef: iki turu bitirmek ve pilin en az %15'ini saklamak.",
   "new_feature": {
     "title": "Pil",
-    "text": "İtki enerji harcar; güç itkinin karesiyle artar. Pil bitince motorlar durur. Ödüle enerji cezası koyarsan drone idareli uçmayı öğrenir."
+    "text": "İtki enerji harcar: güç itkiyle, hava direnci yüzünden de hızın küpüyle artar. Havada asılı kalmak bile güç ister. Pil bitince motorlar durur. Pilin ne kadarının kaldığı 'Drone'un gözü'nde görünür."
   },
   "course": "ucus_pil",
   "episode_s": 60,
@@ -89,15 +89,21 @@
   "hints": [
     {
       "when": "battery",
-      "text": "Pil bitti: drone tam gaz uçuyor. Ödülü 'Verimli yarış' yap; ödül zaten buysa öğrenme hızını 'Hızlı' yap ve enerji cezasını biraz artır (0,010)."
+      "text": "Pil bitti: drone tam gaz uçuyor. Ödülü 'Verimli yarış' yap; ödül zaten buysa öğrenme hızını 'Hızlı' yap ve enerji cezasını biraz artır (0,010).",
+      "observe": "Drone ilk turu bitirdi, ikinci turda pili bitti ve motorlar durdu. Eğitimde 'Drone'un gözü'ndeki pil göstergesine ve 'Ödül · Bu deneme' paneline bak: pil azaldıkça drone'un puanı değişiyor mu?",
+      "question": "Bu ödülde harcanan enerjinin bir bedeli var mı? Drone hızlı uçmakla pil biriktirmek arasında neye göre karar versin?"
     },
     {
       "when": "few_gates",
-      "text": "Drone turu bitiremiyor: öğrenme hızını 'Hızlı' yap ya da yeniden eğit."
+      "text": "Drone turu bitiremiyor: öğrenme hızını 'Hızlı' yap ya da yeniden eğit.",
+      "observe": "Drone turu bitiremedi. Deneme uçuşları grafiğine bak: geçilen kapı sayısı bütçe bittiğinde hâlâ artıyor muydu?",
+      "question": "Beyin hem kapıları hem pili düşünmeyi öğreniyor. Bu bütçede yetişmesi için her turda ne kadar değişmeli?"
     },
     {
       "when": "third",
-      "text": "Üç yıldız için pil yedeği gerek: öğrenme hızını 'Hızlı' yap ve enerji cezasını biraz artır (0,010)."
+      "text": "Üç yıldız için pil yedeği gerek: öğrenme hızını 'Hızlı' yap ve enerji cezasını biraz artır (0,010).",
+      "observe": "Drone iki turu bitirdi ama pilin %15'inden azı kaldı. Eğitimde 'Drone'un gözü'nde pil ve hız göstergelerini izle: drone kapılar arasında ne hızla uçuyor?",
+      "question": "Enerjinin cezası biraz büyüse drone hızından ne kadar vazgeçer? Pil için en verimli hız hangisi?"
     }
   ],
   "rewards": [
@@ -109,17 +115,17 @@
     {
       "file": "ucus_verimli.py",
       "title": "Verimli yarış",
-      "text": "Kapı yarışı + harcanan enerjinin cezası: pili idareli kullanmayı öğrenir."
+      "text": "Kapı yarışı ve harcanan enerjinin cezası."
     }
   ],
   "prediction": {
-    "question": "Ödülde büyük bir zaman cezası var, pil küçük. Ne olur?",
+    "question": "Hazır ödül 'Kapıya yaklaş': kapıya yaklaştıkça ve kapıdan geçtikçe puan, geçen her saniyeye 3 puan ceza. Drone iki turu nasıl uçar?",
     "options": [
-      "Drone hızlı uçar, pili ikinci turda biter",
-      "Drone pili idareli kullanır",
-      "Drone kalkmaz"
+      "Hızlı uçar ama pili ikinci turda biter",
+      "Pili idareli kullanır, iki turu da bitirir",
+      "Ceza yüzünden hiç kalkmaz"
     ],
     "answer": 0,
-    "explain": "Ödül enerjiyi ölçmüyorsa drone için enerjinin değeri yoktur."
+    "explain": "Ödül zamanı ölçüyor, enerjiyi ölçmüyor: drone için acele etmenin değeri var, pilin değeri yok. Hava direncinin gücü hızın küpüyle arttığı için tam gaz uçan drone pili ikinci turda bitirir."
   }
 }

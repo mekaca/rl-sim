@@ -3,11 +3,11 @@
   "id": "akademi_08",
   "number": 8,
   "title": "Şehir Turu",
-  "concept": "Genelleme sınavı",
-  "story": "Şehir merkezi: yaya geçitleri, şeridi daraltan park etmiş araçlar ve bir yol çalışması bariyeri. Geçitlerde bekleyen yayalar araba yaklaşınca tam önüne çıkacak şekilde yola adım atıyor: hiçbir geçitten şansla geçilmez. Final sınavında araban hiç görmediği bir şehirde de sürecek.",
+  "concept": "Hepsi bir arada: genelleme sınavı",
+  "story": "Final: şehir merkezi. Yaya geçitleri, şeridi daraltan park etmiş araçlar ve bir yol çalışması bariyeri bir arada. Hazır kurulum aceleyle yapıldı; içinde birden çok sorun var. Hedef: kazasız, 90 saniyenin altında bir tur; sınavda araban hiç görmediği bir şehirde de sürecek.",
   "new_feature": {
     "title": "Yola çıkan yayalar",
-    "text": "Bu şehirde yayalar, araba yaklaşınca kaldırımdan yola adım atıyor. Hızlı bir araba geçitlere boşluğa denk gelerek geçemez: yayayı zamanında görmeli ve yavaşlamalı."
+    "text": "Bu şehirde yayalar, araba yaklaşınca kaldırımdan yola adım atıyor; adım attıkları an arabanın hızına ve ivmesine göre ayarlanır. Hiçbir araba bir geçitten boşluğa denk gelerek geçemez."
   },
   "track": "akademi_sehir",
   "episode_s": 120,
@@ -165,41 +165,54 @@
   "hints": [
     {
       "when": "pedestrian",
-      "text": "Araba önüne çıkan bir yayaya çarptı: kamera yayayı tanır, hız sınırı fren mesafesini kısaltır. İkisini birlikte dene."
+      "text": "Araba önüne çıkan bir yayaya çarptı: kamera yayayı tanır, hız sınırı fren mesafesini kısaltır. İkisini birlikte dene.",
+      "observe": "Araba bir geçitte önüne çıkan yayaya çarptı. Sürüşü yavaşlatıp izle: yaya yola adım attığında araba onu fark etmiş miydi, o an kaç km/sa ile gidiyordu?",
+      "question": "Önceki seviyelerde yayaya çarpmayı önleyen iki şey neydi? Bu kurulumda ikisi de var mı?"
     },
     {
       "when": "stuck",
-      "text": "Araba geçitte bekleyip hiç kalkmadı: yaya cezası o kadar büyük ki kıpırdamamak en güvenlisi gibi görünüyor. Cezayı biraz azalt ya da uzun beklemeyi cezalandır."
+      "text": "Araba geçitte bekleyip hiç kalkmadı: yaya cezası o kadar büyük ki kıpırdamamak en güvenlisi gibi görünüyor. Cezayı biraz azalt ya da uzun beklemeyi cezalandır.",
+      "observe": "Araba bir geçitte durdu ve hiç kalkmadı. Eğitimde 'Ödül · Bu deneme' panelinde bekleyen arabanın puanına bak.",
+      "question": "Bu ödülde geçitte sonsuza dek beklemenin bir bedeli var mı? Yayaya çarpmanın bedeliyle karşılaştır."
     },
     {
       "when": "timeout",
-      "text": "Araba çok bekledi ve süre doldu: uzun beklemeyi cezalandır."
+      "text": "Araba çok bekledi ve süre doldu: uzun beklemeyi cezalandır.",
+      "observe": "Süre doldu, tur bitmedi. Sürüşü izle: araba nerelerde ve ne kadar bekliyor?",
+      "question": "Beklemek bu ödülde puan götürüyor mu?"
     },
     {
       "when": "wall",
-      "text": "Kenara çarpıyor: birkaç nesil daha eğit."
+      "text": "Kenara çarpıyor: birkaç nesil daha eğit.",
+      "observe": "Araba kenara çarptı; sonuç haritasında yerine bak: bir engelin ya da geçidin yanında mıydı?"
     },
     {
       "when": "obstacle",
-      "text": "Park etmiş araca ya da bariyere çarpıyor: kamera ve LIDAR'ı birlikte kullanan daha büyük bir beyin dene."
+      "text": "Park etmiş araca ya da bariyere çarpıyor: kamera ve LIDAR'ı birlikte kullanan daha büyük bir beyin dene.",
+      "observe": "Araba park etmiş bir araca ya da bariyere çarptı; sonuç haritasında hangisi olduğuna bak. Eğitimde 'Işınlar'ı açıp engele yaklaşan arabayı ve 'Beynin kararı'nı izle.",
+      "question": "Araban yayaları, engelleri ve kenarları aynı anda izlemeli. Bu kadar girdiyi yorumlamaya beyni yetiyor mu?"
     },
     {
       "when": "slow",
-      "text": "Şehirde fazla temkinli: hız sınırını biraz yükselt ya da uzun beklemeyi cezalandır."
+      "text": "Şehirde fazla temkinli: hız sınırını biraz yükselt ya da uzun beklemeyi cezalandır.",
+      "observe": "Tur kazasız ama 90 saniyeden uzun. Sınav sürüşünü izle: araba en çok nerede zaman kaybediyor?",
+      "question": "Turu uzatan geçitlerde beklemek mi, yoksa yol boşken yavaş gitmek mi?"
     },
     {
       "when": "third",
-      "text": "Yeni şehirde zorlanıyor: bu pisti ezberlemiş olabilir. Daha büyük popülasyon ya da daha çok nesil dene."
+      "text": "Yeni şehirde zorlanıyor: bu pisti ezberlemiş olabilir. Daha büyük popülasyon ya da daha çok nesil dene.",
+      "observe": "Eğitim şehrinde tur kazasız ve hızlı, ama hiç görmediği şehirde kaldı; sonuç ekranında o sürüşe bak.",
+      "question": "Araban yayaları ve engelleri gördüğü için mi duruyor, yoksa bu şehrin köşelerini mi ezberledi?"
     }
   ],
   "prediction": {
-    "question": "Final: hazır kurulumda kamera da hız sınırı da yok. İlk denemelerde ne olacak?",
+    "question": "Bu kurulumla eğitilen araba şehirde ne yapar?",
     "options": [
-      "Arabalar şehri hemen öğrenecek",
-      "Arabalar yayaların yanından hızla geçecek",
-      "Arabalar hiç kalkmayacak"
+      "Şehri kazasız dolaşır",
+      "Önüne çıkan bir yayaya çarpar",
+      "Hiç kalkmaz"
     ],
     "answer": 1,
-    "explain": "Öğrendiğin her şey burada lazım: kamera yayayı tanır, hız sınırı fren mesafesini kısaltır, bütçe de sınırlı."
+    "explain": "Yayalar araba yaklaşınca önüne çıkıyor: onları zamanında görmeyen ya da çok hızlı giden araba duramaz. Hazır kurulumda bunun için gereken birkaç şey eksikti; bütçe de sınırlı."
   }
 }

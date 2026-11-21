@@ -3,14 +3,17 @@ extends Control
 ## veriyorsa mesafe sensörü: ışın sayısı, menzil ve üstten önizleme; seviyede seçenek varsa "Eğitimde
 ## rüzgâr"), beyin ve öğrenme (katman, nöron, öğrenme hızı, paralel drone sayısı), ödül (seviyenin
 ## ödül kartları, kaydırıcılar, "Kodu göster"). Bütçe göstergeleri canlı.
+## İlk eğitim (seviye hiç sınanmadıysa): bütün denetimler kapalı, hazır kurulum eğitilir; garaj ilk
+## sınavdan sonra açılır (kesif.gd).
 
 const UI := preload("res://academy/ui.gd")
+const Kesif := preload("res://academy/kesif.gd")
 const Charts := preload("res://academy/charts.gd")
 const UcusCharts := preload("res://academy/ucus_charts.gd")
 
 const LEARNING := [
-	["yavas", "Yavaş", "Küçük adımlar: kararlı ama çok tur ister. Bütçe yetmeyebilir."],
-	["orta", "Orta", "Dengeli: çoğu iş için iyi bir başlangıç."],
+	["yavas", "Yavaş", "Küçük adımlar: kararlı ama çok tur ister."],
+	["orta", "Orta", "Orta büyüklükte adımlar."],
 	["hizli", "Hızlı", "Büyük adımlar: çabuk öğrenir, ama beyin bazen zıplar ve unutur."],
 ]
 
@@ -48,7 +51,8 @@ func open(_args: Dictionary) -> void:
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var top := UI.hbox(18)
-	top.add_child(UI.button("←  Brifing", "Ghost", func() -> void: app.go("briefing")))
+	var back_btn := UI.button("←  Brifing", "Ghost", func() -> void: app.go("briefing"))
+	top.add_child(back_btn)
 	var tt := UI.vbox(0)
 	tt.add_child(UI.label("Seviye %d · %s" % [int(def["number"]), def["title"]], 13, UI.MUTED))
 	tt.add_child(UI.label("Garaj", 30, UI.TEXT, true))
@@ -103,7 +107,7 @@ func open(_args: Dictionary) -> void:
 		wind_btn.toggle_mode = true
 		wind_btn.custom_minimum_size.y = 40
 		sc.add_child(wind_btn)
-		sc.add_child(UI.para("Açıksa drone eğitimde de esintiyle uçar: eğitim zorlaşır, ama sınavdaki rüzgâr sürpriz olmaz.", 13, UI.MUTED))
+		sc.add_child(UI.para("Açıksa drone eğitimde de esintiyle uçar.", 13, UI.MUTED))
 
 	# ---------------------------------------------------------------- beyin ve öğrenme
 	var bcol := _column(body, "BEYİN VE ÖĞRENME")
@@ -181,6 +185,10 @@ func open(_args: Dictionary) -> void:
 
 	_build_reward_cards()
 	_changed()
+	# İlk eğitim olduğu gibi: seviye hiç sınanmadıysa denetimler kapalı, hazır kurulum eğitilir; garaj
+	# ilk sınavdan sonra açılır (kesif.gd)
+	if app.first_training(app.level_id):
+		Kesif.lock_garage(root, [back_btn, start_btn, code_btn])
 
 
 func _column(parent: Control, title: String) -> VBoxContainer:

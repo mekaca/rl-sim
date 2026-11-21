@@ -4,10 +4,10 @@
   "number": 5,
   "title": "Yaya Geçidi",
   "concept": "Fren mesafesi: yayayı zamanında görmek",
-  "story": "Okul çıkışı. Araba geçide yaklaşınca çocuklar gruplar hâlinde yola çıkıyor. Yalnızca dokunmak sayılır: araba çocuklara değmeden geçmeli. Ama hızla giden bir araba, çocukları gördüğü anda duramayabilir.",
+  "story": "Okul çıkışı. Caddede iki yaya geçidi var; araba yaklaşınca çocuklar gruplar hâlinde yola çıkıyor. Yalnızca dokunmak sayılır: yakından geçmek serbest, değmek değil. Hedef: çocuklara değmeden, 55 saniyenin altında bir tur.",
   "new_feature": {
     "title": "Yola çıkan çocuklar",
-    "text": "Araba yaklaşınca 3–4 çocuk peş peşe yola çıkar. 50 km/sa (14 m/s) hızla giden araba durmak için yaklaşık 8 m'ye, tepki süresiyle daha fazlasına ihtiyaç duyar: sensörün bundan uzağı görmesi gerekir."
+    "text": "Araba geçide yaklaşınca 3–4 çocuk peş peşe yola çıkar; adım attıkları an arabanın hızına göre ayarlanır. Bir nesildeki bütün arabalar aynı okul çıkışını görür. Çocuğa değen arabanın denemesi biter."
   },
   "track": "akademi_cadde",
   "episode_s": 90,
@@ -114,38 +114,49 @@
   "hints": [
     {
       "when": "pedestrian",
-      "text": "Araba çocuklara çarptı: onları çok geç görüyor. 10 m'lik LIDAR'la hızla giden araba duramaz. LIDAR menzilini artır (Garaj → Menzil)."
+      "text": "Araba çocuklara çarptı: onları çok geç görüyor. 10 m'lik LIDAR'la hızla giden araba duramaz. LIDAR menzilini artır (Garaj → Menzil, 30 m gibi).",
+      "observe": "Araba bir geçitte yola çıkan çocuklara çarptı. Sürüşü izle: araba fren yaptı mı? Eğitimde 'Arabanın gözü' panelinde çocukların LIDAR'da ilk kaç metrede göründüğüne bak.",
+      "question": "50 km/sa ile giden bir araba frene bastıktan sonra kaç metrede durur? Araban çocukları kaç metreden görüyor?"
     },
     {
       "when": "stuck",
-      "text": "Araba geçitte bekleyip kalkmadı: uzun beklemeyi cezalandır (BEKLEME)."
+      "text": "Araba geçitte bekleyip kalkmadı: uzun bekleme cezasını artır (BEKLEME).",
+      "observe": "Araba bir geçitte durdu ve bir daha kalkmadı. Eğitimde 'Ödül · Bu deneme' panelinde beklerken hangi terimin değiştiğine bak.",
+      "question": "Geçitte sonsuza dek beklemek bu ödülde ne kadar puan götürüyor? Yola çıkıp bir çocuğa çarpma riskiyle karşılaştırınca bu kayıp büyük mü?"
     },
     {
       "when": "timeout",
-      "text": "Süre doldu: araba çok yavaş ya da geçitlerde çok bekliyor."
+      "text": "Süre doldu: araba çok yavaş ya da geçitlerde çok bekliyor. Çocukları uzaktan göremeyen araba her geçitte durmayı öğrenir: LIDAR menzili kısaysa artır; değilse uzun bekleme cezasını (BEKLEME) artır.",
+      "observe": "Süre doldu, tur bitmedi. Sonuç haritasında nereye kadar gittiğine bak; sürüşü izle: araba nerelerde duruyor ya da yavaşlıyor?",
+      "question": "Araban geçitlere yaklaşırken neden yavaşlıyor: önünde bir şey mi görüyor, yoksa göremediğinden mi çekiniyor?"
     },
     {
       "when": "wall",
-      "text": "Kenara çarpıyor: birkaç nesil daha eğit."
+      "text": "Kenara çarpıyor: birkaç nesil daha eğit.",
+      "observe": "Araba kenara çarptı. Sonuç haritasında yerine bak: bir geçidin yakınında mıydı?"
     },
     {
       "when": "slow",
-      "text": "Tur yavaş: araba her geçitte çok uzun bekliyor ya da çok temkinli. Birkaç nesil daha eğit ya da BEKLEME cezasını artır."
+      "text": "Tur yavaş: araba her geçitte çok uzun bekliyor ya da çok temkinli. Birkaç nesil daha eğit ya da BEKLEME cezasını artır.",
+      "observe": "Tur kazasız ama 55 saniyeden uzun. Sınav sürüşünü izle: araba geçitlerde ne kadar bekliyor, yol boşken ne hızla gidiyor?",
+      "question": "Araba yalnızca geçitlerde mi bekliyor, yoksa yol boşken de mi yavaş? Turu uzatan hangisi?"
     },
     {
       "when": "third",
-      "text": "Yeni okul çıkışlarında zorlanıyor: daha fazla ışın ya da biraz daha büyük beyin dene."
+      "text": "Yeni okul çıkışlarında zorlanıyor: daha fazla ışın ya da biraz daha büyük beyin dene.",
+      "observe": "Eğitim caddesinde tur kazasız ve hızlı, ama hiç görmediği okul çıkışlarının en az birinde kaldı; sonuç ekranında o sürüşe bak.",
+      "question": "Çocuklar başka zamanda ve başka sayıda çıkınca araban neye göre fren yapıyor: gördüğüne mi, ezberlediğine mi?"
     }
   ],
   "prediction": {
-    "question": "LIDAR yalnızca 10 m görüyor. Bir grup çocuk yola çıkınca araba ne yapacak?",
+    "question": "Bu kurulumla eğitilen araba, önüne bir grup çocuk çıkınca ne yapar?",
     "options": [
-      "Görüp zamanında duracak",
-      "Görecek ama duramayacak",
-      "Hiç kalkmayacak"
+      "Görür ve zamanında durur",
+      "Görür ama duramaz, çarpar",
+      "Geçidin önünde durup hiç kalkmaz"
     ],
     "answer": 1,
-    "explain": "50 km/sa hızla giden araba durmak için 8 m'den fazla yol ister; tepki süresi de eklenince 10 m'lik sensör yetmez. Görmek yetmez: zamanında görmek gerekir."
+    "explain": "Hazır kurulumda LIDAR yalnızca 10 m görüyordu. 50 km/sa hızla giden araba durmak için 8 m'den fazla yol ister; tepki süresi de eklenince 10 m'lik sensör yetmez. Görmek yetmez: zamanında görmek gerekir."
   },
   "tests": [
     {

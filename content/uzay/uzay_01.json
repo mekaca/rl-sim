@@ -26,7 +26,7 @@
   },
   "title": "İlk İniş",
   "concept": "Ödül davranışı belirler: hayatta kalmak inmek değildir",
-  "story": "Uzay Üssü'nün ilk roketi Ay'ın 100 metre kadar yukarısında, düşerek başlıyor. Ödül şimdilik basit: kaza yapmadan geçen her saniye puan. Roket inmeyi öğrenir mi?",
+  "story": "Uzay Üssü'nün ilk roketi Ay'ın 100 metre kadar yukarısında, düşerek başlıyor. Görev: iniş alanına yumuşakça inmek. Eğitim için hazır bir ödül seçildi: kaza yapmadan geçen her saniye puan.",
   "new_feature": {
     "title": "İniş roketi",
     "text": "1,8 tonluk, dört ayaklı bir iniş roketi: tek motoru 18 kN itki verir, yakıt yandıkça roket hafifler. Beyin her 0,1 saniyede üç karar verir: gaz ve iki yöne yatma komutu; uçuş bilgisayarı roketi istenen eğimde tutar. Roket ayakları yere değip bir saniye kıpırdamadan durunca inmiş sayılır. Tek beyin, aynı anda inen 32 roketin deneyiminden pekiştirmeli öğrenmeyle (PPO) öğrenir; bir tur, her roketin 12,8 saniyelik uçuşudur."
@@ -82,20 +82,13 @@
   "goals": {
     "texts": [
       "Roketi kaza yapmadan indir",
-      "İniş alanına in",
-      "İniş alanına yumuşakça in (1,5 m/s'den yavaş)"
+      "İniş alanına yumuşakça in (1,5 m/s'den yavaş)",
+      "Ustalık: aynısını en çok 100 turluk eğitimle yap"
     ],
     "stars": [
       [
         {
           "metric": "landed",
-          "op": ">=",
-          "value": 1
-        }
-      ],
-      [
-        {
-          "metric": "on_pad",
           "op": ">=",
           "value": 1
         }
@@ -111,8 +104,41 @@
           "op": "<=",
           "value": 1.5
         }
+      ],
+      [
+        {
+          "metric": "on_pad",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "touchdown_speed",
+          "op": "<=",
+          "value": 1.5
+        },
+        {
+          "metric": "rounds",
+          "op": "<=",
+          "value": 100
+        }
       ]
-    ]
+    ],
+    "histogram": {
+      "metric": "rounds",
+      "label": "Başka eğitimlerde en iyi beynin bulunduğu tur",
+      "unit": "tur",
+      "better": "lower",
+      "values": [
+        56,
+        45,
+        41,
+        37,
+        75,
+        44,
+        45,
+        49
+      ]
+    }
   },
   "rewards": [
     {
@@ -140,103 +166,157 @@
     {
       "when": "hop",
       "reward": "roket_hayatta.py",
-      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap."
+      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket görevi yapmadı. Eğitimdeki ödül terimlerine bak: puanın çoğu nereden geliyor?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
     },
     {
       "when": "hover",
       "reward": "roket_hayatta.py",
-      "text": "Roket inmedi, havada bekledi: ödül kazasız geçen her saniyeyi puanlıyor, inmek ise denemeyi bitirip puanı kesiyor. Garajda ödülü 'İn ve dur' yap."
+      "text": "Roket inmedi, havada bekledi: ödül kazasız geçen her saniyeyi puanlıyor, inmek ise denemeyi bitirip puanı kesiyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket süre dolana kadar hiç inmedi. Deneme grafiğine bak: ortalama ödül yükselirken inen roket sayısı kaç? Eğitimdeki ödül terimlerinde puanın nereden geldiğine de bak.",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
     },
     {
       "when": "fuel_out",
       "reward": "roket_hayatta.py",
-      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap."
+      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket yere sert çarptı. Deneme grafiğine bak: eğitim boyunca yumuşak inen roket oldu mu? Ödül terimlerinde iniş için bir satır var mı?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
     },
     {
       "when": "leg_break",
       "reward": "roket_hayatta.py",
-      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap."
+      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket yere sert çarptı. Deneme grafiğine bak: eğitim boyunca yumuşak inen roket oldu mu? Ödül terimlerinde iniş için bir satır var mı?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
     },
     {
       "when": "belly",
       "reward": "roket_hayatta.py",
-      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap."
+      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket yere sert çarptı. Deneme grafiğine bak: eğitim boyunca yumuşak inen roket oldu mu? Ödül terimlerinde iniş için bir satır var mı?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
     },
     {
       "when": "tip_over",
       "reward": "roket_hayatta.py",
-      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap."
+      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket yere sert çarptı. Deneme grafiğine bak: eğitim boyunca yumuşak inen roket oldu mu? Ödül terimlerinde iniş için bir satır var mı?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
     },
     {
       "when": "lost",
       "reward": "roket_hayatta.py",
-      "text": "Roket inmek yerine uzaklaştı: ödül yalnızca kaza yapmamayı istiyor, nereye gittiği umurunda değil. Garajda ödülü 'İn ve dur' yap."
+      "text": "Roket inmek yerine uzaklaştı: ödül yalnızca kaza yapmamayı istiyor, nereye gittiği umurunda değil. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket iniş alanından uzaklaşıp kayboldu. Eğitimdeki ödül terimlerine bak: roket iniş alanına yaklaşınca puan kazanıyor mu?",
+      "question": "Bu ödül roketin nereye gitmesini istiyor?"
     },
     {
       "when": "timeout",
       "reward": "roket_hayatta.py",
-      "text": "Roket süre dolana kadar inmedi: ödül kazasız geçen her saniyeyi puanlıyor, inmek ise denemeyi bitirip puanı kesiyor. Garajda ödülü 'İn ve dur' yap."
+      "text": "Roket süre dolana kadar inmedi: ödül kazasız geçen her saniyeyi puanlıyor, inmek ise denemeyi bitirip puanı kesiyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket süre dolana kadar hiç inmedi. Deneme grafiğine bak: ortalama ödül yükselirken inen roket sayısı kaç? Eğitimdeki ödül terimlerinde puanın nereden geldiğine de bak.",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
     },
     {
       "when": "crash",
       "reward": "roket_hayatta.py",
-      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap."
+      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket yere sert çarptı. Deneme grafiğine bak: eğitim boyunca yumuşak inen roket oldu mu? Ödül terimlerinde iniş için bir satır var mı?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
     },
     {
       "when": "off_pad",
       "reward": "roket_hayatta.py",
-      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap."
+      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket görevi yapmadı. Eğitimdeki ödül terimlerine bak: puanın çoğu nereden geliyor?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
     },
     {
       "when": "hard",
       "reward": "roket_hayatta.py",
-      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap."
+      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket görevi yapmadı. Eğitimdeki ödül terimlerine bak: puanın çoğu nereden geliyor?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
+    },
+    {
+      "when": "also",
+      "reward": "roket_hayatta.py",
+      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket görevi yapmadı. Eğitimdeki ödül terimlerine bak: puanın çoğu nereden geliyor?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
     },
     {
       "when": "slow",
       "reward": "roket_hayatta.py",
-      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap."
+      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket görevi yapmadı. Eğitimdeki ödül terimlerine bak: puanın çoğu nereden geliyor?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
     },
     {
       "when": "third",
       "reward": "roket_hayatta.py",
-      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap."
+      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket görevi yapmadı. Eğitimdeki ödül terimlerine bak: puanın çoğu nereden geliyor?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
+    },
+    {
+      "when": "third",
+      "text": "Deneme grafiğinde inişler çoğu eğitimde 40–75. turlarda iyileşiyor. Eğitimi o civarda durdurup 'Sınava geç'e bas: sınava şimdiye kadarki en iyi beyin girer.",
+      "observe": "İki yıldız tamam. Üçüncü yıldız eğitimi erken bitirmeyi istiyor. Deneme grafiğine bak: inişler kaçıncı turda iyileşti, ondan sonra ne değişti?",
+      "question": "Beyin iyi inmeyi kaçıncı turda öğrendi? Sonraki turlar sınava girecek beyne ne kazandırdı?"
     },
     {
       "when": "hop",
-      "text": "Roket inip durmadan birkaç kez yere değdi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+      "text": "Roket inip durmadan birkaç kez yere değdi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Roket bir kez inip durmadı, birkaç kez yere değdi. Eğitimdeki ödül terimlerine bak."
     },
     {
       "when": "hover",
-      "text": "Roket havada bekledi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+      "text": "Roket havada bekledi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Roket iniş alanının üstünde bekledi. Deneme grafiğine bak: deneme inişlerinde roketler iniyor muydu?"
+    },
+    {
+      "when": "also",
+      "text": "Roket sınavın gezegenine indi ama aynı beyin öteki gezegende inemedi. Tek bir beynin iki gezegende de inmesi için ikisinde birden eğitmek ve beyne hangi gezegende olduğunu söylemek (yerçekimi sensörü) gerekir.",
+      "observe": "Roket sınavda indi ama aynı beyin öteki gezegende inemedi. Sonuçtaki ikinci sınav satırına bak.",
+      "question": "Beyin eğitimde hangi gezegenleri gördü? Öteki gezegende olduğunu nereden anlayabilir?"
     },
     {
       "when": "crash",
-      "text": "Roket kaza yaptı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+      "text": "Roket kaza yaptı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Roket kaza yaptı. Deneme grafiğine bak: eğitimde inişler artıyor muydu?"
     },
     {
       "when": "lost",
-      "text": "Roket iniş alanından uzaklaştı ve kayboldu. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+      "text": "Roket iniş alanından uzaklaştı ve kayboldu. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Roket iniş alanından uzaklaştı. Deneme grafiğine bak: eğitimde inişler artıyor muydu?"
     },
     {
       "when": "timeout",
-      "text": "Roket süre dolana kadar inmedi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+      "text": "Roket süre dolana kadar inmedi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Roket süre dolana kadar inmedi. Sonuçtaki yükseklik grafiğine bak: yere yaklaştıkça ne oldu?"
     },
     {
       "when": "off_pad",
-      "text": "Roket indi ama iniş alanının dışına. 'İniş alanına yaklaşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene."
+      "text": "Roket indi ama iniş alanının dışına. 'İniş alanına yaklaşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene.",
+      "observe": "Roket iniş alanının dışına indi. Sınavın üstten yol haritasına bak."
     },
     {
       "when": "hard",
-      "text": "Roket sert indi. 'Yumuşak değme' ya da 'Güvenli düşüş hızını aşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene."
+      "text": "Roket sert indi. 'Yumuşak değme' ya da 'Güvenli düşüş hızını aşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene.",
+      "observe": "Roket sert değdi. Sonuçtaki yükseklik grafiğinde son metrelere bak."
     },
     {
       "when": "third",
-      "text": "Bir yıldız kaldı. Yeniden eğitmek işe yarayabilir: her eğitim farklı başlar."
+      "text": "Üçüncü yıldız ustalık ister: hedefi ödülün kaydırıcılarıyla, beyinle ya da eğitimin ayarlarıyla dene. Her eğitim farklı başlar.",
+      "observe": "İki yıldız tamam. Üçüncü yıldızın hedefine ve sonuçtaki dağılıma bak: eğitimlerin çoğu nerede, seninki nerede?"
     },
     {
       "when": "slow",
-      "text": "Roket indi ama hedefler tam tutmadı. Yeniden eğit: her eğitim farklı başlar."
+      "text": "Roket indi ama hedefler tam tutmadı. Yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Roket indi ama hedeflerin hepsi tutmadı. Hedef listesinde hangilerinin eksik kaldığına bak."
     }
   ],
   "look": "ay"

@@ -2,12 +2,12 @@
   "format": "nnsim.level/0.1",
   "id": "akademi_03",
   "number": 3,
-  "title": "Hız Tuzağı",
+  "title": "Meydanlı Pist",
   "concept": "Ödül hackleme",
-  "story": "Bu sefer hazır ödül tek bir şey istiyor: hız. Başlangıçtaki geniş alanda arabalar ne yapacak dersin?",
+  "story": "Kıvrımlı bir pist; başlangıçta geniş bir meydan var. Pist ekibi bu kez hızlı bir sürücü istiyor, hazır ödül kartı da 'Hız'. Hedef: 40 saniyenin altında bir tur.",
   "new_feature": {
-    "title": "Ödül hackleme",
-    "text": "Ajan ödülü senin niyetine göre değil, yazıldığı gibi büyütür. Ödülde bir açık varsa bulur."
+    "title": "Ödül programı",
+    "text": "Garajda 'Kodu göster' seçili ödülün programını açar. Her satır bir ölçüyü puana çevirir: hız, pist boyunca ilerleme, çarpma, geçen süre. Araba yalnızca toplam puanı görür; puanın neden geldiğini bilmez."
   },
   "track": "akademi_tuzak",
   "episode_s": 60,
@@ -45,7 +45,7 @@
   },
   "goals": {
     "texts": [
-      "Daire çizmeden 1 tur",
+      "Çarpmadan 1 tur",
       "Tur 40 sn'den kısa",
       "En çok 12 nesilde"
     ],
@@ -58,34 +58,42 @@
   "hints": [
     {
       "when": "timeout",
-      "text": "Arabalar tur atmıyor, geniş alanda hızla daire çiziyor: hız ödülü yerinde dönerken de kazanılıyor. Ödüle pist boyunca ilerlemeyi ekle."
+      "text": "Arabalar tur atmıyor, geniş alanda hızla daire çiziyor: hız ödülü yerinde dönerken de kazanılıyor. Garajda ödülü 'İlerleme' (ya da 'Güvenli sürüş') yap: puan pist boyunca ilerlemeden gelsin.",
+      "observe": "Sınavda araba 60 saniye boyunca meydandan çıkmadı ve süre doldu; sonuç haritasındaki yoluna bak. Eğitimde 'Ödül · Bu deneme' panelini izle: meydanda dönen araba puanını neyle topluyor?",
+      "question": "Meydanda daire çizen bir araba ile turu atmaya çalışan bir araba bu ödülden saniyede kaçar puan alır? Ödülde turu bitirmenin bir karşılığı var mı?"
     },
     {
       "when": "wrong_way",
-      "text": "Arabalar ters yöne gidiyor: hız ödülü yönü umursamıyor. Pist boyunca ilerlemeyi ödüllendir."
+      "text": "Arabalar ters yöne gidiyor: hız ödülü yönü umursamıyor. Garajda ödülü 'İlerleme' yap: pist boyunca ilerlemek ödüllendirilsin.",
+      "observe": "Araba pistte ters yöne gitti; sonuç haritasındaki yoluna bak. Eğitimde 'Ödül · Bu deneme' panelinde ters giden bir arabanın puanını izle.",
+      "question": "Bu ödül pistte ileri gitmekle geri gitmeyi ayırt ediyor mu?"
     },
     {
       "when": "wall",
-      "text": "Kenara çarpıyor: ödül doğru ama birkaç nesil daha gerekiyor."
+      "text": "Kenara çarpıyor: ödül pist boyunca ilerlemeyi ödüllendiriyorsa birkaç nesil daha eğit.",
+      "observe": "Araba pistin bir yerinde kenara çarptı; sonuç haritasında yerine bak. Nesil grafiğine bak: en iyi arabanın ilerlemesi eğitimin sonunda hâlâ artıyor muydu?"
     },
     {
       "when": "slow",
-      "text": "Tur tamam. Hızı da biraz ödüllendirirsen daha hızlı biter; ama ilerleme ödülü asıl olsun."
+      "text": "Tur tamam ama 40 saniyeden uzun: birkaç nesil daha eğit. İlerleme ödülü hızlı arabayı zaten ödüllendirir: aynı sürede daha çok metre, daha çok puan.",
+      "observe": "Tur tamam ama hedef süreden uzun. Nesil grafiğine bak: en iyi arabanın ilerlemesi eğitimin sonunda hâlâ artıyor muydu?"
     },
     {
       "when": "third",
-      "text": "12 nesilde üç yıldız: ödülü baştan doğru kur."
+      "text": "Üç yıldız için eğitim en çok 12 nesil sürmeli: ödülü baştan doğru kur ve 12. nesilden önce sınava geç.",
+      "observe": "Tur hızlı ve kazasız, ama eğitim 12 nesilden uzun sürdü. Sonuç ekranında 'Kullanılan nesil' ile 'En iyi nesil'e bak.",
+      "question": "En iyi sürücün kaçıncı nesilde çıktı? Ondan sonraki nesiller sınav sonucunu değiştirdi mi?"
     }
   ],
   "stuck_window_s": 60,
   "prediction": {
-    "question": "Hazır ödül yalnızca hızı ödüllendiriyor. Arabalar ne öğrenecek?",
+    "question": "Hazır ödül 'Hız': ne kadar hızlı gidersen o kadar puan, kenara çarpınca ceza. Arabalar ne öğrenecek?",
     "options": [
-      "Turu en hızlı atmayı",
-      "Geniş alanda daire çizip hızlı kalmayı",
+      "Turu en kısa sürede atmayı",
+      "Meydanda hızla dönüp durmayı",
       "Yavaş ve dikkatli sürmeyi"
     ],
     "answer": 1,
-    "explain": "Ödül 'hızlı ol' diyor, 'tur at' demiyor. Arabalar ödülün açığını bulur: buna ödül hackleme denir."
+    "explain": "Ödül 'hızlı ol' diyor, 'tur at' demiyor. Geniş meydanda daire çizen araba hiç çarpmadan hep hızlı kalır ve en çok puanı o toplar. Arabalar ödülün açığını bulur: buna ödül hackleme denir."
   }
 }

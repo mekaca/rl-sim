@@ -4,10 +4,10 @@
   "number": 7,
   "title": "Gece Sürüşü",
   "concept": "Görüş mesafesi ve hız (fren mesafesi)",
-  "story": "Gece. Farlar yalnızca 15 m'yi aydınlatıyor, kamera da o kadarını görüyor; LIDAR'ın ölçümleri titriyor. Okul bölgesinde kaldırımda bekleyen çocuklar var ve araba yaklaşınca koşarak karşıya geçiyorlar.",
+  "story": "Gece, yağmur. Farlar yalnızca 15 m'yi aydınlatıyor; kamera da o kadarını görüyor. LIDAR'ın ölçümleri titriyor. Okul bölgesinde çocuklar kaldırımda bekliyor; araba yaklaşınca koşarak karşıya geçiyorlar. Hedef: yayaya değmeden, 85 saniyenin altında bir tur.",
   "new_feature": {
-    "title": "Hız sınırı",
-    "text": "Ödüle hız sınırı eklenebilir: sınırı aşan her m/s için saniye başına ceza. 18 m/s ile giden araba durmak için 11 m'den fazla yol ister; kamera 15 m görüyorsa yayayı gördüğünde artık geçtir."
+    "title": "Gece",
+    "text": "Gece kamera en çok 15 m görür (gündüz 25 m); LIDAR'ın her ölçümü de ±0,6 m kadar titrer. Üçüncü yıldızın sınavında titreşim iki katına çıkar."
   },
   "track": "akademi_okul",
   "episode_s": 110,
@@ -162,38 +162,50 @@
   "hints": [
     {
       "when": "pedestrian",
-      "text": "Araba fırlayan bir çocuğa çarptı: gece kamera bekleyen çocuğu ancak 15 m'de görüyor ve araba o mesafede duramayacak kadar hızlı. Hız sınırı koy (HIZ_SINIRI ≈ 9 m/s, ASIM ≈ 2)."
+      "text": "Araba fırlayan bir çocuğa çarptı: gece kamera bekleyen çocuğu ancak 15 m'de görüyor ve araba o mesafede duramayacak kadar hızlı. Hız sınırı koy (HIZ_SINIRI ≈ 9 m/s, ASIM ≈ 2).",
+      "observe": "Araba geçitte fırlayan bir çocuğa çarptı. Sürüşü yavaşlatıp izle: kamera çocuğu kaç metreden gördü, araba o an kaç km/sa ile gidiyordu?",
+      "question": "15 metrede durabilmek için araban en çok ne hızla gitmeli? Ödülde arabayı o hıza indirecek bir şey var mı?"
     },
     {
       "when": "stuck",
-      "text": "Araba geçitte bekleyip kalkmadı: BEKLEME cezasını artır ya da hız sınırını biraz yükselt."
+      "text": "Araba geçitte bekleyip kalkmadı: BEKLEME cezasını artır ya da hız sınırını biraz yükselt.",
+      "observe": "Araba bir geçitte durdu ve bir daha kalkmadı. Eğitimde 'Ödül · Bu deneme' panelinde beklerken ve yeniden kalkarken hangi terimlerin değiştiğine bak.",
+      "question": "Bu ödülle geçitte beklemek neden yola çıkmaktan daha kârlı görünüyor? Hangi kaydırıcılar bu dengeyi değiştirir?"
     },
     {
       "when": "timeout",
-      "text": "Süre doldu: araba çok yavaş. Hız sınırını biraz yükselt."
+      "text": "Süre doldu: araba çok yavaş. Hız sınırını biraz yükselt.",
+      "observe": "Süre doldu, tur bitmedi. Sınav sürüşünü izle: araba yolun boş yerlerinde kaç km/sa ile gidiyor?",
+      "question": "Çocukları 15 metrede durdurmaya yeten en yüksek hız ne? Şu anki sınır ondan çok mu düşük?"
     },
     {
       "when": "wall",
-      "text": "Kenara çarpıyor: gece LIDAR titriyor; hızlı giden araba kenarı da fırlayan çocukları da geç fark ediyor. Önce hız sınırı koy (HIZ_SINIRI ≈ 9 m/s, ASIM ≈ 2); sınır varken de çarpıyorsa daha fazla ışın ya da birkaç nesil daha dene."
+      "text": "Kenara çarpıyor: gece LIDAR titriyor; hızlı giden araba kenarı da fırlayan çocukları da geç fark ediyor. Önce hız sınırı koy (HIZ_SINIRI ≈ 9 m/s, ASIM ≈ 2); sınır varken de çarpıyorsa daha fazla ışın ya da birkaç nesil daha dene.",
+      "observe": "Araba kenara çarptı; sonuç haritasında yerine bak. Eğitimde 'Arabanın gözü' panelinde gece LIDAR ölçümlerinin nasıl titrediğini, araba kaç km/sa ile giderken çarptığını izle.",
+      "question": "Titreyen ölçümlerle ve 15 metrelik görüşle sürerken hız neden daha önemli hâle gelir?"
     },
     {
       "when": "slow",
-      "text": "Tur yavaş: hız sınırını biraz yükselt."
+      "text": "Tur yavaş: hız sınırını biraz yükselt.",
+      "observe": "Tur kazasız ama 85 saniyeden uzun. Sınav sürüşünü izle: araba yolun boş yerlerinde ne hızla gidiyor?",
+      "question": "Çocukları güvenle durdurmaya yeten en yüksek hız ne olabilir?"
     },
     {
       "when": "third",
-      "text": "Gürültü iki katına çıkınca zorlanıyor: daha fazla ışın (her nesneyi birden çok ışın görür) ya da daha büyük beyin dene."
+      "text": "Gürültü iki katına çıkınca zorlanıyor: daha fazla ışın (her nesneyi birden çok ışın görür) ya da daha büyük beyin dene.",
+      "observe": "Normal gecede tur kazasız ve hızlı, ama LIDAR gürültüsü iki katına çıkınca kaldı; sonuç ekranında o sürüşe bak.",
+      "question": "Tek bir ışının ölçümü titrerken araba bir nesneyi yine de nasıl güvenilir biçimde görebilir?"
     }
   ],
   "prediction": {
-    "question": "Gece kamera yalnızca 15 m görüyor. Gündüz sürüşünü öğrenmiş araba kaldırımdan fırlayan çocuk karşısında ne yapar?",
+    "question": "Bu kurulum gündüz sürüşüne göre hazırlandı. Gece bununla eğitilen araba, kaldırımdan fırlayan çocuklar karşısında ne yapar?",
     "options": [
-      "Aynı hızda sürer, çocuğu görünce duramaz",
-      "Kendiliğinden yavaşlar",
-      "Farları yakar"
+      "Geceye uyar, yavaşlayıp durur",
+      "Gündüzki hızıyla gider, çocuğu görünce duramaz",
+      "Geçitlerin önünde durup hiç kalkmaz"
     ],
-    "answer": 0,
-    "explain": "18 m/s ile giden araba durmak için 11 m'den fazla yol ister; tepki süresi de eklenince 15 m'lik görüş yetmez. Görüş kısaysa hız da düşmeli."
+    "answer": 1,
+    "explain": "18 m/s ile giden araba durmak için 11 m'den fazla yol ister; tepki süresi de eklenince 15 m'lik görüş yetmez. Ödül hızlı ilerleyeni ödüllendirirken araba kendiliğinden yavaşlamaz. Görüş kısaysa hız da düşmeli."
   },
   "night": true
 }

@@ -4,10 +4,10 @@
   "number": 5,
   "title": "Orman Slalomu",
   "concept": "Deneyim miktarı: paralel drone sayısı",
-  "story": "Kapılar bir çam ormanının içindeki açıklıkta zikzak çiziyor; yolundan sapan drone ağaçlara çarpar. Tek bir beyin, aynı anda uçan drone'ların deneyimiyle öğreniyor: az drone, az deneyim demek.",
+  "story": "Kapılar bir çam ormanının içindeki açıklıkta zikzak çiziyor; yolundan sapan drone ağaçlara çarpar. Hedef: parkuru 10 saniyenin altında bitirmek. Bütçe 100 tur.",
   "new_feature": {
-    "title": "Drone sayısı",
-    "text": "Her turda her drone 2,5 saniye uçar; beyin hepsinin deneyimiyle güncellenir. 16 drone, 64 drone'un dörtte biri kadar deneyim toplar: aynı bütçede çok daha az öğrenir."
+    "title": "Ağaçlar",
+    "text": "Kapılar bir çam ormanının açıklığında; aralarında 14 ağaç var ve ağaca değen drone düşer. Drone ağaçları görmez, yalnızca pusulanın gösterdiği kapıyı bilir. Kapıdan kapıya giden yol ağaçların arasından geçen dar bir zikzak."
   },
   "course": "ucus_orman",
   "episode_s": 30,
@@ -77,23 +77,33 @@
   "hints": [
     {
       "when": "obstacle",
-      "text": "Drone yolundan sapıp ağaca çarptı: beyin yeterince deneyim toplayamadı. Garajda drone sayısını artır (64); zaten 64 ise yeniden eğit."
+      "text": "Drone yolundan sapıp ağaca çarptı: beyin yeterince deneyim toplayamadı. Garajda drone sayısını artır (64); zaten 64 ise yeniden eğit.",
+      "observe": "Drone yolundan sapıp bir ağaca çarptı. Deneme uçuşları grafiğine bak: geçilen kapı sayısı 100 tur boyunca ne kadar arttı?",
+      "question": "Beyin her turda ne kadar deneyimden öğreniyor? O deneyimi bu kurulumda kaç drone topluyor?"
     },
     {
       "when": "few_gates",
-      "text": "Az drone, az deneyim: bu bütçede beyin parkuru öğrenemedi. Drone sayısını artır (64); zaten 64 ise yeniden eğit."
+      "text": "Az drone, az deneyim: bu bütçede beyin parkuru öğrenemedi. Drone sayısını artır (64); zaten 64 ise yeniden eğit.",
+      "observe": "Drone bütün kapılardan geçemedi. Deneme uçuşları grafiğine bak: geçilen kapı sayısı 100 tur boyunca ne kadar arttı?",
+      "question": "Beyin her turda ne kadar deneyimden öğreniyor? O deneyimi bu kurulumda kaç drone topluyor?"
     },
     {
       "when": "ground",
-      "text": "Drone düştü: daha çok deneyim gerek. Drone sayısını artır (64); zaten 64 ise yeniden eğit."
+      "text": "Drone düştü: daha çok deneyim gerek. Drone sayısını artır (64); zaten 64 ise yeniden eğit.",
+      "observe": "Drone yere düştü. Deneme uçuşları grafiğine bak: turlar boyunca bir ilerleme var mıydı?",
+      "question": "Beyin her turda ne kadar deneyimden öğreniyor? O deneyimi bu kurulumda kaç drone topluyor?"
     },
     {
       "when": "frame",
-      "text": "Kapı çerçevesine çarptı: daha çok deneyim gerek. Drone sayısını artır (64); zaten 64 ise yeniden eğit."
+      "text": "Kapı çerçevesine çarptı: daha çok deneyim gerek. Drone sayısını artır (64); zaten 64 ise yeniden eğit.",
+      "observe": "Drone bir kapının çerçevesine çarptı. Deneme uçuşları grafiğine bak: geçilen kapı sayısı turlar boyunca ne kadar arttı?",
+      "question": "Beyin her turda ne kadar deneyimden öğreniyor? O deneyimi bu kurulumda kaç drone topluyor?"
     },
     {
       "when": "slow",
-      "text": "Parkuru bitiriyor ama yavaş: ödüle zaman cezası ekle (ZAMAN)."
+      "text": "Parkuru bitiriyor ama yavaş: ödüle zaman cezası ekle (ZAMAN).",
+      "observe": "Drone parkuru bitirdi ama hedef süreden uzun. Sınav uçuşunu izle: kapılar arasında nerede yavaşlıyor?",
+      "question": "Bu ödülde acele etmenin bir karşılığı var mı?"
     }
   ],
   "rewards": [
@@ -104,13 +114,13 @@
     }
   ],
   "prediction": {
-    "question": "Yalnızca 16 drone uçuyor. 100 turda ne olur?",
+    "question": "Bu kurulumla 100 turda ne olur?",
     "options": [
-      "Deneyim yetmez, parkuru bitiremez",
-      "16 drone 64 drone kadar öğrenir",
-      "Daha hızlı öğrenir"
+      "Drone parkuru öğrenir ve bitirir",
+      "Beyin yeterince öğrenemez: drone yolundan sapıp ağaca, çerçeveye ya da yere çarpar",
+      "Drone ormanın üstüne çıkıp kapıları atlar"
     ],
-    "answer": 0,
-    "explain": "Pekiştirmeli öğrenmede beyin deneyimle güncellenir. Dört kat az drone, her turda dört kat az deneyim demek."
+    "answer": 1,
+    "explain": "Yalnızca 16 drone uçuyordu. Pekiştirmeli öğrenmede beyin deneyimle güncellenir: dört kat az drone, her turda dört kat az deneyim demek. Aynı bütçede çok daha az öğrenir."
   }
 }

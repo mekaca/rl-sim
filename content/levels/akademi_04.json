@@ -4,10 +4,10 @@
   "number": 4,
   "title": "Yol Çalışması",
   "concept": "Genelleme: ezber yetmez",
-  "story": "Yol çalışması var: bariyerler şeritlerden birini kapatıyor, yol kenarına araçlar park etmiş. Üstelik her denemede başka yerde ve başka şeritte. Bir konumu ezberleyen araba bir sonraki denemede çarpar; engelleri görmeyi öğrenmesi gerek.",
+  "story": "Yol çalışması var: bariyerler şeritlerden birini kapatıyor, yol kenarına araçlar park etmiş. Engellerin yeri ve şeridi her denemede değişiyor. Hedef: engellere değmeden, 35 saniyenin altında bir tur; sınavda araban hiç görmediği dizilişlerde de sürecek.",
   "new_feature": {
     "title": "Değişen dünya",
-    "text": "Her nesil başka bir engel dizilişi görür ve her araba birkaç farklı dizilişte denenir. Ezber işe yaramaz; araban gördüğüne göre karar vermeli."
+    "text": "Her nesil başka bir engel dizilişi görür; her araba üç farklı dizilişte denenir ve puanı üçünün toplamıdır. Haritadaki bölgeler engellerin çıkabileceği yerleri gösterir. Sınavın dizilişleri eğitimde hiç görülmez."
   },
   "track": "circuit_01",
   "episode_s": 75,
@@ -137,33 +137,42 @@
   "hints": [
     {
       "when": "obstacle",
-      "text": "Araba engellere çarpıyor: ışınlar seyrekse engeli geç fark eder. Işın sayısını artır."
+      "text": "Araba engellere çarpıyor: ışınlar seyrekse engeli geç fark eder. Işın sayısını artır.",
+      "observe": "Araba bir engele çarptı; sonuç haritasında hangisine çarptığına bak. Eğitimde 'Işınlar'ı aç ve engele yaklaşan arabayı izle: engel hangi ışına, kaç metreden giriyor?",
+      "question": "Bu kurulumda kaç ışın var, aralarında kaç derece boşluk var? Tam önündeki bir bariyeri hangi ışın görür?"
     },
     {
       "when": "wall",
-      "text": "Konilerden kaçarken kenara çarpıyor: beyne biraz daha nöron ver."
+      "text": "Engellerden kaçarken kenara çarpıyor: beyne biraz daha nöron ver.",
+      "observe": "Araba bir engelin yanından geçerken kenara çarptı; sonuç haritasında yerine bak. Eğitimde 'Beynin kararı' panelinde direksiyonun engelin önünde ve hemen ardından nasıl oynadığını izle.",
+      "question": "Engeli görüp şerit değiştiren araba hemen ardından yola geri dönmeyi de bilmeli. Bu kadar girdiyi bu boyda bir beyin yönetebilir mi?"
     },
     {
       "when": "stuck",
-      "text": "Araba engelin önünde duruyor: etrafından dolmayı öğrenmesi için birkaç nesil daha eğit."
+      "text": "Araba engelin önünde duruyor: etrafından dolaşmayı öğrenmesi için birkaç nesil daha eğit.",
+      "observe": "Araba bir engelin önünde durdu ve ilerlemedi. Nesil grafiğine bak: en iyi arabanın ilerlemesi eğitimin sonunda hâlâ artıyor muydu?"
     },
     {
       "when": "slow",
-      "text": "Araba engelleri geç gördüğü için temkinli ve yavaş: daha çok LIDAR ışını ver, engeli uzaktan görsün."
+      "text": "Araba engelleri geç gördüğü için temkinli ve yavaş: daha çok LIDAR ışını ver, engeli uzaktan görsün.",
+      "observe": "Tur kazasız ama 35 saniyeden uzun. Sınav sürüşünü izle: araba engellere yaklaşırken ne yapıyor? Eğitimde 'Işınlar'ı aç: bir bariyer ilk kez hangi ışına, kaç metreden giriyor?",
+      "question": "Araban önündeki bir bariyeri kaç metreden fark ediyor? Işınların arasında kalan bir engeli ne zaman görür?"
     },
     {
       "when": "third",
-      "text": "Hiç görmediği dizilişlerde zorlanıyor: daha çok ışın ve biraz daha büyük bir beyin dene."
+      "text": "Hiç görmediği dizilişlerde zorlanıyor: daha çok ışın ve biraz daha büyük bir beyin dene.",
+      "observe": "Eğitim pistinde tur hızlı ve kazasız, ama hiç görmediği dizilişlerin en az birinde kaldı; sonuç ekranında o sürüşün haritasına bak.",
+      "question": "Eğitimdeki dizilişlerde iyi, yenilerinde kötü süren bir araba ne öğrenmiş olabilir: engelleri görmeyi mi, yerlerini mi?"
     }
   ],
   "prediction": {
-    "question": "Bariyerlerin ve park etmiş araçların yeri her denemede değişiyor. Ezberleyen bir araba ne yapar?",
+    "question": "Bu kurulumla eğitilen araba yol çalışmasında ne yapar?",
     "options": [
-      "Her denemede rahatça geçer",
-      "Bir dizilişte geçer, yenisinde çarpar",
-      "Hiç kalkmaz"
+      "Engellerin arasından hızla geçer",
+      "Çarpmaz ama engellerin önünde yavaşlar, tur uzar",
+      "Engellerin yerini ezberler, sınavda çarpar"
     ],
     "answer": 1,
-    "explain": "Ezber yalnızca gördüğün dünyada işe yarar. Yeri değişen engeller arabayı gerçekten görmeye zorlar."
+    "explain": "Hazır kurulumda dört ışın vardı, hiçbiri tam önüne bakmıyordu; beyin de küçüktü. Araba engelleri kaba ve geç görür, evrim de bunu yavaş giderek telafi eden arabaları seçer. Her yeni dizilişte engeli zamanında görmek için sık ışın ve gördüğünü yorumlayacak bir beyin gerekir: ezber yetmez."
   }
 }

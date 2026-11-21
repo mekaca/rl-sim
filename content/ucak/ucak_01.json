@@ -4,7 +4,7 @@
   "number": 1,
   "title": "İlk Kalkış",
   "concept": "Ödül açığı: ajan ödülün dediğini yapar, kastettiğini değil",
-  "story": "Eğitim uçağın pistin başında. Pistin ilerisinde, 80 m yükseklikte bir rota noktası var: pistten havalan ve oraya uç. Ödül basit: noktaya yaklaştıkça puan, varınca ek puan.",
+  "story": "Eğitim uçağın pistin başında duruyor. Pistin ilerisinde, 80 m yükseklikte bir rota noktası var: pistten havalan ve oraya uç. Hazır ödül kartı 'Noktaya yaklaş'.",
   "new_feature": {
     "title": "Pervaneli eğitim uçağı",
     "text": "900 kg'lık, tek motorlu, yüksek kanatlı bir eğitim uçağı. Beyin dört kumandayı yönetir: irtifa dümeni (burun yukarı ya da aşağı), kanatçıklar (yatış), istikamet dümeni (burun sağa ya da sola; yerde burun tekerleği) ve gaz. 27 m/s'nin altında kanatlar uçağı taşıyamaz (stall). Uçuş Akademisi'ndeki gibi tek beyin, aynı anda uçan 64 uçağın deneyiminden PPO ile öğrenir; bir tur, her uçağın 5 saniyelik uçuşudur."
@@ -86,48 +86,63 @@
     {
       "when": "taxi",
       "reward": "ucak_yaklas.py",
-      "text": "Uçak uçmak yerine pistte, sonra çimde gidiyor: ödül yalnızca noktaya yaklaşmayı ölçüyor ve yerde gitmek de yaklaşmak sayılıyor. Üstelik yerde kalan uçak düşmüyor. Ödülü 'Kalk ve uç' yap: orada yerde yaklaşmanın yalnızca küçük bir payı sayılıyor, havada kalmak ödüllü."
+      "text": "Uçak uçmak yerine pistte, sonra çimde gidiyor: ödül yalnızca noktaya yaklaşmayı ölçüyor ve yerde gitmek de yaklaşmak sayılıyor. Üstelik yerde kalan uçak düşmüyor. Ödülü 'Kalk ve uç' yap: orada yerde yaklaşmanın yalnızca küçük bir payı sayılıyor, havada kalmak ödüllü.",
+      "observe": "Uçak pistin sonuna kadar yerde koştu ve çime çıktı: havalanmadı ya da çok geç havalandı. Sonuç ekranında 'Kalkış' satırına ve yandan profile bak. Eğitimde yerde koşan bir uçağı izleyip 'Ödül · Bu deneme' paneline bak: puanı neyle artıyor?",
+      "question": "Noktaya doğru pistte koşan bir uçak bu ödülden puan alıyor mu? Havalanmayı deneyen uçakla karşılaştırınca hangisi daha az risk alıyor?"
     },
     {
       "when": "taxi",
-      "text": "Uçak pistin bitiminden önce havalanamadı. Yeniden eğit ya da 'Havada kalma' ödülünü biraz artır."
+      "text": "Uçak pistin bitiminden önce havalanamadı. Yeniden eğit ya da 'Havada kalma' ödülünü biraz artır.",
+      "observe": "Uçak pistin bitiminden önce havalanamadı; sonuç ekranında 'Kalkış' satırına bak.",
+      "question": "Bu ödülde havada geçen bir saniye, yerde geçen bir saniyeden ne kadar değerli?"
     },
     {
       "when": "coward",
-      "text": "Uçak yerinden kıpırdamıyor: denediği her şey cezayla bitiyor. Kaza cezasını küçült."
+      "text": "Uçak yerinden kıpırdamıyor: denediği her şey cezayla bitiyor. Kaza cezasını küçült.",
+      "observe": "Uçak pistin başından neredeyse hiç ayrılmadı. Eğitimde 'Ödül · Bu deneme' panelinde bir kazanın kaç puan götürdüğüne bak.",
+      "question": "Bu ödülle kalkmayı deneyip düşen uçak mı, hiç kıpırdamayan uçak mı daha çok puan alır?"
     },
     {
       "when": "nose",
-      "text": "Uçak burnunu yere vurdu: kalkıştan sonra ya da dönüşte fazla alçaldı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar."
+      "text": "Uçak burnunu yere vurdu: kalkıştan sonra ya da dönüşte fazla alçaldı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar.",
+      "observe": "Uçak burnunu yere vurdu; yandan profilde nerede alçaldığına bak."
     },
     {
       "when": "wing_tip",
-      "text": "Kanat ucu yere değdi: uçak alçakta fazla yattı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar."
+      "text": "Kanat ucu yere değdi: uçak alçakta fazla yattı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar.",
+      "observe": "Uçak kanat ucunu yere vurdu; sınav uçuşunu izle: alçakta ne kadar yattı?"
     },
     {
       "when": "hard_landing",
-      "text": "Uçak havalandıktan sonra yere sert çarptı: tırmanmayı sürdüremedi."
+      "text": "Uçak havalandıktan sonra yere sert çarptı: tırmanmayı sürdüremedi. Yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak havalandı ama yeniden yere sert çarptı; yandan profilde ne kadar yükseldiğine bak."
     },
     {
       "when": "lost",
-      "text": "Uçak rotadan uzaklaştı: noktayı kaçırıp başka yöne uçtu."
+      "text": "Uçak rotadan uzaklaştı: noktayı kaçırıp başka yöne uçtu. Yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak rota noktasını kaçırıp uzaklaştı; üstten haritada nereden saptığına bak."
     },
     {
       "when": "few_waypoints",
       "reward": "ucak_yaklas.py",
-      "text": "Uçak noktaya varamadı: ödül havalanmayı hiç ödüllendirmiyor. Ödülü 'Kalk ve uç' yap."
+      "text": "Uçak noktaya varamadı: ödül havalanmayı hiç ödüllendirmiyor. Ödülü 'Kalk ve uç' yap.",
+      "observe": "Uçak havalandı ama rota noktasına varamadı. Sonuç ekranında 'Kalkış' ve 'En yüksek irtifa' satırlarına, yandan profile bak. Eğitimde 'Ödül · Bu deneme' panelinde havalanmanın ve tırmanmanın puana etkisine bak.",
+      "question": "Bu ödülde pistte koşarak noktaya yaklaşmak ile havalanıp tırmanarak yaklaşmak aynı puanı mı getiriyor? Öyleyse uçak neden düşme riskini alsın?"
     },
     {
       "when": "few_waypoints",
-      "text": "Uçak noktaya varamadı. Nokta 80 m yukarıda: yeniden eğit, her eğitim farklı başlar."
+      "text": "Uçak noktaya varamadı. Nokta 80 m yukarıda: yeniden eğit, her eğitim farklı başlar.",
+      "observe": "Uçak rota noktasına varamadı; yandan profilde noktanın ne kadar altından ya da yanından geçtiğine bak."
     },
     {
       "when": "slow",
-      "text": "Noktaya vardın ama yavaş: uçak pistte uzun koşup geç kalkıyor ya da geniş bir kavis çiziyor. Yeniden eğit: her eğitim farklı başlar."
+      "text": "Noktaya vardın ama yavaş: uçak pistte uzun koşup geç kalkıyor ya da geniş bir kavis çiziyor. Yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak noktaya vardı ama 50 saniyeden uzun sürdü. Sonuç ekranında kalkış anına ve üstten haritadaki kavise bak."
     },
     {
       "when": "third",
-      "text": "Bir yıldız kaldı: daha erken kalk ve noktaya dümdüz tırman."
+      "text": "Bir yıldız kaldı: daha erken kalk ve noktaya dümdüz tırman.",
+      "observe": "Uçak noktaya vardı ama 50 saniyeden uzun sürdü; kalkış anına ve tırmanışın dikliğine bak."
     }
   ],
   "rewards": [
@@ -143,7 +158,7 @@
     }
   ],
   "prediction": {
-    "question": "Ödül 'noktaya yaklaştıkça puan'. Uçaklar ne yapmayı öğrenir?",
+    "question": "Hazır ödül 'Noktaya yaklaş': rota noktasına yaklaştıkça puan, varınca ek puan, kazada ceza. Uçaklar ne yapmayı öğrenir?",
     "options": [
       "Pistten havalanıp noktaya uçmayı",
       "Pistte ve çimde, noktanın altına kadar gitmeyi",

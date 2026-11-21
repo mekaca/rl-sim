@@ -4,10 +4,10 @@
   "number": 2,
   "title": "İlk Kapılar",
   "concept": "Seyrek ödül ve yol gösteren ödül",
-  "story": "Üç yarış kapısı, düz bir hatta. Kapıdan geçmek puan getiriyor; ama drone ilk kapıyı rastgele bulamazsa ödülün varlığından hiç haberi olmaz.",
+  "story": "Üç yarış kapısı, düz bir hatta. Drone kalkış pistinden kalkıp kapıların üçünden de sırayla geçmeli. Hedef: parkuru 8 saniyenin altında bitirmek.",
   "new_feature": {
     "title": "Hedef pusulası",
-    "text": "Drone sıradaki kapının yerini ve yönünü bilir (pusula). Bilmesi yetmez: kapıya yaklaşmanın iyi bir şey olduğunu ödül söylemeli."
+    "text": "Drone sıradaki kapının ve ondan sonrakinin yerini bilir (pusula). Kapıyı görmez; yalnızca yönünü ve uzaklığını bilir. Kapıdan geçmek, kapının düzlemini çerçeveye değmeden, doğru yönde kesmektir."
   },
   "course": "ucus_uc_kapi",
   "episode_s": 20,
@@ -77,22 +77,27 @@
   "hints": [
     {
       "when": "few_gates",
-      "text": "Ödül yalnızca kapıdan geçince geliyor: drone kapıyı hiç bulamadığı için neyin iyi olduğunu öğrenemiyor. Ödülü 'Kapıya yaklaş' yap; her yaklaşma küçük bir ipucu olsun."
+      "text": "Ödül yalnızca kapıdan geçince geliyor: drone kapıyı hiç bulamadığı için neyin iyi olduğunu öğrenemiyor. Ödülü 'Kapıya yaklaş' yap; her yaklaşma küçük bir ipucu olsun. Ödül zaten buysa yeniden eğit.",
+      "observe": "Drone bütün kapılardan geçemedi. Eğitimde deneme uçuşları grafiğine bak: turlar boyunca bir drone kaç kez kapıdan geçebildi? 'Ödül · Bu deneme' panelinde kapıya yaklaşan bir drone'un puanını izle.",
+      "question": "Kapıya bir metre yaklaşan drone bu ödülden ne kazanıyor? Hiç kapıdan geçemeyen bir beyin neyin iyi olduğunu nereden öğrenecek?"
     },
     {
       "when": "frame",
-      "text": "Drone kapının çerçevesine çarptı: kapının ortasından geçmeyi öğrenmesi için daha çok tur gerek."
+      "text": "Drone kapının çerçevesine çarptı: kapının ortasından geçmeyi öğrenmesi için daha çok tur gerek.",
+      "observe": "Drone kapının çerçevesine değdi. Sınav uçuşunu izle: kapıya hangi açıyla ve ne hızla giriyor?"
     },
     {
       "when": "slow",
-      "text": "Parkuru bitiriyor ama yavaş: ödüle zaman cezası ekle (ZAMAN kaydırıcısı)."
+      "text": "Parkuru bitiriyor ama yavaş: ödüle zaman cezası ekle (ZAMAN kaydırıcısı).",
+      "observe": "Drone üç kapıdan da geçti ama 8 saniyeden uzun sürdü. Eğitimde 'Ödül · Bu deneme' panelini izle: acele eden drone daha çok puan alıyor mu?",
+      "question": "Bu ödülde yavaş uçmanın bir bedeli var mı?"
     }
   ],
   "rewards": [
     {
       "file": "ucus_kapi_seyrek.py",
       "title": "Yalnızca kapı",
-      "text": "Sadece kapıdan geçince puan. Kapıyı rastgele bulana kadar hiçbir ipucu yok."
+      "text": "Yalnızca kapıdan geçince puan; çarpınca ceza."
     },
     {
       "file": "ucus_kapi_yaklas.py",
@@ -101,13 +106,13 @@
     }
   ],
   "prediction": {
-    "question": "Ödül yalnızca kapıdan geçince veriliyor. 60 turda ne olur?",
+    "question": "Hazır ödül 'Yalnızca kapı': yalnızca kapıdan geçince puan. 60 turda drone ne öğrenir?",
     "options": [
-      "Drone kapıyı bulamaz, öğrenemez",
-      "Drone hemen kapılardan geçer",
-      "Drone kapıların etrafında döner"
+      "Üç kapıdan da hızla geçmeyi",
+      "Pek bir şey öğrenemez: ilk kapıyı bile bulamaz",
+      "Kapıların etrafında dönmeyi"
     ],
-    "answer": 0,
-    "explain": "Seyrek ödülde ajan ilk başarıyı şansla bulmalı. Yaklaşmayı ödüllendirmek yolu gösterir."
+    "answer": 1,
+    "explain": "Seyrek ödülde ajan ilk başarıyı şansla bulmalı: rastgele uçan bir drone'un kapıdan tam geçmesi çok nadirdir ve o olmadan beyin neyin iyi olduğunu hiç duymaz. Yaklaşmayı ödüllendirmek yolu gösterir."
   }
 }

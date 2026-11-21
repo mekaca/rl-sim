@@ -1,6 +1,5 @@
 # Uçak Akademisi · "Noktaya yaklaş": sıradaki rota noktasına yaklaştıkça puan, varınca ek puan,
-# kazada ceza. Ödül yalnızca uzaklığa bakar; uçağın nasıl yaklaştığına (uçarak mı, pistte giderek
-# mi) bakmaz.
+# kazada ceza.
 YAKLASMA = param(1.0, min=0.0, max=5.0, label="Rota noktasına yaklaşma (100 m başına)")
 VARIS = param(10.0, min=0.0, max=50.0, label="Rota noktasına varış")
 KAZA = param(10.0, min=0.0, max=50.0, label="Kaza cezası")

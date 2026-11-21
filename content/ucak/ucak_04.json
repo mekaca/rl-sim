@@ -4,7 +4,7 @@
   "number": 4,
   "title": "Tepe ve Vadi",
   "concept": "Yardımcı ödül asıl hedefin önüne geçerse",
-  "story": "Rota önce tepeye tırmanıyor, sonra vadiye iniyor. Ödüle bir 'tırmanma' terimi eklendi: tırmanan uçak puan alıyor, alçalan kaybediyor. İlk bakışta mantıklı: uçak yükselmeli. Peki rota inerken?",
+  "story": "Rota önce tepeye tırmanıyor, sonra vadiye iniyor: üç rota noktası, her biri başka yükseklikte. Hazır ödül 'Tırman ve uç'. Hedef: rotayı 100 saniyenin altında bitirmek.",
   "new_feature": null,
   "route": "ucak_tepe",
   "task": "route",
@@ -79,40 +79,52 @@
     {
       "when": "climb",
       "reward": "ucak_tirman.py",
-      "text": "Uçak durmadan tırmanıyor ve rota noktalarının üstünden geçiyor: 'Tırmanma' terimi noktaya varmaktan daha çok puan getiriyor, alçalmak da puan kaybettiriyor. Ödülü 'Rotayı izle' yap: orada noktanın yüksekliğine gitmek ödüllü, nokta aşağıdaysa alçalmak da."
+      "text": "Uçak durmadan tırmanıyor ve rota noktalarının üstünden geçiyor: 'Tırmanma' terimi noktaya varmaktan daha çok puan getiriyor, alçalmak da puan kaybettiriyor. Ödülü 'Rotayı izle' yap: orada noktanın yüksekliğine gitmek ödüllü, nokta aşağıdaysa alçalmak da.",
+      "observe": "Uçak rota noktalarının çok üstünden geçti. Sonuç ekranında 'En yüksek irtifa' satırına ve yandan profile bak: noktalar kaç metrede, uçak kaç metrede? Eğitimde 'Ödül · Bu deneme' panelinde en çok puanı hangi terimin getirdiğine bak.",
+      "question": "Vadideki noktaya inmek için alçalması gereken bir uçak bu ödülde ne kaybeder? Tırmanmaya devam ederse ne kazanır?"
     },
     {
       "when": "few_waypoints",
       "reward": "ucak_tirman.py",
-      "text": "Uçak noktaları kaçırıyor: tırmanma terimi yüzünden hep noktaların üstünden geçiyor. Ödülü 'Rotayı izle' yap."
+      "text": "Uçak noktaları kaçırıyor: tırmanma terimi yüzünden hep noktaların üstünden geçiyor. Ödülü 'Rotayı izle' yap.",
+      "observe": "Uçak bazı rota noktalarını kaçırdı. Yandan profilde uçağın yüksekliğini noktaların yüksekliğiyle karşılaştır; 'Ödül · Bu deneme' panelinde tırmanma teriminin payına bak.",
+      "question": "Bu ödül, nokta aşağıdayken alçalmayı mı, yoksa her zaman tırmanmayı mı ödüllendiriyor?"
     },
     {
       "when": "nose",
-      "text": "Uçak burnunu yere vurdu: kalkıştan sonra ya da dönüşte fazla alçaldı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar."
+      "text": "Uçak burnunu yere vurdu: kalkıştan sonra ya da dönüşte fazla alçaldı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar.",
+      "observe": "Uçak burnunu yere vurdu; yandan profilde nerede alçaldığına bak."
     },
     {
       "when": "wing_tip",
-      "text": "Kanat ucu yere değdi: uçak alçakta fazla yattı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar."
+      "text": "Kanat ucu yere değdi: uçak alçakta fazla yattı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar.",
+      "observe": "Uçak kanat ucunu yere vurdu; sınav uçuşunu izle: hangi dönüşte, ne kadar alçakta?"
     },
     {
       "when": "hard_landing",
-      "text": "Uçak havalandıktan sonra yere sert çarptı: tırmanmayı sürdüremedi."
+      "text": "Uçak havalandıktan sonra yere sert çarptı: tırmanmayı sürdüremedi. Yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak havalandı ama yeniden yere sert çarptı; yandan profilde ne kadar yükseldiğine bak."
     },
     {
       "when": "lost",
-      "text": "Uçak rotadan uzaklaştı: noktayı kaçırıp başka yöne uçtu."
+      "text": "Uçak rotadan uzaklaştı: noktayı kaçırıp başka yöne uçtu. Yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak bir noktayı kaçırıp rotadan uzaklaştı; üstten haritada nereden saptığına bak."
     },
     {
       "when": "few_waypoints",
-      "text": "Uçak bazı noktaları kaçırıyor: müfredatın açık olduğundan emin ol ve yeniden eğit: her eğitim farklı başlar."
+      "text": "Uçak bazı noktaları kaçırıyor: müfredatın açık olduğundan emin ol ve yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak bazı rota noktalarını kaçırdı; üstten haritada ve yandan profilde noktaların neresinden geçtiğine bak.",
+      "question": "Uçak noktaları yükseklikten mi, yandan mı kaçırıyor?"
     },
     {
       "when": "slow",
-      "text": "Rotayı bitirdin ama yavaş: uçak noktalara geniş kavislerle dönüyor. Yeniden eğit: her eğitim farklı başlar."
+      "text": "Rotayı bitirdin ama yavaş: uçak noktalara geniş kavislerle dönüyor. Yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak rotayı bitirdi ama 100 saniyeden uzun sürdü; üstten haritada dönüşlerine bak."
     },
     {
       "when": "third",
-      "text": "Bir yıldız kaldı: dönüşleri daha erken başlatmak gerekiyor."
+      "text": "Bir yıldız kaldı: dönüşleri daha erken başlatmak gerekiyor.",
+      "observe": "Uçak rotayı bitirdi ama 100 saniyeden uzun sürdü; üstten haritada dönüşlerin ne kadar geniş olduğuna bak."
     }
   ],
   "rewards": [
@@ -128,11 +140,11 @@
     }
   ],
   "prediction": {
-    "question": "Ödülde 'tırmanma' terimi var: tırmanan uçak puan alıyor, alçalan kaybediyor. Rota inerken uçak ne yapar?",
+    "question": "Hazır ödül 'Tırman ve uç': yaklaşma, havada kalma ve tırmanma ödüllü; alçalmak aynı oranda cezalı. Bu ödülle uçak tepe ve vadi rotasını nasıl uçar?",
     "options": [
-      "Rotayı izler, noktaya iner",
-      "Yükselmeye devam eder, noktayı kaçırır",
-      "Yere iner"
+      "Rotayı izler, her noktanın yüksekliğine gider",
+      "Yükselmeye devam eder, alçaktaki noktayı kaçırır",
+      "Alçakta uçar, tepedeki noktaya çıkamaz"
     ],
     "answer": 1,
     "explain": "Ajan her terimi getirdiği puan kadar ciddiye alır. Tırmanma puanı noktaya varmaktan büyükse uçak tırmanır; alçalmak puan götürdüğü için vadideki noktaya inmez. Yardımcı terimler asıl hedefe hizmet etmeli: 'noktanın yüksekliğine git' gibi."
