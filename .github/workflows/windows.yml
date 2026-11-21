@@ -2,10 +2,11 @@
 #  1. Rust eklentisini derler (core/target/release/nnsim_godot.dll) ve "Artifacts" altına koyar (14 gün).
 #  2. Godot 4.7.2'yi indirir, eklentiyi kaydeder, duman testiyle oyunu başsız açar: Sürüş
 #     Akademisi'nin 6. seviyesi (hazır çözüm, 3 nesil), Uçuş Akademisi'nin 3. seviyesi (hazır
-#     çözüm, 3 tur), Uçak Akademisi'nin 2. seviyesi (hazır çözüm, 3 tur) ve Robot Laboratuvarı'nın
-#     1. seviyesi (hazır çözüm, 3 tur). Eğitim ilerlemezse ya da günlükte hata satırı varsa başarısız olur.
+#     çözüm, 3 tur), Uçak Akademisi'nin 2. seviyesi (hazır çözüm, 3 tur), Robot Laboratuvarı'nın
+#     1. seviyesi (hazır çözüm, 3 tur) ve Uzay Üssü'nün 1. seviyesi (hazır çözüm, 3 tur). Eğitim
+#     ilerlemezse ya da günlükte hata satırı varsa başarısız olur.
 #  3. Çekirdek testlerini çalıştırır.
-#  4. Determinizm: üç özet Mac'tekiyle aynı olmalı (core/README.md).
+#  4. Determinizm: dört özet Mac'tekiyle aynı olmalı (core/README.md).
 name: Windows
 
 on:
@@ -80,7 +81,7 @@ jobs:
           Expand-Archive $zip -DestinationPath _godot
           Get-ChildItem _godot
 
-      - name: Oyunu Godot'ta başsız aç (Sürüş 6., Uçuş 3., Uçak 2. ve Robot 1. seviye, hazır çözüm)
+      - name: Oyunu Godot'ta başsız aç (Sürüş 6., Uçuş 3., Uçak 2., Robot 1. ve Uzay 1. seviye, hazır çözüm)
         run: |
           G="./_godot/Godot_v${GODOT_VERSION}_win64_console.exe"
           # İlk açılış eklentiyi kaydeder. Godot bu adımın sonunda kapanırken çökebiliyor (bir
@@ -115,6 +116,13 @@ jobs:
             echo "::error::Godot günlüğünde hata var (Robot Laboratuvarı)"
             exit 1
           fi
+          # Uzay Üssü: aynı denetimler (3 tur PPO eğitimi, NnsimSpaceport)
+          "$G" --headless --path shell --script res://tests/duman_testi.gd -- --no-save --screen=training --level=uzay_01 --setup=solution --warmup=3 2>&1 | tee godot_uzay.log
+          grep -q "duman testi tamam" godot_uzay.log
+          if grep -n -E "ERROR|Parse Error|Failed to|Cannot |Can't " godot_uzay.log; then
+            echo "::error::Godot günlüğünde hata var (Uzay Üssü)"
+            exit 1
+          fi
           # Godot depoda olmayan dosya üretmemeli (ör. yeni bir betiğin .uid dosyası unutulduysa)
           if [ -n "$(git status --porcelain --untracked-files=all -- shell)" ]; then
             echo "::error::Godot depoda olmayan dosyalar üretti; bunları da depoya ekleyin:"
@@ -142,3 +150,4 @@ jobs:
           ozet ecca30428a29f3db hash --track circuit_01
           ozet 527d1f3642d6e7c1 fizik
           ozet 6a6e86b4e14d6cf9 ucak
+          ozet 3b00b8592beb536e roket

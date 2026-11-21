@@ -1,0 +1,323 @@
+{
+  "format": "nnsim.uzay/0.1",
+  "id": "uzay_05",
+  "number": 5,
+  "episode_s": 60,
+  "planet": "ay",
+  "exam_planet": "mars",
+  "start": {
+    "alt": [
+      90,
+      130
+    ],
+    "vz": [
+      -10,
+      -5
+    ],
+    "offset": 40,
+    "hspeed": 4,
+    "tilt_deg": 5
+  },
+  "pad_radius": 10,
+  "limits": {
+    "rounds": 300,
+    "max_neurons": 256,
+    "max_rockets": 32,
+    "planet_option": true,
+    "gravity_option": true
+  },
+  "title": "Kızıl Gezegen",
+  "concept": "Eğitim ve sınav aynı dünyada olmalı (dağılım kayması)",
+  "story": "Roketler Ay'da inmeyi öğrendi; şimdi sıra Mars'ta. Mars'ın yerçekimi Ay'ınkinin 2,3 katı: aynı gazla roket daha hızlı düşer. Ay'da eğitilen beyin Mars'ta inebilir mi?",
+  "new_feature": {
+    "title": "Eğitimin gezegeni ve yerçekimi sensörü",
+    "text": "Garajda beynin hangi gezegende eğitileceğini seçebilirsin: Ay, Mars ya da ikisi (her denemede biri). Yerçekimi sensörü beyne hangi gezegende olduğunu söyler. Sınav her zaman Mars'ta."
+  },
+  "exam_start": {
+    "pos": [
+      20,
+      20,
+      110
+    ],
+    "vel": [
+      -1.0,
+      -1.0,
+      -8
+    ],
+    "tilt_deg": [
+      0,
+      0
+    ]
+  },
+  "garage": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "rockets": 32,
+    "learning": "orta",
+    "exploration": "orta",
+    "horizon": "uzun",
+    "control": "bilgisayar",
+    "velocity_sensor": true,
+    "gravity_sensor": false,
+    "planets": "ay",
+    "reward": "roket_inis.py",
+    "params": {}
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "rockets": 32,
+    "learning": "orta",
+    "exploration": "orta",
+    "horizon": "uzun",
+    "control": "bilgisayar",
+    "velocity_sensor": true,
+    "gravity_sensor": false,
+    "planets": "mars",
+    "reward": "roket_inis.py",
+    "params": {}
+  },
+  "goals": {
+    "texts": [
+      "Mars'a kaza yapmadan in",
+      "İniş alanına 2 m/s'den yavaş in",
+      "İniş alanına yumuşakça in (1,5 m/s'den yavaş)"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "landed",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "on_pad",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "touchdown_speed",
+          "op": "<=",
+          "value": 2.0
+        }
+      ],
+      [
+        {
+          "metric": "on_pad",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "touchdown_speed",
+          "op": "<=",
+          "value": 1.5
+        }
+      ]
+    ]
+  },
+  "rewards": [
+    {
+      "file": "roket_inis.py",
+      "title": "İn ve dur",
+      "text": "İniş alanına yaklaşmak ve alçalmak puan, yere yaklaşırken hızlı düşmek ve yakıt az da olsa ceza; inip durmak büyük ödül, alanın merkezine yakın ve yumuşak inmek ek ödül, kaza büyük ceza."
+    }
+  ],
+  "prediction": {
+    "question": "Ay'da eğitilen beyin Mars'ta ne yapar?",
+    "options": [
+      "Ay'daki gibi yumuşak iner",
+      "Daha sert iner, belki ayağını kırar",
+      "Havada asılı kalır"
+    ],
+    "answer": 1,
+    "explain": "Beyin Ay'da 'şu yükseklikte şu kadar gaz' demeyi öğrendi. Mars'ta aynı gaz roketi yeterince yavaşlatmaz: roket sert iner. Yapay zekâ eğitildiği dünyada iyidir; sınavın dünyası farklıysa (dağılım kayması) şaşırır."
+  },
+  "hints": [
+    {
+      "when": "hop",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "hover",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "fuel_out",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "leg_break",
+      "planets": "ay",
+      "text": "Ayak kırıldı: Ay'da öğrenilen fren Mars'ın 2,3 kat yerçekiminde yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "belly",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "tip_over",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "lost",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "timeout",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "crash",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "off_pad",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "hard",
+      "planets": "ay",
+      "text": "Roket Mars'a sert indi: beyin Ay'da eğitildi, Mars'ın yerçekimi ise 2,3 kat. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "slow",
+      "planets": "ay",
+      "text": "Roket Mars'a indi ama yeterince yumuşak değil: beyin Ay'da eğitildi, Mars'ın yerçekimi 2,3 kat. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "third",
+      "planets": "ay",
+      "text": "Roket Mars'a indi ama yeterince yumuşak değil: beyin Ay'da eğitildi, Mars'ın yerçekimi 2,3 kat. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "hop",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "hover",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "Roket Mars'ta havada asılı kaldı: iki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor ve ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "fuel_out",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "leg_break",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "belly",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "tip_over",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "lost",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "timeout",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "Roket Mars'ta inemedi: iki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "crash",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "off_pad",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "hard",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "slow",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "third",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "hop",
+      "text": "Roket inip durmadan birkaç kez yere değdi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "hover",
+      "text": "Roket havada bekledi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "crash",
+      "text": "Roket kaza yaptı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "lost",
+      "text": "Roket iniş alanından uzaklaştı ve kayboldu. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "timeout",
+      "text": "Roket süre dolana kadar inmedi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "off_pad",
+      "text": "Roket indi ama iniş alanının dışına. 'İniş alanına yaklaşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene."
+    },
+    {
+      "when": "hard",
+      "text": "Roket sert indi. 'Yumuşak değme' ya da 'Güvenli düşüş hızını aşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene."
+    },
+    {
+      "when": "third",
+      "text": "Bir yıldız kaldı. Yeniden eğitmek işe yarayabilir: her eğitim farklı başlar."
+    },
+    {
+      "when": "slow",
+      "text": "Roket indi ama hedefler tam tutmadı. Yeniden eğit: her eğitim farklı başlar."
+    }
+  ],
+  "look": "mars"
+}

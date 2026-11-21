@@ -1,0 +1,309 @@
+{
+  "format": "nnsim.uzay/0.1",
+  "id": "uzay_04",
+  "number": 4,
+  "episode_s": 60,
+  "planet": "ay",
+  "exam_planet": "ay",
+  "start": {
+    "alt": [
+      90,
+      130
+    ],
+    "vz": [
+      -10,
+      -5
+    ],
+    "offset": 40,
+    "hspeed": 4,
+    "tilt_deg": 5
+  },
+  "pad_radius": 10,
+  "limits": {
+    "rounds": 300,
+    "max_neurons": 256,
+    "max_rockets": 32,
+    "horizon_option": true
+  },
+  "title": "Uzak Görüş",
+  "concept": "Ufuk: beyin ödülün ne kadar ilerisini düşünmeli?",
+  "story": "Bu beyin kısa görüşlü: yalnızca önümüzdeki bir saniyede alacağı puanları önemsiyor. Roket iniş alanından 40 metre kadar uzakta başlıyor; alanın üstünde durabilmek için saniyeler önceden yavaşlamaya başlamalı.",
+  "new_feature": {
+    "title": "Ufuk (γ)",
+    "text": "Beyin yalnızca şimdiki puanı değil gelecekteki puanları da hesaba katar; ne kadar ilerisini düşüneceğini indirim katsayısı γ belirler. Kısa (γ 0,9): yaklaşık 1 saniye. Orta (0,97): 3 saniye. Uzun (0,99): 10 saniye. Uzak ufuk plan yapmayı sağlar."
+  },
+  "exam_start": {
+    "pos": [
+      -35,
+      -18,
+      115
+    ],
+    "vel": [
+      2.0,
+      1.0,
+      -8
+    ],
+    "tilt_deg": [
+      0,
+      0
+    ]
+  },
+  "garage": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "rockets": 32,
+    "learning": "orta",
+    "exploration": "orta",
+    "horizon": "kisa",
+    "control": "bilgisayar",
+    "velocity_sensor": true,
+    "gravity_sensor": false,
+    "planets": "",
+    "reward": "roket_inis.py",
+    "params": {}
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "rockets": 32,
+    "learning": "orta",
+    "exploration": "orta",
+    "horizon": "uzun",
+    "control": "bilgisayar",
+    "velocity_sensor": true,
+    "gravity_sensor": false,
+    "planets": "",
+    "reward": "roket_inis.py",
+    "params": {}
+  },
+  "goals": {
+    "texts": [
+      "Roketi kaza yapmadan indir",
+      "İniş alanına in",
+      "İniş alanının merkezine yumuşakça in (4 m içi, 1,5 m/s'den yavaş)"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "landed",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "on_pad",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "on_pad",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "pad_distance",
+          "op": "<=",
+          "value": 4.0
+        },
+        {
+          "metric": "touchdown_speed",
+          "op": "<=",
+          "value": 1.5
+        }
+      ]
+    ]
+  },
+  "rewards": [
+    {
+      "file": "roket_inis.py",
+      "title": "İn ve dur",
+      "text": "İniş alanına yaklaşmak ve alçalmak puan, yere yaklaşırken hızlı düşmek ve yakıt az da olsa ceza; inip durmak büyük ödül, alanın merkezine yakın ve yumuşak inmek ek ödül, kaza büyük ceza."
+    }
+  ],
+  "prediction": {
+    "question": "Kısa görüşlü beyin (yalnızca 1 saniye ilerisini düşünüyor) ne yapar?",
+    "options": [
+      "İniş alanının tam ortasına iner",
+      "İner ama iniş alanını kaçırır",
+      "Hiç inmez"
+    ],
+    "answer": 1,
+    "explain": "İniş alanının ödülü inişin sonunda gelir, saniyeler sonra. Kısa ufuklu beyin o ödülü neredeyse görmez: yumuşak inmeyi öğrenir ama alanın üstünde durmak için zamanında yavaşlamayı planlamaz."
+  },
+  "hints": [
+    {
+      "when": "hop",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "hover",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "fuel_out",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "leg_break",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "belly",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "tip_over",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "lost",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "timeout",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "crash",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "off_pad",
+      "horizon": "kisa",
+      "text": "Roket indi ama iniş alanını kaçırdı: beyin yalnızca 1 saniye ilerisini düşünüyor, alanın üstünde durmak için saniyeler önceden yavaşlamayı planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "hard",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "slow",
+      "horizon": "kisa",
+      "text": "Roket iniş alanına indi ama merkezini tutturamadı: beyin yalnızca 1 saniye ilerisini düşünüyor, merkezin üstünde durmak için zamanında yavaşlamayı planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "third",
+      "horizon": "kisa",
+      "text": "Roket iniş alanına indi ama merkezini tutturamadı: beyin yalnızca 1 saniye ilerisini düşünüyor, merkezin üstünde durmak için zamanında yavaşlamayı planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "hop",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "hover",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "fuel_out",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "leg_break",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "belly",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "tip_over",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "lost",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "timeout",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "crash",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "off_pad",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "hard",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "slow",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "third",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "hop",
+      "text": "Roket inip durmadan birkaç kez yere değdi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "hover",
+      "text": "Roket havada bekledi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "crash",
+      "text": "Roket kaza yaptı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "lost",
+      "text": "Roket iniş alanından uzaklaştı ve kayboldu. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "timeout",
+      "text": "Roket süre dolana kadar inmedi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "off_pad",
+      "text": "Roket indi ama iniş alanının dışına. 'İniş alanına yaklaşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene."
+    },
+    {
+      "when": "hard",
+      "text": "Roket sert indi. 'Yumuşak değme' ya da 'Güvenli düşüş hızını aşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene."
+    },
+    {
+      "when": "third",
+      "text": "Bir yıldız kaldı. Yeniden eğitmek işe yarayabilir: her eğitim farklı başlar."
+    },
+    {
+      "when": "slow",
+      "text": "Roket indi ama hedefler tam tutmadı. Yeniden eğit: her eğitim farklı başlar."
+    }
+  ],
+  "look": "ay"
+}

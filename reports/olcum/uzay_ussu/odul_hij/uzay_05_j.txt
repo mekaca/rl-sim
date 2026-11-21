@@ -1,0 +1,11 @@
+uzay_05 · Kızıl Gezegen — kurulum solution: beyin 2×64, 32 roket, öğrenme orta, keşif orta, ufuk uzun, denetim bilgisayar, hız sensörü true, yerçekimi sensörü false, eğitim mars, sınav mars, ödül zz_j.py {}, bütçe 300 tur
+  tohum 1: 2 yıldız │ sınav (mars) landed 18,8 sn │ değme 1,74 m/s ×1 │ alan 0,3 m │ yakıt %92 │ asılı 0,0 sn │ en iyi tur 244 │ eğitim 58,5 sn │ ipucu (slow): Roket indi ama hedefler tam tutmadı. Yeniden eğit: her eğitim farklı başlar.
+  tohum 2: 3 yıldız │ sınav (mars) landed 21,3 sn │ değme 1,45 m/s ×1 │ alan 3,5 m │ yakıt %92 │ asılı 0,0 sn │ en iyi tur 47 │ eğitim 58,6 sn
+  tohum 3: 3 yıldız │ sınav (mars) landed 32,4 sn │ değme 0,86 m/s ×1 │ alan 1,7 m │ yakıt %87 │ asılı 0,0 sn │ en iyi tur 55 │ eğitim 58,6 sn
+  tohum 4: 2 yıldız │ sınav (mars) landed 18,7 sn │ değme 1,90 m/s ×1 │ alan 0,0 m │ yakıt %92 │ asılı 0,0 sn │ en iyi tur 288 │ eğitim 60,1 sn │ ipucu (slow): Roket indi ama hedefler tam tutmadı. Yeniden eğit: her eğitim farklı başlar.
+  tohum 5: 2 yıldız │ sınav (mars) landed 25,6 sn │ değme 1,60 m/s ×1 │ alan 2,2 m │ yakıt %90 │ asılı 0,0 sn │ en iyi tur 49 │ eğitim 60,6 sn │ ipucu (slow): Roket indi ama hedefler tam tutmadı. Yeniden eğit: her eğitim farklı başlar.
+  tohum 6: 2 yıldız │ sınav (mars) landed 19,1 sn │ değme 1,77 m/s ×1 │ alan 0,3 m │ yakıt %92 │ asılı 0,0 sn │ en iyi tur 162 │ eğitim 60,0 sn │ ipucu (slow): Roket indi ama hedefler tam tutmadı. Yeniden eğit: her eğitim farklı başlar.
+  tohum 7: 2 yıldız │ sınav (mars) landed 18,7 sn │ değme 1,54 m/s ×1 │ alan 0,7 m │ yakıt %92 │ asılı 0,0 sn │ en iyi tur 286 │ eğitim 60,2 sn │ ipucu (slow): Roket indi ama hedefler tam tutmadı. Yeniden eğit: her eğitim farklı başlar.
+  tohum 8: 1 yıldız │ sınav (mars) landed 18,9 sn │ değme 2,07 m/s ×1 │ alan 1,4 m │ yakıt %92 │ asılı 0,0 sn │ en iyi tur 71 │ eğitim 60,4 sn │ ipucu (hard): Roket sert indi. 'Yumuşak değme' ya da 'Güvenli düşüş hızını aşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene.
+özet: 0★ 0 · 1★ 1 · 2★ 5 · 3★ 2 │ medyan eğitim 60,1 sn
+

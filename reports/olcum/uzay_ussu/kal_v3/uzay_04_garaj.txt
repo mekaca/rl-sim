@@ -1,0 +1,11 @@
+uzay_04 · Uzak Görüş — kurulum garage: beyin 2×64, 32 roket, öğrenme orta, keşif orta, ufuk kisa, denetim bilgisayar, hız sensörü true, yerçekimi sensörü false, eğitim ay, sınav ay, ödül roket_inis.py {}, bütçe 300 tur
+  tohum 1: 2 yıldız │ sınav (ay) landed 26,3 sn │ değme 1,57 m/s ×2 │ alan 6,4 m │ yakıt %95 │ asılı 0,0 sn │ en iyi tur 105 │ eğitim 76,8 sn │ ipucu (slow): Roket indi ama hedefler tam tutmadı. Yeniden eğit: her eğitim farklı başlar.
+  tohum 2: 3 yıldız │ sınav (ay) landed 22,6 sn │ değme 1,32 m/s ×1 │ alan 8,2 m │ yakıt %96 │ asılı 0,0 sn │ en iyi tur 76 │ eğitim 77,3 sn
+  tohum 3: 1 yıldız │ sınav (ay) landed 25,4 sn │ değme 0,96 m/s ×1 │ alan 13,2 m │ yakıt %95 │ asılı 0,0 sn │ en iyi tur 70 │ eğitim 75,9 sn │ ipucu (off_pad): Roket indi ama iniş alanını kaçırdı: beyin yalnızca 1 saniye ilerisini düşünüyor, alanın üstünde durmak için saniyeler önceden yavaşlamayı planlayamıyor. Garajda ufku 'Uzun' yap.
+  tohum 4: 1 yıldız │ sınav (ay) landed 26,3 sn │ değme 1,10 m/s ×1 │ alan 24,5 m │ yakıt %95 │ asılı 0,0 sn │ en iyi tur 141 │ eğitim 77,4 sn │ ipucu (off_pad): Roket indi ama iniş alanını kaçırdı: beyin yalnızca 1 saniye ilerisini düşünüyor, alanın üstünde durmak için saniyeler önceden yavaşlamayı planlayamıyor. Garajda ufku 'Uzun' yap.
+  tohum 5: 2 yıldız │ sınav (ay) landed 21,5 sn │ değme 1,54 m/s ×1 │ alan 6,0 m │ yakıt %96 │ asılı 0,0 sn │ en iyi tur 247 │ eğitim 77,1 sn │ ipucu (slow): Roket indi ama hedefler tam tutmadı. Yeniden eğit: her eğitim farklı başlar.
+  tohum 6: 3 yıldız │ sınav (ay) landed 23,8 sn │ değme 1,25 m/s ×2 │ alan 8,5 m │ yakıt %95 │ asılı 0,0 sn │ en iyi tur 112 │ eğitim 77,6 sn
+  tohum 7: 3 yıldız │ sınav (ay) landed 24,7 sn │ değme 1,22 m/s ×1 │ alan 6,6 m │ yakıt %95 │ asılı 0,0 sn │ en iyi tur 115 │ eğitim 76,8 sn
+  tohum 8: 3 yıldız │ sınav (ay) landed 26,8 sn │ değme 0,98 m/s ×1 │ alan 2,3 m │ yakıt %95 │ asılı 0,0 sn │ en iyi tur 67 │ eğitim 76,5 sn
+özet: 0★ 0 · 1★ 2 · 2★ 2 · 3★ 4 │ medyan eğitim 76,9 sn
+

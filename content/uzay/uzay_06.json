@@ -1,0 +1,665 @@
+{
+  "format": "nnsim.uzay/0.1",
+  "id": "uzay_06",
+  "number": 6,
+  "episode_s": 60,
+  "planet": "ay",
+  "exam_planet": "mars",
+  "start": {
+    "alt": [
+      90,
+      130
+    ],
+    "vz": [
+      -10,
+      -5
+    ],
+    "offset": 40,
+    "hspeed": 4,
+    "tilt_deg": 5
+  },
+  "pad_radius": 10,
+  "limits": {
+    "rounds": 300,
+    "max_neurons": 256,
+    "max_rockets": 32,
+    "sensor_option": true,
+    "horizon_option": true,
+    "planet_option": true,
+    "gravity_option": true
+  },
+  "title": "Mezuniyet: Mars İnişi",
+  "concept": "Hepsi bir arada",
+  "story": "Son sınav Mars'ta, iniş alanından uzakta ve hızla düşerek başlıyor. Bu kurulumda dört hata var: yanlış ödül, kapalı hız sensörü, kısa ufuk ve Ay'da eğitim. Hepsini bulup düzelt.",
+  "new_feature": {
+    "title": "Mezuniyet",
+    "text": "Öğrendiğin her şey bir arada: ödül, sensörler, ufuk ve eğitimin dünyası. Bir hatayı düzeltmek yetmeyebilir; sonuç ekranındaki ipuçları en büyük hatayı gösterir."
+  },
+  "exam_start": {
+    "pos": [
+      -28,
+      26,
+      125
+    ],
+    "vel": [
+      2.0,
+      -1.5,
+      -9
+    ],
+    "tilt_deg": [
+      2,
+      -2
+    ]
+  },
+  "garage": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "rockets": 32,
+    "learning": "orta",
+    "exploration": "orta",
+    "horizon": "kisa",
+    "control": "bilgisayar",
+    "velocity_sensor": false,
+    "gravity_sensor": false,
+    "planets": "ay",
+    "reward": "roket_hayatta.py",
+    "params": {}
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "rockets": 32,
+    "learning": "orta",
+    "exploration": "orta",
+    "horizon": "uzun",
+    "control": "bilgisayar",
+    "velocity_sensor": true,
+    "gravity_sensor": false,
+    "planets": "mars",
+    "reward": "roket_inis.py",
+    "params": {}
+  },
+  "goals": {
+    "texts": [
+      "Mars'a kaza yapmadan in",
+      "İniş alanına 2 m/s'den yavaş in",
+      "İniş alanının merkezine yumuşakça in (3 m içi, 1 m/s'den yavaş)"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "landed",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "on_pad",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "touchdown_speed",
+          "op": "<=",
+          "value": 2.0
+        }
+      ],
+      [
+        {
+          "metric": "on_pad",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "pad_distance",
+          "op": "<=",
+          "value": 3.0
+        },
+        {
+          "metric": "touchdown_speed",
+          "op": "<=",
+          "value": 1.0
+        }
+      ]
+    ]
+  },
+  "rewards": [
+    {
+      "file": "roket_hayatta.py",
+      "title": "Hayatta kal",
+      "text": "Kaza yapmadan geçen her saniye puan, kaza büyük ceza."
+    },
+    {
+      "file": "roket_temas.py",
+      "title": "Ayaklar yere değsin",
+      "text": "İniş alanına yaklaşmak ve alçalmak puan; ayaklar yere her değişte büyük ödül (ne kadar yumuşaksa o kadar çok), kaza büyük ceza."
+    },
+    {
+      "file": "roket_inis.py",
+      "title": "İn ve dur",
+      "text": "İniş alanına yaklaşmak ve alçalmak puan, yere yaklaşırken hızlı düşmek ve yakıt az da olsa ceza; inip durmak büyük ödül, alanın merkezine yakın ve yumuşak inmek ek ödül, kaza büyük ceza."
+    }
+  ],
+  "prediction": {
+    "question": "Dört hatadan yalnızca ödülü düzeltirsen ne olur?",
+    "options": [
+      "Roket Mars'a mükemmel iner",
+      "Roket inmeye çalışır ama öteki hatalar yüzünden başaramaz",
+      "Hiçbir şey değişmez"
+    ],
+    "answer": 1,
+    "explain": "Ödül roketi inmeye yöneltir; ama hızını bilmeyen, bir saniye ilerisini düşünen, Ay'da eğitilmiş bir beyin Mars'ta yumuşak inemez. Yapay zekâ projelerinde de başarı tek bir ayarda değil, hepsinin birlikte doğru olmasındadır."
+  },
+  "hints": [
+    {
+      "when": "hop",
+      "reward": "roket_hayatta.py",
+      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "hover",
+      "reward": "roket_hayatta.py",
+      "text": "Roket inmedi, havada bekledi: ödül kazasız geçen her saniyeyi puanlıyor, inmek ise denemeyi bitirip puanı kesiyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "fuel_out",
+      "reward": "roket_hayatta.py",
+      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "leg_break",
+      "reward": "roket_hayatta.py",
+      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "belly",
+      "reward": "roket_hayatta.py",
+      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "tip_over",
+      "reward": "roket_hayatta.py",
+      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "lost",
+      "reward": "roket_hayatta.py",
+      "text": "Roket inmek yerine uzaklaştı: ödül yalnızca kaza yapmamayı istiyor, nereye gittiği umurunda değil. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "timeout",
+      "reward": "roket_hayatta.py",
+      "text": "Roket süre dolana kadar inmedi: ödül kazasız geçen her saniyeyi puanlıyor, inmek ise denemeyi bitirip puanı kesiyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "crash",
+      "reward": "roket_hayatta.py",
+      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "off_pad",
+      "reward": "roket_hayatta.py",
+      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "hard",
+      "reward": "roket_hayatta.py",
+      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "slow",
+      "reward": "roket_hayatta.py",
+      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "third",
+      "reward": "roket_hayatta.py",
+      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "hop",
+      "reward": "roket_temas.py",
+      "text": "Roket inip durmadı, zıpladı: ödül ayakların her değişini puanlıyor, inip durmak ise denemeyi bitiriyor. Her zıplayış yeni bir puan. Garajda ödülü 'İn ve dur' yap: o, büyük ödülü yalnızca roket inip durunca bir kez verir."
+    },
+    {
+      "when": "hover",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "fuel_out",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "leg_break",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "belly",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "tip_over",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "lost",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "timeout",
+      "reward": "roket_temas.py",
+      "text": "Roket süre dolana kadar durmadı: ödül ayakların her değişini puanlıyor, inip durmak puanı kesiyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "crash",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "off_pad",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "hard",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "slow",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "third",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap."
+    },
+    {
+      "when": "hop",
+      "velocity_sensor": false,
+      "text": "Hız sensörü kapalı: beyin ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "hover",
+      "velocity_sensor": false,
+      "text": "Roket inemedi: ne hızla düştüğünü bilmeden yere yaklaşmayı beceremiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "fuel_out",
+      "velocity_sensor": false,
+      "text": "Roket yere hızlı çarptı: ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "leg_break",
+      "velocity_sensor": false,
+      "text": "Roket yere hızlı çarptı: ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "belly",
+      "velocity_sensor": false,
+      "text": "Roket yere hızlı çarptı: ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "tip_over",
+      "velocity_sensor": false,
+      "text": "Roket yere hızlı çarptı: ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "lost",
+      "velocity_sensor": false,
+      "text": "Roket motoru fazla yakıp yükseldi ve kayboldu: düştüğünü mü yükseldiğini mi bilmiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "timeout",
+      "velocity_sensor": false,
+      "text": "Roket inemedi: ne hızla düştüğünü bilmeden yere yaklaşmayı beceremiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "crash",
+      "velocity_sensor": false,
+      "text": "Roket yere hızlı çarptı: ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "off_pad",
+      "velocity_sensor": false,
+      "text": "Roket iniş alanının dışına indi: yana ne hızla kaydığını bilmiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "hard",
+      "velocity_sensor": false,
+      "text": "Hız sensörü kapalı: beyin ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "slow",
+      "velocity_sensor": false,
+      "text": "Hız sensörü kapalı: beyin ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "third",
+      "velocity_sensor": false,
+      "text": "Hız sensörü kapalı: beyin ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "hop",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "hover",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "fuel_out",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "leg_break",
+      "planets": "ay",
+      "text": "Ayak kırıldı: Ay'da öğrenilen fren Mars'ın 2,3 kat yerçekiminde yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "belly",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "tip_over",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "lost",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "timeout",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "crash",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "off_pad",
+      "planets": "ay",
+      "text": "Beyin Ay'da eğitildi ama sınav Mars'ta: Mars'ın yerçekimi 2,3 kat, Ay'da öğrenilen fren yetmiyor. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "hard",
+      "planets": "ay",
+      "text": "Roket Mars'a sert indi: beyin Ay'da eğitildi, Mars'ın yerçekimi ise 2,3 kat. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "slow",
+      "planets": "ay",
+      "text": "Roket Mars'a indi ama yeterince yumuşak değil: beyin Ay'da eğitildi, Mars'ın yerçekimi 2,3 kat. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "third",
+      "planets": "ay",
+      "text": "Roket Mars'a indi ama yeterince yumuşak değil: beyin Ay'da eğitildi, Mars'ın yerçekimi 2,3 kat. Garajda eğitimin gezegenini 'Mars' yap."
+    },
+    {
+      "when": "hop",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "hover",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "Roket Mars'ta havada asılı kaldı: iki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor ve ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "fuel_out",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "leg_break",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "belly",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "tip_over",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "lost",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "timeout",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "Roket Mars'ta inemedi: iki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "crash",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "off_pad",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "hard",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "slow",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "third",
+      "planets": "ikisi",
+      "gravity_sensor": false,
+      "text": "İki gezegende birden eğitilen beyin hangi gezegende olduğunu bilmiyor; ikisine de uyan bir yol bulamıyor. Yerçekimi sensörünü aç ya da yalnızca Mars'ta eğit."
+    },
+    {
+      "when": "hop",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "hover",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "fuel_out",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "leg_break",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "belly",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "tip_over",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "lost",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "timeout",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "crash",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "off_pad",
+      "horizon": "kisa",
+      "text": "Roket indi ama iniş alanını kaçırdı: beyin yalnızca 1 saniye ilerisini düşünüyor, alanın üstünde durmak için saniyeler önceden yavaşlamayı planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "hard",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "slow",
+      "horizon": "kisa",
+      "text": "Roket iniş alanına indi ama merkezini tutturamadı: beyin yalnızca 1 saniye ilerisini düşünüyor, merkezin üstünde durmak için zamanında yavaşlamayı planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "third",
+      "horizon": "kisa",
+      "text": "Roket iniş alanına indi ama merkezini tutturamadı: beyin yalnızca 1 saniye ilerisini düşünüyor, merkezin üstünde durmak için zamanında yavaşlamayı planlayamıyor. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "hop",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "hover",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "fuel_out",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "leg_break",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "belly",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "tip_over",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "lost",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "timeout",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "crash",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "off_pad",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "hard",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "slow",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "third",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+    },
+    {
+      "when": "hop",
+      "text": "Roket inip durmadan birkaç kez yere değdi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "hover",
+      "text": "Roket havada bekledi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "crash",
+      "text": "Roket kaza yaptı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "lost",
+      "text": "Roket iniş alanından uzaklaştı ve kayboldu. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "timeout",
+      "text": "Roket süre dolana kadar inmedi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "off_pad",
+      "text": "Roket indi ama iniş alanının dışına. 'İniş alanına yaklaşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene."
+    },
+    {
+      "when": "hard",
+      "text": "Roket sert indi. 'Yumuşak değme' ya da 'Güvenli düşüş hızını aşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene."
+    },
+    {
+      "when": "third",
+      "text": "Bir yıldız kaldı. Yeniden eğitmek işe yarayabilir: her eğitim farklı başlar."
+    },
+    {
+      "when": "slow",
+      "text": "Roket indi ama hedefler tam tutmadı. Yeniden eğit: her eğitim farklı başlar."
+    }
+  ],
+  "look": "mars_aksam"
+}

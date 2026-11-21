@@ -1,0 +1,11 @@
+uzay_04 · Uçuş Bilgisayarı — kurulum garage: beyin 2×64, 32 roket, öğrenme orta, keşif orta, ufuk uzun, denetim elle, hız sensörü true, yerçekimi sensörü false, eğitim ay, sınav ay, ödül roket_inis.py {}, bütçe 300 tur
+  tohum 1: 2 yıldız │ sınav (ay) landed 20,6 sn │ değme 1,53 m/s ×1 │ alan 0,4 m │ yakıt %96 │ asılı 0,0 sn │ en iyi tur 293 │ eğitim 57,1 sn
+  tohum 2: 3 yıldız │ sınav (ay) landed 35,0 sn │ değme 0,67 m/s ×2 │ alan 2,8 m │ yakıt %94 │ asılı 0,0 sn │ en iyi tur 81 │ eğitim 57,3 sn
+  tohum 3: 3 yıldız │ sınav (ay) landed 24,9 sn │ değme 0,66 m/s ×1 │ alan 2,0 m │ yakıt %95 │ asılı 0,0 sn │ en iyi tur 115 │ eğitim 58,0 sn
+  tohum 4: 3 yıldız │ sınav (ay) landed 25,8 sn │ değme 0,79 m/s ×1 │ alan 1,1 m │ yakıt %95 │ asılı 0,0 sn │ en iyi tur 93 │ eğitim 55,9 sn
+  tohum 5: 3 yıldız │ sınav (ay) landed 30,4 sn │ değme 0,51 m/s ×1 │ alan 1,3 m │ yakıt %94 │ asılı 0,0 sn │ en iyi tur 89 │ eğitim 57,3 sn
+  tohum 6: 3 yıldız │ sınav (ay) landed 27,1 sn │ değme 0,72 m/s ×1 │ alan 2,1 m │ yakıt %95 │ asılı 0,0 sn │ en iyi tur 137 │ eğitim 57,2 sn
+  tohum 7: 3 yıldız │ sınav (ay) landed 36,1 sn │ değme 0,29 m/s ×1 │ alan 3,3 m │ yakıt %93 │ asılı 0,0 sn │ en iyi tur 86 │ eğitim 57,9 sn
+  tohum 8: 3 yıldız │ sınav (ay) landed 33,4 sn │ değme 0,80 m/s ×2 │ alan 3,0 m │ yakıt %94 │ asılı 0,0 sn │ en iyi tur 106 │ eğitim 56,2 sn
+özet: 0★ 0 · 1★ 0 · 2★ 1 · 3★ 7 │ medyan eğitim 57,2 sn
+

@@ -1,13 +1,14 @@
-# NN-SIM: Sürüş, Uçuş ve Uçak Akademisi, Robot Laboratuvarı
+# NN-SIM: Sürüş, Uçuş ve Uçak Akademisi, Robot Laboratuvarı, Uzay Üssü
 
-Oyuncunun kendi yapay zekâ sürücüsünü, pilotunu ve robotunu tasarlayıp eğittiği bir oyun. Oyuncu aracın sensörlerini, beynini (sinir ağı), ödül kodunu ve eğitim ayarlarını seçer; araçlar aynı anda dener ve öğrenir. Dört akademi var:
+Oyuncunun kendi yapay zekâ sürücüsünü, pilotunu, robotunu ve roketini tasarlayıp eğittiği bir oyun. Oyuncu aracın sensörlerini, beynini (sinir ağı), ödül kodunu ve eğitim ayarlarını seçer; araçlar aynı anda dener ve öğrenir. Beş akademi var:
 
 - **Sürüş Akademisi** (evrimle öğrenme): sekiz seviye; boş pistten yaya geçidine, yağmurlu gece sürüşüne ve şehir turuna. Arabalar pisti bilmez, LIDAR ışınları ve kamerayla görür.
 - **Uçuş Akademisi** (pekiştirmeli öğrenme, PPO): altı seviye; yarış drone'ları havada asılı kalmayı, kapılardan geçmeyi, rüzgârda ve pili idareli kullanarak uçmayı öğrenir.
 - **Uçak Akademisi** (PPO): altı seviye; pervaneli eğitim uçağı pistten kalkmayı, rota uçmayı ve süzülüş yolundan piste inmeyi öğrenir. Dersleri ödül tasarımının tuzakları (taksi yapan, korkak, durmadan tırmanan, acele eden uçak), müfredat ve eğitimde çeşitlilik.
 - **Robot Laboratuvarı** (PPO): altı seviye; dört bacaklı köpek robot yürümeyi öğrenir. Dersleri ödülün davranışı belirlemesi, erken bitirme, beyin büyüklüğü, robotun duyuları (denge ve eklem hızı sensörleri) ve motor gücü; son seviye hepsini birlikte sınar.
+- **Uzay Üssü** (PPO): altı seviye; dikey iniş roketi Ay'da ve Mars'ta iniş alanına yumuşakça inmeyi öğrenir. Dersleri ödülün davranışı belirlemesi (havada asılı kalan roket), ödül istismarı (zıplayan roket), hız sensörü, ufuk ve eğitimin dünyası (Ay'da eğitilen beyin Mars'ta); son seviye hepsini birlikte sınar.
 
-Görünüm gerçekçi: Poly Haven'ın CC0 ağaçları, binaları ve gökyüzleri, Blender'da üretilen araba, drone, uçak, havaalanı, robot ve laboratuvar modelleri, seviyeye göre saat ve hava; grafik kalitesi Ayarlar ekranından seçilir.
+Görünüm gerçekçi: Poly Haven'ın CC0 ağaçları, binaları ve gökyüzleri, Blender'da üretilen araba, drone, uçak, havaalanı, robot, laboratuvar, roket, Ay ve Mars modelleri, seviyeye göre saat ve hava; grafik kalitesi Ayarlar ekranından seçilir.
 
 - **Çekirdek (Rust, `core/`):** simülasyon, fizik, sinir ağı, genetik algoritma, PPO, ödül dili.
 - **Kabuk (Godot 4.7, `shell/`):** arayüz ve 3B görüntü; çekirdeği bir GDExtension olarak yükler.
@@ -18,12 +19,12 @@ Görünüm gerçekçi: Poly Haven'ın CC0 ağaçları, binaları ve gökyüzleri
 |---|---|
 | `core/` | Rust çalışma alanı (10 paket). Ayrıntı: [core/README.md](core/README.md) |
 | `shell/` | Godot projesi: akademi ekranları (`academy/`), eski prototip kabuğu, modeller, dokular ve gökyüzü (`assets/`). Ayrıntı: [shell/README.md](shell/README.md) |
-| `content/` | Sürüş seviyeleri (`levels/`), uçuş seviyeleri (`ucus/`), uçak seviyeleri (`ucak/`), robot seviyeleri (`robot/`), pistler, parkurlar ve uçak rotaları, görevler, ödül programları (`rewards/*.py`) |
-| `docs/` | [Oyun planı](docs/oyun-plani.md), [yarış tasarımı](docs/yaris-tasarimi.md), [uçuş tasarımı](docs/ucus-tasarimi.md), [uçak tasarımı](docs/ucak-tasarimi.md), [robot tasarımı](docs/robot-tasarimi.md), [teknik tasarım](docs/teknik-tasarim.md), [prototip brifi](docs/prototip-brifi.md) |
+| `content/` | Sürüş seviyeleri (`levels/`), uçuş seviyeleri (`ucus/`), uçak seviyeleri (`ucak/`), robot seviyeleri (`robot/`), uzay üssü seviyeleri (`uzay/`), pistler, parkurlar ve uçak rotaları, görevler, ödül programları (`rewards/*.py`) |
+| `docs/` | [Oyun planı](docs/oyun-plani.md), [yarış tasarımı](docs/yaris-tasarimi.md), [uçuş tasarımı](docs/ucus-tasarimi.md), [uçak tasarımı](docs/ucak-tasarimi.md), [robot tasarımı](docs/robot-tasarimi.md), [uzay tasarımı](docs/uzay-tasarimi.md), [teknik tasarım](docs/teknik-tasarim.md), [prototip brifi](docs/prototip-brifi.md) |
 | `reports/` | Ölçümler ([olcum-faz1.md](reports/olcum-faz1.md)) ve ekran görüntüleri |
 | `research_notes/` | Benzer oyunlar, pazar ve teknik araştırma notları |
 | `python/` | İlk Python denemeleri (cartpole, PPO, MuJoCo ile dört bacaklı robot) |
-| `tools/blender/` | Araba, drone, uçak, havaalanı, robot, laboratuvar, bitki, bina ve sokak modellerini üreten Blender betikleri |
+| `tools/blender/` | Araba, drone, uçak, havaalanı, robot, laboratuvar, roket, Ay ve Mars sahası, bitki, bina ve sokak modellerini üreten Blender betikleri |
 
 ## Gerekenler
 

@@ -8,6 +8,7 @@ publish.workspace = true
 [dependencies]
 nnsim-core.workspace = true
 nnsim-envs.workspace = true
+nnsim-physics.workspace = true
 nnsim-nn.workspace = true
 nnsim-algos.workspace = true
 nnsim-dsl.workspace = true

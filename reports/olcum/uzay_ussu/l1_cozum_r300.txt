@@ -1,0 +1,11 @@
+uzay_01 · İlk İniş — kurulum solution: beyin 2×64, 16 roket, öğrenme orta, keşif orta, ufuk uzun, denetim bilgisayar, hız sensörü true, yerçekimi sensörü false, eğitim ay, sınav ay, ödül roket_inis.py {}, bütçe 300 tur
+  tohum 1: 1 yıldız │ sınav (ay) landed 22,8 sn │ değme 1,45 m/s ×1 │ alan 16,4 m │ yakıt %95 │ asılı 0,0 sn │ en iyi tur 121 │ eğitim 33,3 sn
+  tohum 2: 2 yıldız │ sınav (ay) landed 21,3 sn │ değme 1,67 m/s ×1 │ alan 3,7 m │ yakıt %96 │ asılı 0,0 sn │ en iyi tur 206 │ eğitim 33,4 sn
+  tohum 3: 1 yıldız │ sınav (ay) landed 41,9 sn │ değme 0,49 m/s ×1 │ alan 13,2 m │ yakıt %92 │ asılı 0,0 sn │ en iyi tur 48 │ eğitim 33,4 sn
+  tohum 4: 2 yıldız │ sınav (ay) landed 20,7 sn │ değme 1,62 m/s ×1 │ alan 1,6 m │ yakıt %96 │ asılı 0,0 sn │ en iyi tur 233 │ eğitim 33,4 sn
+  tohum 5: 1 yıldız │ sınav (ay) landed 28,1 sn │ değme 2,15 m/s ×2 │ alan 30,1 m │ yakıt %95 │ asılı 0,0 sn │ en iyi tur 91 │ eğitim 33,5 sn
+  tohum 6: 3 yıldız │ sınav (ay) landed 20,8 sn │ değme 1,36 m/s ×1 │ alan 3,0 m │ yakıt %96 │ asılı 0,0 sn │ en iyi tur 295 │ eğitim 33,1 sn
+  tohum 7: 2 yıldız │ sınav (ay) landed 20,6 sn │ değme 2,08 m/s ×1 │ alan 3,2 m │ yakıt %96 │ asılı 0,0 sn │ en iyi tur 261 │ eğitim 33,5 sn
+  tohum 8: 1 yıldız │ sınav (ay) landed 29,9 sn │ değme 0,83 m/s ×1 │ alan 18,6 m │ yakıt %94 │ asılı 0,0 sn │ en iyi tur 155 │ eğitim 33,5 sn
+özet: 0★ 0 · 1★ 4 · 2★ 3 · 3★ 1 │ medyan eğitim 33,4 sn
+

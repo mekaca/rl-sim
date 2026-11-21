@@ -10,13 +10,16 @@
 //!
 //! Karmaşık veriler GDScript'e JSON metni olarak, sayı dizileri paketli dizi olarak gider.
 //!
-//! Drone, dört bacaklı robot ve uçak `arena` modülündeki `NnsimArena` sınıfındadır.
+//! Drone, dört bacaklı robot ve uçak `arena` modülündeki `NnsimArena` sınıfındadır. Akademilerin
+//! sınıfları: `NnsimAcademy` (sürüş), `NnsimHangar` (uçuş), `NnsimAirfield` (uçak), `NnsimRobotLab`
+//! (robot), `NnsimSpaceport` (uzay üssü).
 
 mod academy;
 mod airfield;
 mod arena;
 mod hangar;
 mod robotlab;
+mod spaceport;
 
 use godot::prelude::*;
 use nnsim_algos::{evaluate_population, rollout_single, Ga, GaConfig, Ppo, PpoConfig};

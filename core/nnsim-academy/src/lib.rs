@@ -8,6 +8,7 @@ pub mod robot;
 pub mod trainer;
 pub mod ucak;
 pub mod ucus;
+pub mod uzay;
 
 pub use exam::{end_label, exam_run, full_exam, ExamReport, ExamResult};
 pub use level::{BrainSetup, Level, LevelDef, LidarSetup, Limits, Prediction, Setup, ThirdStar, LEVEL_FORMAT};
@@ -20,6 +21,11 @@ pub use ucus::{
 pub use ucak::{
     compile_plane_reward, fly_plane, grade_plane, Flight, list_plane_levels, load_plane_reward, plane_exam, PlaneEval, PlaneExamReport,
     PlaneLevel, PlaneLevelDef, PlaneRound, PlaneSetup, PlaneTrainer, PLANE_FORMAT,
+};
+
+pub use uzay::{
+    compile_space_reward, fly_rocket, grade_space, list_space_levels, load_space_reward, space_exam, Descent, SpaceEval, SpaceExamReport,
+    SpaceLevel, SpaceLevelDef, SpaceRound, SpaceSetup, SpaceTrainer, SPACE_FORMAT,
 };
 
 pub use robot::{

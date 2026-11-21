@@ -1,0 +1,43 @@
+uzay_01 · İlk İniş — kurulum garage: beyin 2×64, 16 roket, öğrenme orta, keşif orta, ufuk uzun, denetim bilgisayar, hız sensörü true, yerçekimi sensörü false, eğitim ay, sınav ay, ödül roket_hayatta.py {}, bütçe 200 tur
+      t1 tur   50: timeout 60,0 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 133,6 m │ yakıt %89 │ asılı 21,4 sn │ ödül 58,6 │ getiri 44,04 │ σ 0,65
+      t1 tur  100: leg_break 29,0 sn │ indi 2/3 alanda 0 │ değme 3,32 m/s ×1 │ alan 125,9 m │ yakıt %94 │ asılı 0,0 sn │ ödül 15,7 │ getiri 37,90 │ σ 0,95
+      t1 tur  150: timeout 60,0 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 88,0 m │ yakıt %89 │ asılı 31,1 sn │ ödül 60,0 │ getiri 57,51 │ σ 1,13
+      t1 tur  200: timeout 60,0 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 87,3 m │ yakıt %89 │ asılı 26,5 sn │ ödül 60,0 │ getiri 60,00 │ σ 1,17
+  tohum 1: 0 yıldız │ sınav (ay) lost 32,2 sn │ değme -1,00 m/s ×0 │ alan 150,4 m │ yakıt %94 │ asılı 11,0 sn │ en iyi tur 48 │ eğitim 24,5 sn
+      t2 tur   50: timeout 60,0 sn │ indi 0/3 alanda 0 │ değme 3,48 m/s ×2 │ alan 106,2 m │ yakıt %90 │ asılı 0,0 sn │ ödül 49,1 │ getiri 40,70 │ σ 0,73
+      t2 tur  100: lost 17,8 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 150,6 m │ yakıt %95 │ asılı 2,2 sn │ ödül 6,7 │ getiri 40,72 │ σ 0,89
+      t2 tur  150: timeout 60,0 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 121,1 m │ yakıt %86 │ asılı 7,2 sn │ ödül 47,3 │ getiri 56,09 │ σ 1,11
+      t2 tur  200: timeout 60,0 sn │ indi 0/3 alanda 0 │ değme 0,13 m/s ×1 │ alan 98,5 m │ yakıt %86 │ asılı 6,8 sn │ ödül 60,0 │ getiri 53,52 │ σ 1,20
+  tohum 2: 0 yıldız │ sınav (ay) timeout 60,0 sn │ değme 1,97 m/s ×17 │ alan 138,3 m │ yakıt %90 │ asılı 0,0 sn │ en iyi tur 54 │ eğitim 24,8 sn
+      t3 tur   50: timeout 60,0 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 19,4 m │ yakıt %90 │ asılı 14,2 sn │ ödül 53,4 │ getiri 58,98 │ σ 0,71
+      t3 tur  100: leg_break 15,4 sn │ indi 0/3 alanda 0 │ değme 2,80 m/s ×1 │ alan 40,8 m │ yakıt %97 │ asılı 0,0 sn │ ödül -8,2 │ getiri 58,97 │ σ 1,08
+      t3 tur  150: leg_break 20,1 sn │ indi 0/3 alanda 0 │ değme 5,10 m/s ×1 │ alan 39,4 m │ yakıt %95 │ asılı 1,0 sn │ ödül -1,5 │ getiri 45,01 │ σ 1,40
+      t3 tur  200: tip_over 21,2 sn │ indi 0/3 alanda 0 │ değme 2,85 m/s ×2 │ alan 41,7 m │ yakıt %95 │ asılı 0,0 sn │ ödül -8,6 │ getiri 60,00 │ σ 1,48
+  tohum 3: 1 yıldız │ sınav (ay) landed 43,1 sn │ değme 0,90 m/s ×2 │ alan 11,6 m │ yakıt %92 │ asılı 0,0 sn │ en iyi tur 26 │ eğitim 25,2 sn
+      t4 tur   50: lost 32,8 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 150,2 m │ yakıt %93 │ asılı 1,9 sn │ ödül 33,5 │ getiri 29,75 │ σ 0,79
+      t4 tur  100: lost 23,7 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 150,6 m │ yakıt %94 │ asılı 1,1 sn │ ödül 27,6 │ getiri 57,12 │ σ 1,03
+      t4 tur  150: timeout 60,0 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 86,9 m │ yakıt %88 │ asılı 12,6 sn │ ödül 60,0 │ getiri 58,57 │ σ 1,38
+      t4 tur  200: timeout 60,0 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 49,2 m │ yakıt %88 │ asılı 15,5 sn │ ödül 60,0 │ getiri 53,06 │ σ 1,47
+  tohum 4: 0 yıldız │ sınav (ay) timeout 60,0 sn │ değme -1,00 m/s ×0 │ alan 113,4 m │ yakıt %89 │ asılı 43,7 sn │ en iyi tur 71 │ eğitim 24,6 sn
+      t5 tur   50: lost 46,9 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 150,1 m │ yakıt %91 │ asılı 29,1 sn │ ödül 39,6 │ getiri 55,40 │ σ 0,76
+      t5 tur  100: lost 56,6 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 150,5 m │ yakıt %89 │ asılı 2,9 sn │ ödül 49,3 │ getiri 59,50 │ σ 1,28
+      t5 tur  150: timeout 60,0 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 34,6 m │ yakıt %85 │ asılı 6,5 sn │ ödül 60,0 │ getiri 58,33 │ σ 1,49
+      t5 tur  200: lost 20,1 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 150,4 m │ yakıt %94 │ asılı 0,3 sn │ ödül 22,6 │ getiri 51,86 │ σ 1,57
+  tohum 5: 0 yıldız │ sınav (ay) timeout 60,0 sn │ değme -1,00 m/s ×0 │ alan 57,1 m │ yakıt %90 │ asılı 2,9 sn │ en iyi tur 21 │ eğitim 24,8 sn
+      t6 tur   50: timeout 60,0 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 28,7 m │ yakıt %89 │ asılı 17,0 sn │ ödül 60,0 │ getiri 49,31 │ σ 0,77
+      t6 tur  100: lost 24,9 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 150,4 m │ yakıt %94 │ asılı 2,8 sn │ ödül 22,5 │ getiri 41,74 │ σ 1,09
+      t6 tur  150: timeout 60,0 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 82,2 m │ yakıt %86 │ asılı 11,0 sn │ ödül 60,0 │ getiri 54,01 │ σ 1,36
+      t6 tur  200: timeout 60,0 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 117,6 m │ yakıt %85 │ asılı 6,7 sn │ ödül 60,0 │ getiri 60,00 │ σ 1,43
+  tohum 6: 0 yıldız │ sınav (ay) timeout 60,0 sn │ değme -1,00 m/s ×0 │ alan 69,4 m │ yakıt %89 │ asılı 5,4 sn │ en iyi tur 50 │ eğitim 25,1 sn
+      t7 tur   50: lost 24,4 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 150,5 m │ yakıt %95 │ asılı 0,0 sn │ ödül 36,2 │ getiri 47,06 │ σ 0,74
+      t7 tur  100: landed 29,5 sn │ indi 3/3 alanda 0 │ değme 1,26 m/s ×1 │ alan 94,6 m │ yakıt %94 │ asılı 0,0 sn │ ödül 36,7 │ getiri 57,41 │ σ 1,13
+      t7 tur  150: landed 28,4 sn │ indi 2/3 alanda 0 │ değme 0,92 m/s ×1 │ alan 52,6 m │ yakıt %94 │ asılı 1,7 sn │ ödül 19,9 │ getiri 53,25 │ σ 1,43
+      t7 tur  200: tip_over 33,1 sn │ indi 0/3 alanda 0 │ değme 1,47 m/s ×2 │ alan 38,3 m │ yakıt %92 │ asılı 0,4 sn │ ödül 8,1 │ getiri 56,18 │ σ 1,50
+  tohum 7: 0 yıldız │ sınav (ay) tip_over 53,6 sn │ değme 1,38 m/s ×2 │ alan 94,3 m │ yakıt %88 │ asılı 7,6 sn │ en iyi tur 165 │ eğitim 24,7 sn
+      t8 tur   50: timeout 60,0 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 137,8 m │ yakıt %89 │ asılı 3,3 sn │ ödül 43,7 │ getiri 46,38 │ σ 0,60
+      t8 tur  100: lost 24,6 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 150,3 m │ yakıt %95 │ asılı 3,0 sn │ ödül 29,3 │ getiri 50,98 │ σ 1,00
+      t8 tur  150: timeout 60,0 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 23,9 m │ yakıt %89 │ asılı 36,9 sn │ ödül 60,0 │ getiri 60,00 │ σ 1,24
+      t8 tur  200: timeout 60,0 sn │ indi 0/3 alanda 0 │ değme -1,00 m/s ×0 │ alan 63,8 m │ yakıt %86 │ asılı 7,0 sn │ ödül 60,0 │ getiri 60,00 │ σ 1,34
+  tohum 8: 0 yıldız │ sınav (ay) timeout 60,0 sn │ değme -1,00 m/s ×0 │ alan 123,9 m │ yakıt %89 │ asılı 31,3 sn │ en iyi tur 83 │ eğitim 25,1 sn
+özet: 0★ 7 · 1★ 1 · 2★ 0 · 3★ 0 │ medyan eğitim 24,8 sn
+

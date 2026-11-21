@@ -1,7 +1,8 @@
 extends Control
-## Akademi haritası: üstte akademi seçici (Sürüş: arabalar, Uçuş: drone, Uçak: pervaneli uçak, Robot
-## Laboratuvarı: dört bacaklı robot; düğmelerde kısa adlar, tam adı ipucunda); kıvrılan yol üstünde
-## seçili akademinin seviyeleri, yıldızlar, kilitler; seçili seviyenin kartı; öğrenilen kavramlar.
+## Akademi haritası: üstte akademi seçici (Sürüş: arabalar, Uçuş: drone, Uçak: pervaneli uçak, Robot:
+## dört bacaklı robot, Uzay Üssü: Ay'a ve Mars'a inen roket; düğmelerde kısa adlar, tam adı ipucunda);
+## kıvrılan yol üstünde seçili akademinin seviyeleri, yıldızlar, kilitler; seçili seviyenin kartı;
+## öğrenilen kavramlar.
 
 const UI := preload("res://academy/ui.gd")
 const Charts := preload("res://academy/charts.gd")
@@ -25,15 +26,16 @@ func open(_args: Dictionary) -> void:
 	var top := UI.hbox(14)
 	top.add_child(UI.label("NN-SIM", 24, UI.ORANGE, true))
 	var pick := UI.hbox(4)
-	# Dört akademi bir çubuğa sığsın diye düğmelerde kısa adlar; tam adı ipucunda
+	# Beş akademi küçük pencerede de bir çubuğa sığsın diye düğmelerde kısa adlar; tam adı ipucunda
 	for item in [["surus", "Sürüş", "Sürüş Akademisi · arabalar · evrimle öğrenme"],
 			["ucus", "Uçuş", "Uçuş Akademisi · drone'lar · pekiştirmeli öğrenme (PPO)"],
 			["ucak", "Uçak", "Uçak Akademisi · pervaneli eğitim uçağı · pekiştirmeli öğrenme (PPO)"],
-			["robot", "Robot Laboratuvarı", "Robot Laboratuvarı · dört bacaklı robot köpek · pekiştirmeli öğrenme (PPO)"]]:
+			["robot", "Robot", "Robot Laboratuvarı · dört bacaklı robot köpek · pekiştirmeli öğrenme (PPO)"],
+			["uzay", "Uzay Üssü", "Uzay Üssü · Ay'a ve Mars'a inen roket · pekiştirmeli öğrenme (PPO)"]]:
 		var ab := UI.button(item[1], "Toggle")
 		ab.toggle_mode = true
 		ab.button_pressed = app.academy == item[0]
-		ab.custom_minimum_size = Vector2(84, 38)
+		ab.custom_minimum_size = Vector2(76, 38)
 		ab.tooltip_text = item[2]
 		ab.set_meta("akademi", item[0])
 		ab.disabled = app.academy_levels(item[0]).is_empty()
@@ -146,6 +148,13 @@ func _show_level(id: String) -> void:
 	cp.add_child(UI.stars(app.stars_of(id), 18))
 	card_box.add_child(cp)
 	card_box.add_child(UI.para(d["story"], 16, UI.TEXT2))
+	if app.is_space(id):
+		var pl := String(d.get("planet", "ay"))
+		var xp := String(d.get("exam_planet", "ay"))
+		var names := {"ay": "Ay", "mars": "Mars", "ikisi": "Ay ve Mars"}
+		var prow := UI.hbox(8)
+		prow.add_child(UI.chip("Eğitim: %s · Sınav: %s" % [names.get(pl, pl), names.get(xp, xp)], UI.ORANGE_L if xp == "mars" else UI.SKY_L, Color("1C2734")))
+		card_box.add_child(prow)
 	var nf = d.get("new_feature", null)
 	if nf is Dictionary:
 		var c: Array = UI.card("", "Callout", 6)
@@ -169,7 +178,11 @@ func _show_level(id: String) -> void:
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 12)
 	var items: Array
-	if app.is_robot(id):
+	if app.is_space(id):
+		items = [["Eğitim bütçesi", "%d tur" % int(lim["rounds"])],
+			["Paralel roket", "en çok %d" % int(lim.get("max_rockets", 32))],
+			["Beyin", "≤ %d nöron" % int(lim["max_neurons"])]]
+	elif app.is_robot(id):
 		items = [["Eğitim bütçesi", "%d tur" % int(lim["rounds"])],
 			["Paralel robot", "en çok %d" % int(lim.get("max_robots", 64))],
 			["Beyin", "≤ %d nöron" % int(lim["max_neurons"])]]

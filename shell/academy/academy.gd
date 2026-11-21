@@ -1,21 +1,23 @@
 extends Control
 ## NN-SIM akademileri: Sürüş Akademisi (arabalar, evrim; `NnsimAcademy`), Uçuş Akademisi
 ## (drone'lar, pekiştirmeli öğrenme; `NnsimHangar`), Uçak Akademisi (pervaneli eğitim uçağı,
-## pekiştirmeli öğrenme; `NnsimAirfield`) ve Robot Laboratuvarı (dört bacaklı robot köpek,
-## pekiştirmeli öğrenme; `NnsimRobotLab`). Ekranlar arası geçiş, akademilerin seviye listeleri,
-## oyuncunun ilerlemesi ve garaj kurulumlarının kaydı (user://akademi_ilerleme.json; akademilerin
-## seviye adları ayrı: akademi_*, ucus_*, ucak_*, robot_*). Uçuş seviyesi seçiliyken brifing, garaj,
-## eğitim ve sonuç ekranları uçuş ekranlarıdır (ucus_*.gd), uçak seviyesi seçiliyken uçak ekranları
-## (ucak_*.gd), robot seviyesi seçiliyken robot ekranları (robot_*.gd); harita hepsinde ortak.
+## pekiştirmeli öğrenme; `NnsimAirfield`), Robot Laboratuvarı (dört bacaklı robot köpek,
+## pekiştirmeli öğrenme; `NnsimRobotLab`) ve Uzay Üssü (Ay'a ve Mars'a inen roket, pekiştirmeli
+## öğrenme; `NnsimSpaceport`). Ekranlar arası geçiş, akademilerin seviye listeleri, oyuncunun
+## ilerlemesi ve garaj kurulumlarının kaydı (user://akademi_ilerleme.json; akademilerin seviye adları
+## ayrı: akademi_*, ucus_*, ucak_*, robot_*, uzay_*). Uçuş seviyesi seçiliyken brifing, garaj, eğitim
+## ve sonuç ekranları uçuş ekranlarıdır (ucus_*.gd), uçak seviyesi seçiliyken uçak ekranları
+## (ucak_*.gd), robot seviyesi seçiliyken robot ekranları (robot_*.gd), uzay seviyesi seçiliyken uzay
+## ekranları (uzay_*.gd); harita hepsinde ortak.
 ##
 ## Komut satırı (godot --path shell -- …):
-##   --screen=map|briefing|garage|training|exam|result|manual   --level=akademi_06 (ya da ucus_03, ucak_02, robot_01)
-##   --academy=ucus|ucak|robot (haritayı Uçuş ya da Uçak Akademisi'yle ya da Robot Laboratuvarı'yla açar)
+##   --screen=map|briefing|garage|training|exam|result|manual   --level=akademi_06 (ya da ucus_03, ucak_02, robot_01, uzay_01)
+##   --academy=ucus|ucak|robot|uzay (haritayı Uçuş ya da Uçak Akademisi'yle, Robot Laboratuvarı'yla ya da Uzay Üssü'yle açar)
 ##   --warmup=N (eğitim ekranında önce N nesil ya da tur Hızlı ileri)   --setup=solution (hazır çözümle)
 ##   --unlock-all   --screenshot=/yol/resim.png   --shot-delay=4   --size=1280x720
 ##   --no-save (oyuncunun ilerlemesini okumaz ve yazmaz: denetim ve ekran görüntüsü koşuları için)
 ##   --bot=akademi_06|hepsi|hepsi-hazir|ucus_03|ucus-hepsi|ucak_03|ucak-hepsi|ucak-hepsi-hazir|
-##         robot_03|robot-hepsi|robot-hepsi-hazir
+##         robot_03|robot-hepsi|robot-hepsi-hazir|uzay_03|uzay-hepsi|uzay-hepsi-hazir
 ##     --bot-shots=/klasör (oyuncu botu düğmelere basarak, ipuçlarına uyarak oynar; bot.gd)
 
 const UI := preload("res://academy/ui.gd")
@@ -49,6 +51,13 @@ const ROBOT_SCREENS := {
 	"training": preload("res://academy/robot_training.gd"),
 	"result": preload("res://academy/robot_result.gd"),
 }
+## Uzay seviyesi seçiliyken bu ekranlar açılır (harita ortak)
+const SPACE_SCREENS := {
+	"briefing": preload("res://academy/uzay_briefing.gd"),
+	"garage": preload("res://academy/uzay_garage.gd"),
+	"training": preload("res://academy/uzay_training.gd"),
+	"result": preload("res://academy/uzay_result.gd"),
+}
 const SAVE_PATH := "user://akademi_ilerleme.json"
 
 var acad
@@ -58,12 +67,15 @@ var hangar
 var airfield
 ## Robot Laboratuvarı'nın çekirdeği (NnsimRobotLab) ve seviyeleri
 var robotlab
+## Uzay Üssü'nün çekirdeği (NnsimSpaceport) ve seviyeleri
+var spaceport
 var content_dir := ""
 var levels: Array = []
 var flight_levels: Array = []
 var plane_levels: Array = []
 var robot_levels: Array = []
-## Haritada açık akademi: "surus", "ucus", "ucak" ya da "robot"
+var space_levels: Array = []
+## Haritada açık akademi: "surus", "ucus", "ucak", "robot" ya da "uzay"
 var academy := "surus"
 ## id → {stars, best_lap, attempts, setup}
 var progress: Dictionary = {}
@@ -121,6 +133,11 @@ func _ready() -> void:
 		robotlab.set_content_dir(content_dir)
 		var rl = JSON.parse_string(robotlab.levels_json())
 		robot_levels = rl if rl is Array else []
+	if ClassDB.class_exists("NnsimSpaceport"):
+		spaceport = ClassDB.instantiate("NnsimSpaceport")
+		spaceport.set_content_dir(content_dir)
+		var sl = JSON.parse_string(spaceport.levels_json())
+		space_levels = sl if sl is Array else []
 	_load_progress()
 	var start: String = opts.get("screen", "map")
 	var lvl_opt := String(opts.get("level", ""))
@@ -130,12 +147,18 @@ func _ready() -> void:
 		academy = "ucak"
 	elif String(opts.get("academy", "")) == "robot" or lvl_opt.begins_with("robot_"):
 		academy = "robot"
+	elif String(opts.get("academy", "")) == "uzay" or lvl_opt.begins_with("uzay_"):
+		academy = "uzay"
 	var lid: String = opts.get("level", next_level_id())
 	if start != "map":
 		select_level(lid)
 		if opts.get("setup", "") == "solution":
 			var d := level_def(lid)
-			if is_robot(lid):
+			if is_space(lid):
+				var serr: String = spaceport.set_setup_json(space_setup_json(d["solution"]))
+				if serr != "":
+					push_warning("çözüm kurulumu kullanılamadı: " + serr)
+			elif is_robot(lid):
 				var rerr: String = robotlab.set_setup_json(robot_setup_json(d["solution"]))
 				if rerr != "":
 					push_warning("çözüm kurulumu kullanılamadı: " + rerr)
@@ -158,7 +181,7 @@ func _ready() -> void:
 			core.start_training(attempt_seed(lid))
 			go("training", {"mode": "train", "warmup": int(opts.get("warmup", "5")), "then": start})
 		"manual":
-			var air := is_flight(lid) or is_plane(lid) or is_robot(lid)
+			var air := is_flight(lid) or is_plane(lid) or is_robot(lid) or is_space(lid)
 			go("garage" if air else "training", {} if air else {"mode": "manual"})
 		_:
 			go(start)
@@ -192,6 +215,8 @@ func go(screen: String, args: Dictionary = {}) -> void:
 		table = PLANE_SCREENS
 	elif is_robot(level_id) and ROBOT_SCREENS.has(screen):
 		table = ROBOT_SCREENS
+	elif is_space(level_id) and SPACE_SCREENS.has(screen):
+		table = SPACE_SCREENS
 	var s: Control = table[screen].new()
 	s.set("app", self)
 	add_child(s)
@@ -217,7 +242,12 @@ static func is_robot(id: String) -> bool:
 	return id.begins_with("robot_")
 
 
-## Seviyenin akademisi: "surus", "ucus", "ucak" ya da "robot"
+## Uzay Üssü seviyelerinin adı "uzay_" ile başlar
+static func is_space(id: String) -> bool:
+	return id.begins_with("uzay_")
+
+
+## Seviyenin akademisi: "surus", "ucus", "ucak", "robot" ya da "uzay"
 static func academy_of(id: String) -> String:
 	if is_flight(id):
 		return "ucus"
@@ -225,11 +255,13 @@ static func academy_of(id: String) -> String:
 		return "ucak"
 	if is_robot(id):
 		return "robot"
+	if is_space(id):
+		return "uzay"
 	return "surus"
 
 
-## Seviyenin çekirdeği: uçuşta NnsimHangar, uçakta NnsimAirfield, robotta NnsimRobotLab, sürüşte
-## NnsimAcademy
+## Seviyenin çekirdeği: uçuşta NnsimHangar, uçakta NnsimAirfield, robotta NnsimRobotLab, uzayda
+## NnsimSpaceport, sürüşte NnsimAcademy
 func core_for(id: String):
 	if is_flight(id):
 		return hangar
@@ -237,6 +269,8 @@ func core_for(id: String):
 		return airfield
 	if is_robot(id):
 		return robotlab
+	if is_space(id):
+		return spaceport
 	return acad
 
 
@@ -249,6 +283,8 @@ func academy_levels(which: String = "") -> Array:
 		return plane_levels
 	if a == "robot":
 		return robot_levels
+	if a == "uzay":
+		return space_levels
 	return levels
 
 
@@ -300,6 +336,24 @@ static func robot_setup_json(setup: Dictionary) -> String:
 		s[k] = bool(s.get(k, true))
 	for k in ["terrain_training", "push_training", "payload_training", "scanner"]:
 		s[k] = bool(s.get(k, false))
+	if not s.has("params") or not s["params"] is Dictionary:
+		s["params"] = {}
+	return JSON.stringify(s)
+
+
+## Uzay garajının kurulumunu çekirdeğe gidecek JSON'a çevirir (NnsimSpaceport'un SpaceSetup'ı)
+static func space_setup_json(setup: Dictionary) -> String:
+	var s := setup.duplicate(true)
+	s["brain"]["layers"] = int(s["brain"]["layers"])
+	s["brain"]["neurons"] = int(s["brain"]["neurons"])
+	s["rockets"] = int(s.get("rockets", 32))
+	s["learning"] = String(s.get("learning", "orta"))
+	s["exploration"] = String(s.get("exploration", "orta"))
+	s["horizon"] = String(s.get("horizon", "uzun"))
+	s["control"] = String(s.get("control", "bilgisayar"))
+	s["velocity_sensor"] = bool(s.get("velocity_sensor", true))
+	s["gravity_sensor"] = bool(s.get("gravity_sensor", false))
+	s["planets"] = String(s.get("planets", ""))
 	if not s.has("params") or not s["params"] is Dictionary:
 		s["params"] = {}
 	return JSON.stringify(s)
@@ -368,6 +422,14 @@ func select_level(id: String) -> void:
 		return
 	level_id = id
 	var saved = progress.get(id, {}).get("setup", null)
+	if is_space(id):
+		academy = "uzay"
+		spaceport.load_level(id)
+		if saved is Dictionary:
+			var serr: String = spaceport.set_setup_json(space_setup_json(saved))
+			if serr != "":
+				push_warning("kaydedilmiş kurulum kullanılamadı: " + serr)
+		return
 	if is_robot(id):
 		academy = "robot"
 		robotlab.load_level(id)
@@ -434,6 +496,11 @@ func record_result(id: String, res: Dictionary) -> void:
 	if ev is Dictionary and String(ev.get("end", "")) == "landed" and ev.get("touchdown_sink", null) != null:
 		var bs = p.get("best_sink", null)
 		p["best_sink"] = float(ev["touchdown_sink"]) if bs == null else minf(float(bs), float(ev["touchdown_sink"]))
+	# Uzay: iniş alanına en yumuşak iniş (değme hızı, m/s)
+	if is_space(id) and ev is Dictionary and String(ev.get("end", "")) == "landed" and bool(ev.get("on_pad", false)):
+		var bt2 = p.get("best_touchdown", null)
+		var ts := float(ev.get("touchdown_speed", 99.0))
+		p["best_touchdown"] = ts if bt2 == null else minf(float(bt2), ts)
 	# Robot: düşmeden en uzun yürüyüş (m)
 	if is_robot(id) and ev is Dictionary and String(ev.get("end", "")) == "timeout":
 		var bd = p.get("best_distance", null)
