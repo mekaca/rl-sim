@@ -1,0 +1,167 @@
+{
+  "format": "nnsim.robot/0.1",
+  "id": "robot_06",
+  "number": 6,
+  "title": "Mezuniyet Koşusu",
+  "concept": "Her şey bir arada: ödül, deneme kuralı, beyin, sensörler, motorlar",
+  "story": "Mezuniyet sınavı: robot sıfırdan kuruldu ve kurulumda birden çok hata var. Ödülü, deneme kuralını, beyni, sensörleri ve motorları gözden geçir. Hedef: 20 saniyede 10 metre.",
+  "new_feature": null,
+  "episode_s": 20,
+  "look": "gun_batimi",
+  "limits": {
+    "rounds": 200,
+    "max_neurons": 128,
+    "max_robots": 64,
+    "fall_option": true,
+    "sensor_option": true,
+    "motor_option": true
+  },
+  "garage": {
+    "brain": {
+      "layers": 1,
+      "neurons": 8
+    },
+    "robots": 64,
+    "learning": "yavas",
+    "exploration": "cok",
+    "horizon": "uzun",
+    "end_on_fall": false,
+    "terrain_training": false,
+    "push_training": false,
+    "payload_training": false,
+    "scanner": false,
+    "imu": false,
+    "joint_speed": false,
+    "motors": "zayif",
+    "reward": "robot_ayakta.py",
+    "params": {}
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "robots": 64,
+    "learning": "yavas",
+    "exploration": "cok",
+    "horizon": "uzun",
+    "end_on_fall": true,
+    "terrain_training": false,
+    "push_training": false,
+    "payload_training": false,
+    "scanner": false,
+    "imu": true,
+    "joint_speed": true,
+    "motors": "guclu",
+    "reward": "robot_yuru.py",
+    "params": {}
+  },
+  "goals": {
+    "texts": [
+      "20 sn düşmeden dur",
+      "5 m yürü",
+      "10 m yürü"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "distance",
+          "op": ">=",
+          "value": 5
+        }
+      ],
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "distance",
+          "op": ">=",
+          "value": 10
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "still",
+      "reward": "robot_ayakta.py",
+      "text": "Robot kıpırdamıyor: ödül yalnızca ayakta kalmayı istiyor. Önce ödülü 'Yürü' yap; sonra deneme kuralını, beyni, sensörleri ve motorları denetle."
+    },
+    {
+      "when": "still",
+      "end_on_fall": false,
+      "text": "Robot yürümeyi öğrenemedi: düşmek denemeyi bitirmiyor. 'Düşünce denemeyi bitir'i aç; beyni, sensörleri ve motorları da denetle."
+    },
+    {
+      "when": "still",
+      "imu": false,
+      "text": "Robot yürümeyi öğrenemedi: sensörler kapalı. Denge sensörünü (IMU) ve eklem hızı sensörlerini aç; beyni ve motorları da denetle."
+    },
+    {
+      "when": "still",
+      "motors": "zayif",
+      "text": "Robot yürümeyi öğrenemedi: motorlar zayıf. Motorları güçlendir; beyni de denetle."
+    },
+    {
+      "when": "still",
+      "text": "Robot yürümeyi öğrenemedi: beyin küçük olabilir (en az 2 katman × 32 nöron dene)."
+    },
+    {
+      "when": "short",
+      "text": "Robot birkaç adımda kalıyor: kurulumdaki hataları tek tek düzelt (ödül, deneme kuralı, beyin, sensörler, motorlar)."
+    },
+    {
+      "when": "fallen",
+      "text": "Robot düştü: dengesini koruyamadı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "slow",
+      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir."
+    },
+    {
+      "when": "third",
+      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir."
+    },
+    {
+      "when": "drift",
+      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "robot_ayakta.py",
+      "title": "Ayakta dur",
+      "text": "Ayakta kaldığı her saniye puan, gövde dik durdukça ek puan, düşünce ceza."
+    },
+    {
+      "file": "robot_yuru.py",
+      "title": "Yürü",
+      "text": "İleri gittiği her metre puan, ayakta kalmak da biraz puan; yana kayma ve düşme cezalı."
+    }
+  ],
+  "prediction": {
+    "question": "Kurulumda birden çok hata var. Biri düzeltilmeden robot yürür mü?",
+    "options": [
+      "Evet, beyin telafi eder",
+      "Hayır, her biri tek başına engel",
+      "Belki biraz"
+    ],
+    "answer": 1,
+    "explain": "Önceki seviyelerde gördüğün gibi: yanlış ödül, bedeli olmayan düşmek, küçük beyin, eksik sensör ya da zayıf motor tek başına yürümeyi engeller. Hepsi doğru olmalı."
+  }
+}

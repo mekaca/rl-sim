@@ -1,7 +1,7 @@
 extends Control
-## Akademi haritası: üstte akademi seçici (Sürüş Akademisi, Uçuş Akademisi: drone, Uçak Akademisi:
-## pervaneli uçak); kıvrılan yol üstünde seçili akademinin seviyeleri, yıldızlar, kilitler; seçili
-## seviyenin kartı; öğrenilen kavramlar.
+## Akademi haritası: üstte akademi seçici (Sürüş: arabalar, Uçuş: drone, Uçak: pervaneli uçak, Robot
+## Laboratuvarı: dört bacaklı robot; düğmelerde kısa adlar, tam adı ipucunda); kıvrılan yol üstünde
+## seçili akademinin seviyeleri, yıldızlar, kilitler; seçili seviyenin kartı; öğrenilen kavramlar.
 
 const UI := preload("res://academy/ui.gd")
 const Charts := preload("res://academy/charts.gd")
@@ -25,14 +25,17 @@ func open(_args: Dictionary) -> void:
 	var top := UI.hbox(14)
 	top.add_child(UI.label("NN-SIM", 24, UI.ORANGE, true))
 	var pick := UI.hbox(4)
-	for item in [["surus", "Sürüş Akademisi", "Arabalar · evrimle öğrenme"],
-			["ucus", "Uçuş Akademisi", "Drone'lar · pekiştirmeli öğrenme (PPO)"],
-			["ucak", "Uçak Akademisi", "Pervaneli eğitim uçağı · pekiştirmeli öğrenme (PPO)"]]:
+	# Dört akademi bir çubuğa sığsın diye düğmelerde kısa adlar; tam adı ipucunda
+	for item in [["surus", "Sürüş", "Sürüş Akademisi · arabalar · evrimle öğrenme"],
+			["ucus", "Uçuş", "Uçuş Akademisi · drone'lar · pekiştirmeli öğrenme (PPO)"],
+			["ucak", "Uçak", "Uçak Akademisi · pervaneli eğitim uçağı · pekiştirmeli öğrenme (PPO)"],
+			["robot", "Robot Laboratuvarı", "Robot Laboratuvarı · dört bacaklı robot köpek · pekiştirmeli öğrenme (PPO)"]]:
 		var ab := UI.button(item[1], "Toggle")
 		ab.toggle_mode = true
 		ab.button_pressed = app.academy == item[0]
-		ab.custom_minimum_size = Vector2(142, 38)
+		ab.custom_minimum_size = Vector2(84, 38)
 		ab.tooltip_text = item[2]
+		ab.set_meta("akademi", item[0])
 		ab.disabled = app.academy_levels(item[0]).is_empty()
 		ab.pressed.connect(_switch_academy.bind(String(item[0])))
 		pick.add_child(ab)
@@ -166,7 +169,11 @@ func _show_level(id: String) -> void:
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 12)
 	var items: Array
-	if app.is_plane(id):
+	if app.is_robot(id):
+		items = [["Eğitim bütçesi", "%d tur" % int(lim["rounds"])],
+			["Paralel robot", "en çok %d" % int(lim.get("max_robots", 64))],
+			["Beyin", "≤ %d nöron" % int(lim["max_neurons"])]]
+	elif app.is_plane(id):
 		# Uçakta sensör bütçesi yok: göstergeler sabit
 		items = [["Eğitim bütçesi", "%d tur" % int(lim["rounds"])],
 			["Paralel uçak", "en çok %d" % int(lim.get("max_planes", 64))],

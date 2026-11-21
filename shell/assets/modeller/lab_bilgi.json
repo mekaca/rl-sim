@@ -1,0 +1,2201 @@
+{
+  "aciklama": "Godot koordinatı: +X ileri (robotların yürüme yönü), +Y yukarı, +Z sağ; metre. Salonun ve zemin işaretlerinin orijini dünya orijini (robotların başlangıç noktası, zemin y = 0). Eşyaların orijini ayak izinin ortası, zeminde (büyük ekranın orijini kasanın alt kenarının ortası, duvar düzleminde); eşyaların önü +X'e bakar, yaw = Y ekseni çevresinde (Godot rotation.y, derece). Üretici: tools/blender/robot_varliklari.py",
+  "salon": {
+    "dosya": "lab_salon.glb",
+    "ucgen": 18420,
+    "bayt": 1873828,
+    "sinir_kutusu": {
+      "min": [
+        -12.25,
+        0.0,
+        -18.25
+      ],
+      "max": [
+        48.25,
+        9.25,
+        18.25
+      ]
+    },
+    "malzemeler": [
+      "zemin",
+      "duvar_alt",
+      "dis_cephe",
+      "duvar",
+      "cerceve",
+      "pencere",
+      "supurgelik",
+      "cam_koyu",
+      "kapi",
+      "tehlike",
+      "sari",
+      "koyu",
+      "kapi_insan",
+      "lamba_govde",
+      "cikis",
+      "yazi_beyaz",
+      "celik",
+      "cati",
+      "isik",
+      "kanal",
+      "kirmizi",
+      "boya_gri",
+      "yazi"
+    ],
+    "boyut": [
+      60.5,
+      9.25,
+      36.5
+    ],
+    "ic_sinirlar": {
+      "x": [
+        -12.0,
+        48.0
+      ],
+      "y": [
+        0.0,
+        9.0
+      ],
+      "z": [
+        -18.0,
+        18.0
+      ]
+    },
+    "duvar_kalinligi": 0.25,
+    "zemin_y": 0.0,
+    "test_alani": {
+      "x": [
+        0.0,
+        35.0
+      ],
+      "z": [
+        -12.0,
+        12.0
+      ],
+      "not": "zeminden yükselen hiçbir geometri yok (salon dosyası burada yalnızca zemindir); yerleşim önerilerindeki eşyalar |z| ≥ 13 ya da x ≤ −1,6 / x ≥ 36,6'da"
+    },
+    "makas_alt_y": 7.16,
+    "makas_ust_y": 8.85,
+    "cati_alti_y": 9.0,
+    "cerceve_x": [
+      -6.0,
+      0.0,
+      6.0,
+      12.0,
+      18.0,
+      24.0,
+      30.0,
+      36.0,
+      42.0
+    ],
+    "kolonlar_xz": [
+      [
+        -6.0,
+        -17.85
+      ],
+      [
+        -6.0,
+        17.85
+      ],
+      [
+        0.0,
+        -17.85
+      ],
+      [
+        0.0,
+        17.85
+      ],
+      [
+        6.0,
+        -17.85
+      ],
+      [
+        6.0,
+        17.85
+      ],
+      [
+        12.0,
+        -17.85
+      ],
+      [
+        12.0,
+        17.85
+      ],
+      [
+        18.0,
+        -17.85
+      ],
+      [
+        18.0,
+        17.85
+      ],
+      [
+        24.0,
+        -17.85
+      ],
+      [
+        24.0,
+        17.85
+      ],
+      [
+        30.0,
+        -17.85
+      ],
+      [
+        30.0,
+        17.85
+      ],
+      [
+        36.0,
+        -17.85
+      ],
+      [
+        36.0,
+        17.85
+      ],
+      [
+        42.0,
+        -17.85
+      ],
+      [
+        42.0,
+        17.85
+      ],
+      [
+        -11.85,
+        -17.85
+      ],
+      [
+        -11.85,
+        17.85
+      ],
+      [
+        47.85,
+        -17.85
+      ],
+      [
+        47.85,
+        17.85
+      ],
+      [
+        -11.85,
+        6.0
+      ],
+      [
+        -11.85,
+        -6.0
+      ],
+      [
+        47.85,
+        6.0
+      ],
+      [
+        47.85,
+        -6.0
+      ]
+    ],
+    "kolon_notu": "H kolonlar (0,30 × 0,29 m) yalnızca duvar boyunca; uzun duvarlardakilerin önünde 1 m'lik sarı–siyah koruma (duvardan 0,35 m içeri taşar)",
+    "pencereler": [
+      {
+        "merkez": [
+          -9.0,
+          5.4,
+          -18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "merkez": [
+          -3.0,
+          5.4,
+          -18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "merkez": [
+          3.0,
+          5.4,
+          -18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "merkez": [
+          9.0,
+          5.4,
+          -18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "merkez": [
+          15.0,
+          5.4,
+          -18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "merkez": [
+          21.0,
+          5.4,
+          -18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "merkez": [
+          27.0,
+          5.4,
+          -18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "merkez": [
+          33.0,
+          5.4,
+          -18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "merkez": [
+          39.0,
+          5.4,
+          -18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "merkez": [
+          45.0,
+          5.4,
+          -18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "merkez": [
+          -9.0,
+          5.4,
+          18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "merkez": [
+          -3.0,
+          5.4,
+          18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "merkez": [
+          3.0,
+          5.4,
+          18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "merkez": [
+          9.0,
+          5.4,
+          18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "merkez": [
+          15.0,
+          5.4,
+          18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "merkez": [
+          21.0,
+          5.4,
+          18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "merkez": [
+          27.0,
+          5.4,
+          18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "merkez": [
+          33.0,
+          5.4,
+          18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "merkez": [
+          39.0,
+          5.4,
+          18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "merkez": [
+          45.0,
+          5.4,
+          18.125
+        ],
+        "boyut": [
+          4.5,
+          2.4
+        ],
+        "ic_normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "merkez": [
+          48.125,
+          6.4,
+          11.5
+        ],
+        "boyut": [
+          9.8,
+          2.0
+        ],
+        "ic_normal": [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "merkez": [
+          48.125,
+          6.4,
+          0.0
+        ],
+        "boyut": [
+          10.8,
+          2.0
+        ],
+        "ic_normal": [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "merkez": [
+          48.125,
+          6.4,
+          -11.5
+        ],
+        "boyut": [
+          9.8,
+          2.0
+        ],
+        "ic_normal": [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "merkez": [
+          -12.125,
+          6.4,
+          11.5
+        ],
+        "boyut": [
+          9.8,
+          2.0
+        ],
+        "ic_normal": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "merkez": [
+          -12.125,
+          6.4,
+          0.0
+        ],
+        "boyut": [
+          10.8,
+          2.0
+        ],
+        "ic_normal": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "merkez": [
+          -12.125,
+          6.4,
+          -11.5
+        ],
+        "boyut": [
+          9.8,
+          2.0
+        ],
+        "ic_normal": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "pencere_notu": "'pencere' malzemesi buzlu cam: opak, hafif ışıyan (güç 1,4); dışarısı görünmez. Gerçek cam istenirse malzeme saydam yapılabilir (arkasında gökyüzü olmalı)",
+    "isikliklar": {
+      "merkezler": [
+        [
+          -9.0,
+          8.988,
+          7.5
+        ],
+        [
+          -9.0,
+          8.988,
+          -7.5
+        ],
+        [
+          -3.0,
+          8.988,
+          7.5
+        ],
+        [
+          -3.0,
+          8.988,
+          -7.5
+        ],
+        [
+          3.0,
+          8.988,
+          7.5
+        ],
+        [
+          3.0,
+          8.988,
+          -7.5
+        ],
+        [
+          9.0,
+          8.988,
+          7.5
+        ],
+        [
+          9.0,
+          8.988,
+          -7.5
+        ],
+        [
+          15.0,
+          8.988,
+          7.5
+        ],
+        [
+          15.0,
+          8.988,
+          -7.5
+        ],
+        [
+          21.0,
+          8.988,
+          7.5
+        ],
+        [
+          21.0,
+          8.988,
+          -7.5
+        ],
+        [
+          27.0,
+          8.988,
+          7.5
+        ],
+        [
+          27.0,
+          8.988,
+          -7.5
+        ],
+        [
+          33.0,
+          8.988,
+          7.5
+        ],
+        [
+          33.0,
+          8.988,
+          -7.5
+        ],
+        [
+          39.0,
+          8.988,
+          7.5
+        ],
+        [
+          39.0,
+          8.988,
+          -7.5
+        ],
+        [
+          45.0,
+          8.988,
+          7.5
+        ],
+        [
+          45.0,
+          8.988,
+          -7.5
+        ]
+      ],
+      "boyut_xz": [
+        4.0,
+        1.6
+      ],
+      "y": 8.988
+    },
+    "tavan_lambalari": {
+      "isik_yuzeyi_merkezleri": [
+        [
+          -9.0,
+          6.899,
+          10.5
+        ],
+        [
+          -9.0,
+          6.899,
+          3.5
+        ],
+        [
+          -9.0,
+          6.899,
+          -3.5
+        ],
+        [
+          -9.0,
+          6.899,
+          -10.5
+        ],
+        [
+          -3.0,
+          6.899,
+          10.5
+        ],
+        [
+          -3.0,
+          6.899,
+          3.5
+        ],
+        [
+          -3.0,
+          6.899,
+          -3.5
+        ],
+        [
+          -3.0,
+          6.899,
+          -10.5
+        ],
+        [
+          3.0,
+          6.899,
+          10.5
+        ],
+        [
+          3.0,
+          6.899,
+          3.5
+        ],
+        [
+          3.0,
+          6.899,
+          -3.5
+        ],
+        [
+          3.0,
+          6.899,
+          -10.5
+        ],
+        [
+          9.0,
+          6.899,
+          10.5
+        ],
+        [
+          9.0,
+          6.899,
+          3.5
+        ],
+        [
+          9.0,
+          6.899,
+          -3.5
+        ],
+        [
+          9.0,
+          6.899,
+          -10.5
+        ],
+        [
+          15.0,
+          6.899,
+          10.5
+        ],
+        [
+          15.0,
+          6.899,
+          3.5
+        ],
+        [
+          15.0,
+          6.899,
+          -3.5
+        ],
+        [
+          15.0,
+          6.899,
+          -10.5
+        ],
+        [
+          21.0,
+          6.899,
+          10.5
+        ],
+        [
+          21.0,
+          6.899,
+          3.5
+        ],
+        [
+          21.0,
+          6.899,
+          -3.5
+        ],
+        [
+          21.0,
+          6.899,
+          -10.5
+        ],
+        [
+          27.0,
+          6.899,
+          10.5
+        ],
+        [
+          27.0,
+          6.899,
+          3.5
+        ],
+        [
+          27.0,
+          6.899,
+          -3.5
+        ],
+        [
+          27.0,
+          6.899,
+          -10.5
+        ],
+        [
+          33.0,
+          6.899,
+          10.5
+        ],
+        [
+          33.0,
+          6.899,
+          3.5
+        ],
+        [
+          33.0,
+          6.899,
+          -3.5
+        ],
+        [
+          33.0,
+          6.899,
+          -10.5
+        ],
+        [
+          39.0,
+          6.899,
+          10.5
+        ],
+        [
+          39.0,
+          6.899,
+          3.5
+        ],
+        [
+          39.0,
+          6.899,
+          -3.5
+        ],
+        [
+          39.0,
+          6.899,
+          -10.5
+        ],
+        [
+          45.0,
+          6.899,
+          10.5
+        ],
+        [
+          45.0,
+          6.899,
+          3.5
+        ],
+        [
+          45.0,
+          6.899,
+          -3.5
+        ],
+        [
+          45.0,
+          6.899,
+          -10.5
+        ]
+      ],
+      "boyut_xz": [
+        1.34,
+        0.26
+      ],
+      "yon": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "malzeme": "isik (ışıyan, beyaz, güç 5)",
+      "oneri": "ışıyan malzeme sahneyi aydınlatmaz: her lamba satırına (aynı z'deki 10 lamba) bir ya da iki aşağı bakan SpotLight3D/OmniLight3D, ya da 40 lambanın yerine 8–12 gruplu ışık + WorldEnvironment ortam ışığı; gölge yalnızca test alanının üstündekilerde"
+    },
+    "kapilar": {
+      "seksiyonel": {
+        "merkez": [
+          48.0,
+          0.0,
+          -11.0
+        ],
+        "genislik": 5.0,
+        "yukseklik": 5.0,
+        "duvar": "uzak (x = 48)"
+      },
+      "yangin_cikislari": [
+        {
+          "duvar": "uzak",
+          "merkez": [
+            48.0,
+            0.0,
+            12.1
+          ],
+          "genislik": 1.0,
+          "yukseklik": 2.15
+        },
+        {
+          "duvar": "arka",
+          "merkez": [
+            -12.0,
+            0.0,
+            -11.9
+          ],
+          "genislik": 1.0,
+          "yukseklik": 2.15
+        }
+      ],
+      "kontrol_odasi_cami": {
+        "duvar": "arka (x = −12)",
+        "merkez": [
+          -12.0,
+          1.8,
+          0.0
+        ],
+        "genislik": 14.0
+      }
+    },
+    "havalandirma_kanallari": {
+      "z": [
+        13.5,
+        -13.5
+      ],
+      "y": 6.55,
+      "yaricap": 0.35
+    },
+    "zemin": "cilalı beton / epoksi: 6 m'lik levhalar (derzler dokunun kenarında), 1024 px renk dokusu (JPEG, dosyaya gömülü), levhalar rastgele döndürülüp aynalanır; pürüzlülük 0,30",
+    "yazi": "uzak duvarda 'ROBOT LABORATUVARI' (y ≈ 4,65)"
+  },
+  "zemin_isaretleri": {
+    "dosya": "lab_zemin_isaretleri.glb",
+    "ucgen": 2076,
+    "bayt": 90524,
+    "sinir_kutusu": {
+      "min": [
+        -1.0,
+        0.002,
+        -12.3
+      ],
+      "max": [
+        36.0,
+        0.0022,
+        12.3
+      ]
+    },
+    "malzemeler": [
+      "isaret",
+      "isaret_sari"
+    ],
+    "boyut": [
+      37.0,
+      0.0,
+      24.6
+    ],
+    "y": 0.002,
+    "baslangic_cizgisi": {
+      "x": 0.0,
+      "genislik": 0.15,
+      "z": [
+        -12.0,
+        12.0
+      ]
+    },
+    "metre_cizgileri": {
+      "x": "1 … 35 (her metre)",
+      "ince_genislik": 0.035,
+      "kalin_genislik_5m": 0.09,
+      "z": [
+        -12.0,
+        12.0
+      ],
+      "not": "çizgiler adlarındaki x'in ortasında"
+    },
+    "orta_cizgi": {
+      "z": 0.0,
+      "genislik": 0.04,
+      "kesik": "her metrenin x + 0,25 … x + 0,75 arası"
+    },
+    "sinirlar": {
+      "z": [
+        -12.25,
+        12.25
+      ],
+      "x": [
+        -1.0,
+        36.0
+      ],
+      "genislik": 0.1,
+      "renk": "sarı (isaret_sari); sonda ve başta da"
+    },
+    "sayilar": {
+      "metin": [
+        "5 m",
+        "10 m",
+        "15 m",
+        "20 m",
+        "25 m",
+        "30 m",
+        "35 m"
+      ],
+      "z": [
+        -9.5,
+        -2.5,
+        2.5,
+        9.5
+      ],
+      "x": "çizginin 0,48 m önü",
+      "yukseklik": 0.5,
+      "okuma": "başlangıçtan +X'e bakan kişi okur (harflerin üstü +X, satır +Z yönünde)"
+    },
+    "baslangic_yazisi": {
+      "metin": "BAŞLANGIÇ",
+      "merkezler": [
+        [
+          -0.55,
+          0.0,
+          6.0
+        ],
+        [
+          -0.55,
+          0.0,
+          -6.0
+        ]
+      ]
+    }
+  },
+  "esyalar": {
+    "tezgah": {
+      "dosya": "lab_tezgah.glb",
+      "ucgen": 5864,
+      "bayt": 358892,
+      "sinir_kutusu": {
+        "min": [
+          -0.39,
+          0.0,
+          -0.915
+        ],
+        "max": [
+          0.405,
+          1.95,
+          0.915
+        ]
+      },
+      "malzemeler": [
+        "boya_mavi",
+        "koyu",
+        "boya_gri",
+        "ahsap",
+        "metal",
+        "delikli_pano",
+        "beyaz",
+        "isik",
+        "kirmizi",
+        "sari",
+        "plastik",
+        "ekran",
+        "yedek_koyu",
+        "yedek_metal",
+        "yedek_govde",
+        "yedek_serit",
+        "yedek_kaucuk"
+      ],
+      "boyut": [
+        0.795,
+        1.95,
+        1.83
+      ],
+      "on_yon": [
+        1,
+        0,
+        0
+      ],
+      "notlar": "0,75 × 1,80 m, tezgâh 0,90 m; delikli pano ve aletler, üst raf altında LED (isik), mengene, alet kutusu, açık dizüstü (ekran), yedek robot bacağı (robot malzemeleriyle)"
+    },
+    "bilgisayar_masasi": {
+      "dosya": "lab_bilgisayar_masasi.glb",
+      "ucgen": 2372,
+      "bayt": 154380,
+      "sinir_kutusu": {
+        "min": [
+          -0.4,
+          0.0,
+          -0.8
+        ],
+        "max": [
+          0.9811,
+          1.285,
+          0.8
+        ]
+      },
+      "malzemeler": [
+        "masa_ust",
+        "koyu",
+        "boya_gri",
+        "ekran",
+        "plastik",
+        "kupa",
+        "beyaz",
+        "led_mavi",
+        "metal",
+        "kumas"
+      ],
+      "boyut": [
+        1.381,
+        1.285,
+        1.6
+      ],
+      "on_yon": [
+        1,
+        0,
+        0
+      ],
+      "ekranlar": "iki 24\" monitör, içe 12° dönük; 'ekran' UV'si her ekranda 0–1",
+      "notlar": "1,60 × 0,80 m, 0,74 m; sandalye önde (+X'e 0,9 m'ye kadar uzanır)"
+    },
+    "raf": {
+      "dosya": "lab_raf.glb",
+      "ucgen": 2660,
+      "bayt": 167228,
+      "sinir_kutusu": {
+        "min": [
+          -0.31,
+          0.0,
+          -0.91
+        ],
+        "max": [
+          0.31,
+          2.0,
+          0.91
+        ]
+      },
+      "malzemeler": [
+        "boya_mavi",
+        "koyu",
+        "boya_gri",
+        "karton",
+        "led_yesil",
+        "plastik_mavi",
+        "beyaz",
+        "yedek_koyu",
+        "yedek_govde",
+        "yedek_serit",
+        "yedek_metal",
+        "yedek_kaucuk",
+        "turuncu",
+        "yedek_led",
+        "yedek_kamera"
+      ],
+      "boyut": [
+        0.62,
+        2.0,
+        1.82
+      ],
+      "on_yon": [
+        1,
+        0,
+        0
+      ],
+      "notlar": "1,80 × 0,60 × 2,00 m çelik raf; koliler, mavi kutular, yedek bacaklar ve gövde kabuğu (robot kalabalık modelleri), aktüatörler, kablo makarası"
+    },
+    "sunucu": {
+      "dosya": "lab_sunucu.glb",
+      "ucgen": 3536,
+      "bayt": 230620,
+      "sinir_kutusu": {
+        "min": [
+          -0.5,
+          0.0,
+          -0.3
+        ],
+        "max": [
+          0.52,
+          2.003,
+          0.3
+        ]
+      },
+      "malzemeler": [
+        "koyu",
+        "metal",
+        "plastik",
+        "led_yesil",
+        "led_mavi",
+        "led_turuncu",
+        "kablo_mavi",
+        "kablo_sari",
+        "cam"
+      ],
+      "boyut": [
+        1.02,
+        2.003,
+        0.6
+      ],
+      "on_yon": [
+        1,
+        0,
+        0
+      ],
+      "notlar": "0,60 × 1,00 × 2,00 m kabin; cam kapak (cam, alfa BLEND), sunucular ve ağ anahtarı (led_yesil, led_mavi, led_turuncu ışıyan); kabinler yan yana 0,60 m aralıkla dizilir"
+    },
+    "sarj_istasyonu": {
+      "dosya": "lab_sarj_istasyonu.glb",
+      "ucgen": 944,
+      "bayt": 64180,
+      "sinir_kutusu": {
+        "min": [
+          -0.6,
+          0.0,
+          -0.46
+        ],
+        "max": [
+          0.6,
+          0.59,
+          0.46
+        ]
+      },
+      "malzemeler": [
+        "kaucuk",
+        "sari",
+        "beyaz",
+        "bakir",
+        "koyu",
+        "ekran",
+        "led_yesil"
+      ],
+      "boyut": [
+        1.2,
+        0.59,
+        0.92
+      ],
+      "on_yon": [
+        1,
+        0,
+        0
+      ],
+      "robot_konumu": {
+        "govde_merkezi": [
+          0.0,
+          0.1,
+          0.0
+        ],
+        "yaw_derece": 180.0,
+        "not": "robot önden (+X'ten) girip kuleye bakarak yatar; bakır kontaklar x = −0,02'de"
+      },
+      "notlar": "kauçuk taban ve rampa, beyaz kılavuzlar, kule (durum ekranı 'ekran', şarj LED'i led_yesil), kablo, zeminde sarı park çerçevesi"
+    },
+    "bariyer": {
+      "dosya": "lab_bariyer.glb",
+      "ucgen": 1244,
+      "bayt": 83008,
+      "sinir_kutusu": {
+        "min": [
+          -0.99,
+          0.0,
+          -0.275
+        ],
+        "max": [
+          0.99,
+          1.04,
+          0.275
+        ]
+      },
+      "malzemeler": [
+        "sari",
+        "koyu",
+        "kaucuk",
+        "metal",
+        "tehlike"
+      ],
+      "boyut": [
+        1.98,
+        1.04,
+        0.55
+      ],
+      "uzunluk": 2.0,
+      "eksen": "X",
+      "notlar": "x = ±1,0 arasında; uç uca 2 m aralıkla dizilir; sarı–siyah tehlike panosu iki yüzde"
+    },
+    "koni": {
+      "dosya": "lab_koni.glb",
+      "ucgen": 516,
+      "bayt": 23036,
+      "sinir_kutusu": {
+        "min": [
+          -0.18,
+          0.0,
+          -0.18
+        ],
+        "max": [
+          0.18,
+          0.506,
+          0.18
+        ]
+      },
+      "malzemeler": [
+        "kaucuk",
+        "turuncu",
+        "reflektor"
+      ],
+      "boyut": [
+        0.36,
+        0.506,
+        0.36
+      ],
+      "notlar": "0,51 m trafik konisi; turuncu, iki reflektör bandı, kauçuk taban"
+    },
+    "buyuk_ekran": {
+      "dosya": "lab_buyuk_ekran.glb",
+      "ucgen": 442,
+      "bayt": 40696,
+      "sinir_kutusu": {
+        "min": [
+          0.0,
+          0.0,
+          -1.525
+        ],
+        "max": [
+          0.1183,
+          1.7725,
+          1.525
+        ]
+      },
+      "malzemeler": [
+        "koyu",
+        "ekran",
+        "metal",
+        "kamera_cam",
+        "led_mavi"
+      ],
+      "boyut": [
+        0.118,
+        1.772,
+        3.05
+      ],
+      "on_yon": [
+        1,
+        0,
+        0
+      ],
+      "ekran": {
+        "genislik": 3.0,
+        "yukseklik": 1.6875,
+        "yuzey_x": 0.104,
+        "alt_kenar_y": 0.025,
+        "uv": "0–1 ekranın tamamı (sol alt 0,0)"
+      },
+      "orijin": "kasanın alt kenarının ortası, duvar düzleminde (askının arkası); kasa y = 0 … 1.738, çerçevenin önü x = +0.110, ekran yüzeyi x = +0.104"
+    },
+    "kablo_kanali": {
+      "dosya": "lab_kablo_kanali.glb",
+      "ucgen": 106,
+      "bayt": 9516,
+      "sinir_kutusu": {
+        "min": [
+          -1.0,
+          0.0,
+          -0.15
+        ],
+        "max": [
+          1.02,
+          0.05,
+          0.15
+        ]
+      },
+      "malzemeler": [
+        "kaucuk",
+        "sari"
+      ],
+      "boyut": [
+        2.02,
+        0.05,
+        0.3
+      ],
+      "uzunluk": 2.0,
+      "eksen": "X",
+      "notlar": "0,30 m geniş, 0,05 m yüksek kauçuk kablo köprüsü (x = ±1,0), sarı kapak; +X ucunda 2 cm'lik birleştirme dili; uç uca 2 m aralıkla dizilir"
+    },
+    "yangin_sondurucu": {
+      "dosya": "lab_yangin_sondurucu.glb",
+      "ucgen": 1352,
+      "bayt": 65292,
+      "sinir_kutusu": {
+        "min": [
+          -0.15,
+          0.0,
+          -0.15
+        ],
+        "max": [
+          0.15,
+          1.465,
+          0.15
+        ]
+      },
+      "malzemeler": [
+        "kirmizi",
+        "etiket",
+        "koyu",
+        "metal",
+        "sari"
+      ],
+      "boyut": [
+        0.3,
+        1.465,
+        0.3
+      ],
+      "notlar": "6 kg'lık söndürücü ayaklı tutucuda; levhada 'YANGIN SÖNDÜRÜCÜ' yazısı"
+    }
+  },
+  "yerlesim_onerisi": [
+    {
+      "dosya": "lab_bilgisayar_masasi.glb",
+      "konum": [
+        -9.0,
+        0.0,
+        17.55
+      ],
+      "yaw_derece": 90.0
+    },
+    {
+      "dosya": "lab_bilgisayar_masasi.glb",
+      "konum": [
+        -3.0,
+        0.0,
+        17.55
+      ],
+      "yaw_derece": 90.0
+    },
+    {
+      "dosya": "lab_tezgah.glb",
+      "konum": [
+        3.0,
+        0.0,
+        17.58
+      ],
+      "yaw_derece": 90.0
+    },
+    {
+      "dosya": "lab_tezgah.glb",
+      "konum": [
+        9.0,
+        0.0,
+        17.58
+      ],
+      "yaw_derece": 90.0
+    },
+    {
+      "dosya": "lab_raf.glb",
+      "konum": [
+        14.0,
+        0.0,
+        17.66
+      ],
+      "yaw_derece": 90.0
+    },
+    {
+      "dosya": "lab_raf.glb",
+      "konum": [
+        16.0,
+        0.0,
+        17.66
+      ],
+      "yaw_derece": 90.0
+    },
+    {
+      "dosya": "lab_sunucu.glb",
+      "konum": [
+        20.4,
+        0.0,
+        17.45
+      ],
+      "yaw_derece": 90.0
+    },
+    {
+      "dosya": "lab_sunucu.glb",
+      "konum": [
+        21.0,
+        0.0,
+        17.45
+      ],
+      "yaw_derece": 90.0
+    },
+    {
+      "dosya": "lab_sunucu.glb",
+      "konum": [
+        21.6,
+        0.0,
+        17.45
+      ],
+      "yaw_derece": 90.0
+    },
+    {
+      "dosya": "lab_tezgah.glb",
+      "konum": [
+        27.0,
+        0.0,
+        17.58
+      ],
+      "yaw_derece": 90.0
+    },
+    {
+      "dosya": "lab_raf.glb",
+      "konum": [
+        33.0,
+        0.0,
+        17.66
+      ],
+      "yaw_derece": 90.0
+    },
+    {
+      "dosya": "lab_raf.glb",
+      "konum": [
+        39.0,
+        0.0,
+        17.66
+      ],
+      "yaw_derece": 90.0
+    },
+    {
+      "dosya": "lab_yangin_sondurucu.glb",
+      "konum": [
+        0.75,
+        0.0,
+        17.7
+      ],
+      "yaw_derece": 90.0
+    },
+    {
+      "dosya": "lab_yangin_sondurucu.glb",
+      "konum": [
+        18.75,
+        0.0,
+        17.7
+      ],
+      "yaw_derece": 90.0
+    },
+    {
+      "dosya": "lab_yangin_sondurucu.glb",
+      "konum": [
+        36.75,
+        0.0,
+        17.7
+      ],
+      "yaw_derece": 90.0
+    },
+    {
+      "dosya": "lab_sarj_istasyonu.glb",
+      "konum": [
+        -10.0,
+        0.0,
+        -17.38
+      ],
+      "yaw_derece": -90.0
+    },
+    {
+      "dosya": "lab_sarj_istasyonu.glb",
+      "konum": [
+        -8.6,
+        0.0,
+        -17.38
+      ],
+      "yaw_derece": -90.0
+    },
+    {
+      "dosya": "lab_sarj_istasyonu.glb",
+      "konum": [
+        -4.0,
+        0.0,
+        -17.38
+      ],
+      "yaw_derece": -90.0
+    },
+    {
+      "dosya": "lab_sarj_istasyonu.glb",
+      "konum": [
+        -2.6,
+        0.0,
+        -17.38
+      ],
+      "yaw_derece": -90.0
+    },
+    {
+      "dosya": "lab_raf.glb",
+      "konum": [
+        3.0,
+        0.0,
+        -17.66
+      ],
+      "yaw_derece": -90.0
+    },
+    {
+      "dosya": "lab_tezgah.glb",
+      "konum": [
+        9.0,
+        0.0,
+        -17.58
+      ],
+      "yaw_derece": -90.0
+    },
+    {
+      "dosya": "lab_bilgisayar_masasi.glb",
+      "konum": [
+        15.0,
+        0.0,
+        -17.55
+      ],
+      "yaw_derece": -90.0
+    },
+    {
+      "dosya": "lab_raf.glb",
+      "konum": [
+        21.0,
+        0.0,
+        -17.66
+      ],
+      "yaw_derece": -90.0
+    },
+    {
+      "dosya": "lab_tezgah.glb",
+      "konum": [
+        27.0,
+        0.0,
+        -17.58
+      ],
+      "yaw_derece": -90.0
+    },
+    {
+      "dosya": "lab_bilgisayar_masasi.glb",
+      "konum": [
+        33.0,
+        0.0,
+        -17.55
+      ],
+      "yaw_derece": -90.0
+    },
+    {
+      "dosya": "lab_yangin_sondurucu.glb",
+      "konum": [
+        0.75,
+        0.0,
+        -17.7
+      ],
+      "yaw_derece": -90.0
+    },
+    {
+      "dosya": "lab_yangin_sondurucu.glb",
+      "konum": [
+        18.75,
+        0.0,
+        -17.7
+      ],
+      "yaw_derece": -90.0
+    },
+    {
+      "dosya": "lab_yangin_sondurucu.glb",
+      "konum": [
+        36.75,
+        0.0,
+        -17.7
+      ],
+      "yaw_derece": -90.0
+    },
+    {
+      "dosya": "lab_buyuk_ekran.glb",
+      "konum": [
+        48.0,
+        2.2,
+        0.0
+      ],
+      "yaw_derece": 180.0
+    },
+    {
+      "dosya": "lab_buyuk_ekran.glb",
+      "konum": [
+        -12.0,
+        2.9,
+        0.0
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        0.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        0.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        2.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        2.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        4.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        4.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        6.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        6.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        8.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        8.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        10.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        10.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        12.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        12.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        14.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        14.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        16.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        16.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        18.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        18.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        20.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        20.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        22.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        22.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        24.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        24.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        26.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        26.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        28.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        28.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        30.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        30.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        32.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        32.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        34.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        34.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        36.0,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_bariyer.glb",
+      "konum": [
+        36.0,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_koni.glb",
+      "konum": [
+        36.6,
+        0.0,
+        -11.0
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_koni.glb",
+      "konum": [
+        36.6,
+        0.0,
+        -5.0
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_koni.glb",
+      "konum": [
+        36.6,
+        0.0,
+        5.0
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_koni.glb",
+      "konum": [
+        36.6,
+        0.0,
+        11.0
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_koni.glb",
+      "konum": [
+        -1.6,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_koni.glb",
+      "konum": [
+        -1.6,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_koni.glb",
+      "konum": [
+        37.6,
+        0.0,
+        -13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_koni.glb",
+      "konum": [
+        37.6,
+        0.0,
+        13.3
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_kablo_kanali.glb",
+      "konum": [
+        -10.0,
+        0.0,
+        16.2
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_kablo_kanali.glb",
+      "konum": [
+        -8.0,
+        0.0,
+        16.2
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "lab_kablo_kanali.glb",
+      "konum": [
+        -6.0,
+        0.0,
+        16.2
+      ],
+      "yaw_derece": 0.0
+    }
+  ],
+  "ucgen": {
+    "lab_salon.glb": 18420,
+    "lab_zemin_isaretleri.glb": 2076,
+    "lab_tezgah.glb": 5864,
+    "lab_bilgisayar_masasi.glb": 2372,
+    "lab_raf.glb": 2660,
+    "lab_sunucu.glb": 3536,
+    "lab_sarj_istasyonu.glb": 944,
+    "lab_bariyer.glb": 1244,
+    "lab_koni.glb": 516,
+    "lab_buyuk_ekran.glb": 442,
+    "lab_kablo_kanali.glb": 106,
+    "lab_yangin_sondurucu.glb": 1352
+  },
+  "toplam_bayt_tum_yeni_glb": 3873004,
+  "toplam_bayt_aciklama": "klasördeki bütün robot_*.glb ve lab_*.glb dosyaları (sınır 20 MB)"
+}

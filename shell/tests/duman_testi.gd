@@ -4,8 +4,10 @@ extends SceneTree
 ##   godot --headless --path shell --script res://tests/duman_testi.gd -- --no-save --screen=training --level=akademi_06 --setup=solution --warmup=3
 ##   godot --headless --path shell --script res://tests/duman_testi.gd -- --no-save --screen=training --level=ucus_03 --setup=solution --warmup=3
 ##   godot --headless --path shell --script res://tests/duman_testi.gd -- --no-save --screen=training --level=ucak_02 --setup=solution --warmup=3
+##   godot --headless --path shell --script res://tests/duman_testi.gd -- --no-save --screen=training --level=robot_01 --setup=solution --warmup=3
 ## Seviye adı "ucus_" ile başlıyorsa Uçuş Akademisi (NnsimHangar), "ucak_" ile başlıyorsa Uçak
-## Akademisi (NnsimAirfield) denenir; ikisinde de nesil yerine tur sayılır.
+## Akademisi (NnsimAirfield), "robot_" ile başlıyorsa Robot Laboratuvarı (NnsimRobotLab) denenir;
+## üçünde de nesil yerine tur sayılır.
 ## Çıkış kodu 0: eklenti yüklendi, seviye açıldı, en az HEDEF nesil (ya da tur) bitti. 1: sorun var
 ## (ayrıntı günlükte).
 
@@ -16,6 +18,7 @@ var app: Node
 var gecen := 0.0
 var ucus := false
 var ucak := false
+var robot := false
 
 
 func _initialize() -> void:
@@ -24,7 +27,9 @@ func _initialize() -> void:
 			ucus = true
 		if a.begins_with("--level=") and a.substr(8).begins_with("ucak_"):
 			ucak = true
-	var sinif := "NnsimHangar" if ucus else ("NnsimAirfield" if ucak else "NnsimAcademy")
+		if a.begins_with("--level=") and a.substr(8).begins_with("robot_"):
+			robot = true
+	var sinif := "NnsimHangar" if ucus else ("NnsimAirfield" if ucak else ("NnsimRobotLab" if robot else "NnsimAcademy"))
 	if not ClassDB.class_exists(sinif):
 		printerr("duman testi: %s sınıfı yok; Rust eklentisi yüklenmedi (derlendi mi, --import yapıldı mı?)" % sinif)
 		quit(1)
@@ -42,9 +47,9 @@ func _process(delta: float) -> bool:
 	if app == null:
 		return true
 	gecen += delta
-	var core = app.get("hangar") if ucus else (app.get("airfield") if ucak else app.get("acad"))
+	var core = app.get("hangar") if ucus else (app.get("airfield") if ucak else (app.get("robotlab") if robot else app.get("acad")))
 	var gen := int(core.generation()) if core != null else 0
-	var birim := "tur" if ucus or ucak else "nesil"
+	var birim := "tur" if ucus or ucak or robot else "nesil"
 	if gen >= HEDEF:
 		var hist = JSON.parse_string(core.history_json())
 		var son = hist[-1] if hist is Array and not hist.is_empty() else {}

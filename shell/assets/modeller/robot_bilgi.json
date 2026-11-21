@@ -1,0 +1,633 @@
+{
+  "aciklama": "Godot koordinatı = fizik (Rapier) koordinatı: +X ileri, +Y yukarı, +Z sağ; metre. Her dosyanın orijini ilgili fizik gövdesinin merkezidir (gövde: kutunun merkezi; uyluk ve baldır: kapsülün merkezi); eksenleri fizik gövdesiyle aynıdır. Oyun her parçayı fizikten gelen konum ve dördeyle olduğu gibi yerleştirir, ek kaydırma ya da döndürme gerekmez. Üretici: tools/blender/robot_varliklari.py",
+  "fizik": {
+    "kaynak": "core/nnsim-envs/src/quadruped_env.rs",
+    "govde_kutusu": [
+      0.5,
+      0.12,
+      0.24
+    ],
+    "govde_kutle_kg": 5.04,
+    "uyluk": {
+      "kapsul_ekseni": "yerel Y",
+      "yari_boy": 0.09,
+      "yaricap": 0.03,
+      "kutle_kg": 0.4976
+    },
+    "baldir": {
+      "kapsul_ekseni": "yerel Y",
+      "yari_boy": 0.09,
+      "yaricap": 0.025,
+      "kutle_kg": 0.2932
+    },
+    "toplam_kutle_kg": 8.203,
+    "eklem_ekseni": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "eklem_ekseni_aciklama": "kalça ve diz, ebeveyn gövdenin yerel Z ekseni çevresinde döner; pozitif açı bacağın alt ucunu öne (+X) götürür",
+    "varsayilan_aci_rad": {
+      "kalca": -0.4,
+      "diz": 0.8
+    },
+    "eklem_sinirlari_rad": {
+      "kalca": [
+        -1.2,
+        1.2
+      ],
+      "diz": [
+        -0.2,
+        2.2
+      ]
+    },
+    "baslangic_govde_yuksekligi": 0.4216,
+    "ayakta_govde_yuksekligi": 0.4166,
+    "yukseklik_notu": "fizik robotu ayaklar 5 mm havada başlatır (start_height); ayaklar yere değdiğinde gövde merkezi 0,4166 m'dedir"
+  },
+  "poz_sirasi": [
+    "govde",
+    "uyluk_on_sag",
+    "baldir_on_sag",
+    "uyluk_on_sol",
+    "baldir_on_sol",
+    "uyluk_arka_sag",
+    "baldir_arka_sag",
+    "uyluk_arka_sol",
+    "baldir_arka_sol"
+  ],
+  "poz_sirasi_aciklama": "QuadrupedEnv::pose() sırası (her gövde x, y, z, qx, qy, qz, qw): gövde, sonra her bacak için uyluk ve baldır; bacaklar ön sağ (+X, +Z), ön sol (+X, −Z), arka sağ (−X, +Z), arka sol (−X, −Z)",
+  "parcalar": {
+    "govde": {
+      "lod0": {
+        "dosya": "robot_govde_lod0.glb",
+        "ucgen": 10682,
+        "bayt": 413248,
+        "sinir_kutusu": {
+          "min": [
+            -0.263,
+            -0.097,
+            -0.119
+          ],
+          "max": [
+            0.2933,
+            0.0965,
+            0.119
+          ]
+        },
+        "malzemeler": [
+          "koyu",
+          "govde",
+          "serit",
+          "led",
+          "kamera",
+          "metal",
+          "kaucuk"
+        ]
+      },
+      "lod1": {
+        "dosya": "robot_govde_lod1.glb",
+        "ucgen": 524,
+        "bayt": 37716,
+        "sinir_kutusu": {
+          "min": [
+            -0.263,
+            -0.092,
+            -0.119
+          ],
+          "max": [
+            0.292,
+            0.0951,
+            0.119
+          ]
+        },
+        "malzemeler": [
+          "koyu",
+          "govde",
+          "serit",
+          "led",
+          "kamera",
+          "kaucuk",
+          "metal"
+        ]
+      },
+      "orijin": "fizik kutusunun merkezi (kutu: x ±0,25, y ±0,06, z ±0,12)",
+      "fizik_kutusu": {
+        "min": [
+          -0.25,
+          -0.06,
+          -0.12
+        ],
+        "max": [
+          0.25,
+          0.06,
+          0.12
+        ]
+      },
+      "kalca_menteseleri": {
+        "on_sag": [
+          0.2,
+          -0.06,
+          0.14
+        ],
+        "on_sol": [
+          0.2,
+          -0.06,
+          -0.14
+        ],
+        "arka_sag": [
+          -0.2,
+          -0.06,
+          0.14
+        ],
+        "arka_sol": [
+          -0.2,
+          -0.06,
+          -0.14
+        ]
+      },
+      "kalca_aktuatoru": {
+        "eksen": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "yaricap": 0.037,
+        "z_araligi_mutlak": [
+          0.066,
+          0.1105
+        ],
+        "not": "her kalçada menteşeyle eş eksenli silindir; gövdenin parçasıdır, dönmez"
+      },
+      "ust_yuzey_y": 0.06,
+      "tasan_kisimlar": "kutunun dışına taşanlar (lod0): önde baş ve tampon x = 0,293'e, arkada tampon x = -0,263'e, üstte LIDAR y = 0,083'e, taşıma kolu y = 0,097'e, altta kalça aktüatörleri y = -0,097'e uzanır; yanlarda kabuk z = ±0,119 (kutu ±0,12)"
+    },
+    "uyluk": {
+      "lod0": {
+        "dosya": "robot_uyluk_lod0.glb",
+        "ucgen": 1860,
+        "bayt": 75616,
+        "sinir_kutusu": {
+          "min": [
+            -0.033,
+            -0.1217,
+            -0.028
+          ],
+          "max": [
+            0.033,
+            0.1227,
+            0.028
+          ]
+        },
+        "malzemeler": [
+          "koyu",
+          "metal",
+          "govde",
+          "serit"
+        ]
+      },
+      "lod1": {
+        "dosya": "robot_uyluk_lod1.glb",
+        "ucgen": 92,
+        "bayt": 8384,
+        "sinir_kutusu": {
+          "min": [
+            -0.033,
+            -0.122,
+            -0.028
+          ],
+          "max": [
+            0.033,
+            0.123,
+            0.028
+          ]
+        },
+        "malzemeler": [
+          "koyu",
+          "govde",
+          "serit"
+        ]
+      },
+      "orijin": "kapsülün merkezi (fizik gövdesinin merkezi)",
+      "kalca_mentesesi": [
+        0.0,
+        0.09,
+        0.0
+      ],
+      "diz_mentesesi": [
+        0.0,
+        -0.09,
+        0.0
+      ],
+      "kalca_gobegi": {
+        "yaricap": 0.033,
+        "z_araligi": [
+          -0.0265,
+          0.0265
+        ]
+      },
+      "diz_aktuatoru": {
+        "yaricap": 0.032,
+        "z_araligi": [
+          -0.028,
+          0.028
+        ]
+      },
+      "simetri": "yerel Z = 0 düzlemine göre simetrik: dört bacakta aynı dosya, aynalamadan"
+    },
+    "baldir": {
+      "lod0": {
+        "dosya": "robot_baldir_lod0.glb",
+        "ucgen": 1072,
+        "bayt": 40144,
+        "sinir_kutusu": {
+          "min": [
+            -0.026,
+            -0.115,
+            -0.0357
+          ],
+          "max": [
+            0.026,
+            0.1159,
+            0.0357
+          ]
+        },
+        "malzemeler": [
+          "metal",
+          "koyu",
+          "kaucuk"
+        ]
+      },
+      "lod1": {
+        "dosya": "robot_baldir_lod1.glb",
+        "ucgen": 144,
+        "bayt": 9840,
+        "sinir_kutusu": {
+          "min": [
+            -0.0253,
+            -0.115,
+            -0.0335
+          ],
+          "max": [
+            0.0253,
+            0.1134,
+            0.0335
+          ]
+        },
+        "malzemeler": [
+          "metal",
+          "koyu",
+          "kaucuk"
+        ]
+      },
+      "orijin": "kapsülün merkezi (fizik gövdesinin merkezi)",
+      "diz_mentesesi": [
+        0.0,
+        0.09,
+        0.0
+      ],
+      "ayak_temas_noktasi": [
+        0.0,
+        -0.115,
+        0.0
+      ],
+      "ayak_temas_notu": "kapsülün yerel alt ucu; baldır eğikken zemine değen nokta küre merkezinin dünya ekseninde 0,025 m altıdır (varsayılan duruşta tam kalçanın altında)",
+      "ayak_kuresi": {
+        "merkez": [
+          0.0,
+          -0.09,
+          0.0
+        ],
+        "yaricap": 0.025,
+        "not": "fizik kapsülünün alt yarıküresiyle aynı: ayak her açıda fizikle aynı yerde yere değer"
+      },
+      "diz_catali": {
+        "yanak_yaricapi": 0.026,
+        "z_araligi_mutlak": [
+          0.0285,
+          0.0335
+        ]
+      },
+      "simetri": "yerel Z = 0 düzlemine göre simetrik: dört bacakta aynı dosya, aynalamadan"
+    }
+  },
+  "ekler": {
+    "imu": {
+      "dosya": "robot_imu.glb",
+      "ucgen": 652,
+      "bayt": 31804,
+      "sinir_kutusu": {
+        "min": [
+          -0.0354,
+          0.0,
+          -0.023
+        ],
+        "max": [
+          0.03,
+          0.0232,
+          0.023
+        ]
+      },
+      "malzemeler": [
+        "koyu",
+        "metal",
+        "serit",
+        "led"
+      ],
+      "orijin": "alt yüzün ortası",
+      "govdede_konum": [
+        0.12,
+        0.0615,
+        0.0
+      ],
+      "govdede_donus": "yok (eksenler gövdeyle aynı; ok +X'i gösterir)",
+      "led_konumu": [
+        0.0155,
+        0.0232,
+        0.0
+      ],
+      "not": "gövdenin parçası gibi davranır: gövde düğümüne çocuk olarak konur; denge sensörü kapalıyken gizlenir, altındaki koyu montaj pedi ve dört vida gövdede kalır"
+    },
+    "yuk": {
+      "dosya": "robot_yuk.glb",
+      "ucgen": 1616,
+      "bayt": 95052,
+      "sinir_kutusu": {
+        "min": [
+          -0.1075,
+          -0.0056,
+          -0.0815
+        ],
+        "max": [
+          0.1075,
+          0.123,
+          0.0815
+        ]
+      },
+      "malzemeler": [
+        "koyu",
+        "yuk",
+        "metal",
+        "kayis"
+      ],
+      "orijin": "alt yüzün ortası (kızakların altı)",
+      "govdede_konum": [
+        -0.05,
+        0.066,
+        0.0
+      ],
+      "govdede_donus": "yok",
+      "not": "kızaklar gövdedeki iki yük rayının üstüne oturur, kayışlar raylara kancalanır. Fizikte yük gövde merkezine eklenen kütledir (payload_kg); model yalnızca görüntüdür"
+    }
+  },
+  "montaj": {
+    "fizikten": "Her karede 9 gövdenin pozu (poz_sirasi) doğrudan parçalara verilir: parca.global_transform = Transform3D(Basis(Quaternion(qx, qy, qz, qw)), Vector3(x, y, z)). Gövde → robot_govde, uyluk_* → robot_uyluk, baldir_* → robot_baldir (dördü aynı dosya). IMU ve yük gövdenin çocuğudur (govdede_konum).",
+    "eklem_acilarindan": "Fizik yokken (vitrin, garaj): gövde T_g; kalça noktası H = T_g * kalca_menteseleri[bacak]; uyluk dönüşü R_u = T_g.basis * Basis(Vector3(0,0,1), kalca); uyluk konumu = H − R_u * kalca_mentesesi; diz noktası D = uyluk konumu + R_u * diz_mentesesi(uyluk); baldır dönüşü R_b = R_u * Basis(Vector3(0,0,1), diz); baldır konumu = D − R_b * diz_mentesesi(baldır)",
+    "varsayilan_durus_pozlari": [
+      {
+        "ad": "govde",
+        "konum": [
+          0.0,
+          0.41658,
+          0.0
+        ],
+        "dortlu_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "z_acisi_rad": 0.0
+      },
+      {
+        "ad": "uyluk_on_sag",
+        "konum": [
+          0.16495,
+          0.27369,
+          0.14
+        ],
+        "dortlu_xyzw": [
+          0.0,
+          0.0,
+          -0.198669,
+          0.980067
+        ],
+        "z_acisi_rad": -0.4
+      },
+      {
+        "ad": "baldir_on_sag",
+        "konum": [
+          0.16495,
+          0.1079,
+          0.14
+        ],
+        "dortlu_xyzw": [
+          0.0,
+          0.0,
+          0.198669,
+          0.980067
+        ],
+        "z_acisi_rad": 0.4
+      },
+      {
+        "ad": "uyluk_on_sol",
+        "konum": [
+          0.16495,
+          0.27369,
+          -0.14
+        ],
+        "dortlu_xyzw": [
+          0.0,
+          0.0,
+          -0.198669,
+          0.980067
+        ],
+        "z_acisi_rad": -0.4
+      },
+      {
+        "ad": "baldir_on_sol",
+        "konum": [
+          0.16495,
+          0.1079,
+          -0.14
+        ],
+        "dortlu_xyzw": [
+          0.0,
+          0.0,
+          0.198669,
+          0.980067
+        ],
+        "z_acisi_rad": 0.4
+      },
+      {
+        "ad": "uyluk_arka_sag",
+        "konum": [
+          -0.23505,
+          0.27369,
+          0.14
+        ],
+        "dortlu_xyzw": [
+          0.0,
+          0.0,
+          -0.198669,
+          0.980067
+        ],
+        "z_acisi_rad": -0.4
+      },
+      {
+        "ad": "baldir_arka_sag",
+        "konum": [
+          -0.23505,
+          0.1079,
+          0.14
+        ],
+        "dortlu_xyzw": [
+          0.0,
+          0.0,
+          0.198669,
+          0.980067
+        ],
+        "z_acisi_rad": 0.4
+      },
+      {
+        "ad": "uyluk_arka_sol",
+        "konum": [
+          -0.23505,
+          0.27369,
+          -0.14
+        ],
+        "dortlu_xyzw": [
+          0.0,
+          0.0,
+          -0.198669,
+          0.980067
+        ],
+        "z_acisi_rad": -0.4
+      },
+      {
+        "ad": "baldir_arka_sol",
+        "konum": [
+          -0.23505,
+          0.1079,
+          -0.14
+        ],
+        "dortlu_xyzw": [
+          0.0,
+          0.0,
+          0.198669,
+          0.980067
+        ],
+        "z_acisi_rad": 0.4
+      }
+    ]
+  },
+  "kameralar": {
+    "takip": {
+      "konum": [
+        -1.5,
+        0.75,
+        0.0
+      ],
+      "bakis_noktasi": [
+        0.45,
+        0.0,
+        0.0
+      ],
+      "fov_dikey": 50,
+      "cerceve": "gövdenin konumu ve yalnızca yaw dönüşü (eğilme ve yuvarlanma alınmaz): yaw = atan2(-basis.x.z, basis.x.x); kamera = govde.origin + Basis(Vector3.UP, yaw) * konum",
+      "not": "arkadan ve yukarıdan; 0,1–0,2 s'lik yumuşatma önerilir"
+    },
+    "yan": {
+      "konum": [
+        0.0,
+        0.1,
+        1.9
+      ],
+      "bakis_noktasi": [
+        0.0,
+        -0.15,
+        0.0
+      ],
+      "fov_dikey": 35,
+      "cerceve": "takip ile aynı (gövde konumu + yaw)",
+      "not": "sağdan (+Z); robot ekranda sağa yürür"
+    },
+    "robot_gozu": {
+      "konum": [
+        0.2935,
+        0.016,
+        0.0
+      ],
+      "ileri": [
+        0.97815,
+        -0.20791,
+        0.0
+      ],
+      "yukari": [
+        0.20791,
+        0.97815,
+        0.0
+      ],
+      "fov_dikey": 62,
+      "yakin_kirpma": 0.01,
+      "cerceve": "gövdenin tam dönüşüyle (gövdeye çocuk kamera)",
+      "stereo_kameralar": {
+        "sol": [
+          0.2925,
+          0.016,
+          -0.046
+        ],
+        "sag": [
+          0.2925,
+          0.016,
+          0.046
+        ],
+        "taban_cizgisi_m": 0.092
+      },
+      "not": "vizörün 3,5 mm önünde, iki stereo merceğin ortasında; 12° aşağı bakar (vizör dikey, eğim önerilir). Başın kendisi görünmez"
+    },
+    "vitrin": {
+      "konum": [
+        1.1,
+        0.6,
+        -1.0
+      ],
+      "bakis_noktasi": [
+        0.0,
+        0.25,
+        0.0
+      ],
+      "fov_dikey": 35,
+      "cerceve": "dünya; robot orijinde varsayılan duruşta (+X'e bakar)"
+    }
+  },
+  "ucgen": {
+    "robot_govde_lod0.glb": 10682,
+    "robot_uyluk_lod0.glb": 1860,
+    "robot_baldir_lod0.glb": 1072,
+    "robot_govde_lod1.glb": 524,
+    "robot_uyluk_lod1.glb": 92,
+    "robot_baldir_lod1.glb": 144,
+    "robot_imu.glb": 652,
+    "robot_yuk.glb": 1616
+  },
+  "ucgen_toplam": {
+    "izlenen_robot_lod0": 22410,
+    "izlenen_robot_lod0_imu_ile": 23062,
+    "izlenen_robot_lod0_imu_ve_yuk_ile": 24678,
+    "kalabalik_robot_lod1": 1468,
+    "kalabalik_64_robot": 93952,
+    "sinir_izlenen": 25000,
+    "sinir_lod1_parca": 600
+  },
+  "malzemeler": {
+    "govde": "ana boya (kabuk, baş, uyluk kirişi, batarya kapağı); oyun renklendirebilir",
+    "serit": "vurgu: gövdeyi ve başı saran kuşak, kalça aktüatörlerinin dış halkası, uyluğun iki yanındaki şerit, batarya mandalı, IMU oku; oyun her robota ayrı renk verir",
+    "metal": "aktüatör kapakları, yük rayları, taşıma kolu, kızak plakası, diz yanakları, ayak bileziği",
+    "koyu": "şase, LED oluğu, başın ön çerçevesi, eklem gövdeleri, baldır, LIDAR gövdesi, antenler",
+    "kaucuk": "küre ayaklar, ön ve arka tampon, kol sapı",
+    "kamera": "vizör, stereo ve yan mercekler, LIDAR penceresi (parlak koyu cam)",
+    "led": "ışıyan (varsayılan yeşil, güç 4): yan ve arka LED şeritleri, ön LED kaş, batarya göstergesi, IMU LED'i; oyun yürürken yeşil, düşünce kırmızı yapar (emission rengi)",
+    "kalabalik_not": "MultiMesh'te robot başına renk için 'serit' (ve istenirse 'led') malzemesinde vertex_color_use_as_albedo açılıp örnek rengi (set_instance_color) kullanılabilir; dosyalarda köşe rengi yoktur (beyaz sayılır)"
+  }
+}

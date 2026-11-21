@@ -13,6 +13,9 @@ extends Node
 ##   --bot=ucak_03       Uçak Akademisi'nin o seviyesini seviyenin çözüm kurulumuyla oynar
 ##   --bot=ucak-hepsi    Uçak Akademisi'nin bütün seviyelerini çözüm kurulumuyla oynar ve özet yazar
 ##   --bot=ucak-hepsi-hazir  aynısı, seviyenin başlangıç (garaj) kurulumuyla
+##   --bot=robot_03      Robot Laboratuvarı'nın o seviyesini seviyenin çözüm kurulumuyla oynar
+##   --bot=robot-hepsi   Robot Laboratuvarı'nın bütün seviyelerini çözüm kurulumuyla oynar ve özet yazar
+##   --bot=robot-hepsi-hazir  aynısı, seviyenin başlangıç (garaj) kurulumuyla
 ## Tıklamalar gerçek fare olaylarıdır (Viewport.push_input): Düğmenin üstünü bir panel kapatıyorsa
 ## tıklama o panele gider; devre dışı düğmeye basılamaz. Kaydırıcılar oyuncunun sürüklediği gibi
 ## değer alır. Her adım "BOT" önekiyle standart çıktıya yazılır; ekranlardaki metinler de dökülür.
@@ -34,6 +37,13 @@ extends Node
 ## keşif, uçak sayısı, beyin, ödülün kaydırıcıları), eğit (önce birkaç saniye gerçek zamanlı, sonra
 ## bütçe bitene dek Hızlı ileri), sınav (birkaç saniye izler, sonra "Sonucu göster"), sonucu ve sınav
 ## ölçülerini yaz.
+##
+## Robot Laboratuvarı'nda: haritada "Robot Laboratuvarı"nı seç, seviye, brifing ve tahmin, garajda
+## seviyenin çözüm kurulumunu bir oyuncu gibi kur (ödül kartı, beyin, paralel robot, öğrenme hızı;
+## seviye izin veriyorsa "Düşünce denemeyi bitir", denge sensörü ve eklem hızı sensörleri, motorlar;
+## ödülün kaydırıcıları), eğit (önce birkaç saniye gerçek zamanlı, sonra bütçe bitene dek Hızlı
+## ileri), sınav (birkaç saniye izler, sonra "Sonucu göster"), sonucu ve sınav ölçülerini (yol, hız,
+## gövde yüksekliği, enerji, yana kayma, düşüş) yaz.
 
 var app
 var level_id := ""
@@ -154,6 +164,15 @@ func click(text: String) -> bool:
 	return await click_button(b)
 
 
+## Haritanın üstündeki akademi seçicisinden bir akademiye geç ("surus", "ucus", "ucak", "robot")
+func pick_academy(key: String) -> bool:
+	for n in nodes():
+		if n is Button and n.is_visible_in_tree() and n.has_meta("akademi") and String(n.get_meta("akademi")) == key:
+			return await click_button(n)
+	say("AKADEMİ DÜĞMESİ YOK: " + key)
+	return false
+
+
 ## Başlığı verilen kaydırıcı (UI.slider_row: başlık etiketi + HSlider)
 func slider(title: String) -> HSlider:
 	for n in nodes():
@@ -255,6 +274,16 @@ func _run() -> void:
 			say("ÖZET:\n      " + "\n      ".join(summary))
 		"hepsi-hazir":
 			await _all_starters()
+		"robot-hepsi", "robot-hepsi-hazir":
+			var summary := []
+			for l in app.robot_levels:
+				if int(l["def"]["number"]) < from_level:
+					continue
+				var line: String = await _play_robot(String(l["def"]["id"]), "r%d_" % int(l["def"]["number"]), level_id == "robot-hepsi")
+				summary.append(line)
+				await click("Akademiye dön")
+				await wait(1.0)
+			say("ÖZET:\n      " + "\n      ".join(summary))
 		"ucak-hepsi", "ucak-hepsi-hazir":
 			var summary := []
 			for l in app.plane_levels:
@@ -290,7 +319,9 @@ func _run() -> void:
 			say("ÖZET:\n      " + "\n      ".join(summary))
 		_:
 			var one: String
-			if level_id.begins_with("ucak_"):
+			if level_id.begins_with("robot_"):
+				one = await _play_robot(level_id, "", true)
+			elif level_id.begins_with("ucak_"):
 				one = await _play_plane(level_id, "", true)
 			elif level_id.begins_with("ucus_"):
 				one = await _play_flight(level_id, "")
@@ -594,7 +625,7 @@ func follow_hint(hint: String, d: Dictionary) -> bool:
 ## Haritada Uçuş Akademisi'ni aç, seviyeyi seç, brifing ve tahmin, garaja git
 func _open_flight(id: String, tag: String) -> bool:
 	if String(app.academy) != "ucus":
-		await click("Uçuş Akademisi")
+		await pick_academy("ucus")
 		await wait(0.8)
 	if not await _select_on_map(id):
 		return false
@@ -802,7 +833,7 @@ func follow_flight_hint(hint: String, d: Dictionary) -> bool:
 ## Haritada Uçak Akademisi'ni aç, seviyeyi seç, brifing ve tahmin, garaja git
 func _open_plane(id: String, tag: String) -> bool:
 	if String(app.academy) != "ucak":
-		await click("Uçak Akademisi")
+		await pick_academy("ucak")
 		await wait(0.8)
 	if not await _select_on_map(id):
 		return false
@@ -976,6 +1007,195 @@ func _play_plane(id: String, tag: String, use_solution: bool) -> String:
 		await shot(tag + "garaj_cozum")
 	await plane_attempt(tag + ("cozum" if use_solution else "hazir"))
 	var line := "%d · %s (%s): %s%s" % [int(d["number"]), d["title"], "çözüm" if use_solution else "başlangıç kurulumu", _plane_text(),
+		("\n        garajda: " + ", ".join(_changes)) if _changes.size() > 0 else ""]
+	say("BİTTİ: " + line)
+	return line
+
+
+# ------------------------------------------------------------------ Robot Laboratuvarı
+
+## Haritada Robot Laboratuvarı'nı aç, seviyeyi seç, brifing ve tahmin, garaja git
+func _open_robot(id: String, tag: String) -> bool:
+	if String(app.academy) != "robot":
+		await pick_academy("robot")
+		await wait(0.8)
+	if not await _select_on_map(id):
+		return false
+	await shot(tag + "harita_secili")
+	if not await click("Brifinge geç"):
+		dump("harita")
+		return false
+	await wait(1.0)
+	await shot(tag + "brifing")
+	var d: Dictionary = app.level_def(id)
+	var pred = d.get("prediction", null)
+	if pred is Dictionary:
+		var answer: String = pred["options"][int(pred["answer"])]
+		await click(answer.substr(0, 20))
+		await wait(0.6)
+	await click("Garaja git")
+	await wait(1.0)
+	await shot(tag + "garaj")
+	return true
+
+
+## Garajın kendi seçenek düğmelerinden (ör. öğrenme hızı, motorlar) istenen değerinkine basar
+func _press_choice(g, field: String, key: String, value: String) -> void:
+	var su: Dictionary = g.get("setup")
+	if String(su.get(key, "")) == value:
+		return
+	for pair in g.get(field):
+		if String(pair[0]) == value:
+			if await click_button(pair[1]):
+				_changes.append("%s: %s" % [key, value])
+
+
+## Garajın açılıp kapanan bir seçeneğini istenen duruma getirir
+func _press_toggle(g, field: String, key: String, want: bool, default_on: bool) -> void:
+	var b = g.get(field)
+	if b == null:
+		return
+	var su: Dictionary = g.get("setup")
+	if bool(su.get(key, default_on)) != want:
+		if await click_button(b):
+			_changes.append("%s %s" % [key, "açık" if want else "kapalı"])
+
+
+## Garajda seviyenin çözüm kurulumunu oyuncu gibi kurar: kartlar, düğmeler, kaydırıcılar. Kurulum yine
+## de farklı kalırsa (düğme bulunamadıysa) doğrudan yazar ve bunu söyler.
+func _set_robot_solution(d: Dictionary) -> void:
+	var g = screen()
+	var sol: Dictionary = d["solution"]
+	var su: Dictionary = g.get("setup")
+	if String(su["reward"]) != String(sol["reward"]):
+		for pair in g.get("reward_cards"):
+			if String(pair[0]) == String(sol["reward"]):
+				if await click_button(pair[1]):
+					_changes.append("ödül: " + String(sol["reward"]))
+	if await drag_slider("Gizli katman", float(sol["brain"]["layers"])):
+		_changes.append("%d katman" % int(sol["brain"]["layers"]))
+	if await drag_slider("Katmandaki nöron", float(sol["brain"]["neurons"])):
+		_changes.append("%d nöron" % int(sol["brain"]["neurons"]))
+	if await drag_slider("Paralel robot", float(sol.get("robots", 64))):
+		_changes.append("%d robot" % int(sol.get("robots", 64)))
+	await _press_choice(g, "learn_buttons", "learning", String(sol.get("learning", "orta")))
+	await _press_choice(g, "expl_buttons", "exploration", String(sol.get("exploration", "orta")))
+	await _press_choice(g, "hor_buttons", "horizon", String(sol.get("horizon", "uzun")))
+	await _press_choice(g, "motor_buttons", "motors", String(sol.get("motors", "guclu")))
+	await _press_toggle(g, "fall_btn", "end_on_fall", bool(sol.get("end_on_fall", true)), true)
+	await _press_toggle(g, "imu_btn", "imu", bool(sol.get("imu", true)), true)
+	await _press_toggle(g, "speed_btn", "joint_speed", bool(sol.get("joint_speed", true)), true)
+	await _press_toggle(g, "scanner_btn", "scanner", bool(sol.get("scanner", false)), false)
+	await _press_toggle(g, "terrain_btn", "terrain_training", bool(sol.get("terrain_training", false)), false)
+	await _press_toggle(g, "push_btn", "push_training", bool(sol.get("push_training", false)), false)
+	await _press_toggle(g, "payload_btn", "payload_training", bool(sol.get("payload_training", false)), false)
+	# Ödülün kaydırıcıları: başlıkları ödül dosyasının param etiketleri
+	var params = JSON.parse_string(app.robotlab.reward_params_json(String(sol["reward"])))
+	var want: Dictionary = sol.get("params", {}) if sol.get("params", {}) is Dictionary else {}
+	if params is Array:
+		for p in params:
+			var name := String(p["name"])
+			var title := String(p["label"]) if String(p["label"]) != "" else name
+			var val := float(want.get(name, p["default"]))
+			if await drag_slider(title, val):
+				_changes.append("%s %s" % [name, val])
+	await wait(0.4)
+	var now: Dictionary = JSON.parse_string(app.robot_setup_json(g.get("setup")))
+	var goal: Dictionary = JSON.parse_string(app.robot_setup_json(sol))
+	if not _same_robot_setup(now, goal):
+		say("UYARI: garajdaki kurulum çözümle aynı değil, doğrudan yazılıyor:\n      şimdi %s\n      çözüm %s" % [JSON.stringify(now), JSON.stringify(goal)])
+		g.set("setup", sol.duplicate(true))
+		g.call("_changed")
+
+
+func _same_robot_setup(a: Dictionary, b: Dictionary) -> bool:
+	for k in ["reward", "learning", "exploration", "horizon", "motors", "robots", "end_on_fall", "imu", "joint_speed",
+			"scanner", "terrain_training", "push_training", "payload_training"]:
+		if str(a.get(k)) != str(b.get(k)):
+			return false
+	if int(a["brain"]["layers"]) != int(b["brain"]["layers"]) or int(a["brain"]["neurons"]) != int(b["brain"]["neurons"]):
+		return false
+	var pa: Dictionary = a.get("params", {})
+	var pb: Dictionary = b.get("params", {})
+	for k in pb:
+		if absf(float(pa.get(k, -1e9)) - float(pb[k])) > 1e-3:
+			return false
+	return true
+
+
+## Hızlı ileri: tur bütçesi bitene dek
+func robot_train() -> void:
+	var h = app.robotlab
+	var guard := 0
+	while guard < 120:
+		guard += 1
+		while h.ff_running() and bool(screen().get("user_ff")):
+			await wait(0.2)
+		await frames(3)
+		if h.generation() >= h.budget():
+			break
+		if not await click("Hızlı ileri"):
+			await wait(0.5)
+	say("eğitim bitti: %d / %d tur" % [h.generation(), h.budget()])
+
+
+## Eğit, sına, sonucu oku. Dönüş: bu sınavın yıldızı (_last'ta ayrıntı)
+func robot_attempt(tag: String) -> int:
+	_last = {"stars": -1, "end": "başlamadı"}
+	var t0 := Time.get_ticks_msec()
+	if not await click("Eğitime başla"):
+		dump("garaj")
+		return -1
+	await wait(4.5)
+	await shot(tag + "_egitim_canli")
+	await robot_train()
+	var train_s := (Time.get_ticks_msec() - t0) / 1000.0
+	await wait(2.5)
+	await shot(tag + "_egitim_bitti")
+	if not await click("Sınava geç"):
+		return -1
+	await wait(5.0)
+	await shot(tag + "_sinav")
+	if screen().get("res") == null:
+		if not await click("Sonucu göster"):
+			return -1
+		await wait(1.5)
+	await shot(tag + "_sonuc")
+	dump(tag + " sonuç")
+	var res = screen().get("res")
+	if res is Dictionary:
+		var ev: Dictionary = res.get("eval", {})
+		_last = {"stars": int(res.get("stars", 0)), "end": String(ev.get("end", "?")), "eval": ev,
+			"hint": res.get("hint", null), "best": int(res.get("best_round", 0)), "train_s": train_s}
+	say("%s: %d yıldız (%s)" % [tag, int(_last["stars"]), _robot_text()])
+	return int(_last["stars"])
+
+
+## Sınav ölçüleri
+func _robot_text() -> String:
+	var ev: Dictionary = _last.get("eval", {})
+	var dist := float(ev.get("distance", 0.0))
+	var out := "%d ★, %s, %.1f sn, yol %.2f m, hız %.2f m/s, gövde ort. %.2f m (en düşük %.2f), enerji %s J/m, yana %.2f m, düşüş %d" % [
+		int(_last.get("stars", 0)), String(_last.get("end", "?")), float(ev.get("time_s", 0.0)), dist,
+		float(ev.get("speed", 0.0)), float(ev.get("mean_height", 0.0)), float(ev.get("min_height", 0.0)),
+		("%.0f" % float(ev.get("energy_per_m", 0.0))) if dist > 0.5 else "-", float(ev.get("drift", 0.0)), int(ev.get("falls", 0))]
+	out += ", en iyi deneme %d. tur, eğitim %.0f sn" % [int(_last.get("best", 0)), float(_last.get("train_s", 0.0))]
+	if _last.get("hint", null) != null:
+		out += " │ ipucu: " + String(_last["hint"])
+	return out
+
+
+## Robot seviyesini (çözüm ya da başlangıç kurulumuyla) oyna. Dönüş: özet satırı
+func _play_robot(id: String, tag: String, use_solution: bool) -> String:
+	if not await _open_robot(id, tag):
+		return "%s: açılamadı" % id
+	var d: Dictionary = app.level_def(id)
+	_changes = []
+	if use_solution:
+		await _set_robot_solution(d)
+		await shot(tag + "garaj_cozum")
+	await robot_attempt(tag + ("cozum" if use_solution else "hazir"))
+	var line := "%d · %s (%s): %s%s" % [int(d["number"]), d["title"], "çözüm" if use_solution else "başlangıç kurulumu", _robot_text(),
 		("\n        garajda: " + ", ".join(_changes)) if _changes.size() > 0 else ""]
 	say("BİTTİ: " + line)
 	return line

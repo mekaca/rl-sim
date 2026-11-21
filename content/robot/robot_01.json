@@ -1,0 +1,153 @@
+{
+  "format": "nnsim.robot/0.1",
+  "id": "robot_01",
+  "number": 1,
+  "title": "İlk Adımlar",
+  "concept": "Ödül davranışı belirler: ayakta durmak yürümek değildir",
+  "story": "Laboratuvarın ilk robotu: 8 kg'lık, dört bacaklı bir köpek robot. Ödül şimdilik basit: ayakta kaldığı her saniye puan. Robot ne öğrenir?",
+  "new_feature": {
+    "title": "Dört bacaklı robot",
+    "text": "Her bacağında kalça ve diz olmak üzere 8 eklemli bir robot. Beyin her eklemin hedef açısını seçer, eklemlerdeki motorlar o açıya döner. Bacaklar yalnızca ileri geri sallanır, robot dönemez. Tek beyin, aynı anda yürüyen 64 robotun deneyiminden pekiştirmeli öğrenmeyle (PPO) öğrenir; bir tur, her robotun 2,5 saniyelik denemesidir."
+  },
+  "episode_s": 20,
+  "look": "cayir_sabah",
+  "limits": {
+    "rounds": 200,
+    "max_neurons": 128,
+    "max_robots": 64
+  },
+  "garage": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "robots": 64,
+    "learning": "yavas",
+    "exploration": "cok",
+    "horizon": "uzun",
+    "end_on_fall": true,
+    "terrain_training": false,
+    "push_training": false,
+    "payload_training": false,
+    "scanner": false,
+    "imu": true,
+    "joint_speed": true,
+    "motors": "guclu",
+    "reward": "robot_ayakta.py",
+    "params": {}
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "robots": 64,
+    "learning": "yavas",
+    "exploration": "cok",
+    "horizon": "uzun",
+    "end_on_fall": true,
+    "terrain_training": false,
+    "push_training": false,
+    "payload_training": false,
+    "scanner": false,
+    "imu": true,
+    "joint_speed": true,
+    "motors": "guclu",
+    "reward": "robot_yuru.py",
+    "params": {}
+  },
+  "goals": {
+    "texts": [
+      "20 sn düşmeden dur",
+      "4 m yürü",
+      "8 m yürü"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "distance",
+          "op": ">=",
+          "value": 4
+        }
+      ],
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "distance",
+          "op": ">=",
+          "value": 8
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "still",
+      "reward": "robot_ayakta.py",
+      "text": "Robot hiç kıpırdamıyor: ödül yalnızca ayakta kalmayı ölçüyor, ilerlemek puan getirmiyor. Üstelik yürümeye çalışan robot düşebilir. Ödülü 'Yürü' yap."
+    },
+    {
+      "when": "short",
+      "reward": "robot_ayakta.py",
+      "text": "Robot yerinde sayıyor: ödül ilerlemeyi ödüllendirmiyor. Ödülü 'Yürü' yap."
+    },
+    {
+      "when": "still",
+      "text": "Robot neredeyse hiç ilerlemedi: yeniden eğit, her eğitim farklı başlar."
+    },
+    {
+      "when": "fallen",
+      "text": "Robot düştü: dengesini koruyamadı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "slow",
+      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir."
+    },
+    {
+      "when": "third",
+      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir."
+    },
+    {
+      "when": "drift",
+      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "robot_ayakta.py",
+      "title": "Ayakta dur",
+      "text": "Ayakta kaldığı her saniye puan, gövde dik durdukça ek puan, düşünce ceza."
+    },
+    {
+      "file": "robot_yuru.py",
+      "title": "Yürü",
+      "text": "İleri gittiği her metre puan, ayakta kalmak da biraz puan; yana kayma ve düşme cezalı."
+    }
+  ],
+  "prediction": {
+    "question": "Ödül 'ayakta kaldığın her saniye puan'. Robot ne öğrenir?",
+    "options": [
+      "Yürümeyi",
+      "Olduğu yerde dikilmeyi",
+      "Koşmayı"
+    ],
+    "answer": 1,
+    "explain": "Ödül yalnızca ayakta kalmayı istiyor. En güvenli yol hiç kıpırdamamak: yürümeye çalışan robot düşebilir, düşen puan kaybeder. Ajan ödülün istediğini yapar."
+  }
+}
