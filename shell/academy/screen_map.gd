@@ -60,7 +60,10 @@ func open(_args: Dictionary) -> void:
 		nav.add_child(b)
 	top.add_child(nav)
 	top.add_child(UI.spacer())
-	top.add_child(UI.chip("★  %d / %d yıldız" % [app.total_stars(app.academy), app.academy_levels().size() * 3], UI.STAR, UI.RAISED))
+	# İsteğe bağlı "Ödülü Sen Yaz" seviyesi (free_garage) toplamda sayılmaz
+	var star_chip := UI.chip("★  %d / %d yıldız" % [app.total_stars(app.academy), app.max_stars(app.academy)], UI.STAR, UI.RAISED)
+	star_chip.tooltip_text = "Akademinin yıldızları. \"Ödülü Sen Yaz\" seviyesi isteğe bağlıdır: yıldızları bu sayıya katılmaz."
+	top.add_child(star_chip)
 	root.add_child(top)
 
 	var body := UI.hbox(18)
@@ -142,7 +145,7 @@ func _show_level(id: String) -> void:
 		return
 	var d: Dictionary = e["def"]
 	var locked: bool = not app.unlocked(id)
-	card_box.add_child(UI.label("SEVİYE %d" % int(d["number"]), 13, UI.MUTED, true))
+	card_box.add_child(UI.label("SEVİYE %d%s" % [int(d["number"]), " · İSTEĞE BAĞLI" if bool(d.get("free_garage", false)) else ""], 13, UI.MUTED, true))
 	card_box.add_child(UI.label(d["title"], 34, UI.TEXT, true))
 	var cp := UI.hbox(8)
 	# Kavram seviye geçilince açılır (önce oyuncu kendisi keşfetsin)

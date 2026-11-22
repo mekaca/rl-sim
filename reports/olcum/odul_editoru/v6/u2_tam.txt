@@ -1,0 +1,11 @@
+uzay_02 · Mühendisin Ödülü — kurulum solution: beyin 2×64, 32 roket, öğrenme orta, keşif orta, ufuk uzun, denetim bilgisayar, hız sensörü true, yerçekimi sensörü false, eğitim ay, sınav ay, ödül roket_temas.py {}, bütçe 300 tur
+  tohum 1: 2 yıldız │ sınav (ay) landed 24,1 sn │ değme 1,32 m/s ×1 │ alan 4,7 m │ yakıt %95,1 │ asılı 0,0 sn │ en iyi tur 60 │ eğitim 79,9 sn │ ipucu (third): Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.
+  tohum 2: 3 yıldız │ sınav (ay) landed 29,3 sn │ değme 0,55 m/s ×1 │ alan 3,3 m │ yakıt %94,4 │ asılı 0,0 sn │ en iyi tur 66 │ eğitim 71,4 sn
+  tohum 3: 3 yıldız │ sınav (ay) landed 30,4 sn │ değme 0,55 m/s ×1 │ alan 2,5 m │ yakıt %94,1 │ asılı 0,0 sn │ en iyi tur 66 │ eğitim 78,5 sn
+  tohum 4: 2 yıldız │ sınav (ay) landed 14,4 sn │ değme 0,84 m/s ×1 │ alan 1,2 m │ yakıt %96,6 │ asılı 0,0 sn │ en iyi tur 274 │ eğitim 71,8 sn │ ipucu (third): Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.
+  tohum 5: 2 yıldız │ sınav (ay) landed 19,0 sn │ değme 1,43 m/s ×1 │ alan 3,4 m │ yakıt %95,9 │ asılı 0,0 sn │ en iyi tur 141 │ eğitim 79,9 sn │ ipucu (third): Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.
+  tohum 6: 3 yıldız │ sınav (ay) landed 34,0 sn │ değme 0,19 m/s ×1 │ alan 7,1 m │ yakıt %93,6 │ asılı 0,0 sn │ en iyi tur 47 │ eğitim 71,3 sn
+  tohum 7: 2 yıldız │ sınav (ay) landed 12,7 sn │ değme 1,08 m/s ×1 │ alan 5,4 m │ yakıt %96,9 │ asılı 0,0 sn │ en iyi tur 282 │ eğitim 53,3 sn │ ipucu (third): Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.
+  tohum 8: 2 yıldız │ sınav (ay) landed 27,5 sn │ değme 0,87 m/s ×1 │ alan 6,3 m │ yakıt %94,7 │ asılı 0,0 sn │ en iyi tur 49 │ eğitim 53,5 sn │ ipucu (third): Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.
+özet: 0★ 0 · 1★ 0 · 2★ 5 · 3★ 3 │ medyan eğitim 71,6 sn
+

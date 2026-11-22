@@ -56,6 +56,56 @@ pub(crate) fn pi32(v: &[i32]) -> PackedInt32Array {
     a
 }
 
+/// Ödül derlemesinin sonucu kabuk için: {ok, params, terms} ya da {ok: false, line, col, message}
+/// (ödül dilinin hata metni "3. satır, 9. sütun: …")
+pub(crate) fn reward_compile_json(r: Result<Arc<RewardProgram>, String>) -> String {
+    match r {
+        Ok(p) => json!({
+            "ok": true,
+            "params": p.params.iter()
+                .map(|q| json!({"name": q.name, "label": q.label, "default": q.default, "min": q.min, "max": q.max}))
+                .collect::<Vec<_>>(),
+            "terms": p.terms.iter()
+                .map(|t| json!({"label": t.label, "line": t.line, "negative": t.negative}))
+                .collect::<Vec<_>>(),
+        })
+        .to_string(),
+        Err(e) => {
+            let (mut line, mut col, mut msg) = (0u32, 0u32, e.clone());
+            if let Some((a, rest)) = e.split_once(". satır, ") {
+                if let Some((b, m)) = rest.split_once(". sütun: ") {
+                    line = a.trim().parse().unwrap_or(0);
+                    col = b.trim().parse().unwrap_or(0);
+                    msg = m.to_string();
+                }
+            }
+            json!({"ok": false, "line": line, "col": col, "message": msg}).to_string()
+        }
+    }
+}
+
+/// Ödülün alanları açıklamalarıyla: [{name, width, text}]; açıklamalar `content/rewards/alanlar.json`
+/// dosyasında, önce akademinin bölümünde, sonra "ortak" bölümde aranır
+pub(crate) fn reward_fields_json(content: &std::path::Path, academy: &str, fields: Vec<(String, usize)>) -> String {
+    let docs: serde_json::Value = std::fs::read_to_string(content.join("rewards").join("alanlar.json"))
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or(serde_json::Value::Null);
+    let out: Vec<serde_json::Value> = fields
+        .into_iter()
+        .map(|(n, w)| {
+            let text = docs
+                .get(academy)
+                .and_then(|d| d.get(&n))
+                .or_else(|| docs.get("ortak").and_then(|d| d.get(&n)))
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            json!({"name": n, "width": w, "text": text})
+        })
+        .collect();
+    serde_json::Value::Array(out).to_string()
+}
+
 fn pv2(xs: &[f32], ys: &[f32]) -> PackedVector2Array {
     let mut a = PackedVector2Array::new();
     for (&x, &y) in xs.iter().zip(ys) {

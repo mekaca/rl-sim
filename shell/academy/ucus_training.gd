@@ -17,6 +17,7 @@ extends Control
 
 const UI := preload("res://academy/ui.gd")
 const Kesif := preload("res://academy/kesif.gd")
+const OdulEditoru := preload("res://academy/odul_editoru.gd")
 const UcusView := preload("res://academy/ucus_view.gd")
 const UcusCharts := preload("res://academy/ucus_charts.gd")
 const Ayarlar := preload("res://academy/ayarlar.gd")
@@ -79,6 +80,8 @@ var _fps_t := 0.0
 var _gates_total := 0
 var _finish_gates := 0
 var _reward_file := ""
+## Eğitilen kurulum (ödülün düzenlenmiş kodu `reward_code` dahil)
+var _setup: Dictionary = {}
 ## Eğitim uçuşları rüzgârlı mı (seviyenin eğitim rüzgârı ve kurulumda "Eğitimde rüzgâr"; bütçe bitince
 ## deneme uçuşu da bu havada)
 var _train_wind := false
@@ -123,6 +126,7 @@ func open(a: Dictionary) -> void:
 	_finish_gates = _gates_total * maxi(int(def.get("finish_laps", 1)), 1)
 	var su = JSON.parse_string(hangar.setup_json())
 	_reward_file = String(su.get("reward", "")) if su is Dictionary else ""
+	_setup = su if su is Dictionary else {}
 	_train_wind = bool(course.get("training_wind", false)) and su is Dictionary and (bool(su.get("wind_training", false)) or bool(def.get("always_wind", false)))
 	# Drone'un gözünde rüzgâr: sınavda sınavın rüzgârı; eğitimde o ya da eğitimin rüzgârı
 	var windy := bool(course.get("wind", false)) or (mode == "train" and _train_wind)
@@ -327,7 +331,7 @@ func open(a: Dictionary) -> void:
 	right.add_child(bc[0])
 
 	if mode == "train":
-		var rc: Array = UI.card("ÖDÜL · BU DENEME", "", 4)
+		var rc: Array = UI.card("ÖDÜL · BU DENEME" + (" · DÜZENLENMİŞ KOD" if OdulEditoru.edited(_setup) else ""), "", 4)
 		rc[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
 		# Ödül hackleme uyarısı burada kalıcı (anlatıcıda bir kez söylenir)
 		hack_note = Kesif.hack_note()
@@ -971,11 +975,12 @@ func _reward_labels() -> void:
 	term_info = ti if ti is Array else []
 	term_names.clear()
 	var labels := {}
-	var params = JSON.parse_string(hangar.reward_params_json(_reward_file))
+	# Düzenlenmiş kodun kaydırıcıları ve satırları (odul_editoru.gd); yoksa kartın dosyası
+	var params = OdulEditoru.setup_params(hangar, _setup)
 	if params is Array:
 		for p in params:
 			labels[String(p["name"])] = String(p["label"])
-	var src: PackedStringArray = String(hangar.reward_source(_reward_file)).split("\n")
+	var src: PackedStringArray = OdulEditoru.setup_source(hangar, _setup).split("\n")
 	for t in term_info:
 		var lab := String(t["label"]).strip_edges()
 		var key := lab.split(" ")[0]

@@ -49,6 +49,10 @@ pub struct Setup {
     /// Ödülün kaydırıcı değerleri (dosyadaki varsayılanların üstüne)
     #[serde(default)]
     pub params: BTreeMap<String, f32>,
+    /// Oyuncunun düzenlediği ödül kodu (garajın kod panelinden); yoksa kartın dosyası (`reward`)
+    /// kullanılır
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reward_code: Option<String>,
 }
 
 impl Setup {
@@ -255,6 +259,9 @@ pub struct LevelDef {
     /// Brifingdeki "Tahmin et" sorusu
     #[serde(default)]
     pub prediction: Option<Prediction>,
+    /// "Ödülü sen yaz" gibi serbest seviyeler: ilk eğitim kilidi ve tahmin sorusu yok, garaj baştan açık
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub free_garage: bool,
 }
 
 /// Brifingdeki tahmin sorusu: oyuncu eğitimin başında ne olacağını tahmin eder

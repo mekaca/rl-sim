@@ -1,0 +1,11 @@
+robot_07 · Ödülü Sen Yaz — kurulum solution: beyin 2×64, 64 robot, öğrenme yavas, keşif cok, ufuk uzun, düşünce bitir true, engelle eğitim false, itmeyle false, yükle false, tarayıcı false, IMU true, eklem hızı true, motor guclu, ödül bos_robot.py {}, bütçe 200 tur
+  tohum 1: 3 yıldız │ sınav timeout 20,0 sn │ yol 31,32 m │ gövde 0,39 m (en düşük 0,37) │ 167 J/m │ hız 1,57 m/s │ yana 11,84 m │ tahta 0 │ itme 0 │ yük 0,0 kg │ en iyi tur 199 │ eğitim 342,3 sn
+  tohum 2: 3 yıldız │ sınav timeout 20,0 sn │ yol 36,49 m │ gövde 0,42 m (en düşük 0,39) │ 149 J/m │ hız 1,82 m/s │ yana 8,01 m │ tahta 0 │ itme 0 │ yük 0,0 kg │ en iyi tur 148 │ eğitim 305,2 sn
+  tohum 3: 3 yıldız │ sınav timeout 20,0 sn │ yol 22,29 m │ gövde 0,40 m (en düşük 0,35) │ 239 J/m │ hız 1,11 m/s │ yana -10,98 m │ tahta 0 │ itme 0 │ yük 0,0 kg │ en iyi tur 188 │ eğitim 256,7 sn
+  tohum 4: 3 yıldız │ sınav timeout 20,0 sn │ yol 40,37 m │ gövde 0,41 m (en düşük 0,38) │ 184 J/m │ hız 2,02 m/s │ yana -16,03 m │ tahta 0 │ itme 0 │ yük 0,0 kg │ en iyi tur 194 │ eğitim 253,5 sn
+  tohum 5: 3 yıldız │ sınav timeout 20,0 sn │ yol 37,75 m │ gövde 0,42 m (en düşük 0,39) │ 201 J/m │ hız 1,89 m/s │ yana -9,92 m │ tahta 0 │ itme 0 │ yük 0,0 kg │ en iyi tur 192 │ eğitim 341,3 sn
+  tohum 6: 3 yıldız │ sınav timeout 20,0 sn │ yol 23,67 m │ gövde 0,40 m (en düşük 0,37) │ 276 J/m │ hız 1,18 m/s │ yana -19,94 m │ tahta 0 │ itme 0 │ yük 0,0 kg │ en iyi tur 192 │ eğitim 301,5 sn
+  tohum 7: 3 yıldız │ sınav timeout 20,0 sn │ yol 23,24 m │ gövde 0,41 m (en düşük 0,39) │ 261 J/m │ hız 1,16 m/s │ yana -16,54 m │ tahta 0 │ itme 0 │ yük 0,0 kg │ en iyi tur 200 │ eğitim 343,6 sn
+  tohum 8: 3 yıldız │ sınav timeout 20,0 sn │ yol 31,13 m │ gövde 0,41 m (en düşük 0,38) │ 170 J/m │ hız 1,56 m/s │ yana 10,58 m │ tahta 0 │ itme 0 │ yük 0,0 kg │ en iyi tur 172 │ eğitim 302,4 sn
+özet: 0★ 0 · 1★ 0 · 2★ 0 · 3★ 8 │ medyan eğitim 303,8 sn
+

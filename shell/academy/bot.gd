@@ -63,6 +63,7 @@ extends Node
 ## iniş alanına uzaklık, kalan yakıt, yere değiş, havada asılı süre) yaz.
 
 const Kesif := preload("res://academy/kesif.gd")
+const OdulEditoru := preload("res://academy/odul_editoru.gd")
 
 var app
 var level_id := ""
@@ -525,11 +526,15 @@ func _play_level(id: String, tag: String) -> String:
 	if not await _open_level(id, tag):
 		return "%s: açılamadı" % id
 	var d: Dictionary = app.level_def(id)
+	# "Ödülü Sen Yaz" (free_garage): kart boş bir şablon; oyuncu gibi önce kodu yazar (çözümün kodu)
+	var free := bool(d.get("free_garage", false)) and OdulEditoru.edited(d.get("solution", {}))
+	if free:
+		await _put_reward_code(String(d["solution"]["reward_code"]))
 	var steps := []
 	var first: int = await attempt(tag + "1_hazir")
 	var best: int = maxi(first, 0)
 	var stars_list: Array = [first]
-	steps.append("hazır kurulum: " + _result_text())
+	steps.append(("çözümün kodu: " if free else "hazır kurulum: ") + _result_text())
 	var tries := 1
 	while best < 3 and tries < 4:
 		await reveal_hint("%s%d" % [tag, tries])
@@ -567,11 +572,15 @@ func reveal_hint(tag: String = "") -> void:
 			await shot(tag + "_ipucu_tam")
 
 
-## Sonuç ekranındaki ilk çözüm satırı ("→" ile başlar; çözüm kademesi açık olmalı)
+## Sonuç ekranındaki ilk çözüm satırı ("→" ile başlar; çözüm kademesi açık olmalı). Kodlu ipucu
+## RichTextLabel'dır (kesif.gd, code_para): metni biçimsiz okunur, ters tırnaklar kalır.
 func current_hint() -> String:
 	for x in nodes():
-		if x is Label and x.is_visible_in_tree() and String(x.text).begins_with("→"):
-			return String(x.text).substr(1).strip_edges()
+		if not (x is Label or x is RichTextLabel) or not x.is_visible_in_tree():
+			continue
+		var t := String((x as RichTextLabel).get_parsed_text()) if x is RichTextLabel else String(x.text)
+		if t.begins_with("→"):
+			return t.substr(1).strip_edges()
 	return ""
 
 
@@ -606,6 +615,10 @@ func follow_hint(hint: String, d: Dictionary) -> bool:
 	var g = screen()
 	var su: Dictionary = g.get("setup")
 	var did := false
+	# Kod düzeltme: "Koddaki `A` satırını `B` yap" (ödül editörü); koddaki metin öteki kalıplara karışmasın
+	if await _apply_code_edit(hint):
+		did = true
+	h = _strip_code(hint).to_lower()
 	# Ödül kartı: ilerlemeyi ödüllendiren program
 	if ("ilerle" in h or "ödül kart" in h or "ödül tam olarak" in h) and String(su["reward"]) != "akademi_ilerleme.py":
 		for pair in g.get("reward_cards"):
@@ -898,8 +911,12 @@ func _play_air(kind: String, id: String, tag: String, use_solution: bool) -> Str
 		return "%s: açılamadı" % id
 	var d: Dictionary = app.level_def(id)
 	_changes = []
+	# "Ödülü Sen Yaz" (free_garage): kart boş bir şablon; oyuncu gibi önce kodu yazar (çözümün kodu)
+	var free := use_solution and bool(d.get("free_garage", false))
+	if free:
+		await _set_air_solution(kind, d)
 	var stars_list: Array = [await air_attempt(kind, tag + "hazir", false)]
-	var texts: Array = ["1. sınav (hazır kurulum): " + _air_text(kind)]
+	var texts: Array = ["1. sınav (%s): " % ("çözümün kodu" if free else "hazır kurulum") + _air_text(kind)]
 	while use_solution and int(stars_list.max()) < 3 and stars_list.size() < 3 and int(stars_list[-1]) >= 0:
 		await reveal_hint(tag + "%d" % stars_list.size())
 		var hint := current_hint()
@@ -910,7 +927,7 @@ func _play_air(kind: String, id: String, tag: String, use_solution: bool) -> Str
 		var before := _changes.size()
 		var what := ""
 		var use_goal := false
-		if stars_list.size() == 1:
+		if stars_list.size() == 1 and not free:
 			await _set_air_solution(kind, d)
 			what = "çözüm kurulumu"
 		else:
@@ -1012,6 +1029,10 @@ func follow_mastery_hint(hint: String, d: Dictionary) -> bool:
 	if hint == "" or g == null or g.get("setup") == null:
 		return false
 	var did := false
+	# Kod düzeltme: "Koddaki `A` satırını `B` yap" (ödül editörü); koddaki metin öteki kalıplara karışmasın
+	if await _apply_code_edit(hint):
+		did = true
+	hint = _strip_code(hint)
 	var h := hint.to_lower()
 	# Ödül kartı: "ödülü 'Yürü' yap" (önce: kaydırıcılar kartın ödülünün)
 	for c in d.get("rewards", []):
@@ -1136,7 +1157,12 @@ func _set_flight_solution(d: Dictionary) -> void:
 		if await drag_slider("Menzil", float(sol.get("ray_range_m", 10))):
 			_changes.append("menzil %d m" % int(sol.get("ray_range_m", 10)))
 	# Ödülün kaydırıcıları: başlıkları ödül dosyasının param etiketleri
-	var params = JSON.parse_string(app.hangar.reward_params_json(String(sol["reward"])))
+	# Kod düzeltme seviyesi: çözümün kodu kartın dosyası artı düzeltme (solution.reward_code); kaydırıcıları
+	# o koddan
+	if OdulEditoru.edited(sol):
+		if await _put_reward_code(String(sol["reward_code"])):
+			_changes.append("ödül kodu: çözümün kodu")
+	var params = OdulEditoru.setup_params(app.hangar, sol)
 	var want: Dictionary = sol.get("params", {}) if sol.get("params", {}) is Dictionary else {}
 	if params is Array:
 		for p in params:
@@ -1157,7 +1183,7 @@ func _set_flight_solution(d: Dictionary) -> void:
 ## Çözümle aynı mı (seviyenin göstermediği seçenekler sayılmaz)
 func _same_flight_setup(a: Dictionary, b: Dictionary, d: Dictionary) -> bool:
 	var lim: Dictionary = d.get("limits", {})
-	var keys := ["reward", "learning", "drones"]
+	var keys := ["reward", "reward_code", "learning", "drones"]
 	if bool(lim.get("wind_option", false)):
 		keys.append("wind_training")
 	if int(lim.get("max_rays", 0)) > 0:
@@ -1324,7 +1350,12 @@ func _set_plane_solution(d: Dictionary) -> void:
 	await _press_toggle(g, "variety_btn", "variety", bool(sol.get("variety", true)), true)
 	await _press_toggle(g, "wind_btn", "wind_training", bool(sol.get("wind_training", false)), false)
 	# Ödülün kaydırıcıları: başlıkları ödül dosyasının param etiketleri
-	var params = JSON.parse_string(app.airfield.reward_params_json(String(sol["reward"])))
+	# Kod düzeltme seviyesi: çözümün kodu kartın dosyası artı düzeltme (solution.reward_code); kaydırıcıları
+	# o koddan
+	if OdulEditoru.edited(sol):
+		if await _put_reward_code(String(sol["reward_code"])):
+			_changes.append("ödül kodu: çözümün kodu")
+	var params = OdulEditoru.setup_params(app.airfield, sol)
 	var want: Dictionary = sol.get("params", {}) if sol.get("params", {}) is Dictionary else {}
 	if params is Array:
 		for p in params:
@@ -1343,7 +1374,7 @@ func _set_plane_solution(d: Dictionary) -> void:
 
 
 func _same_setup(a: Dictionary, b: Dictionary) -> bool:
-	for k in ["reward", "learning", "exploration", "planes", "wind_training", "variety"]:
+	for k in ["reward", "reward_code", "learning", "exploration", "planes", "wind_training", "variety"]:
 		if str(a.get(k)) != str(b.get(k)):
 			return false
 	if absf(float(a.get("curriculum", 0.0)) - float(b.get("curriculum", 0.0))) > 0.011:
@@ -1432,7 +1463,12 @@ func _set_robot_solution(d: Dictionary) -> void:
 	await _press_toggle(g, "push_btn", "push_training", bool(sol.get("push_training", false)), false)
 	await _press_toggle(g, "payload_btn", "payload_training", bool(sol.get("payload_training", false)), false)
 	# Ödülün kaydırıcıları: başlıkları ödül dosyasının param etiketleri
-	var params = JSON.parse_string(app.robotlab.reward_params_json(String(sol["reward"])))
+	# Kod düzeltme seviyesi: çözümün kodu kartın dosyası artı düzeltme (solution.reward_code); kaydırıcıları
+	# o koddan
+	if OdulEditoru.edited(sol):
+		if await _put_reward_code(String(sol["reward_code"])):
+			_changes.append("ödül kodu: çözümün kodu")
+	var params = OdulEditoru.setup_params(app.robotlab, sol)
 	var want: Dictionary = sol.get("params", {}) if sol.get("params", {}) is Dictionary else {}
 	if params is Array:
 		for p in params:
@@ -1451,7 +1487,7 @@ func _set_robot_solution(d: Dictionary) -> void:
 
 
 func _same_robot_setup(a: Dictionary, b: Dictionary) -> bool:
-	for k in ["reward", "learning", "exploration", "horizon", "motors", "robots", "end_on_fall", "imu", "joint_speed",
+	for k in ["reward", "reward_code", "learning", "exploration", "horizon", "motors", "robots", "end_on_fall", "imu", "joint_speed",
 			"scanner", "terrain_training", "push_training", "payload_training"]:
 		if str(a.get(k)) != str(b.get(k)):
 			return false
@@ -1474,6 +1510,80 @@ func _robot_text() -> String:
 		float(ev.get("speed", 0.0)), float(ev.get("mean_height", 0.0)), float(ev.get("min_height", 0.0)),
 		("%.0f" % float(ev.get("energy_per_m", 0.0))) if dist > 0.5 else "-", float(ev.get("drift", 0.0)), int(ev.get("falls", 0))]
 	return out + _air_tail()
+
+
+# ------------------------------------------------------------------ ödül editörü
+
+## Garajın ödül editörüne (odul_editoru.gd) kodu yazar, oyuncu gibi: kod paneli kapalıysa "Kodu göster /
+## düzenle"ye basar, metni koyar ve derletir (kaydırıcılar koddan yeniden kurulur). Dönüş: yazıldı mı
+func _put_reward_code(code: String) -> bool:
+	var ed = screen().get("editor") if screen() != null else null
+	if ed == null:
+		say("ÖDÜL EDİTÖRÜ YOK")
+		return false
+	if not ed.code_panel.visible:
+		await click_button(ed.code_btn)
+	if not ed.code_view.editable:
+		say("KOD DÜZENLENEMİYOR (garaj kilitli)")
+		return false
+	say("ödül kodu yazılıyor (%d satır)" % String(code).split("\n").size())
+	ed.code_view.text = code
+	ed.compile_now()
+	await frames(3)
+	if ed.has_error():
+		say("UYARI: ödül kodu derlenmedi: " + ed.error_text())
+	return true
+
+
+## Kod düzeltme ipuçları (ters tırnaklar arasında; A ve B'de tırnak ve parantez olabilir), ipucundaki sırayla:
+##   "Koddaki `A` satırını `B` yap": kodun kırpılmış metni A olan ilk satırı, girintisi korunarak B olur
+##   "Koddaki `A` satırından sonra `B` satırını ekle": B, A'nın girintisiyle A'dan hemen sonra yeni satır olur
+## Kod editöre oyuncu gibi yazılır ve derlenir. Dönüş: kod değişti mi
+func _apply_code_edit(hint: String) -> bool:
+	var edits: Array = []
+	for kind in [["yap", "(?i)koddaki\\s*`([^`]+)`\\s*satırını\\s*`([^`]+)`\\s*yap"],
+			["ekle", "(?i)koddaki\\s*`([^`]+)`\\s*satırından\\s+sonra\\s*`([^`]+)`\\s*satırını\\s*ekle"]]:
+		var rx := RegEx.new()
+		rx.compile(String(kind[1]))
+		for m in rx.search_all(hint):
+			edits.append([m.get_start(), String(kind[0]), m.get_string(1).strip_edges(), m.get_string(2).strip_edges()])
+	if edits.is_empty():
+		return false
+	edits.sort_custom(func(x, y): return int(x[0]) < int(y[0]))
+	var ed = screen().get("editor") if screen() != null else null
+	if ed == null:
+		say("ÖDÜL EDİTÖRÜ YOK")
+		return false
+	var lines: PackedStringArray = String(ed.code_view.text).split("\n")
+	var did := false
+	for e in edits:
+		var a := String(e[2])
+		var b := String(e[3])
+		var found := false
+		for i in lines.size():
+			if lines[i].strip_edges() == a:
+				var indent := lines[i].substr(0, lines[i].length() - lines[i].strip_edges(true, false).length())
+				if String(e[1]) == "yap":
+					lines[i] = indent + b
+					_changes.append("kod: „%s” → „%s”" % [a, b])
+				else:
+					lines.insert(i + 1, indent + b)
+					_changes.append("kod: „%s” satırından sonra „%s”" % [a, b])
+				found = true
+				did = true
+				break
+		if not found:
+			say("UYARI: kodda bu satır yok: " + a)
+	if did:
+		await _put_reward_code("\n".join(lines))
+	return did
+
+
+## İpucundan ters tırnaklı kod parçalarını çıkarır (öteki kalıplar kodun metnine takılmasın)
+func _strip_code(hint: String) -> String:
+	var rx := RegEx.new()
+	rx.compile("`[^`]*`")
+	return rx.sub(hint, "", true)
 
 
 # ------------------------------------------------------------------ Uzay Üssü
@@ -1530,7 +1640,12 @@ func _set_space_solution(d: Dictionary) -> void:
 	await _press_toggle(g, "vel_btn", "velocity_sensor", bool(sol.get("velocity_sensor", true)), true)
 	await _press_toggle(g, "grav_btn", "gravity_sensor", bool(sol.get("gravity_sensor", false)), false)
 	# Ödülün kaydırıcıları: başlıkları ödül dosyasının param etiketleri
-	var params = JSON.parse_string(app.spaceport.reward_params_json(String(sol["reward"])))
+	# Kod düzeltme seviyesi: çözümün kodu kartın dosyası artı düzeltme (solution.reward_code); kaydırıcıları
+	# o koddan
+	if OdulEditoru.edited(sol):
+		if await _put_reward_code(String(sol["reward_code"])):
+			_changes.append("ödül kodu: çözümün kodu")
+	var params = OdulEditoru.setup_params(app.spaceport, sol)
 	var want: Dictionary = sol.get("params", {}) if sol.get("params", {}) is Dictionary else {}
 	if params is Array:
 		for p in params:
@@ -1551,7 +1666,7 @@ func _set_space_solution(d: Dictionary) -> void:
 ## Çözümle aynı mı (seviyenin göstermediği seçenekler sayılmaz: çekirdek onları kullanmaz)
 func _same_space_setup(a: Dictionary, b: Dictionary, d: Dictionary) -> bool:
 	var lim: Dictionary = d.get("limits", {})
-	var keys := ["reward", "learning", "rockets"]
+	var keys := ["reward", "reward_code", "learning", "rockets"]
 	if bool(lim.get("exploration_option", false)):
 		keys.append("exploration")
 	if bool(lim.get("horizon_option", false)):
@@ -1623,7 +1738,8 @@ func space_attempt(tag: String) -> int:
 	if res is Dictionary:
 		var ev: Dictionary = res.get("eval", {})
 		_last = {"stars": int(res.get("stars", 0)), "end": String(ev.get("end", "?")), "eval": ev,
-			"hint": res.get("hint", null), "best": int(res.get("best_round", 0)), "train_s": train_s}
+			"hint": res.get("hint", null), "hint_when": String(res.get("hint_when", "")),
+			"best": int(res.get("best_round", 0)), "train_s": train_s}
 	say("%s: %d yıldız (%s)" % [tag, int(_last["stars"]), _space_text()])
 	return int(_last["stars"])
 
@@ -1642,7 +1758,8 @@ func _space_text() -> String:
 		out += ", %d tur eğitim" % int(ev["rounds_used"])
 	out += ", en iyi deneme %d. tur, eğitim %.0f sn" % [int(_last.get("best", 0)), float(_last.get("train_s", 0.0))]
 	if _last.get("hint", null) != null:
-		out += " │ ipucu: " + String(_last["hint"])
+		var when := String(_last.get("hint_when", ""))
+		out += " │ ipucu%s: %s" % [" [%s]" % when if when != "" else "", String(_last["hint"])]
 	return out
 
 
@@ -1654,6 +1771,10 @@ func _space_text() -> String:
 func follow_space_hint(hint: String, d: Dictionary) -> bool:
 	var g = screen()
 	var did := false
+	# Kod düzeltme: "Koddaki `A` satırını `B` yap" (ödül editörü); koddaki metin öteki kalıplara karışmasın
+	if await _apply_code_edit(hint):
+		did = true
+	hint = _strip_code(hint)
 	for c in d.get("rewards", []):
 		if hint.contains("'%s' yap" % String(c["title"])) and String(g.get("setup")["reward"]) != String(c["file"]):
 			for pair in g.get("reward_cards"):
@@ -1716,8 +1837,12 @@ func _play_space(id: String, tag: String, use_solution: bool) -> String:
 		return "%s: açılamadı" % id
 	var d: Dictionary = app.level_def(id)
 	_changes = []
+	# "Ödülü Sen Yaz" (free_garage): kart boş bir şablon; oyuncu gibi önce kodu yazar (çözümün kodu)
+	var free := use_solution and bool(d.get("free_garage", false))
+	if free:
+		await _set_space_solution(d)
 	var stars_list: Array = [await space_attempt(tag + "hazir")]
-	var texts: Array = ["1. sınav (hazır kurulum): " + _space_text()]
+	var texts: Array = ["1. sınav (%s): " % ("çözümün kodu" if free else "hazır kurulum") + _space_text()]
 	while use_solution and int(stars_list.max()) < 3 and stars_list.size() < 3 and int(stars_list[-1]) >= 0:
 		await reveal_hint(tag + "%d" % stars_list.size())
 		var hint := current_hint()
@@ -1727,7 +1852,7 @@ func _play_space(id: String, tag: String, use_solution: bool) -> String:
 		await wait(1.0)
 		var before := _changes.size()
 		var what := ""
-		if stars_list.size() == 1:
+		if stars_list.size() == 1 and not free:
 			await _set_space_solution(d)
 			what = "çözüm kurulumu"
 		else:

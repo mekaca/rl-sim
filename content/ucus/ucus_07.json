@@ -1,0 +1,127 @@
+{
+  "format": "nnsim.ucus/0.1",
+  "id": "ucus_07",
+  "number": 7,
+  "title": "Ödülü Sen Yaz",
+  "concept": "Ödül tasarımı: hedefi puana çevirmek",
+  "story": "Bu kez hazır ödül yok. Üç yarış kapısı yine düz bir hatta: drone kalkış pistinden kalkıp üç kapıdan da sırayla geçmeli. Drone'un neyi öğreneceğine yazacağın ödül karar verecek.",
+  "new_feature": {
+    "title": "Ödül editörü",
+    "text": "Bu seviyede hazır ödül yok: ödülü sen yazacaksın. Garajın kod panelinde yazdıkça kod derlenir; hata varsa satırı işaretlenir ve ne olduğu yazılır. 'Alanlar' listesinde ödülün okuyabileceği her alan ve açıklaması var; birine tıklamak onu koda ekler. param(...) satırları kaydırıcıya dönüşür. Bu seviye isteğe bağlıdır: akademiyi bitirmek için gerekmez."
+  },
+  "course": "ucus_uc_kapi",
+  "episode_s": 20,
+  "finish_laps": 1,
+  "look": "kir_ogle",
+  "limits": {
+    "rounds": 60,
+    "sensor_points": 0,
+    "max_neurons": 64,
+    "max_rays": 0,
+    "max_drones": 64,
+    "wind_option": true
+  },
+  "garage": {
+    "rays": 0,
+    "ray_range_m": 10,
+    "brain": {
+      "layers": 2,
+      "neurons": 32
+    },
+    "drones": 64,
+    "learning": "orta",
+    "wind_training": false,
+    "reward": "bos_ucus.py",
+    "params": {}
+  },
+  "solution": {
+    "rays": 0,
+    "ray_range_m": 10,
+    "brain": {
+      "layers": 2,
+      "neurons": 32
+    },
+    "drones": 64,
+    "learning": "orta",
+    "wind_training": false,
+    "reward": "bos_ucus.py",
+    "params": {},
+    "reward_code": "# Örnek çözüm (Kapıya yaklaş, zaman cezası 2); oyuncu görmez, kalibrasyon ve oyuncu botu için.\nYAKLASMA = param(1.0, min=0.0, max=5.0, label=\"Kapıya yaklaşma (m başına)\")\nKAPI = param(10.0, min=0.0, max=50.0, label=\"Kapıdan geçiş\")\nBITIS = param(20.0, min=0.0, max=100.0, label=\"Parkuru bitirme\")\nZAMAN = param(2.0, min=0.0, max=10.0, label=\"Geçen her saniyenin cezası\")\nDONUS = param(0.01, min=0.0, max=0.1, label=\"Fazla dönme cezası\")\n\ndef reward(s):\n    r = 0.0\n    r += YAKLASMA * s.gate_progress\n    if s.gate_passed:\n        r += KAPI\n    if s.finished:\n        r += BITIS\n    r -= ZAMAN * s.dt\n    r -= DONUS * s.angular_rate_sq * s.dt\n    if s.crashed:\n        r -= 10.0\n    return r\n"
+  },
+  "goals": {
+    "texts": [
+      "En az 1 kapıdan geç",
+      "Üç kapının hepsinden geç",
+      "Ustalık: parkuru 3 sn'den kısa bitir"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "gates",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "gates",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      [
+        {
+          "metric": "finish_time",
+          "op": "<=",
+          "value": 3
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "few_gates",
+      "text": "Drone kapıları bulamıyor: yalnızca kapıdan geçişi ödüllendirmek seyrek bir ödüldür. Kapıya yaklaşmayı da ödüllendir (ör. `r += 1.0 * s.gate_progress`) ve kapıdan geçişe büyük ödül ver (`if s.gate_passed:`).",
+      "observe": "Drone bütün kapılardan geçemedi. Eğitimde 'Ödül · Bu deneme' paneline bak: drone kapıya yaklaşınca puanı artıyor mu?",
+      "question": "Drone kapıdan hiç geçmeden, doğru yöne gittiğini nereden anlayacak?"
+    },
+    {
+      "when": "ground",
+      "text": "Drone yere düştü: kaza cezası ekle (`if s.crashed:` altında `r -= 10.0`).",
+      "observe": "Drone yere düştü. Sınav uçuşunu izle: ne zaman irtifa kaybediyor?",
+      "question": "Ödülünde düşmek bir şeye mal oluyor mu?"
+    },
+    {
+      "when": "frame",
+      "text": "Drone kapının çerçevesine çarptı: kaza cezası ekle ve yeniden eğit.",
+      "observe": "Drone bir kapının çerçevesine çarptı.",
+      "question": "Ödülünde çarpmak bir şeye mal oluyor mu?"
+    },
+    {
+      "when": "lost",
+      "text": "Drone parkurdan uzaklaştı: kapıya yaklaşmayı ödüllendir, uzaklaşmayı cezalandır (`s.gate_progress` uzaklaşınca eksidir).",
+      "observe": "Drone parkurdan uzaklaştı.",
+      "question": "Ödülün kapıya yaklaşmakla uzaklaşmayı ayırıyor mu?"
+    },
+    {
+      "when": "timeout",
+      "text": "Süre doldu: drone acele etmiyor. Bitirmeye ödül ver (`if s.finished:`) ve geçen her saniyeye küçük bir ceza ekle (`r -= 1.0 * s.dt`).",
+      "observe": "Süre doldu.",
+      "question": "Bu ödülde parkuru erken bitirmenin bir karşılığı var mı?"
+    },
+    {
+      "when": "third",
+      "text": "Daha hızlı bitirmek için geçen zamanı cezalandır (ör. `r -= 2.0 * s.dt`) ya da bitirmeye büyük ödül ver.",
+      "observe": "Drone üç kapıdan da geçti. Sonuç ekranında süreye bak.",
+      "question": "Ödülünde 2 saniyede bitirmekle 8 saniyede bitirmek arasında bir fark var mı?"
+    }
+  ],
+  "rewards": [
+    {
+      "file": "bos_ucus.py",
+      "title": "Boş sayfa",
+      "text": "Ödülü sen yaz."
+    }
+  ],
+  "free_garage": true
+}

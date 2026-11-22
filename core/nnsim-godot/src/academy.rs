@@ -11,7 +11,7 @@
 
 use crate::{gs, pf32, pi32};
 use godot::prelude::*;
-use nnsim_academy::{full_exam, list_levels, load_reward, ExamReport, GenSummary, Level, LiveGen, Setup, Trainer};
+use nnsim_academy::{full_exam, list_levels, load_reward, load_setup_reward, ExamReport, GenSummary, Level, LiveGen, Setup, Trainer};
 use nnsim_core::BatchEnv;
 use nnsim_envs::{CarEnv, Track};
 use nnsim_nn::Mlp;
@@ -606,6 +606,25 @@ impl NnsimAcademy {
         }
     }
 
+    /// Oyuncunun yazdığı ödül kodunu seviyenin alanlarına göre derler (garajın kod paneli için):
+    /// {ok, params, terms} ya da {ok: false, line, col, message}
+    #[func]
+    fn compile_reward_json(&self, src: GString) -> GString {
+        let Some(lvl) = self.level.clone() else {
+            return gs(r#"{"ok":false,"line":0,"col":0,"message":"seviye yüklenmedi"}"#);
+        };
+        gs(&crate::reward_compile_json(nnsim_academy::compile_reward(&lvl, &src.to_string())))
+    }
+
+    /// Ödülün okuyabileceği alanlar: [{name, width, text}]
+    #[func]
+    fn reward_fields_json(&self) -> GString {
+        let Some(lvl) = self.level.clone() else {
+            return gs("[]");
+        };
+        gs(&crate::reward_fields_json(&self.content, "surus", nnsim_academy::reward_fields(&lvl)))
+    }
+
     #[func]
     fn reward_source(&self, file: GString) -> GString {
         let p = self.content.join("rewards").join(file.to_string());
@@ -640,7 +659,7 @@ impl NnsimAcademy {
         let (Some(lvl), Some(setup)) = (self.level.clone(), self.setup.clone()) else {
             return self.fail("seviye yüklenmedi");
         };
-        let program = match load_reward(&self.content, &lvl, &setup.reward) {
+        let program = match load_setup_reward(&self.content, &lvl, &setup) {
             Ok(p) => p,
             Err(e) => return self.fail(e),
         };

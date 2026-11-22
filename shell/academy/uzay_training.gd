@@ -33,6 +33,7 @@ const UzayView := preload("res://academy/uzay_view.gd")
 const UzayCharts := preload("res://academy/uzay_charts.gd")
 const Ayarlar := preload("res://academy/ayarlar.gd")
 const Kesif := preload("res://academy/kesif.gd")
+const OdulEditoru := preload("res://academy/odul_editoru.gd")
 
 const SPEEDS := [[0.0, "Duraklat"], [1.0, "1×"], [2.0, "2×"], [4.0, "4×"], [8.0, "8×"]]
 const STEPS_PER_S := 10.0
@@ -418,7 +419,7 @@ func open(a: Dictionary) -> void:
 	right.add_child(bc[0])
 
 	if mode == "train":
-		var rc: Array = UI.card("ÖDÜL · BU DENEME", "", 4)
+		var rc: Array = UI.card("ÖDÜL · BU DENEME" + (" · DÜZENLENMİŞ KOD" if OdulEditoru.edited(_setup) else ""), "", 4)
 		rc[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
 		# Ödül hackleme uyarısı burada kalıcı (anlatıcıda bir kez söylenir)
 		hack_note = Kesif.hack_note()
@@ -1491,11 +1492,12 @@ func _reward_labels() -> void:
 	term_info = ti if ti is Array else []
 	term_names.clear()
 	var labels := {}
-	var params = JSON.parse_string(lab.reward_params_json(_reward_file))
+	# Düzenlenmiş kodun kaydırıcıları ve satırları (odul_editoru.gd); yoksa kartın dosyası
+	var params = OdulEditoru.setup_params(lab, _setup)
 	if params is Array:
 		for p in params:
 			labels[String(p["name"])] = String(p["label"])
-	var src: PackedStringArray = String(lab.reward_source(_reward_file)).split("\n")
+	var src: PackedStringArray = OdulEditoru.setup_source(lab, _setup).split("\n")
 	for t in term_info:
 		var lab_text := String(t["label"]).strip_edges()
 		var key := lab_text.split(" ")[0]

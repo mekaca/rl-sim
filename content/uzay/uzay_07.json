@@ -1,0 +1,190 @@
+{
+  "format": "nnsim.uzay/0.1",
+  "id": "uzay_07",
+  "number": 7,
+  "episode_s": 60,
+  "planet": "ay",
+  "exam_planet": "ay",
+  "start": {
+    "alt": [
+      90,
+      130
+    ],
+    "vz": [
+      -10,
+      -5
+    ],
+    "offset": 40,
+    "hspeed": 4,
+    "tilt_deg": 5
+  },
+  "pad_radius": 10,
+  "limits": {
+    "rounds": 300,
+    "max_neurons": 256,
+    "max_rockets": 32,
+    "sensor_option": true,
+    "gravity_option": true,
+    "horizon_option": true
+  },
+  "title": "Ödülü Sen Yaz",
+  "concept": "Ödül tasarımı: hedefi puana çevirmek",
+  "story": "Bu kez hazır ödül yok. Roket yine Ay'ın 100 metre kadar yukarısında, düşerek başlıyor. Görev: iniş alanına yumuşakça inmek. Roketin neyi öğreneceğine yazacağın ödül karar verecek.",
+  "new_feature": {
+    "title": "Ödül editörü",
+    "text": "Bu seviyede hazır ödül yok: ödülü sen yazacaksın. Garajın kod panelinde yazdıkça kod derlenir; hata varsa satırı işaretlenir ve ne olduğu yazılır. 'Alanlar' listesinde ödülün okuyabileceği her alan ve açıklaması var; birine tıklamak onu koda ekler. param(...) satırları kaydırıcıya dönüşür. Bu seviye isteğe bağlıdır: akademiyi bitirmek için gerekmez."
+  },
+  "exam_start": {
+    "pos": [
+      25,
+      -15,
+      110
+    ],
+    "vel": [
+      -1.5,
+      1.0,
+      -8
+    ],
+    "tilt_deg": [
+      3,
+      0
+    ]
+  },
+  "garage": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "rockets": 32,
+    "learning": "orta",
+    "exploration": "orta",
+    "horizon": "uzun",
+    "control": "bilgisayar",
+    "velocity_sensor": true,
+    "gravity_sensor": false,
+    "planets": "",
+    "reward": "bos_uzay.py",
+    "params": {}
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "rockets": 32,
+    "learning": "orta",
+    "exploration": "orta",
+    "horizon": "uzun",
+    "control": "bilgisayar",
+    "velocity_sensor": true,
+    "gravity_sensor": false,
+    "planets": "",
+    "reward": "bos_uzay.py",
+    "params": {},
+    "reward_code": "# Örnek çözüm (İn ve dur); oyuncu görmez, kalibrasyon ve oyuncu botu için.\nYAKLASMA = param(4.0, min=0.0, max=10.0, label=\"İniş alanına yaklaşma (10 m başına)\")\nALCALMA = param(1.0, min=0.0, max=5.0, label=\"Alçalma (10 m başına)\")\nHIZ = param(2.0, min=0.0, max=10.0, label=\"Güvenli düşüş hızını aşma (m/s, saniyede)\")\nDIK = param(0.1, min=0.0, max=5.0, label=\"Yatma cezası (radyan, saniyede)\")\nYAKIT = param(0.1, min=0.0, max=2.0, label=\"Yakıt (kg başına)\")\nINIS = param(50.0, min=0.0, max=200.0, label=\"İnip durma\")\nALAN = param(40.0, min=0.0, max=200.0, label=\"İniş alanının merkezine yakınlık (20 m'de sıfır)\")\nYUMUSAK = param(30.0, min=0.0, max=200.0, label=\"Yumuşak değme (3 m/s'de sıfır)\")\nKAZA = param(30.0, min=0.0, max=200.0, label=\"Kaza cezası\")\n\ndef reward(s):\n    r = 0.0\n    r += YAKLASMA * s.pad_progress / 10.0\n    r += ALCALMA * s.descent / 10.0\n    r -= HIZ * max(0.0, s.descent_speed - 1.0 - 0.15 * s.altitude) * s.dt\n    r -= DIK * s.tilt * s.dt\n    r -= YAKIT * s.fuel_burn\n    if s.landed:\n        r += INIS\n    if s.landed:\n        r += ALAN * max(0.0, 1.0 - s.pad_distance / 20.0)\n    if s.landed:\n        r += YUMUSAK * max(0.0, 1.0 - s.max_impact / 3.0)\n    if s.crashed:\n        r -= KAZA\n    return r\n"
+  },
+  "goals": {
+    "texts": [
+      "Roketi kaza yapmadan indir",
+      "İniş alanına yumuşakça in (1,5 m/s'den yavaş)",
+      "Ustalık: merkeze 3 m'den yakın, 1 m/s'den yavaş in"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "landed",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "on_pad",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "touchdown_speed",
+          "op": "<=",
+          "value": 1.5
+        }
+      ],
+      [
+        {
+          "metric": "on_pad",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "touchdown_speed",
+          "op": "<=",
+          "value": 1.0
+        },
+        {
+          "metric": "pad_distance",
+          "op": "<=",
+          "value": 3
+        }
+      ]
+    ]
+  },
+  "rewards": [
+    {
+      "file": "bos_uzay.py",
+      "title": "Boş sayfa",
+      "text": "Ödülü sen yaz."
+    }
+  ],
+  "hints": [
+    {
+      "when": "hover",
+      "text": "Roket inmiyor: ödülün inmeyi ödüllendirmiyor ya da havada kalmak daha çok puan getiriyor. İnip durmaya büyük bir ödül ver (ör. `if s.landed:` altında `r += 50.0`) ve her saniye gelen puanı kaldır.",
+      "observe": "Roket sınav boyunca havada kaldı. 'Ödül · Bu deneme' panelinde puanın nereden geldiğine bak: inince mi artıyor, havada beklerken mi?",
+      "question": "İnen roket ödülünden ne kazanıyor, havada bekleyen ne kazanıyor?"
+    },
+    {
+      "when": "hop",
+      "text": "Roket yere değip yeniden kalkıyor: yere her değişi ödüllendiriyorsan bir roket bunu defalarca yapar. Değmeyi değil inip durmayı (`s.landed`) ödüllendir.",
+      "observe": "Roket yere birçok kez değdi. Sınav inişini izle: ayakları yere değince ne yapıyor?",
+      "question": "Ödülün yere değmeyi mi ödüllendiriyor, inip durmayı mı?"
+    },
+    {
+      "when": "crash",
+      "text": "Roket çakıldı: kaza cezası ekle (`if s.crashed:` altında `r -= 30.0`) ve yere yaklaşırken hızlı düşmeyi cezalandır (ör. `s.descent_speed`).",
+      "observe": "Roket yere çarptı. Sınav inişinde son saniyelere bak: ne kadar hızlı düşüyordu?",
+      "question": "Ödülünde kaza ya da hızlı düşmek bir şeye mal oluyor mu?"
+    },
+    {
+      "when": "off_pad",
+      "text": "Roket iniş alanının dışına indi: alana yaklaşmayı ödüllendir (ör. `r += 4.0 * s.pad_progress / 10.0`) ya da alanın içine inmeye ek ödül ver (`if s.landed and s.on_pad:`).",
+      "observe": "Roket indi ama iniş alanının dışına. Üstten görünüşe bak: alana doğru mu gidiyordu?",
+      "question": "Ödülün alanın içine inmekle dışına inmeyi ayırıyor mu?"
+    },
+    {
+      "when": "hard",
+      "text": "Roket sert değdi: yumuşak değmeyi ödüllendir (ör. inince `r += 30.0 * max(0.0, 1.0 - s.touchdown_speed / 3.5)`) ya da yere yakın hızlı düşmeyi cezalandır.",
+      "observe": "Roket alana indi ama hızlı değdi. Sonuç ekranında değme hızına bak.",
+      "question": "Ödülün yavaş değmeyle hızlı değmeyi ayırıyor mu?"
+    },
+    {
+      "when": "timeout",
+      "text": "Süre doldu: roket bir şey bekliyor. Ödülün inmeyi açıkça ödüllendirmeli; yakıt ya da zaman için küçük bir ceza da acele ettirir.",
+      "observe": "Roket inmeden süre doldu. Sınav inişini izle: neyi bekliyor?",
+      "question": "Bu ödülde inmek, beklemekten daha mı kârlı?"
+    },
+    {
+      "when": "lost",
+      "text": "Roket uzaklaştı: alana yaklaşmayı ödüllendir, uzaklaşmayı cezalandır (`s.pad_progress` uzaklaşınca eksidir).",
+      "observe": "Roket iniş alanından uzaklaştı. Üstten görünüşe bak.",
+      "question": "Ödülün alana yaklaşmakla uzaklaşmayı ayırıyor mu?"
+    },
+    {
+      "when": "third",
+      "text": "Daha hassas bir iniş için merkeze yakın inmeyi ek ödülle (ör. inince `r += 40.0 * max(0.0, 1.0 - s.pad_distance / 10.0)`) ve değme hızını cezalandır.",
+      "observe": "Roket alana yumuşakça indi. Sonuç ekranında merkeze uzaklığa ve değme hızına bak.",
+      "question": "Ödülün merkeze 1 m ile 8 m uzağa inmeyi ayırıyor mu?"
+    }
+  ],
+  "look": "ay",
+  "free_garage": true
+}

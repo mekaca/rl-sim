@@ -312,6 +312,25 @@ impl NnsimAirfield {
         }
     }
 
+    /// Oyuncunun yazdığı ödül kodunu seviyenin alanlarına göre derler (garajın kod paneli için):
+    /// {ok, params, terms} ya da {ok: false, line, col, message}
+    #[func]
+    fn compile_reward_json(&self, src: GString) -> GString {
+        let (Some(lvl), Some(setup)) = (self.level.clone(), self.setup.clone()) else {
+            return gs(r#"{"ok":false,"line":0,"col":0,"message":"seviye yüklenmedi"}"#);
+        };
+        gs(&crate::reward_compile_json(nnsim_academy::compile_plane_reward(&lvl, &setup, &src.to_string())))
+    }
+
+    /// Ödülün okuyabileceği alanlar: [{name, width, text}]
+    #[func]
+    fn reward_fields_json(&self) -> GString {
+        let (Some(lvl), Some(setup)) = (self.level.clone(), self.setup.clone()) else {
+            return gs("[]");
+        };
+        gs(&crate::reward_fields_json(&self.content, "ucak", nnsim_academy::plane_reward_fields(&lvl, &setup)))
+    }
+
     #[func]
     fn reward_source(&self, file: GString) -> GString {
         let p = self.content.join("rewards").join(file.to_string());
