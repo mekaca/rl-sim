@@ -4,10 +4,10 @@
   "number": 4,
   "title": "Rüzgârlı Tepe",
   "concept": "Çeşitlilikle eğitmek (dayanıklılık)",
-  "story": "Tepedeki parkurda sınav günü sert, esintili bir rüzgâr var. Eğitim sakin havada yapılırsa drone rüzgârla ilk kez sınavda karşılaşır.",
+  "story": "Tepedeki parkurda sınav günü sert, esintili bir rüzgâr var. Drone kapılardan geçip parkuru rüzgârda bitirmeli. Hedef: 12 saniyenin altında.",
   "new_feature": {
     "title": "Eğitimde rüzgâr",
-    "text": "Garajda açarsan drone eğitimde de esintiyle uçar. Eğitim zorlaşır ama sınavdaki sürprizler azalır: buna 'çeşitlilikle eğitmek' denir."
+    "text": "Garajdaki yeni anahtar. Açıkken drone eğitim uçuşlarında da seviyenin rüzgârıyla uçar; kapalıyken eğitim sakin havada olur. Rüzgârlı eğitim daha zordur, öğrenmek daha uzun sürebilir."
   },
   "course": "ucus_tepe",
   "episode_s": 25,
@@ -101,31 +101,43 @@
     {
       "when": "frame",
       "wind": false,
-      "text": "Rüzgâr drone'u kapının çerçevesine savurdu: eğitimde rüzgâr yoktu. Garajda 'Eğitimde rüzgâr'ı aç."
+      "text": "Rüzgâr drone'u kapının çerçevesine savurdu: eğitimde rüzgâr yoktu. Garajda 'Eğitimde rüzgâr'ı aç.",
+      "observe": "Drone bir kapının çerçevesine çarptı. Sınav uçuşunu izle: esinti gelince drone nasıl savruluyor? Eğitimdeki uçuşları hatırla: drone'lar orada nasıl bir havada uçuyordu?",
+      "question": "Beyin eğitim boyunca hiç esinti gördü mü? Hiç görmediği bir itişe karşı ne yapacağını nereden bilsin?"
     },
     {
       "when": "lost",
       "wind": false,
-      "text": "Drone rüzgârda yolunu kaybetti: hiç rüzgâr görmeden eğitildi. 'Eğitimde rüzgâr'ı aç."
+      "text": "Drone rüzgârda yolunu kaybetti: hiç rüzgâr görmeden eğitildi. 'Eğitimde rüzgâr'ı aç.",
+      "observe": "Drone parkurdan 40 metreden fazla uzaklaştı. Sınav uçuşunu izle: rüzgâr onu ne zaman yolundan çıkarıyor? Eğitimdeki drone'lar aynı havada mı uçuyordu?",
+      "question": "Beyin eğitim boyunca hiç esinti gördü mü? Hiç görmediği bir itişe karşı ne yapacağını nereden bilsin?"
     },
     {
       "when": "ground",
       "wind": false,
-      "text": "Esinti drone'u yere bastırdı: eğitimde rüzgâr yoktu. 'Eğitimde rüzgâr'ı aç."
+      "text": "Esinti drone'u yere bastırdı: eğitimde rüzgâr yoktu. 'Eğitimde rüzgâr'ı aç.",
+      "observe": "Drone yere düştü. Sınav uçuşunu izle: düşmeden hemen önce esinti onu nasıl itti? Eğitimde drone'lar böyle bir itişle hiç karşılaştı mı?",
+      "question": "Beyin eğitim boyunca hiç esinti gördü mü? Hiç görmediği bir itişe karşı ne yapacağını nereden bilsin?"
     },
     {
       "when": "few_gates",
       "wind": false,
-      "text": "Sınavın rüzgârına hazırlıksız: 'Eğitimde rüzgâr'ı aç."
+      "text": "Sınavın rüzgârına hazırlıksız: 'Eğitimde rüzgâr'ı aç.",
+      "observe": "Drone bütün kapılardan geçemedi. Sınav uçuşunu izle: rüzgârda nerede yolunu şaşırıyor? Eğitim uçuşlarının havasıyla sınavın havası aynı mıydı?",
+      "question": "Beyin eğitim boyunca hiç esinti gördü mü? Hiç görmediği bir itişe karşı ne yapacağını nereden bilsin?"
     },
     {
       "when": "few_gates",
       "wind": true,
-      "text": "Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene."
+      "text": "Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.",
+      "observe": "Eğitimde rüzgâr açıktı, ama drone yine bütün kapılardan geçemedi. Deneme uçuşları grafiğine bak: bütçe bittiğinde hâlâ yükseliyor muydu?",
+      "question": "Esintiye karşı uçmayı öğrenmek, sakin havada uçmayı öğrenmekten neden daha uzun sürer?"
     },
     {
       "when": "slow",
-      "text": "Parkuru bitiriyor ama yavaş: zaman cezasını artır."
+      "text": "Parkuru bitiriyor ama yavaş: zaman cezasını artır.",
+      "observe": "Drone parkuru rüzgârda bitirdi ama hedef süreden uzun. Sınav uçuşunu izle: nerede yavaşlıyor?",
+      "question": "Bu ödülde geçen her saniyenin bedeli ne kadar?"
     }
   ],
   "rewards": [
@@ -136,13 +148,13 @@
     }
   ],
   "prediction": {
-    "question": "Drone sakin havada eğitildi, sınav rüzgârlı. Ne olur?",
+    "question": "Bu kurulumla eğitilen drone rüzgârlı sınavda ne yapar?",
     "options": [
-      "Rüzgârda savrulup hata yapar",
-      "Rüzgârdan etkilenmez",
-      "Daha hızlı uçar"
+      "Parkuru rahatça bitirir",
+      "Çoğu zaman esintide savrulur: kapıyı kaçırır ya da çerçeveye çarpar",
+      "Rüzgârda daha hızlı uçar"
     ],
-    "answer": 0,
-    "explain": "Ajan yalnızca gördüğü koşulları öğrenir. Eğitimde çeşitlilik, sınavdaki sürprize hazırlar."
+    "answer": 1,
+    "explain": "Eğitim sakin havada yapıldı: beyin rüzgârı hiç görmedi. Ajan yalnızca gördüğü koşulları öğrenir. Eğitimde çeşitlilik, sınavdaki sürprize hazırlar."
   }
 }

@@ -23,14 +23,16 @@
     "rounds": 300,
     "max_neurons": 256,
     "max_rockets": 32,
-    "horizon_option": true
+    "horizon_option": true,
+    "sensor_option": true,
+    "gravity_option": true
   },
-  "title": "Uzak Görüş",
+  "title": "Uzaktan Yaklaşma",
   "concept": "Ufuk: beyin ödülün ne kadar ilerisini düşünmeli?",
-  "story": "Bu beyin kısa görüşlü: yalnızca önümüzdeki bir saniyede alacağı puanları önemsiyor. Roket iniş alanından 40 metre kadar uzakta başlıyor; alanın üstünde durabilmek için saniyeler önceden yavaşlamaya başlamalı.",
+  "story": "Bu sefer roket iniş alanından 40 metre kadar uzakta başlıyor ve yana doğru kayıyor. Alanın tam ortasına inmek için yatay hızını zamanında kesmesi gerek.",
   "new_feature": {
     "title": "Ufuk (γ)",
-    "text": "Beyin yalnızca şimdiki puanı değil gelecekteki puanları da hesaba katar; ne kadar ilerisini düşüneceğini indirim katsayısı γ belirler. Kısa (γ 0,9): yaklaşık 1 saniye. Orta (0,97): 3 saniye. Uzun (0,99): 10 saniye. Uzak ufuk plan yapmayı sağlar."
+    "text": "Beyin yalnızca şimdiki puanı değil gelecekteki puanları da hesaba katar; ne kadar ilerisini önemsediğini indirim katsayısı γ belirler. Kısa (γ 0,9) yaklaşık 1 saniye, orta (0,97) 3 saniye, uzun (0,99) 10 saniye ilerisini hesaba katar."
   },
   "exam_start": {
     "pos": [
@@ -83,8 +85,8 @@
   "goals": {
     "texts": [
       "Roketi kaza yapmadan indir",
-      "İniş alanına in",
-      "İniş alanının merkezine yumuşakça in (4 m içi, 1,5 m/s'den yavaş)"
+      "İniş alanına yumuşakça in (1,5 m/s'den yavaş)",
+      "Ustalık: alanın tam merkezine in (1 m içi)"
     ],
     "stars": [
       [
@@ -99,6 +101,11 @@
           "metric": "on_pad",
           "op": ">=",
           "value": 1
+        },
+        {
+          "metric": "touchdown_speed",
+          "op": "<=",
+          "value": 1.5
         }
       ],
       [
@@ -108,19 +115,51 @@
           "value": 1
         },
         {
-          "metric": "pad_distance",
-          "op": "<=",
-          "value": 4.0
-        },
-        {
           "metric": "touchdown_speed",
           "op": "<=",
           "value": 1.5
+        },
+        {
+          "metric": "pad_distance",
+          "op": "<=",
+          "value": 1.0
         }
       ]
-    ]
+    ],
+    "histogram": {
+      "metric": "pad_distance",
+      "label": "Başka eğitimlerde merkeze uzaklık",
+      "unit": "m",
+      "better": "lower",
+      "values": [
+        0.8,
+        2.4,
+        2.2,
+        1.4,
+        0.9,
+        0.6,
+        1.7,
+        1.3,
+        0.6,
+        1.8,
+        2.0,
+        0.7,
+        1.1,
+        1.5
+      ]
+    }
   },
   "rewards": [
+    {
+      "file": "roket_hayatta.py",
+      "title": "Hayatta kal",
+      "text": "Kaza yapmadan geçen her saniye puan, kaza büyük ceza."
+    },
+    {
+      "file": "roket_temas.py",
+      "title": "Ayaklar yere değsin",
+      "text": "İniş alanına yaklaşmak ve alçalmak puan; ayaklar yere her değişte büyük ödül (ne kadar yumuşaksa o kadar çok), kaza büyük ceza."
+    },
     {
       "file": "roket_inis.py",
       "title": "İn ve dur",
@@ -128,11 +167,11 @@
     }
   ],
   "prediction": {
-    "question": "Kısa görüşlü beyin (yalnızca 1 saniye ilerisini düşünüyor) ne yapar?",
+    "question": "Bu kurulumla eğitilen roket sınavda nereye iner?",
     "options": [
-      "İniş alanının tam ortasına iner",
-      "İner ama iniş alanını kaçırır",
-      "Hiç inmez"
+      "İniş alanının tam ortasına",
+      "İner ama alanın merkezini kaçırır",
+      "Hiç inmez, havada bekler"
     ],
     "answer": 1,
     "explain": "İniş alanının ödülü inişin sonunda gelir, saniyeler sonra. Kısa ufuklu beyin o ödülü neredeyse görmez: yumuşak inmeyi öğrenir ama alanın üstünde durmak için zamanında yavaşlamayı planlamaz."
@@ -141,168 +180,549 @@
     {
       "when": "hop",
       "horizon": "kisa",
-      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket inişi planlayamadı. Sınavın üstten yol haritasına bak.",
+      "question": "İniş alanının ödülü ne zaman geliyor: yaklaşırken mi, indikten sonra mı? Beyin o ödülü kaç saniye önceden hesaba katıyor?"
     },
     {
       "when": "hover",
       "horizon": "kisa",
-      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket inişi planlayamadı. Sınavın üstten yol haritasına bak.",
+      "question": "İniş alanının ödülü ne zaman geliyor: yaklaşırken mi, indikten sonra mı? Beyin o ödülü kaç saniye önceden hesaba katıyor?"
     },
     {
       "when": "fuel_out",
       "horizon": "kisa",
-      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket inişi planlayamadı. Sınavın üstten yol haritasına bak.",
+      "question": "İniş alanının ödülü ne zaman geliyor: yaklaşırken mi, indikten sonra mı? Beyin o ödülü kaç saniye önceden hesaba katıyor?"
     },
     {
       "when": "leg_break",
       "horizon": "kisa",
-      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket inişi planlayamadı. Sınavın üstten yol haritasına bak.",
+      "question": "İniş alanının ödülü ne zaman geliyor: yaklaşırken mi, indikten sonra mı? Beyin o ödülü kaç saniye önceden hesaba katıyor?"
     },
     {
       "when": "belly",
       "horizon": "kisa",
-      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket inişi planlayamadı. Sınavın üstten yol haritasına bak.",
+      "question": "İniş alanının ödülü ne zaman geliyor: yaklaşırken mi, indikten sonra mı? Beyin o ödülü kaç saniye önceden hesaba katıyor?"
     },
     {
       "when": "tip_over",
       "horizon": "kisa",
-      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket inişi planlayamadı. Sınavın üstten yol haritasına bak.",
+      "question": "İniş alanının ödülü ne zaman geliyor: yaklaşırken mi, indikten sonra mı? Beyin o ödülü kaç saniye önceden hesaba katıyor?"
     },
     {
       "when": "lost",
       "horizon": "kisa",
-      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket inişi planlayamadı. Sınavın üstten yol haritasına bak.",
+      "question": "İniş alanının ödülü ne zaman geliyor: yaklaşırken mi, indikten sonra mı? Beyin o ödülü kaç saniye önceden hesaba katıyor?"
     },
     {
       "when": "timeout",
       "horizon": "kisa",
-      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket inişi planlayamadı. Sınavın üstten yol haritasına bak.",
+      "question": "İniş alanının ödülü ne zaman geliyor: yaklaşırken mi, indikten sonra mı? Beyin o ödülü kaç saniye önceden hesaba katıyor?"
     },
     {
       "when": "crash",
       "horizon": "kisa",
-      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket inişi planlayamadı. Sınavın üstten yol haritasına bak.",
+      "question": "İniş alanının ödülü ne zaman geliyor: yaklaşırken mi, indikten sonra mı? Beyin o ödülü kaç saniye önceden hesaba katıyor?"
     },
     {
       "when": "off_pad",
       "horizon": "kisa",
-      "text": "Roket indi ama iniş alanını kaçırdı: beyin yalnızca 1 saniye ilerisini düşünüyor, alanın üstünde durmak için saniyeler önceden yavaşlamayı planlayamıyor. Garajda ufku 'Uzun' yap."
+      "text": "Roket indi ama iniş alanını kaçırdı: beyin yalnızca 1 saniye ilerisini düşünüyor, alanın üstünde durmak için saniyeler önceden yavaşlamayı planlayamıyor. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket yumuşakça indi ama iniş alanının dışına. Sınavın üstten yol haritasına bak: roket alanın üstünden geçerken yavaşladı mı, yoksa kayıp gitti mi?",
+      "question": "İniş alanının ödülü ne zaman geliyor: yaklaşırken mi, indikten sonra mı? Beyin o ödülü kaç saniye önceden hesaba katıyor?"
     },
     {
       "when": "hard",
       "horizon": "kisa",
-      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap."
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket inişi planlayamadı. Sınavın üstten yol haritasına bak.",
+      "question": "İniş alanının ödülü ne zaman geliyor: yaklaşırken mi, indikten sonra mı? Beyin o ödülü kaç saniye önceden hesaba katıyor?"
+    },
+    {
+      "when": "also",
+      "horizon": "kisa",
+      "text": "Beyin yalnızca 1 saniye ilerisini düşünüyor: iniş alanının ödülü saniyeler sonra geliyor, onu planlayamıyor. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket inişi planlayamadı. Sınavın üstten yol haritasına bak.",
+      "question": "İniş alanının ödülü ne zaman geliyor: yaklaşırken mi, indikten sonra mı? Beyin o ödülü kaç saniye önceden hesaba katıyor?"
     },
     {
       "when": "slow",
       "horizon": "kisa",
-      "text": "Roket iniş alanına indi ama merkezini tutturamadı: beyin yalnızca 1 saniye ilerisini düşünüyor, merkezin üstünde durmak için zamanında yavaşlamayı planlayamıyor. Garajda ufku 'Uzun' yap."
+      "text": "Roket iniş alanına indi ama merkezini tutturamadı: beyin yalnızca 1 saniye ilerisini düşünüyor, merkezin üstünde durmak için zamanında yavaşlamayı planlayamıyor. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket iniş alanına indi ama merkezden metrelerce uzağa. Sınavın üstten yol haritasında son 10 saniyeye bak.",
+      "question": "İniş alanının ödülü ne zaman geliyor: yaklaşırken mi, indikten sonra mı? Beyin o ödülü kaç saniye önceden hesaba katıyor?"
     },
     {
       "when": "third",
       "horizon": "kisa",
-      "text": "Roket iniş alanına indi ama merkezini tutturamadı: beyin yalnızca 1 saniye ilerisini düşünüyor, merkezin üstünde durmak için zamanında yavaşlamayı planlayamıyor. Garajda ufku 'Uzun' yap."
+      "text": "Roket iniş alanına indi ama merkezini tutturamadı: beyin yalnızca 1 saniye ilerisini düşünüyor, merkezin üstünde durmak için zamanında yavaşlamayı planlayamıyor. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket iniş alanına indi ama merkezden metrelerce uzağa. Sınavın üstten yol haritasında son 10 saniyeye bak.",
+      "question": "İniş alanının ödülü ne zaman geliyor: yaklaşırken mi, indikten sonra mı? Beyin o ödülü kaç saniye önceden hesaba katıyor?"
     },
     {
       "when": "hop",
       "horizon": "orta",
-      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket alanın merkezini tutturamadı. Sınavın üstten yol haritasına bak.",
+      "question": "Alanın merkezinde durmak için kaç saniye önceden yavaşlamaya başlamak gerekir? Beyin o kadar ilerisini görüyor mu?"
     },
     {
       "when": "hover",
       "horizon": "orta",
-      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket alanın merkezini tutturamadı. Sınavın üstten yol haritasına bak.",
+      "question": "Alanın merkezinde durmak için kaç saniye önceden yavaşlamaya başlamak gerekir? Beyin o kadar ilerisini görüyor mu?"
     },
     {
       "when": "fuel_out",
       "horizon": "orta",
-      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket alanın merkezini tutturamadı. Sınavın üstten yol haritasına bak.",
+      "question": "Alanın merkezinde durmak için kaç saniye önceden yavaşlamaya başlamak gerekir? Beyin o kadar ilerisini görüyor mu?"
     },
     {
       "when": "leg_break",
       "horizon": "orta",
-      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket alanın merkezini tutturamadı. Sınavın üstten yol haritasına bak.",
+      "question": "Alanın merkezinde durmak için kaç saniye önceden yavaşlamaya başlamak gerekir? Beyin o kadar ilerisini görüyor mu?"
     },
     {
       "when": "belly",
       "horizon": "orta",
-      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket alanın merkezini tutturamadı. Sınavın üstten yol haritasına bak.",
+      "question": "Alanın merkezinde durmak için kaç saniye önceden yavaşlamaya başlamak gerekir? Beyin o kadar ilerisini görüyor mu?"
     },
     {
       "when": "tip_over",
       "horizon": "orta",
-      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket alanın merkezini tutturamadı. Sınavın üstten yol haritasına bak.",
+      "question": "Alanın merkezinde durmak için kaç saniye önceden yavaşlamaya başlamak gerekir? Beyin o kadar ilerisini görüyor mu?"
     },
     {
       "when": "lost",
       "horizon": "orta",
-      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket alanın merkezini tutturamadı. Sınavın üstten yol haritasına bak.",
+      "question": "Alanın merkezinde durmak için kaç saniye önceden yavaşlamaya başlamak gerekir? Beyin o kadar ilerisini görüyor mu?"
     },
     {
       "when": "timeout",
       "horizon": "orta",
-      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket alanın merkezini tutturamadı. Sınavın üstten yol haritasına bak.",
+      "question": "Alanın merkezinde durmak için kaç saniye önceden yavaşlamaya başlamak gerekir? Beyin o kadar ilerisini görüyor mu?"
     },
     {
       "when": "crash",
       "horizon": "orta",
-      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket alanın merkezini tutturamadı. Sınavın üstten yol haritasına bak.",
+      "question": "Alanın merkezinde durmak için kaç saniye önceden yavaşlamaya başlamak gerekir? Beyin o kadar ilerisini görüyor mu?"
     },
     {
       "when": "off_pad",
       "horizon": "orta",
-      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket alanın merkezini tutturamadı. Sınavın üstten yol haritasına bak.",
+      "question": "Alanın merkezinde durmak için kaç saniye önceden yavaşlamaya başlamak gerekir? Beyin o kadar ilerisini görüyor mu?"
     },
     {
       "when": "hard",
       "horizon": "orta",
-      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket alanın merkezini tutturamadı. Sınavın üstten yol haritasına bak.",
+      "question": "Alanın merkezinde durmak için kaç saniye önceden yavaşlamaya başlamak gerekir? Beyin o kadar ilerisini görüyor mu?"
+    },
+    {
+      "when": "also",
+      "horizon": "orta",
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket alanın merkezini tutturamadı. Sınavın üstten yol haritasına bak.",
+      "question": "Alanın merkezinde durmak için kaç saniye önceden yavaşlamaya başlamak gerekir? Beyin o kadar ilerisini görüyor mu?"
     },
     {
       "when": "slow",
       "horizon": "orta",
-      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket alanın merkezini tutturamadı. Sınavın üstten yol haritasına bak.",
+      "question": "Alanın merkezinde durmak için kaç saniye önceden yavaşlamaya başlamak gerekir? Beyin o kadar ilerisini görüyor mu?"
     },
     {
       "when": "third",
       "horizon": "orta",
-      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap."
+      "text": "3 saniyelik ufuk da kısa kalıyor: iniş alanının ödülü daha uzakta. Garajda ufku 'Uzun' yap.",
+      "observe": "Roket alanın merkezini tutturamadı. Sınavın üstten yol haritasına bak.",
+      "question": "Alanın merkezinde durmak için kaç saniye önceden yavaşlamaya başlamak gerekir? Beyin o kadar ilerisini görüyor mu?"
     },
     {
       "when": "hop",
-      "text": "Roket inip durmadan birkaç kez yere değdi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+      "velocity_sensor": false,
+      "text": "Hız sensörü kapalı: beyin ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç.",
+      "observe": "Roket inemedi. Garajdaki beyin şemasının girişlerine bak: beyin neleri biliyor, neleri bilmiyor?",
+      "question": "Yere yaklaşan bir roketin frene ne zaman basacağını bilmesi için hangi bilgiye ihtiyacı var? Bu beyin o bilgiyi alıyor mu?"
     },
     {
       "when": "hover",
-      "text": "Roket havada bekledi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+      "velocity_sensor": false,
+      "text": "Roket inemedi: ne hızla düştüğünü bilmeden yere yaklaşmayı beceremiyor. Garajda hız sensörünü aç.",
+      "observe": "Roket inemedi. Garajdaki beyin şemasının girişlerine bak: beyin neleri biliyor, neleri bilmiyor?",
+      "question": "Yere yaklaşan bir roketin frene ne zaman basacağını bilmesi için hangi bilgiye ihtiyacı var? Bu beyin o bilgiyi alıyor mu?"
     },
     {
-      "when": "crash",
-      "text": "Roket kaza yaptı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+      "when": "fuel_out",
+      "velocity_sensor": false,
+      "text": "Roket yere hızlı çarptı: ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç.",
+      "observe": "Roket yere hızlı çarptı. Garajdaki beyin şemasının girişlerine bak: hangileri hep sıfır?",
+      "question": "Yere yaklaşan bir roketin frene ne zaman basacağını bilmesi için hangi bilgiye ihtiyacı var? Bu beyin o bilgiyi alıyor mu?"
+    },
+    {
+      "when": "leg_break",
+      "velocity_sensor": false,
+      "text": "Roket yere hızlı çarptı: ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç.",
+      "observe": "Roket yere hızlı çarptı. Garajdaki beyin şemasının girişlerine bak: hangileri hep sıfır?",
+      "question": "Yere yaklaşan bir roketin frene ne zaman basacağını bilmesi için hangi bilgiye ihtiyacı var? Bu beyin o bilgiyi alıyor mu?"
+    },
+    {
+      "when": "belly",
+      "velocity_sensor": false,
+      "text": "Roket yere hızlı çarptı: ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç.",
+      "observe": "Roket yere hızlı çarptı. Garajdaki beyin şemasının girişlerine bak: hangileri hep sıfır?",
+      "question": "Yere yaklaşan bir roketin frene ne zaman basacağını bilmesi için hangi bilgiye ihtiyacı var? Bu beyin o bilgiyi alıyor mu?"
+    },
+    {
+      "when": "tip_over",
+      "velocity_sensor": false,
+      "text": "Roket yere hızlı çarptı: ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç.",
+      "observe": "Roket yere hızlı çarptı. Garajdaki beyin şemasının girişlerine bak: hangileri hep sıfır?",
+      "question": "Yere yaklaşan bir roketin frene ne zaman basacağını bilmesi için hangi bilgiye ihtiyacı var? Bu beyin o bilgiyi alıyor mu?"
     },
     {
       "when": "lost",
-      "text": "Roket iniş alanından uzaklaştı ve kayboldu. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+      "velocity_sensor": false,
+      "text": "Roket motoru fazla yakıp yükseldi ve kayboldu: düştüğünü mü yükseldiğini mi bilmiyor. Garajda hız sensörünü aç.",
+      "observe": "Roket birkaç saniyede yükselip iniş alanından uzaklaştı ve kayboldu. Eğitimde izlenen roketin göstergelerine ve garajdaki beyin şemasının girişlerine bak: beyin hangi bilgileri alıyor, hangileri hep sıfır?",
+      "question": "Yere yaklaşan bir roketin frene ne zaman basacağını bilmesi için hangi bilgiye ihtiyacı var? Bu beyin o bilgiyi alıyor mu?"
     },
     {
       "when": "timeout",
-      "text": "Roket süre dolana kadar inmedi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+      "velocity_sensor": false,
+      "text": "Roket inemedi: ne hızla düştüğünü bilmeden yere yaklaşmayı beceremiyor. Garajda hız sensörünü aç.",
+      "observe": "Roket inemedi. Garajdaki beyin şemasının girişlerine bak: beyin neleri biliyor, neleri bilmiyor?",
+      "question": "Yere yaklaşan bir roketin frene ne zaman basacağını bilmesi için hangi bilgiye ihtiyacı var? Bu beyin o bilgiyi alıyor mu?"
+    },
+    {
+      "when": "crash",
+      "velocity_sensor": false,
+      "text": "Roket yere hızlı çarptı: ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç.",
+      "observe": "Roket yere hızlı çarptı. Garajdaki beyin şemasının girişlerine bak: hangileri hep sıfır?",
+      "question": "Yere yaklaşan bir roketin frene ne zaman basacağını bilmesi için hangi bilgiye ihtiyacı var? Bu beyin o bilgiyi alıyor mu?"
     },
     {
       "when": "off_pad",
-      "text": "Roket indi ama iniş alanının dışına. 'İniş alanına yaklaşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene."
+      "velocity_sensor": false,
+      "text": "Roket iniş alanının dışına indi: yana ne hızla kaydığını bilmiyor. Garajda hız sensörünü aç.",
+      "observe": "Roket inemedi. Garajdaki beyin şemasının girişlerine bak: beyin neleri biliyor, neleri bilmiyor?",
+      "question": "Yere yaklaşan bir roketin frene ne zaman basacağını bilmesi için hangi bilgiye ihtiyacı var? Bu beyin o bilgiyi alıyor mu?"
     },
     {
       "when": "hard",
-      "text": "Roket sert indi. 'Yumuşak değme' ya da 'Güvenli düşüş hızını aşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene."
+      "velocity_sensor": false,
+      "text": "Hız sensörü kapalı: beyin ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç.",
+      "observe": "Roket inemedi. Garajdaki beyin şemasının girişlerine bak: beyin neleri biliyor, neleri bilmiyor?",
+      "question": "Yere yaklaşan bir roketin frene ne zaman basacağını bilmesi için hangi bilgiye ihtiyacı var? Bu beyin o bilgiyi alıyor mu?"
     },
     {
-      "when": "third",
-      "text": "Bir yıldız kaldı. Yeniden eğitmek işe yarayabilir: her eğitim farklı başlar."
+      "when": "also",
+      "velocity_sensor": false,
+      "text": "Hız sensörü kapalı: beyin ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç.",
+      "observe": "Roket inemedi. Garajdaki beyin şemasının girişlerine bak: beyin neleri biliyor, neleri bilmiyor?",
+      "question": "Yere yaklaşan bir roketin frene ne zaman basacağını bilmesi için hangi bilgiye ihtiyacı var? Bu beyin o bilgiyi alıyor mu?"
     },
     {
       "when": "slow",
-      "text": "Roket indi ama hedefler tam tutmadı. Yeniden eğit: her eğitim farklı başlar."
+      "velocity_sensor": false,
+      "text": "Hız sensörü kapalı: beyin ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç.",
+      "observe": "Roket inemedi. Garajdaki beyin şemasının girişlerine bak: beyin neleri biliyor, neleri bilmiyor?",
+      "question": "Yere yaklaşan bir roketin frene ne zaman basacağını bilmesi için hangi bilgiye ihtiyacı var? Bu beyin o bilgiyi alıyor mu?"
+    },
+    {
+      "when": "third",
+      "velocity_sensor": false,
+      "text": "Hız sensörü kapalı: beyin ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç.",
+      "observe": "Roket inemedi. Garajdaki beyin şemasının girişlerine bak: beyin neleri biliyor, neleri bilmiyor?",
+      "question": "Yere yaklaşan bir roketin frene ne zaman basacağını bilmesi için hangi bilgiye ihtiyacı var? Bu beyin o bilgiyi alıyor mu?"
+    },
+    {
+      "when": "hop",
+      "reward": "roket_hayatta.py",
+      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket görevi yapmadı. Eğitimdeki ödül terimlerine bak: puanın çoğu nereden geliyor?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
+    },
+    {
+      "when": "hover",
+      "reward": "roket_hayatta.py",
+      "text": "Roket inmedi, havada bekledi: ödül kazasız geçen her saniyeyi puanlıyor, inmek ise denemeyi bitirip puanı kesiyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket süre dolana kadar hiç inmedi. Deneme grafiğine bak: ortalama ödül yükselirken inen roket sayısı kaç? Eğitimdeki ödül terimlerinde puanın nereden geldiğine de bak.",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
+    },
+    {
+      "when": "fuel_out",
+      "reward": "roket_hayatta.py",
+      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket yere sert çarptı. Deneme grafiğine bak: eğitim boyunca yumuşak inen roket oldu mu? Ödül terimlerinde iniş için bir satır var mı?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
+    },
+    {
+      "when": "leg_break",
+      "reward": "roket_hayatta.py",
+      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket yere sert çarptı. Deneme grafiğine bak: eğitim boyunca yumuşak inen roket oldu mu? Ödül terimlerinde iniş için bir satır var mı?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
+    },
+    {
+      "when": "belly",
+      "reward": "roket_hayatta.py",
+      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket yere sert çarptı. Deneme grafiğine bak: eğitim boyunca yumuşak inen roket oldu mu? Ödül terimlerinde iniş için bir satır var mı?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
+    },
+    {
+      "when": "tip_over",
+      "reward": "roket_hayatta.py",
+      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket yere sert çarptı. Deneme grafiğine bak: eğitim boyunca yumuşak inen roket oldu mu? Ödül terimlerinde iniş için bir satır var mı?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
+    },
+    {
+      "when": "lost",
+      "reward": "roket_hayatta.py",
+      "text": "Roket inmek yerine uzaklaştı: ödül yalnızca kaza yapmamayı istiyor, nereye gittiği umurunda değil. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket iniş alanından uzaklaşıp kayboldu. Eğitimdeki ödül terimlerine bak: roket iniş alanına yaklaşınca puan kazanıyor mu?",
+      "question": "Bu ödül roketin nereye gitmesini istiyor?"
+    },
+    {
+      "when": "timeout",
+      "reward": "roket_hayatta.py",
+      "text": "Roket süre dolana kadar inmedi: ödül kazasız geçen her saniyeyi puanlıyor, inmek ise denemeyi bitirip puanı kesiyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket süre dolana kadar hiç inmedi. Deneme grafiğine bak: ortalama ödül yükselirken inen roket sayısı kaç? Eğitimdeki ödül terimlerinde puanın nereden geldiğine de bak.",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
+    },
+    {
+      "when": "crash",
+      "reward": "roket_hayatta.py",
+      "text": "Roket kaza yaptı: 'Hayatta kal' ödülü inişi hiç ödüllendirmiyor, beyin yumuşak inmeyi öğrenmek için bir neden bulamıyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket yere sert çarptı. Deneme grafiğine bak: eğitim boyunca yumuşak inen roket oldu mu? Ödül terimlerinde iniş için bir satır var mı?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
+    },
+    {
+      "when": "off_pad",
+      "reward": "roket_hayatta.py",
+      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket görevi yapmadı. Eğitimdeki ödül terimlerine bak: puanın çoğu nereden geliyor?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
+    },
+    {
+      "when": "hard",
+      "reward": "roket_hayatta.py",
+      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket görevi yapmadı. Eğitimdeki ödül terimlerine bak: puanın çoğu nereden geliyor?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
+    },
+    {
+      "when": "also",
+      "reward": "roket_hayatta.py",
+      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket görevi yapmadı. Eğitimdeki ödül terimlerine bak: puanın çoğu nereden geliyor?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
+    },
+    {
+      "when": "slow",
+      "reward": "roket_hayatta.py",
+      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket görevi yapmadı. Eğitimdeki ödül terimlerine bak: puanın çoğu nereden geliyor?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
+    },
+    {
+      "when": "third",
+      "reward": "roket_hayatta.py",
+      "text": "Ödül 'Hayatta kal' inişi hiç istemiyor: beyin kazasız geçen her saniye için puan topluyor, inmeyi denemiyor bile. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket görevi yapmadı. Eğitimdeki ödül terimlerine bak: puanın çoğu nereden geliyor?",
+      "question": "Bu ödülle roket inip durursa ne kazanır, havada kalmaya devam ederse ne kaybeder?"
+    },
+    {
+      "when": "hop",
+      "reward": "roket_temas.py",
+      "text": "Roket inip durmadı, zıpladı: ödül ayakların her değişini puanlıyor, inip durmak ise denemeyi bitiriyor. Her zıplayış yeni bir puan. Garajda ödülü 'İn ve dur' yap: o, büyük ödülü yalnızca roket inip durunca bir kez verir.",
+      "observe": "Roket iniş alanına vardı ama durmadı: süre dolana kadar defalarca yere değip yeniden kalktı. Sonuçtaki 'Yere değiş' sayısına ve eğitimdeki ödül terimlerinde 'Yere yumuşak değme' satırına bak.",
+      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+    },
+    {
+      "when": "hover",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
+      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+    },
+    {
+      "when": "fuel_out",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
+      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+    },
+    {
+      "when": "leg_break",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
+      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+    },
+    {
+      "when": "belly",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
+      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+    },
+    {
+      "when": "tip_over",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
+      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+    },
+    {
+      "when": "lost",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
+      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+    },
+    {
+      "when": "timeout",
+      "reward": "roket_temas.py",
+      "text": "Roket süre dolana kadar durmadı: ödül ayakların her değişini puanlıyor, inip durmak puanı kesiyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket iniş alanına vardı ama durmadı: süre dolana kadar defalarca yere değip yeniden kalktı. Sonuçtaki 'Yere değiş' sayısına ve eğitimdeki ödül terimlerinde 'Yere yumuşak değme' satırına bak.",
+      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+    },
+    {
+      "when": "crash",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
+      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+    },
+    {
+      "when": "off_pad",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
+      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+    },
+    {
+      "when": "hard",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
+      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+    },
+    {
+      "when": "also",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
+      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+    },
+    {
+      "when": "slow",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
+      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+    },
+    {
+      "when": "third",
+      "reward": "roket_temas.py",
+      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
+      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
+      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+    },
+    {
+      "when": "third",
+      "text": "'İniş alanına yaklaşma' kaydırıcısını artır (ör. 8), sonra yeniden eğit. Her eğitim farklı başlar; birkaç deneme gerekebilir.",
+      "observe": "Roket iniş alanına yumuşakça indi ama merkeze 1 m'den uzağa. Sonuçtaki dağılıma ve sınavın üstten yol haritasına bak.",
+      "question": "Ödülün hangi satırı roketi merkeze doğru çekiyor? Onu güçlendirirsen beyin neyi daha çok önemser?"
+    },
+    {
+      "when": "hop",
+      "text": "Roket inip durmadan birkaç kez yere değdi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Roket bir kez inip durmadı, birkaç kez yere değdi. Eğitimdeki ödül terimlerine bak."
+    },
+    {
+      "when": "hover",
+      "text": "Roket havada bekledi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Roket iniş alanının üstünde bekledi. Deneme grafiğine bak: deneme inişlerinde roketler iniyor muydu?"
+    },
+    {
+      "when": "also",
+      "text": "Roket sınavın gezegenine indi ama aynı beyin öteki gezegende inemedi. Tek bir beynin iki gezegende de inmesi için ikisinde birden eğitmek ve beyne hangi gezegende olduğunu söylemek (yerçekimi sensörü) gerekir.",
+      "observe": "Roket sınavda indi ama aynı beyin öteki gezegende inemedi. Sonuçtaki ikinci sınav satırına bak.",
+      "question": "Beyin eğitimde hangi gezegenleri gördü? Öteki gezegende olduğunu nereden anlayabilir?"
+    },
+    {
+      "when": "crash",
+      "text": "Roket kaza yaptı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Roket kaza yaptı. Deneme grafiğine bak: eğitimde inişler artıyor muydu?"
+    },
+    {
+      "when": "lost",
+      "text": "Roket iniş alanından uzaklaştı ve kayboldu. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Roket iniş alanından uzaklaştı. Deneme grafiğine bak: eğitimde inişler artıyor muydu?"
+    },
+    {
+      "when": "timeout",
+      "text": "Roket süre dolana kadar inmedi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Roket süre dolana kadar inmedi. Sonuçtaki yükseklik grafiğine bak: yere yaklaştıkça ne oldu?"
+    },
+    {
+      "when": "off_pad",
+      "text": "Roket indi ama iniş alanının dışına. 'İniş alanına yaklaşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene.",
+      "observe": "Roket iniş alanının dışına indi. Sınavın üstten yol haritasına bak."
+    },
+    {
+      "when": "hard",
+      "text": "Roket sert indi. 'Yumuşak değme' ya da 'Güvenli düşüş hızını aşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene.",
+      "observe": "Roket sert değdi. Sonuçtaki yükseklik grafiğinde son metrelere bak."
+    },
+    {
+      "when": "third",
+      "text": "Üçüncü yıldız ustalık ister: hedefi ödülün kaydırıcılarıyla, beyinle ya da eğitimin ayarlarıyla dene. Her eğitim farklı başlar.",
+      "observe": "İki yıldız tamam. Üçüncü yıldızın hedefine ve sonuçtaki dağılıma bak: eğitimlerin çoğu nerede, seninki nerede?"
+    },
+    {
+      "when": "slow",
+      "text": "Roket indi ama hedefler tam tutmadı. Yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Roket indi ama hedeflerin hepsi tutmadı. Hedef listesinde hangilerinin eksik kaldığına bak."
     }
   ],
   "look": "ay"

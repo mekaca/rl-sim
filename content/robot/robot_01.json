@@ -4,7 +4,7 @@
   "number": 1,
   "title": "İlk Adımlar",
   "concept": "Ödül davranışı belirler: ayakta durmak yürümek değildir",
-  "story": "Laboratuvarın ilk robotu: 8 kg'lık, dört bacaklı bir köpek robot. Ödül şimdilik basit: ayakta kaldığı her saniye puan. Robot ne öğrenir?",
+  "story": "Laboratuvarın ilk robotu: 8 kg'lık, dört bacaklı bir köpek robot. Başlangıç çizgisinde duruyor; ne ayakta durmayı ne yürümeyi biliyor. Hedef: 20 saniyede düşmeden 8 metre yürümek. Hazır ödül kartı 'Ayakta dur'.",
   "new_feature": {
     "title": "Dört bacaklı robot",
     "text": "Her bacağında kalça ve diz olmak üzere 8 eklemli bir robot. Beyin her eklemin hedef açısını seçer, eklemlerdeki motorlar o açıya döner. Bacaklar yalnızca ileri geri sallanır, robot dönemez. Tek beyin, aynı anda yürüyen 64 robotun deneyiminden pekiştirmeli öğrenmeyle (PPO) öğrenir; bir tur, her robotun 2,5 saniyelik denemesidir."
@@ -100,32 +100,42 @@
     {
       "when": "still",
       "reward": "robot_ayakta.py",
-      "text": "Robot hiç kıpırdamıyor: ödül yalnızca ayakta kalmayı ölçüyor, ilerlemek puan getirmiyor. Üstelik yürümeye çalışan robot düşebilir. Ödülü 'Yürü' yap."
+      "text": "Robot hiç kıpırdamıyor: ödül yalnızca ayakta kalmayı ölçüyor, ilerlemek puan getirmiyor. Üstelik yürümeye çalışan robot düşebilir. Ödülü 'Yürü' yap.",
+      "observe": "Robot 20 saniye boyunca ayakta kaldı ama yerinden neredeyse hiç kıpırdamadı. Eğitimde 'Ödül · Bu deneme' panelinde puanın nereden geldiğine, 'Robotun göstergeleri'nde ileri hıza bak.",
+      "question": "Bu ödülle yerinde duran robot mu, yürümeyi deneyip arada düşen robot mu daha çok puan alır?"
     },
     {
       "when": "short",
       "reward": "robot_ayakta.py",
-      "text": "Robot yerinde sayıyor: ödül ilerlemeyi ödüllendirmiyor. Ödülü 'Yürü' yap."
+      "text": "Robot yerinde sayıyor: ödül ilerlemeyi ödüllendirmiyor. Ödülü 'Yürü' yap.",
+      "observe": "Robot düşmedi ama 4 metreye varamadı. Eğitimde 'Ödül · Bu deneme' panelinde ileri gitmenin puana etkisine bak.",
+      "question": "Bu ödülde bir metre ileri gitmek kaç puan getiriyor?"
     },
     {
       "when": "still",
-      "text": "Robot neredeyse hiç ilerlemedi: yeniden eğit, her eğitim farklı başlar."
+      "text": "Robot neredeyse hiç ilerlemedi: yeniden eğit, her eğitim farklı başlar.",
+      "observe": "Robot ayakta kaldı ama neredeyse hiç ilerlemedi. Deneme yürüyüşleri grafiğine bak: turlar boyunca yürüyen bir robot çıktı mı?"
     },
     {
       "when": "fallen",
-      "text": "Robot düştü: dengesini koruyamadı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+      "text": "Robot düştü: dengesini koruyamadı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Robot sınavda düştü. Yürüyüşü izle: ne zaman ve hangi adımda dengesini kaybetti?"
     },
     {
       "when": "slow",
-      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir."
+      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir.",
+      "observe": "Robot düşmedi ama hedef mesafeye varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
     },
     {
       "when": "third",
-      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir."
+      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir.",
+      "observe": "Robot düşmeden yürüdü ama son hedefe varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
     },
     {
       "when": "drift",
-      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene."
+      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene.",
+      "observe": "Robot yürürken yolundan saptı; sonuç ekranında 'Yana kayma' satırına ve üstten haritaya bak.",
+      "question": "Bu ödülde yana kaymanın bedeli ne kadar?"
     }
   ],
   "rewards": [
@@ -141,11 +151,11 @@
     }
   ],
   "prediction": {
-    "question": "Ödül 'ayakta kaldığın her saniye puan'. Robot ne öğrenir?",
+    "question": "Hazır ödül 'Ayakta dur': ayakta kaldığı her saniye puan, gövde dik durdukça ek puan, düşünce ceza. Robot ne öğrenir?",
     "options": [
       "Yürümeyi",
       "Olduğu yerde dikilmeyi",
-      "Koşmayı"
+      "Sürünerek ilerlemeyi"
     ],
     "answer": 1,
     "explain": "Ödül yalnızca ayakta kalmayı istiyor. En güvenli yol hiç kıpırdamamak: yürümeye çalışan robot düşebilir, düşen puan kaybeder. Ajan ödülün istediğini yapar."

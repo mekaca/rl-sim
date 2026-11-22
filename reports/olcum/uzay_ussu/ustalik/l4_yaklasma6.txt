@@ -1,0 +1,11 @@
+uzay_04 · Uzak Görüş — kurulum solution: beyin 2×64, 32 roket, öğrenme orta, keşif orta, ufuk uzun, denetim bilgisayar, hız sensörü true, yerçekimi sensörü false, eğitim ay, sınav ay, ödül roket_inis.py {"YAKLASMA": 6.0}, bütçe 300 tur
+  tohum 1: 2 yıldız │ sınav (ay) landed 28,6 sn │ değme 1,03 m/s ×1 │ alan 1,0 m │ yakıt %94,4 │ asılı 0,0 sn │ en iyi tur 62 │ eğitim 73,3 sn │ ipucu (third): 'İniş alanına yaklaşma' kaydırıcısını artır (ör. 8), sonra yeniden eğit. Her eğitim farklı başlar; birkaç deneme gerekebilir.
+  tohum 2: 3 yıldız │ sınav (ay) landed 34,6 sn │ değme 0,69 m/s ×1 │ alan 0,9 m │ yakıt %93,2 │ asılı 0,0 sn │ en iyi tur 59 │ eğitim 73,9 sn
+  tohum 3: 3 yıldız │ sınav (ay) landed 34,9 sn │ değme 0,65 m/s ×1 │ alan 0,6 m │ yakıt %93,4 │ asılı 0,0 sn │ en iyi tur 55 │ eğitim 72,5 sn
+  tohum 4: 2 yıldız │ sınav (ay) landed 28,3 sn │ değme 0,95 m/s ×1 │ alan 1,5 m │ yakıt %94,3 │ asılı 0,0 sn │ en iyi tur 116 │ eğitim 72,9 sn │ ipucu (third): 'İniş alanına yaklaşma' kaydırıcısını artır (ör. 8), sonra yeniden eğit. Her eğitim farklı başlar; birkaç deneme gerekebilir.
+  tohum 5: 0 yıldız │ sınav (ay) timeout 60,0 sn │ değme 0,58 m/s ×39 │ alan 0,5 m │ yakıt %88,9 │ asılı 0,0 sn │ en iyi tur 300 │ eğitim 73,1 sn │ ipucu (hop): Roket inip durmadan birkaç kez yere değdi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar.
+  tohum 6: 3 yıldız │ sınav (ay) landed 32,9 sn │ değme 0,71 m/s ×1 │ alan 0,5 m │ yakıt %93,6 │ asılı 0,0 sn │ en iyi tur 59 │ eğitim 73,5 sn
+  tohum 7: 3 yıldız │ sınav (ay) landed 31,3 sn │ değme 1,19 m/s ×1 │ alan 0,2 m │ yakıt %94,0 │ asılı 0,0 sn │ en iyi tur 41 │ eğitim 73,6 sn
+  tohum 8: 3 yıldız │ sınav (ay) landed 33,4 sn │ değme 1,35 m/s ×1 │ alan 1,0 m │ yakıt %93,6 │ asılı 0,0 sn │ en iyi tur 62 │ eğitim 74,2 sn
+özet: 0★ 1 · 1★ 0 · 2★ 2 · 3★ 5 │ medyan eğitim 73,4 sn
+

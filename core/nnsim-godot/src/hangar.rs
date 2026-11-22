@@ -755,6 +755,8 @@ fn report_json(r: &FlightExamReport) -> String {
         "stars": r.stars,
         "star_ok": r.star_ok,
         "hint": r.hint,
+        "hint_observe": r.hint_observe,
+        "hint_question": r.hint_question,
         "hint_when": r.hint_when,
         "best_round": r.best_round,
         "eval": r.eval,

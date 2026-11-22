@@ -186,7 +186,14 @@ pub struct Feature {
 pub struct Hint {
     /// Ne olunca: wall, obstacle, pedestrian, stuck, timeout, wrong_way, slow, tests
     pub when: String,
+    /// Açık çözüm (üçüncü kademe)
     pub text: String,
+    /// Kademeli ipucu: birinci kademe gözlem (ne oldu, nereye bakmalı; neden ve çözüm yok), ikinci
+    /// kademe yönlendiren soru. Kabuk sınavın kaçıncı denemesi olduğuna göre birini gösterir.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observe: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub question: Option<String>,
     /// Verilirse ipucu yalnızca kurulumda kamera varken (true) ya da yokken (false) gösterilir
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub camera: Option<bool>,

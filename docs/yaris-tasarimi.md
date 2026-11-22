@@ -33,10 +33,10 @@ Her seviye tek bir yeni zorluk getirir ve tek bir kavram öğretir. **Garajdaki 
 |---|---|---|---|---|---|---|---|
 | 1 | İlk Tur | Geniş oval | Boş pist | Ödül, deneme-yanılma, nesil | Üç ödül kartından "Hayatta kal" seçili: araba park etmeyi öğrenir | Çarpmadan 1 tur / 25 sn / en çok 8 nesilde | 20 nesil |
 | 2 | Virajlar | Ataş biçimli, iğne gibi dönüşler | Keskin virajlar | Sensör menzili ve açısı | LIDAR menzili 10 m: viraj geç görünür | 1 tur / 25 sn / en çok 5 ışınla | 25 |
-| 3 | Hız Tuzağı | Geniş meydanlı kıvrımlı pist | Hazır ödül yalnızca hızı ödüllendiriyor | Ödül hackleme | Araba tur atmak yerine meydanda daire çizer | Daire çizmeden 1 tur / 40 sn / en çok 12 nesilde | 25 |
+| 3 | Meydanlı Pist | Geniş meydanlı kıvrımlı pist | Hazır ödül yalnızca hızı ödüllendiriyor | Ödül hackleme | Araba tur atmak yerine meydanda daire çizer | Daire çizmeden 1 tur / 40 sn / en çok 12 nesilde | 25 |
 | 4 | Yol Çalışması | Virajlı pist | Şeridi kapatan bariyerler ve park etmiş araçlar; yerleri her denemede değişir | Genelleme: ezber yetmez | 4 ışın (tam önüne bakan ışın yok), küçük beyin: engelleri kaba ve geç görür, temkinli ve yavaş gider (★ alır, ★★ alamaz) | Engellere çarpmadan 1 tur / 35 sn / hiç görmediği üç dizilişte de | 30 |
 | 5 | Yaya Geçidi | Cadde | Okul çıkışı: araba geçide yaklaşınca 3–4 çocuk peş peşe tam önüne çıkar | Fren mesafesi: yayayı zamanında görmek | LIDAR menzili 10 m: çocukları görünce duramaz | Çocuklara çarpmadan 1 tur / 55 sn / hiç görmediği iki okul çıkışında da | 30 |
-| 6 | Gören Göz | Cadde | Okul çıkışı, üç geçit: her geçitte kaldırımda ikişer üçer bekleyen çocuklar araba yaklaşınca peş peşe koşarak karşıya geçer | Kamera, görüntü işleme, sensör birleştirme | Kamera yok: LIDAR kaldırım kenarının arkasındaki çocukları göremez, ancak yola çıkınca fark eder. Kamera beyne 12 girdi ekler; güvenilir öğrenmek için popülasyon 200 gerekir (kamerayı ekleyip yine çarpan oyuncuya ipucu bunu söyler) | Çocuklara çarpmadan 1 tur / 70 sn / hiç görmediği bir okul bölgesinde de | 30 |
+| 6 | Okul Caddesi | Cadde | Okul çıkışı, üç geçit: her geçitte kaldırımda ikişer üçer bekleyen çocuklar araba yaklaşınca peş peşe koşarak karşıya geçer | Kamera, görüntü işleme, sensör birleştirme | Kamera yok: LIDAR kaldırım kenarının arkasındaki çocukları göremez, ancak yola çıkınca fark eder. Kamera beyne 12 girdi ekler; güvenilir öğrenmek için popülasyon 200 gerekir (kamerayı ekleyip yine çarpan oyuncuya ipucu bunu söyler) | Çocuklara çarpmadan 1 tur / 70 sn / hiç görmediği bir okul bölgesinde de | 30 |
 | 7 | Gece Sürüşü | Okul bölgesi | Gece: kamera 15 m görür, LIDAR ±0,6 m titrer; kaldırımda bekleyen çocuklar | Görüş mesafesi ve hız (fren mesafesi) | Gündüzün kurulumu: hız sınırı yok, çocuğu gördüğünde duramaz | Yayaya çarpmadan 1 tur / 85 sn / gürültü iki katına çıkınca da | 30 |
 | 8 | Şehir Turu | Şehir merkezi | Yayalar (araba yaklaşınca yola çıkanlar dahil), park etmiş araçlar, bariyer bir arada | Hepsini birleştirmek; genelleme | Başlangıç kurulumu: kamera, hız sınırı ve güvenlik cezaları yok | Kazasız 1 tur / 90 sn / hiç görmediği bir şehirde de | 40 |
 
@@ -167,10 +167,10 @@ Oyuncu "daha da gerçekçi ortam, yapabildiğinin hepsini göster" dedi. Çevre 
   |---|---|---|
   | 1 İlk Tur | Rural Asphalt Road | öğle, açık |
   | 2 Virajlar | Meadow 2 | sabah |
-  | 3 Hız Tuzağı | Golden Gate Hills | öğle, tepeler |
+  | 3 Meydanlı Pist | Golden Gate Hills | öğle, tepeler |
   | 4 Yol Çalışması | Lilienstein | gün batımı |
   | 5 Yaya Geçidi | Urban Street 01 | bulutlu şehir |
-  | 6 Gören Göz | Wide Street 02 | güneşli şehir |
+  | 6 Okul Caddesi | Wide Street 02 | güneşli şehir |
   | 7 Gece Sürüşü | Hansaplatz | yağmurlu gece |
   | 8 Şehir Turu | Potsdamer Platz | bulutlu şehir merkezi |
 

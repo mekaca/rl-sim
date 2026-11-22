@@ -24,7 +24,7 @@ pub use ucak::{
 };
 
 pub use uzay::{
-    compile_space_reward, fly_rocket, grade_space, list_space_levels, load_space_reward, space_exam, Descent, SpaceEval, SpaceExamReport,
+    add_also_exam, compile_space_reward, fly_rocket, grade_space, list_space_levels, load_space_reward, space_exam, Descent, SpaceEval, SpaceExamReport,
     SpaceLevel, SpaceLevelDef, SpaceRound, SpaceSetup, SpaceTrainer, SPACE_FORMAT,
 };
 

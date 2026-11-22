@@ -207,6 +207,11 @@ pub struct RobotHint {
     /// "pushed", "load", "drift", "third")
     pub when: String,
     pub text: String,
+    /// Kademeli ipucu: gözlem (birinci kademe) ve yönlendiren soru (ikinci kademe); `text` açık çözüm
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observe: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub question: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reward: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -824,6 +829,8 @@ pub struct RobotExamReport {
     pub stars: u32,
     pub star_ok: [bool; 3],
     pub hint: Option<String>,
+    pub hint_observe: Option<String>,
+    pub hint_question: Option<String>,
     pub hint_when: String,
     pub best_round: u32,
 }
@@ -868,10 +875,14 @@ pub fn grade_robot(level: &RobotLevel, setup: &RobotSetup, eval: RobotEval, best
     }
     let mut hint = None;
     let mut hint_when = String::new();
+    let mut hint_observe = None;
+    let mut hint_question = None;
     'outer: for w in &whens {
         for h in &d.hints {
             if h.applies(w, setup) {
                 hint = Some(h.text.clone());
+                hint_observe = h.observe.clone();
+                hint_question = h.question.clone();
                 hint_when = w.clone();
                 break 'outer;
             }
@@ -882,6 +893,8 @@ pub fn grade_robot(level: &RobotLevel, setup: &RobotSetup, eval: RobotEval, best
         stars,
         star_ok: ok,
         hint,
+        hint_observe,
+        hint_question,
         hint_when,
         best_round,
     }

@@ -161,12 +161,28 @@ pub struct ExamStart {
     pub tilt_deg: [f32; 2],
 }
 
+/// İkinci sınav: aynı beyin başka bir gezegende de iner (ustalık yıldızı için)
+#[derive(Deserialize, Serialize, Clone, Debug)]
+pub struct AlsoExam {
+    /// "ay" ya da "mars"
+    pub planet: String,
+    /// Başlangıç (verilmezse ana sınavınki)
+    #[serde(default)]
+    pub start: Option<ExamStart>,
+}
+
 #[derive(Deserialize, Serialize, Clone, Debug)]
 pub struct SpaceHint {
     /// Bitiş nedeni ("leg_break", "belly", "tip_over", "lost", "timeout") ya da durum ("hover",
-    /// "hop", "crash", "fuel_out", "off_pad", "hard", "slow", "third")
+    /// "hop", "crash", "fuel_out", "off_pad", "hard", "also" (ikinci sınavda inemedi), "slow",
+    /// "third")
     pub when: String,
     pub text: String,
+    /// Kademeli ipucu: gözlem (birinci kademe) ve yönlendiren soru (ikinci kademe); `text` açık çözüm
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observe: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub question: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reward: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -244,6 +260,9 @@ pub struct SpaceLevelDef {
     pub look: String,
     #[serde(default = "exam_seed_default")]
     pub exam_seed: u64,
+    /// İkinci sınav (verilirse sınavdan sonra aynı beyin bu gezegende de iner)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub also: Option<AlsoExam>,
 }
 
 pub struct SpaceLevel {
@@ -256,6 +275,8 @@ pub enum Descent {
     Training,
     Practice,
     Exam,
+    /// İkinci sınav (seviyenin `also` gezegeninde)
+    Also,
 }
 
 fn planets_of(id: &str) -> Vec<Planet> {
@@ -338,11 +359,18 @@ impl SpaceLevel {
     pub fn env_config(&self, s: &SpaceSetup, flight: Descent) -> RocketEnvConfig {
         let d = &self.def;
         let l = &d.limits;
-        let exam = flight == Descent::Exam;
-        let planets = if exam { planets_of(&d.exam_planet) } else { planets_of(&self.training_planets_id(s)) };
+        let exam = matches!(flight, Descent::Exam | Descent::Also);
+        let planets = match (flight, &d.also) {
+            (Descent::Also, Some(a)) => planets_of(&a.planet),
+            _ if exam => planets_of(&d.exam_planet),
+            _ => planets_of(&self.training_planets_id(s)),
+        };
         let control = if self.control_of(s) == "elle" { RocketControl::Raw } else { RocketControl::Attitude };
         let def = RocketEnvConfig::default();
-        let e = &d.exam_start;
+        let e = match (flight, &d.also) {
+            (Descent::Also, Some(AlsoExam { start: Some(st), .. })) => st,
+            _ => &d.exam_start,
+        };
         RocketEnvConfig {
             episode_s: d.episode_s,
             control,
@@ -443,6 +471,17 @@ pub struct SpaceEval {
     /// Havada asılı geçen süre (s) ve en yüksek yükseklik (m)
     pub hover_s: f32,
     pub max_alt: f32,
+    /// İkinci sınav (seviyede varsa): gezegeni, bitişi, indi mi, alana mı, ilk değme hızı, alana
+    /// uzaklık
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub also_planet: Option<String>,
+    pub also_end: String,
+    pub also_landed: bool,
+    pub also_on_pad: bool,
+    pub also_touchdown_speed: f32,
+    pub also_pad_distance: f32,
+    /// Sınava girilene kadar eğitilen tur (sınavı çağıran yazar; ustalık yıldızı "en çok N turda")
+    pub rounds_used: u32,
     /// Deneme inişlerinde oyuncunun ödülüyle toplanan puan (en iyi beyni bu seçer)
     pub reward_sum: f32,
     pub score: f32,
@@ -479,6 +518,16 @@ impl SpaceEval {
             "hover" => self.hover_s,
             "rockets" => setup.rockets as f32,
             "neurons" => setup.neurons() as f32,
+            "rounds" => self.rounds_used as f32,
+            "also_landed" => b(self.also_landed),
+            "also_on_pad" => b(self.also_landed && self.also_on_pad),
+            "also_touchdown_speed" => {
+                if self.also_touchdown_speed < 0.0 {
+                    99.0
+                } else {
+                    self.also_touchdown_speed
+                }
+            }
             _ => 0.0,
         }
     }
@@ -836,6 +885,8 @@ pub struct SpaceExamReport {
     pub stars: u32,
     pub star_ok: [bool; 3],
     pub hint: Option<String>,
+    pub hint_observe: Option<String>,
+    pub hint_question: Option<String>,
     pub hint_when: String,
     pub best_round: u32,
 }
@@ -866,18 +917,26 @@ pub fn grade_space(level: &SpaceLevel, setup: &SpaceSetup, eval: SpaceEval, best
     if eval.landed && eval.touchdown_speed > 2.0 {
         whens.push("hard".into());
     }
-    if (1..3).contains(&stars) {
-        whens.push("slow".into());
+    if eval.landed && eval.also_planet.is_some() && !eval.also_landed {
+        whens.push("also".into());
     }
+    // İki yıldızda önce üçüncü yıldızın (ustalığın) ipucu, sonra genel "yavaş"
     if stars == 2 {
         whens.push("third".into());
     }
+    if (1..3).contains(&stars) {
+        whens.push("slow".into());
+    }
     let mut hint = None;
     let mut hint_when = String::new();
+    let mut hint_observe = None;
+    let mut hint_question = None;
     'outer: for w in &whens {
         for h in &d.hints {
             if h.applies(w, level, setup) {
                 hint = Some(h.text.clone());
+                hint_observe = h.observe.clone();
+                hint_question = h.question.clone();
                 hint_when = w.clone();
                 break 'outer;
             }
@@ -888,14 +947,38 @@ pub fn grade_space(level: &SpaceLevel, setup: &SpaceSetup, eval: SpaceEval, best
         stars,
         star_ok: ok,
         hint,
+        hint_observe,
+        hint_question,
         hint_when,
         best_round,
     }
 }
 
-/// Sınav: en iyi beyin sınavın gezegeninde, sabit başlangıçtan, gürültüsüz iner
-pub fn space_exam(level: &SpaceLevel, setup: &SpaceSetup, actor: &Mlp, params: &[f32], best_round: u32) -> SpaceExamReport {
+/// Seviyede ikinci sınav varsa aynı beyni o gezegende de indirir ve sonucunu `eval`e yazar
+pub fn add_also_exam(level: &SpaceLevel, setup: &SpaceSetup, actor: &Mlp, params: &[f32], eval: &mut SpaceEval) {
+    let Some(a) = &level.def.also else { return };
+    let e = fly_rocket(level, setup, actor, params, Descent::Also, level.def.exam_seed ^ 0xA150, false, None);
+    eval.also_planet = Some(a.planet.clone());
+    eval.also_end = e.end;
+    eval.also_landed = e.landed;
+    eval.also_on_pad = e.on_pad;
+    eval.also_touchdown_speed = e.touchdown_speed;
+    eval.also_pad_distance = e.pad_distance;
+}
+
+/// Sınav: en iyi beyin sınavın gezegeninde, sabit başlangıçtan, gürültüsüz iner (seviyede ikinci
+/// sınav varsa öteki gezegende de)
+pub fn space_exam(
+    level: &SpaceLevel,
+    setup: &SpaceSetup,
+    actor: &Mlp,
+    params: &[f32],
+    best_round: u32,
+    rounds_used: u32,
+) -> SpaceExamReport {
     let mut eval = fly_rocket(level, setup, actor, params, Descent::Exam, level.def.exam_seed, true, None);
+    eval.rounds_used = rounds_used;
+    add_also_exam(level, setup, actor, params, &mut eval);
     eval.score = score(level, setup, &eval);
     grade_space(level, setup, eval, best_round)
 }

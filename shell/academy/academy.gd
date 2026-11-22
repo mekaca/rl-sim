@@ -10,11 +10,20 @@ extends Control
 ## (ucak_*.gd), robot seviyesi seçiliyken robot ekranları (robot_*.gd), uzay seviyesi seçiliyken uzay
 ## ekranları (uzay_*.gd); harita hepsinde ortak.
 ##
+## Önce keşif (kesif.gd): seviyenin kavramı seviye geçilince açılır; brifingdeki tahmin kaydedilir,
+## açıklaması ilk sınavdan sonra gelir; seviye hiç sınanmadıysa garaj kilitli ve hazır kurulum eğitilir
+## (`first_training`); sonuçtaki ipucu üç yıldıza ulaşmayan sınavların sayısıyla kademelenir (gözlem,
+## soru, çözüm). İlerleme dosyasında seviye başına ayrıca `exams` (sınav sayısı), `misses` (üç yıldıza
+## ulaşmayan sınav sayısı) ve `prediction` (brifingdeki tahminin dizini); eski kayıtlarda yoksa 0 ya da
+## tahmin yok sayılır.
+##
 ## Komut satırı (godot --path shell -- …):
 ##   --screen=map|briefing|garage|training|exam|result|manual   --level=akademi_06 (ya da ucus_03, ucak_02, robot_01, uzay_01)
 ##   --academy=ucus|ucak|robot|uzay (haritayı Uçuş ya da Uçak Akademisi'yle, Robot Laboratuvarı'yla ya da Uzay Üssü'yle açar)
 ##   --warmup=N (eğitim ekranında önce N nesil ya da tur Hızlı ileri)   --setup=solution (hazır çözümle)
-##   --unlock-all   --screenshot=/yol/resim.png   --shot-delay=4   --size=1280x720
+##   --unlock-all (haritadaki kilitler ve ilk eğitim kilidi; bot oynarken ilk eğitim kilidi yine
+##     çalışır: bot önce hazır kurulumu eğitir)   --screenshot=/yol/resim.png   --shot-delay=4   --size=1280x720
+##   --content=/klasör (seviyeleri başka bir içerik klasöründen okur; kalibrasyon ve deneme için)
 ##   --no-save (oyuncunun ilerlemesini okumaz ve yazmaz: denetim ve ekran görüntüsü koşuları için)
 ##   --bot=akademi_06|hepsi|hepsi-hazir|ucus_03|ucus-hepsi|ucak_03|ucak-hepsi|ucak-hepsi-hazir|
 ##         robot_03|robot-hepsi|robot-hepsi-hazir|uzay_03|uzay-hepsi|uzay-hepsi-hazir
@@ -77,8 +86,12 @@ var robot_levels: Array = []
 var space_levels: Array = []
 ## Haritada açık akademi: "surus", "ucus", "ucak", "robot" ya da "uzay"
 var academy := "surus"
-## id → {stars, best_lap, attempts, setup}
+## id → {stars, best_lap, attempts (eğitim sayısı), exams (sınav sayısı), misses (üç yıldıza ulaşmayan
+## sınav sayısı), prediction (brifingdeki tahmin), setup, …}
 var progress: Dictionary = {}
+## Sonuç ekranında "İpucunun devamını göster" ile açılan kademe (seviye başına; yeni sınavda sıfırlanır,
+## kaydedilmez)
+var hint_reveal: Dictionary = {}
 var current: Control
 var level_id := ""
 var opts: Dictionary = {}
@@ -113,7 +126,7 @@ func _ready() -> void:
 	if opts.has("size"):
 		var wh: PackedStringArray = String(opts["size"]).split("x")
 		DisplayServer.window_set_size(Vector2i(int(wh[0]), int(wh[1])))
-	content_dir = ProjectSettings.globalize_path("res://").path_join("../content")
+	content_dir = String(opts.get("content", ProjectSettings.globalize_path("res://").path_join("../content")))
 	acad = NnsimAcademy.new()
 	acad.set_content_dir(content_dir)
 	var parsed = JSON.parse_string(acad.levels_json())
@@ -416,12 +429,15 @@ func next_after(id: String) -> String:
 	return ""
 
 
-## Seviyeyi çekirdeğe yükler; oyuncunun son garaj kurulumu varsa onu geri koyar.
+## Seviyeyi çekirdeğe yükler; oyuncunun son garaj kurulumu varsa onu geri koyar (ilk eğitimde koymaz:
+## hazır kurulum eğitilir).
 func select_level(id: String) -> void:
 	if id == "":
 		return
 	level_id = id
 	var saved = progress.get(id, {}).get("setup", null)
+	if first_training(id):
+		saved = null
 	if is_space(id):
 		academy = "uzay"
 		spaceport.load_level(id)
@@ -462,6 +478,58 @@ func select_level(id: String) -> void:
 			push_warning("kaydedilmiş kurulum kullanılamadı: " + err)
 
 
+# ------------------------------------------------------------------ önce keşif
+
+## İlk eğitim olduğu gibi: seviye hiç sınanmadıysa ve geçilmediyse garaj kilitli, hazır kurulum eğitilir.
+## --setup=solution ve --unlock-all kilidi açar (bot oynarken --unlock-all açmaz: bot kilidi kendisi
+## aşar, önce hazır kurulumu eğitir).
+func first_training(id: String) -> bool:
+	if String(opts.get("setup", "")) == "solution":
+		return false
+	if unlock_all and not opts.has("bot"):
+		return false
+	var p: Dictionary = progress.get(id, {})
+	return int(p.get("stars", 0)) == 0 and int(p.get("exams", 0)) == 0
+
+
+## Seviyede yapılan sınav sayısı
+func exams_of(id: String) -> int:
+	return int(progress.get(id, {}).get("exams", 0))
+
+
+## Seviyede üç yıldıza ulaşmayan sınav sayısı
+func misses_of(id: String) -> int:
+	return int(progress.get(id, {}).get("misses", 0))
+
+
+## Sonuç ekranındaki ipucunun kademesi: 1 gözlem, 2 soru, 3 çözüm (üç yıldıza ulaşmayan sınavların
+## sayısı; "İpucunun devamını göster" ile açılan daha yüksekse o)
+func hint_tier(id: String) -> int:
+	return clampi(maxi(misses_of(id), int(hint_reveal.get(id, 0))), 1, 3)
+
+
+func reveal_hint(id: String, tier: int) -> void:
+	hint_reveal[id] = maxi(int(hint_reveal.get(id, 0)), tier)
+
+
+## Brifingdeki tahmin (seçeneğin dizini; yoksa −1)
+func prediction_of(id: String) -> int:
+	var k = progress.get(id, {}).get("prediction", null)
+	return int(k) if k != null else -1
+
+
+func record_prediction(id: String, k: int) -> void:
+	var p: Dictionary = progress.get(id, {})
+	p["prediction"] = k
+	progress[id] = p
+	_save_progress()
+
+
+## Tahminin cevabı ve açıklaması açık mı: ilk sınavdan sonra (ya da seviye geçildiyse)
+func prediction_revealed(id: String) -> bool:
+	return exams_of(id) >= 1 or stars_of(id) >= 1
+
+
 func remember_setup(setup: Dictionary) -> void:
 	var p: Dictionary = progress.get(level_id, {})
 	p["setup"] = setup
@@ -483,6 +551,11 @@ func record_result(id: String, res: Dictionary) -> void:
 	var p: Dictionary = progress.get(id, {})
 	var stars := int(res.get("stars", 0))
 	p["stars"] = maxi(int(p.get("stars", 0)), stars)
+	# Sınav sayısı (ilk eğitim kilidi, "Tahminin" kartı) ve üç yıldıza ulaşmayanlar (ipucu kademesi)
+	p["exams"] = int(p.get("exams", 0)) + 1
+	if stars < 3:
+		p["misses"] = int(p.get("misses", 0)) + 1
+	hint_reveal.erase(id)
 	var lap = res.get("report", {}).get("main", {}).get("lap_time", null)
 	if lap != null:
 		var best = p.get("best_lap", null)

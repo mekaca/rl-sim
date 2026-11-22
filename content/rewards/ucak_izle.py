@@ -1,7 +1,6 @@
-# Uçak Akademisi · "Rotayı izle": "Kalk ve uç"un (ucak_kalk.py) gelişmiş hâli. Orada tırmanma
-# yalnızca nokta yukarıdayken ödüllüydü; noktanın üstüne çıkan uçağın inmesi için bir sebep yoktu
-# ve uçak noktaların üstünden geçip gidiyordu. Burada noktanın yüksekliğine doğru gitmek ödüllü:
-# nokta yukarıdaysa tırmanmak, aşağıdaysa alçalmak (tersi aynı oranda cezalı).
+# Uçak Akademisi · "Rotayı izle": rota noktasına yaklaşma, havada kalma ve varış ödüllü; noktanın
+# yüksekliğine doğru gitmek ödüllü: nokta yukarıdaysa tırmanmak, aşağıdaysa alçalmak (tersi aynı
+# oranda cezalı); kaza cezalı.
 YAKLASMA = param(1.0, min=0.0, max=5.0, label="Rota noktasına yaklaşma (100 m başına)")
 YERDE = param(0.25, min=0.0, max=1.0, label="Yerde yaklaşmanın payı")
 HAVADA = param(0.1, min=0.0, max=1.0, label="Havada kalma (saniye başına)")

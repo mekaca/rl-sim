@@ -27,7 +27,7 @@ Dersler drone'dan farklı: drone akademisi ödülün şeklini (seyrek ya da yol 
 | # | Seviye | Kavram | Başlangıç kurulumu | Çözüm | Yıldızlar | Bütçe |
 |---|---|---|---|---|---|---|
 | 1 | İlk Kalkış | Ödül açığı: ajan ödülün dediğini yapar, kastettiğini değil | "Noktaya yaklaş" ödülü: uçak pistte ve çimde, noktanın altına kadar taksi yapar | ödülü "Kalk ve uç" yap | pistin bitiminden önce havalan ve düşme · 80 m'deki noktaya var · ≤ 50 sn | 100 tur |
-| 2 | Korkak Pilot | Ceza dozu: büyük ceza denemeyi öldürür | kaza cezası 50: uçak kalkmaya korkar, pistte uzun koşup geç kalkar ya da hiç kalkmaz | kaza cezasını 2 yap | aynı ölçüler, nokta pistin ilerisinde, biraz sağda | 100 tur |
+| 2 | Sağa Dönüş | Ceza dozu: büyük ceza denemeyi öldürür | kaza cezası 50: uçak kalkmaya korkar, pistte uzun koşup geç kalkar ya da hiç kalkmaz | kaza cezasını 2 yap | aynı ölçüler, nokta pistin ilerisinde, biraz sağda | 100 tur |
 | 3 | Üçgen Rota | Müfredat: zor görevi kolay parçalardan öğretmek | müfredat kapalı: uçaklar havada çok az kalıyor, üçgeni bitiremiyor | müfredatı aç (%50 havada başlat) | ilk nokta · üçgeni bitir · ≤ 100 sn | 200 tur |
 | 4 | Tepe ve Vadi | Yardımcı ödül asıl hedefin önüne geçerse | "Tırman ve uç" ödülü: uçak durmadan tırmanır, noktaların üstünden geçer | ödülü "Rotayı izle" yap | iki nokta · rotayı bitir · ≤ 100 sn | 200 tur |
 | 5 | İlk İniş | Hızı ödüllendirirsen ajan acele eder | "Piste yaklaş" ödülü: uçak hızlanır, piste erken ve sert değer | ödülü "Süzülüş yolu" yap | in ve dur · yumuşak teker koy (≤ 2 m/s) · nişan noktasına 150 m'den, eksene 7 m'den yakın | 200 tur |
@@ -48,7 +48,7 @@ Her seviyenin hikâyesi, yeni özelliği, tahmin sorusu, ipuçları ve ödül se
 | Seviye | Kavram | Başlangıç kurulumu | Çözüm |
 |---|---|---|---|
 | 1 İlk Kalkış | Ödül açığı (taksi) | 1 × ★★★, 2 × ★, 5 × 0 ★ | 8 × ★★★ |
-| 2 Korkak Pilot | Ceza dozu | 5 × ★, 3 × 0 ★ | 6 × ★★★, 1 × ★★, 1 × ★ |
+| 2 Sağa Dönüş | Ceza dozu | 5 × ★, 3 × 0 ★ | 6 × ★★★, 1 × ★★, 1 × ★ |
 | 3 Üçgen Rota | Müfredat | 2 × ★★★, 6 × ★ | 8 × ★★★ |
 | 4 Tepe ve Vadi | Baskın yardımcı terim | 2 × ★, 6 × 0 ★ | 7 × ★★★, 1 × ★ |
 | 5 İlk İniş | Hızı ödüllendirmek | 1 × ★★, 3 × ★, 4 × 0 ★ | 7 × ★★★, 1 × ★★ |
@@ -87,5 +87,5 @@ Bot altı seviyeyi arayüzden, çözüm kurulumuyla ve ilk eğitimde (tohum 1) o
 - Keşif ve yan rüzgâr dersleri yok (Bölüm 4b); seçenekleri çekirdekte duruyor. Rüzgâr olmadığı için rüzgâr tulumu sarkık durur.
 - Kalkış, rota ve inişi birleştiren tam tur (trafik paterni) yok: PPO bütçe içinde öğrenemiyor; müfredatla ileride.
 - Hızlı ileri sürerken görünüm en yeni deneme uçuşunu kayıttan oynatır: yalnızca yol kaydedildiği için kumanda yüzeyleri ortada durur, motor gücü gösterilmez.
-- Hikâyedeki köy (Korkak Pilot) ve tepe (Tepe ve Vadi) çizilmiyor: fizikte yer düz, görsel bir tepe uçuş yollarıyla çelişirdi.
+- Hikâyedeki köy (Sağa Dönüş) ve tepe (Tepe ve Vadi) çizilmiyor: fizikte yer düz, görsel bir tepe uçuş yollarıyla çelişirdi.
 - 4. ve 5. seviyede çözüm kurulumu 8 tohumun 7'sinde ★★★ alıyor; şanssız bir eğitimden sonra yeniden eğitmek gerekebilir.

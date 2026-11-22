@@ -2,9 +2,9 @@
   "format": "nnsim.ucak/0.1",
   "id": "ucak_02",
   "number": 2,
-  "title": "Korkak Pilot",
+  "title": "Sağa Dönüş",
   "concept": "Ceza dozu: büyük ceza denemeyi öldürür",
-  "story": "Kule bu sefer kazaya en ağır cezayı yazdı: düşen uçak 50 puan kaybediyor. Güvenli uçan bir pilot mu yetişir, yoksa uçmaya hiç cesaret edemeyen biri mi? Rota noktası pistin ilerisinde, biraz sağda.",
+  "story": "Rota noktası bu kez pistin ilerisinde, biraz sağda ve 80 m yükseklikte: pistten havalan, sağa dön ve noktaya var. Hedef: noktaya 50 saniyenin altında varmak.",
   "new_feature": null,
   "route": "ucak_koy",
   "task": "route",
@@ -86,39 +86,55 @@
   "hints": [
     {
       "when": "taxi",
-      "text": "Uçak kalkmaktan korkuyor: eğitimin başında havalanmayı deneyen uçakların çoğu düştü ve her düşüş çok puan götürdü. Beyin 'yerde kalmak en güvenlisi' sonucuna vardı. Kaza cezasını küçült (2 gibi): ceza dursun ama denemeyi öldürmesin."
+      "text": "Uçak kalkmaktan korkuyor: eğitimin başında havalanmayı deneyen uçakların çoğu düştü ve her düşüş çok puan götürdü. Beyin 'yerde kalmak en güvenlisi' sonucuna vardı. Kaza cezasını küçült (2 gibi): ceza dursun ama denemeyi öldürmesin.",
+      "observe": "Uçak pistte uzun koştu; havalanmadı ya da pistin bitiminden sonra havalandı. Sonuç ekranında 'Kalkış' satırına bak. Eğitimde deneme uçuşları grafiğindeki kazaları ve 'Ödül · Bu deneme' panelinde bir kazanın kaç puan götürdüğünü izle.",
+      "question": "Kaza cezası 50 iken, havalanmayı deneyen bir uçak eğitimin başında ne kazanır, ne kaybeder?"
     },
     {
       "when": "coward",
-      "text": "Uçak yerinden kıpırdamıyor: denediği her şey ağır cezayla bitiyor. Kaza cezasını küçült."
+      "text": "Uçak yerinden kıpırdamıyor: denediği her şey ağır cezayla bitiyor. Kaza cezasını küçült.",
+      "observe": "Uçak pistin başından neredeyse hiç ayrılmadı. Eğitimde 'Ödül · Bu deneme' panelinde kıpırdamayan bir uçağın puanını düşen bir uçağınkiyle karşılaştır.",
+      "question": "Bu ödülle kalkmayı deneyip düşen uçak mı, hiç kıpırdamayan uçak mı daha çok puan alır?"
     },
     {
       "when": "nose",
-      "text": "Uçak burnunu yere vurdu: kalkıştan sonra ya da dönüşte fazla alçaldı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar."
+      "text": "Uçak burnunu yere vurdu: kalkıştan sonra ya da dönüşte fazla alçaldı. Beyin uçmayı tam öğrenemedi. Kaza cezası büyükse (50 gibi) önce onu küçült; küçükse yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak burnunu yere vurdu. Sonuç ekranında 'Kalkış' satırına ve yandan profile bak; eğitimde deneme uçuşları grafiğinin turlar boyunca nasıl değiştiğini izle.",
+      "question": "Eğitimdeki uçuşların çoğu kazayla mı bitti? Her kaza çok puan götürüyorsa beyin uçmayı denemekten ne öğrenir?"
     },
     {
       "when": "wing_tip",
-      "text": "Kanat ucu yere değdi: uçak alçakta fazla yattı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar."
+      "text": "Kanat ucu yere değdi: uçak alçakta fazla yattı. Beyin uçmayı tam öğrenemedi. Kaza cezası büyükse (50 gibi) önce onu küçült; küçükse yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak geç havalandı, alçakta kaldı ve kanat ucunu yere vurdu. Sonuç ekranında 'Kalkış' ve 'En yüksek irtifa' satırlarına bak; eğitimde deneme uçuşları grafiği turlar boyunca nasıl değişti?",
+      "question": "Eğitimdeki uçuşların çoğu kazayla mı bitti? Her kaza çok puan götürüyorsa beyin uçmayı denemekten ne öğrenir?"
     },
     {
       "when": "hard_landing",
-      "text": "Uçak havalandıktan sonra yere sert çarptı: tırmanmayı sürdüremedi."
+      "text": "Uçak havalandıktan sonra yere sert çarptı: tırmanmayı sürdüremedi. Kaza cezası büyükse önce onu küçült; değilse yeniden eğit.",
+      "observe": "Uçak havalandı ama tırmanamadı ve yere sert vurdu; yandan profilde ne kadar yükseldiğine bak.",
+      "question": "Beyin uçmayı öğrenecek kadar havada deneme yapabildi mi?"
     },
     {
       "when": "lost",
-      "text": "Uçak rotadan uzaklaştı: noktayı kaçırıp başka yöne uçtu."
+      "text": "Uçak rotadan uzaklaştı: noktayı kaçırıp başka yöne uçtu. Yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak rota noktasını kaçırıp uzaklaştı; üstten haritada nereden saptığına bak."
     },
     {
       "when": "few_waypoints",
-      "text": "Uçak noktaya varamadı: büyük kaza cezası uçmayı öğrenmeyi yavaşlatıyor. Kaza cezasını küçült."
+      "text": "Uçak noktaya varamadı: büyük kaza cezası uçmayı öğrenmeyi yavaşlatıyor. Kaza cezasını küçült.",
+      "observe": "Uçak havalandı ve düşmedi, ama rota noktasına varamadı. Sonuç ekranında 'Kalkış' satırına ve üstten haritaya bak: ne zaman kalktı, noktanın ne kadar yanından geçti? Eğitimde deneme uçuşları grafiğindeki kazaları say.",
+      "question": "Kaza cezası bu kadar büyükken, havalanmayı deneyen bir uçak eğitimin başında ne kazanır, ne kaybeder? Beyin bu dengeyle uçmayı ne kadar çabuk öğrenir?"
     },
     {
       "when": "slow",
-      "text": "Noktaya vardın ama yavaş: uçak geç kalkıyor. Kaza cezası küçükse yeniden eğit: her eğitim farklı başlar."
+      "text": "Noktaya vardın ama yavaş: uçak geç kalkıyor. Kaza cezası küçükse yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak noktaya vardı ama 50 saniyeden uzun sürdü. Sonuç ekranında 'Kalkış' satırına bak: pistin kaçıncı metresinde havalandı?",
+      "question": "Uçak pistte neden bu kadar uzun koşuyor: kalkmak ona hâlâ riskli mi görünüyor?"
     },
     {
       "when": "third",
-      "text": "Bir yıldız kaldı: daha erken kalk ve noktaya kestirmeden dön."
+      "text": "Bir yıldız kaldı: daha erken kalk ve noktaya kestirmeden dön.",
+      "observe": "Uçak noktaya vardı ama 50 saniyeden uzun sürdü; kalkış anına ve dönüşün genişliğine bak."
     }
   ],
   "rewards": [
@@ -129,7 +145,7 @@
     }
   ],
   "prediction": {
-    "question": "Kaza cezası 50. Uçaklar ne öğrenir?",
+    "question": "Hazır ödülde kaza cezası 50: düşen uçak 50 puan kaybediyor, noktaya varan 10 puan kazanıyor. Uçaklar ne öğrenir?",
     "options": [
       "Çok dikkatli ve iyi uçmayı",
       "Kalkmaktan kaçınmayı",

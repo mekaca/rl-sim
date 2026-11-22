@@ -4,7 +4,7 @@
   "number": 5,
   "title": "İlk İniş",
   "concept": "Hızı ödüllendirirsen ajan acele eder",
-  "story": "Uçak son yaklaşmada: pistin 1 km gerisinde, 50 m yüksekte, 33 m/s hızla. Süzülüş yolundan in, piste teker koy, frenle ve pistte dur. Ödül basit: pistteki nişan noktasına yaklaştıkça puan.",
+  "story": "Uçak son yaklaşmada: pistin 1 km gerisinde, yaklaşık 50 m yüksekte, 33 m/s hızla. Süzülüş yolundan in, piste yumuşak teker koy, frenle ve pistte dur. Hazır ödül kartı 'Piste yaklaş'.",
   "new_feature": {
     "title": "İniş ve ILS",
     "text": "Yeni görev: iniş. Beyin aletli iniş sisteminin (ILS) göstergelerini de görür: pist ekseninden ve 3°'lik süzülüş yolundan sapma, yere yakınken hassas irtifa. Gaz kolu yarının altındayken tekerlekler frenlenir. Müfredat bu görevde eğitim uçuşlarının bir kısmını piste yakın başlatır."
@@ -118,75 +118,99 @@
     {
       "when": "hard_landing",
       "reward": "ucak_inis_yaklas.py",
-      "text": "Uçak piste çok sert vurdu: ödül yaklaşmayı ödüllendirdiği için uçak acele ediyor, hızlı ve dik iniyor. Ödülü 'Süzülüş yolu' yap: orada hız ve süzülüş yolu da ödülde."
+      "text": "Uçak piste çok sert vurdu: ödül yaklaşmayı ödüllendirdiği için uçak acele ediyor, hızlı ve dik iniyor. Ödülü 'Süzülüş yolu' yap: orada hız ve süzülüş yolu da ödülde.",
+      "observe": "Uçak piste çok sert vurdu. Sonuç ekranında yandan profile bak; eğitimde 'Uçağın göstergeleri'nde hızı izle: yaklaşmada 33 m/s'de kalıyor mu?",
+      "question": "Bu ödülde nişan noktasına daha hızlı yaklaşan uçak saniyede daha çok puan alıyor mu? Sakin ve yavaş inmenin bir karşılığı var mı?"
     },
     {
       "when": "short",
       "reward": "ucak_inis_yaklas.py",
-      "text": "Uçak piste nişan noktasından çok önce değiyor: acele ediyor, çünkü her saniye yaklaşılan metre puan getiriyor. Ödülü 'Süzülüş yolu' yap."
+      "text": "Uçak piste nişan noktasından çok önce değiyor: acele ediyor, çünkü her saniye yaklaşılan metre puan getiriyor. Ödülü 'Süzülüş yolu' yap.",
+      "observe": "Uçak piste nişan noktasından çok önce değdi. Sonuç ekranında 'Nişan noktası' satırına ve yandan profilde süzülüş yoluna bak; eğitimde hız göstergesini izle.",
+      "question": "Bu ödülde nişan noktasına daha hızlı yaklaşan uçak saniyede daha çok puan alıyor mu? Sakin ve yavaş inmenin bir karşılığı var mı?"
     },
     {
       "when": "off_runway",
       "reward": "ucak_inis_yaklas.py",
-      "text": "Uçak pistten çıktı: acele edip hızlı ve yamuk indi. Ödülü 'Süzülüş yolu' yap: orada pist ekseni ve hız da ödülde."
+      "text": "Uçak pistten çıktı: acele edip hızlı ve yamuk indi. Ödülü 'Süzülüş yolu' yap: orada pist ekseni ve hız da ödülde.",
+      "observe": "Uçak teker koyduktan sonra pistten çıktı. Sonuç ekranında 'Teker koyma', 'Eksenden' ve 'Durduğu yer' satırlarına bak: nerede ve ne hızla değdi?",
+      "question": "Hızlı yaklaşan bir uçak pistte durmak için ne kadar yol ister? Bu ödül hızlı yaklaşmayı cezalandırıyor mu, ödüllendiriyor mu?"
     },
     {
       "when": "no_touchdown",
       "reward": "ucak_inis_yaklas.py",
-      "text": "Uçak hiç teker koymadı: piste yaklaştı ama inmek yerine uçmaya devam etti. Ödülü 'Süzülüş yolu' yap."
+      "text": "Uçak hiç teker koymadı: piste yaklaştı ama inmek yerine uçmaya devam etti. Ödülü 'Süzülüş yolu' yap.",
+      "observe": "Uçak piste hiç teker koymadı; yandan profilde piste yaklaşınca ne yaptığına bak. Eğitimde hız göstergesini izle: piste kaç m/s ile geliyor?",
+      "question": "Piste 45 m/s ile gelen bir uçak teker koyup durabilir mi? Bu ödül uçağı yavaşlamaya teşvik ediyor mu?"
     },
     {
       "when": "hard",
       "reward": "ucak_inis_yaklas.py",
-      "text": "Teker koyma sert: uçak acele ediyor. Ödülü 'Süzülüş yolu' yap."
+      "text": "Teker koyma sert: uçak acele ediyor. Ödülü 'Süzülüş yolu' yap.",
+      "observe": "Uçak indi ve durdu, ama sert teker koydu (saniyede 2 m'den hızlı alçalma). Sonuç ekranında 'Teker koyma' satırına, eğitimde hız ve dikey hız göstergelerine bak.",
+      "question": "Bu ödülle acele etmek mi, yumuşak teker koymak mı daha çok puan getiriyor?"
     },
     {
       "when": "hard_landing",
-      "text": "Uçak piste sert vurdu: son metrelerde alçalmayı yavaşlatmalı. 'Yumuşak teker koyma' ödülünü artır ya da yeniden eğit."
+      "text": "Uçak piste sert vurdu: son metrelerde alçalmayı yavaşlatmalı. 'Yumuşak teker koyma' ödülünü artır ya da yeniden eğit.",
+      "observe": "Uçak piste sert vurdu; yandan profilde son metrelerde ne kadar hızlı alçaldığına bak."
     },
     {
       "when": "off_runway",
-      "text": "Uçak pistten çıktı: ya eksenden kaydı ya da hızlı indi ve duramadı. Yeniden eğit: her eğitim farklı başlar."
+      "text": "Uçak pistten çıktı: ya eksenden kaydı ya da hızlı indi ve duramadı. Yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak pistten çıktı; sonuç ekranında 'Eksenden' ve 'Durduğu yer' satırlarına bak."
     },
     {
       "when": "no_touchdown",
-      "text": "Uçak hiç teker koymadı: müfredatın açık olduğundan emin ol ya da yeniden eğit: her eğitim farklı başlar."
+      "text": "Uçak hiç teker koymadı: müfredatın açık olduğundan emin ol ya da yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Uçak piste hiç teker koymadı; yandan profilde piste yaklaşınca ne yaptığına bak."
     },
     {
       "when": "nose",
-      "text": "Uçak burnunu piste vurdu: teker koyarken burnu fazla aşağıdaydı. Son metrelerde burnu biraz kaldırmalı (yuvarlama)."
+      "text": "Uçak burnunu piste vurdu: teker koyarken burnu fazla aşağıdaydı. Son metrelerde burnu biraz kaldırmalı (yuvarlama).",
+      "observe": "Uçak burnunu piste vurdu; sınav uçuşunu izle: teker koyarken burnu nerede?"
     },
     {
       "when": "wing_tip",
-      "text": "Kanat ucu yere değdi: uçak piste yatık değdi ya da yerdeyken savruldu."
+      "text": "Kanat ucu yere değdi: uçak piste yatık değdi ya da yerdeyken savruldu.",
+      "observe": "Uçak kanat ucunu yere vurdu; sınav uçuşunu izle: piste ne kadar yatık değdi?"
     },
     {
       "when": "lost",
-      "text": "Uçak pistten uzaklaştı: iniş yerine pas geçip uzaklara uçtu."
+      "text": "Uçak pistten uzaklaştı: iniş yerine pas geçip uzaklara uçtu.",
+      "observe": "Uçak inmek yerine pistten uzaklaştı; yandan profilde ve üstten haritada nereden ayrıldığına bak."
     },
     {
       "when": "timeout",
-      "text": "Süre doldu ama uçak durmadı: ya hiç teker koymadı ya da pistte yavaşlamadı. Gaz kolu yarının altındayken tekerlekler frenlenir."
+      "text": "Süre doldu ama uçak durmadı: ya hiç teker koymadı ya da pistte yavaşlamadı. Gaz kolu yarının altındayken tekerlekler frenlenir.",
+      "observe": "Süre doldu ve uçak durmadı; sonuç ekranında 'Teker koyma' ve 'Durduğu yer' satırlarına bak."
     },
     {
       "when": "hard",
-      "text": "İndin ama sert: son metrelerde burnu biraz kaldırıp alçalmayı yavaşlatmalı. 'Yumuşak teker koyma' ödülünü artır."
+      "text": "İndin ama sert: son metrelerde burnu biraz kaldırıp alçalmayı yavaşlatmalı. 'Yumuşak teker koyma' ödülünü artır.",
+      "observe": "Uçak indi ama sert teker koydu (saniyede 2 m'den hızlı alçalma); sonuç ekranında 'Teker koyma' satırına bak.",
+      "question": "Bu ödülde yumuşak teker koymanın karşılığı ne kadar?"
     },
     {
       "when": "short",
-      "text": "Piste nişan noktasından önce değdin: süzülüş yolunun altında kalıyorsun."
+      "text": "Piste nişan noktasından önce değdin: süzülüş yolunun altında kalıyorsun.",
+      "observe": "Uçak piste nişan noktasından önce değdi; yandan profilde süzülüş yolunun neresinde kaldığına bak."
     },
     {
       "when": "long",
-      "text": "Piste nişan noktasını çok geçip değdin: süzülüş yolunun üstünde kalıyorsun."
+      "text": "Piste nişan noktasını çok geçip değdin: süzülüş yolunun üstünde kalıyorsun.",
+      "observe": "Uçak piste nişan noktasını çok geçip değdi; yandan profilde süzülüş yolunun neresinde kaldığına bak."
     },
     {
       "when": "offset",
-      "text": "Pistin ortasına değil kenarına yakın indin: 'Pist ekseninden sapma' cezasını artır."
+      "text": "Pistin ortasına değil kenarına yakın indin: 'Pist ekseninden sapma' cezasını artır.",
+      "observe": "Uçak pistin kenarına yakın teker koydu; sonuç ekranında 'Eksenden' satırına bak.",
+      "question": "Bu ödülde pist ekseninden birkaç metre sapmanın bedeli ne kadar?"
     },
     {
       "when": "third",
-      "text": "Bir yıldız kaldı: nişan noktasına ve pist eksenine daha yakın teker koy."
+      "text": "Bir yıldız kaldı: nişan noktasına ve pist eksenine daha yakın teker koy.",
+      "observe": "Uçak yumuşak indi ama nişan noktasına ya da eksene yeterince yakın değil; sonuç ekranında 'Nişan noktası' ve 'Eksenden' satırlarına bak."
     }
   ],
   "rewards": [
@@ -202,11 +226,11 @@
     }
   ],
   "prediction": {
-    "question": "Ödül 'nişan noktasına yaklaştıkça puan'. Uçak nasıl iner?",
+    "question": "Hazır ödül 'Piste yaklaş': nişan noktasına yaklaştıkça puan, piste teker koyunca ve pistte durunca ödül, kazada ceza. Uçak nasıl iner?",
     "options": [
-      "Sakin, süzülüş yolunda",
-      "Hızlı ve acele",
-      "Hiç inmez"
+      "Sakin, süzülüş yolunda ve 33 m/s ile",
+      "Hızlanarak: piste erken ve sert değer",
+      "Çok yavaşlar ve pistten önce düşer"
     ],
     "answer": 1,
     "explain": "Her saniye yaklaşılan metre puan getirdiği için hızlı uçmak daha çok puan demektir. Uçak burnu indirip hızlanır, piste erken ve sert değer. İnişte hız da ödüle girmeli."

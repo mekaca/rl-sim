@@ -694,6 +694,11 @@ impl NnsimSpaceport {
         let setup = self.trained_setup.clone().or_else(|| self.setup.clone()).unwrap_or_else(|| lvl.def.garage.clone());
         let mut eval = track.finish(&s.env, nnsim_academy::SpaceEval::default());
         eval.path = s.path.clone();
+        eval.rounds_used = self.history.len() as u32;
+        // Seviyede ikinci sınav varsa aynı beyin öteki gezegende de iner (yalnızca sınavda)
+        if s.kind == "exam" {
+            nnsim_academy::add_also_exam(&lvl, &setup, &s.mlp, &s.params, &mut eval);
+        }
         let rep = grade_space(&lvl, &setup, eval, s.best_round);
         let text = report_json(&rep);
         self.report = Some(rep);
@@ -771,6 +776,8 @@ fn report_json(r: &SpaceExamReport) -> String {
         "stars": r.stars,
         "star_ok": r.star_ok,
         "hint": r.hint,
+        "hint_observe": r.hint_observe,
+        "hint_question": r.hint_question,
         "hint_when": r.hint_when,
         "best_round": r.best_round,
         "eval": r.eval,

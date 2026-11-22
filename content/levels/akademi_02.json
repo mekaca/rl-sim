@@ -4,10 +4,10 @@
   "number": 2,
   "title": "Virajlar",
   "concept": "Sensör menzili ve görüş açısı",
-  "story": "Uzun düzlükler ve iğne gibi keskin dönüşler. Araban virajı ancak gördüğünde frene basabilir: düzlükte ne kadar hızlı gidebileceği, ne kadar uzağı gördüğüne bağlı.",
+  "story": "Sabah serinliğinde ataş biçimli bir pist: uzun düzlükler ve iğne gibi keskin dönüşler. Hızlı bir tur için düzlükte gaza basmak, virajda zamanında yavaşlamak gerekiyor. Hedef: çarpmadan, 25 saniyenin altında bir tur.",
   "new_feature": {
     "title": "LIDAR ayarları",
-    "text": "Işın sayısı, görüş açısı ve menzil. Kısa menzilli LIDAR virajı geç görür; dar açılı LIDAR yanındaki duvarı görmez."
+    "text": "Garajda LIDAR'ın üç ayarı var: ışın sayısı, görüş açısı (30–360°) ve menzil (5–60 m). Her ışın beyne bir girdi ekler ve sensör puanından 0,5 yer. Aynı sayıda ışın dar bir açıda sık, geniş bir açıda seyrek dizilir."
   },
   "track": "akademi_viraj",
   "episode_s": 60,
@@ -58,29 +58,37 @@
   "hints": [
     {
       "when": "wall",
-      "text": "Araba virajı geç fark ediyor: LIDAR menzilini artır ya da görüş açısını genişlet."
+      "text": "Araba virajı geç fark ediyor: LIDAR menzilini artır ya da görüş açısını genişlet.",
+      "observe": "Araba bir virajda kenara çarptı; sonuç haritasında yerine bak. Eğitimde 'Işınlar'ı aç ve araba virajın girişindeyken ışınların duvarı nereden itibaren gördüğünü izle.",
+      "question": "Araban virajı kaç metre önceden görüyor? O hızla o mesafede dönebilir ya da yavaşlayabilir mi?"
     },
     {
       "when": "stuck",
-      "text": "Araba duruyor: önünü göremediği için gaza basmaya korkuyor olabilir. Menzili artır."
+      "text": "Araba duruyor: önünü göremediği için gaza basmaya korkuyor olabilir. Menzili artır.",
+      "observe": "Araba sınavda bir yerde durdu ve ilerlemedi. Eğitimde 'Arabanın gözü' panelinde LIDAR ölçümlerine bak: araba önünde ne kadarını görüyor?",
+      "question": "Durduğu anda araban önünde ne görüyordu? Göremediğin bir şeye doğru sen gaza basar mıydın?"
     },
     {
       "when": "slow",
-      "text": "Virajı geç gördüğü için düzlükte yavaş gidiyor: LIDAR menzilini artır, virajı uzaktan görsün."
+      "text": "Virajı geç gördüğü için düzlükte yavaş gidiyor: LIDAR menzilini artır, virajı uzaktan görsün.",
+      "observe": "Tur kazasız ama 25 saniyeden uzun. Sınav sürüşünü izle: araba nerede yavaşlıyor, düzlükte tam gaz gidiyor mu? Eğitimde 'Işınlar'ı aç: araba düzlükteyken ışınlar nereye kadar uzanıyor?",
+      "question": "Düzlüğün sonundaki virajı araban kaç metre önceden fark ediyor? Fark ettiği anda o hızla dönebilir mi?"
     },
     {
       "when": "third",
-      "text": "Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç."
+      "text": "Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç.",
+      "observe": "Tur hızlı ve kazasız, ama kurulumun 5'ten çok LIDAR ışını kullanıyor.",
+      "question": "Beş ışınla hem yanındaki duvarı hem uzaktaki virajı görmek için ışınları nasıl yayarsın?"
     }
   ],
   "prediction": {
-    "question": "LIDAR yalnızca 10 m uzağı görüyor. Keskin virajlarda ne olacak?",
+    "question": "Bu kurulumla eğitilen araba ataş pistinde ne yapar?",
     "options": [
-      "Araba virajı geç görüp çarpacak ya da çok yavaşlayacak",
-      "Hiçbir şey değişmeyecek",
-      "Araba virajları ezberleyecek"
+      "Turu çarpmadan ve 25 saniyenin altında atar",
+      "Turu çarpmadan atar ama 25 saniyeyi geçer",
+      "İlk keskin virajda duvara çarpar"
     ],
-    "answer": 0,
-    "explain": "Menzil kısaysa viraj ancak son anda görünür. Daha uzağı gören sensör, daha erken karar demek."
+    "answer": 1,
+    "explain": "Hazır kurulumda LIDAR yalnızca 10 m uzağı görüyordu: viraj ancak son anda görünür. Evrim de çarpmamak için düzlükte bile temkinli giden arabaları seçer, tur uzar. Daha uzağı gören sensör, daha erken karar demek."
   }
 }

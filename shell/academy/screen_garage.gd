@@ -1,8 +1,11 @@
 extends Control
 ## Garaj: sensörler (araba üstten, ışınlar ve kamera alanı canlı), beyin (katman, nöron,
 ## popülasyon), ödül (program kartları, kaydırıcılar, "Kodu göster"). Bütçe göstergeleri canlı.
+## İlk eğitim (seviye hiç sınanmadıysa): bütün denetimler kapalı, hazır kurulum eğitilir; garaj ilk
+## sınavdan sonra açılır (kesif.gd).
 
 const UI := preload("res://academy/ui.gd")
+const Kesif := preload("res://academy/kesif.gd")
 const Charts := preload("res://academy/charts.gd")
 
 const REWARD_CARDS := [
@@ -76,7 +79,8 @@ func open(_args: Dictionary) -> void:
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var top := UI.hbox(18)
-	top.add_child(UI.button("←  Brifing", "Ghost", func() -> void: app.go("briefing")))
+	var back_btn := UI.button("←  Brifing", "Ghost", func() -> void: app.go("briefing"))
+	top.add_child(back_btn)
 	var tt := UI.vbox(0)
 	tt.add_child(UI.label("Seviye %d · %s" % [int(def["number"]), def["title"]], 13, UI.MUTED))
 	tt.add_child(UI.label("Garaj", 30, UI.TEXT, true))
@@ -185,7 +189,8 @@ func open(_args: Dictionary) -> void:
 	err_label = UI.label("", 15, UI.RED)
 	err_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(err_label)
-	bottom.add_child(UI.button("Bu sensörlerle önce sen sür", "", _manual))
+	var manual_btn := UI.button("Bu sensörlerle önce sen sür", "", _manual)
+	bottom.add_child(manual_btn)
 	start_btn = UI.button("Eğitime başla  →", "Primary", _start)
 	start_btn.custom_minimum_size.x = 240
 	bottom.add_child(start_btn)
@@ -193,6 +198,10 @@ func open(_args: Dictionary) -> void:
 
 	_build_reward_cards()
 	_changed()
+	# İlk eğitim olduğu gibi: seviye hiç sınanmadıysa denetimler kapalı, hazır kurulum eğitilir; garaj
+	# ilk sınavdan sonra açılır (kesif.gd)
+	if app.first_training(app.level_id):
+		Kesif.lock_garage(root, [back_btn, start_btn, code_btn, manual_btn])
 
 
 func _column(parent: Control, title: String) -> VBoxContainer:

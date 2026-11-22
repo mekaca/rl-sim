@@ -1,6 +1,8 @@
 extends Control
 ## Eğitim ekranı (üç kip):
-## - "train": nesiller gerçek zamanlı (1× = saniyede 30 adım) ya da Hızlı ileri; anlatıcı, grafik.
+## - "train": nesiller gerçek zamanlı (1× = saniyede 30 adım) ya da Hızlı ileri; anlatıcı (ortalama
+##   uygunluk belirgin biçimde artıp arabalar pistte ilerlemiyorsa bir kez "ödül hackleniyor olabilir"
+##   der; kesif.gd), grafik.
 ## - "exam": eğitilmiş en iyi sürücünün sınav sürüşü (gerçek zamanlı), sonra sonuç ekranı.
 ## - "manual": Ajan ol: oyuncu klavyeyle sürer, yalnızca sensörlerle görmeyi dener.
 ## Her kipte: 3D görünüm, arabanın gözü (kamera + LIDAR), beynin kararı.
@@ -9,6 +11,7 @@ const UI := preload("res://academy/ui.gd")
 const WorldView := preload("res://academy/world_view.gd")
 const CarEye := preload("res://academy/car_eye.gd")
 const Charts := preload("res://academy/charts.gd")
+const Kesif := preload("res://academy/kesif.gd")
 
 const SPEEDS := [[0.0, "Duraklat"], [0.5, "0,5×"], [1.0, "1×"], [2.0, "2×"], [4.0, "4×"]]
 const STEPS_PER_S := 30.0
@@ -57,6 +60,9 @@ var ff_panel: PanelContainer
 var ff_label: Label
 var ff_bar: ProgressBar
 var lines: Array = []
+## Ödül hackleme uyarısı söylendi mi (eğitim başına bir kez)
+var _hack_said := false
+var hack_note: Label
 
 
 func open(a: Dictionary) -> void:
@@ -279,6 +285,9 @@ func open(a: Dictionary) -> void:
 	if mode == "train":
 		var rc: Array = UI.card("ÖDÜL · BU DENEME", "", 4)
 		rc[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
+		# Ödül hackleme uyarısı burada kalıcı (anlatıcıda bir kez söylenir)
+		hack_note = Kesif.hack_note()
+		rc[1].add_child(hack_note)
 		reward_rows = UI.vbox(4)
 		rc[1].add_child(reward_rows)
 		right.add_child(rc[0])
@@ -518,9 +527,27 @@ func _after_generations(count: int) -> void:
 		chart.queue_redraw()
 	for k in range(maxi(0, hist.size() - count), hist.size()):
 		lines.append("[b]%d. nesil:[/b] %s" % [int(hist[k]["gen"]) + 1, _narrate(hist[k])])
+	_hack_check(hist)
 	if narrator != null:
 		narrator.text = "\n".join(lines.slice(maxi(0, lines.size() - 30)))
 	_refresh_top()
+
+
+## Ödül hackleme uyarısı (bir kez): son ~10 neslin ortalama uygunluğu (ödülü) eğitimin başındakinden
+## belirgin biçimde yüksek ama arabalar pistte ilerlemedi (en iyi arabanın ilerlemesi; 1 = tur)
+func _hack_check(hist: Array) -> void:
+	if _hack_said or mode != "train" or hist.size() < 10:
+		return
+	var rw: Array = []
+	var gl: Array = []
+	for h in hist:
+		rw.append(float(h.get("mean_fitness", 0.0)))
+		gl.append(minf(float(h.get("best_progress", 0.0)), 1.0))
+	if Kesif.reward_hacking(rw, gl, 1.0, int(app.acad.budget())):
+		_hack_said = true
+		lines.append(Kesif.hack_line())
+		if hack_note != null:
+			hack_note.visible = true
 
 
 func _process_exam(delta: float) -> void:

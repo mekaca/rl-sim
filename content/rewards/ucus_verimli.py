@@ -1,6 +1,5 @@
-# Verimli yarış: kapı yarışının ödülüne harcanan enerjinin cezası eklenir. Enerji itkiyle ve hızın
-# küpüyle (hava direnci) artar: tam gaz uçan drone pilini erken bitirir. Enerji cezası onu hızla pil
-# arasında denge kurmaya zorlar. Çarpma cezası büyük: yoksa "hiç uçmamak" en ucuz yol olur.
+# Verimli yarış: kapıya yaklaşma, kapıdan geçiş ve parkuru bitirme ödülü; harcanan enerjinin cezası
+# (enerji itkiyle ve hızın küpüyle, hava direnciyle artar); fazla dönme ve çarpma cezası.
 YAKLASMA = param(1.0, min=0.0, max=5.0, label="Kapıya yaklaşma (m başına)")
 KAPI = param(10.0, min=0.0, max=50.0, label="Kapıdan geçiş")
 BITIS = param(40.0, min=0.0, max=100.0, label="Parkuru bitirme")

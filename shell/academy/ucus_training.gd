@@ -1,8 +1,10 @@
 extends Control
 ## Uçuş Akademisi'nin eğitim ekranı (iki kip):
 ## - "train": pekiştirmeli öğrenme turları gerçek zamanlı (1× = gerçek zaman: saniyede 50 ortam
-##   adımı, bir adım 0,02 sn) ya da Hızlı ileri; anlatıcı, deneme uçuşları grafiği. Bir tur her drone
-##   için 128 adımdır (2,56 sn); turun sonunda beyin güncellenir ve gürültüsüz bir deneme uçuşu yapılır.
+##   adımı, bir adım 0,02 sn) ya da Hızlı ileri; anlatıcı (ortalama ödül belirgin biçimde artıp deneme
+##   uçuşu hedefe yaklaşmıyorsa bir kez "ödül hackleniyor olabilir" der; kesif.gd), deneme uçuşları
+##   grafiği. Bir tur her drone için 128 adımdır (2,56 sn); turun sonunda beyin güncellenir ve
+##   gürültüsüz bir deneme uçuşu yapılır.
 ##   Güncelleme arka planda yapılır (Hızlı ileri'nin iş parçacığıyla); görüntü bu sırada önceden
 ##   hesaplanmış adımlardan akmaya devam eder, böylece ekran takılmaz. Bütçe bitince en iyi beyin
 ##   deneme uçuşlarını tekrar tekrar uçar.
@@ -11,6 +13,7 @@ extends Control
 ## Her kipte: 3D görünüm, drone'un gözü (uçuş bilgisayarı, pusula, pil, rüzgâr), beynin kararı.
 
 const UI := preload("res://academy/ui.gd")
+const Kesif := preload("res://academy/kesif.gd")
 const UcusView := preload("res://academy/ucus_view.gd")
 const UcusCharts := preload("res://academy/ucus_charts.gd")
 const Ayarlar := preload("res://academy/ayarlar.gd")
@@ -62,6 +65,9 @@ var _flight_over := false
 var _end_wait := 0.0
 var _ghost_t := 0.0
 var _best_score := -INF
+## Ödül hackleme uyarısı söylendi mi (eğitim başına bir kez)
+var _hack_said := false
+var hack_note: Label
 var _fps_t := 0.0
 var _gates_total := 0
 var _finish_gates := 0
@@ -309,6 +315,9 @@ func open(a: Dictionary) -> void:
 	if mode == "train":
 		var rc: Array = UI.card("ÖDÜL · BU DENEME", "", 4)
 		rc[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
+		# Ödül hackleme uyarısı burada kalıcı (anlatıcıda bir kez söylenir)
+		hack_note = Kesif.hack_note()
+		rc[1].add_child(hack_note)
 		reward_rows = UI.vbox(4)
 		rc[1].add_child(reward_rows)
 		right.add_child(rc[0])
@@ -1023,11 +1032,35 @@ func _after_rounds(count: int) -> void:
 			toast_label.text = "%d. tur bitti · beyin güncellendi · deneme uçuşu: %s" % [int(r["round"]), _short(r)]
 			toast.visible = true
 			_toast_t = 2.6
+	_hack_check(hist)
 	if narrator != null:
 		narrator.text = "\n".join(lines.slice(maxi(0, lines.size() - 40)))
 	if count > 0 or hist.size() > 0:
 		view.set_ghost(hangar.ghost())
 	_refresh_top()
+
+
+## Ödül hackleme uyarısı (bir kez): son ~10 turun ortalama ödülü eğitimin başındakinden belirgin
+## biçimde yüksek ama deneme uçuşu hedefe yaklaşmadı (geçilen kapı ve bitirilen tur; havada durmada
+## hedefin içinde geçen süre)
+func _hack_check(hist: Array) -> void:
+	if _hack_said or mode != "train" or hist.size() < 10:
+		return
+	var rw: Array = []
+	var gl: Array = []
+	for r in hist:
+		var e: Dictionary = r.get("eval", {})
+		rw.append(float(r.get("mean_return", 0.0)))
+		if _gates_total == 0:
+			gl.append(float(e.get("hover_inside_s", 0.0)))
+		else:
+			gl.append(float(e.get("gates", 0)) + (1.0 if String(e.get("end", "")) == "finished" else 0.0))
+	var full := Kesif.goal_value(def, "hover_inside", 8.0) if _gates_total == 0 else float(_finish_gates) + 1.0
+	if Kesif.reward_hacking(rw, gl, full, int(hangar.budget())):
+		_hack_said = true
+		lines.append(Kesif.hack_line())
+		if hack_note != null:
+			hack_note.visible = true
 
 
 func _short(r: Dictionary) -> String:

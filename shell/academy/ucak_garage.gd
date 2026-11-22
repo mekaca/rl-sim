@@ -4,14 +4,17 @@ extends Control
 ## veriyorsa müfredat, "Çeşitli yaklaşmalar" ve "Eğitimde rüzgâr"), beyin ve öğrenme (katman, nöron,
 ## öğrenme hızı, seviye izin veriyorsa keşif, paralel uçak sayısı), ödül (seviyenin ödül kartları,
 ## kaydırıcılar, "Kodu göster"). Bütçe göstergesi canlı.
+## İlk eğitim (seviye hiç sınanmadıysa): bütün denetimler kapalı, hazır kurulum eğitilir; garaj ilk
+## sınavdan sonra açılır (kesif.gd).
 
 const UI := preload("res://academy/ui.gd")
+const Kesif := preload("res://academy/kesif.gd")
 const Charts := preload("res://academy/charts.gd")
 const UcakCharts := preload("res://academy/ucak_charts.gd")
 
 const LEARNING := [
-	["yavas", "Yavaş", "Küçük adımlar: kararlı ama çok tur ister. Bütçe yetmeyebilir."],
-	["orta", "Orta", "Dengeli: çoğu iş için iyi bir başlangıç."],
+	["yavas", "Yavaş", "Küçük adımlar: kararlı ama çok tur ister."],
+	["orta", "Orta", "Orta büyüklükte adımlar."],
 	["hizli", "Hızlı", "Büyük adımlar: çabuk öğrenir, ama beyin bazen zıplar ve unutur."],
 ]
 const EXPLORATION := [
@@ -61,7 +64,8 @@ func open(_args: Dictionary) -> void:
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var top := UI.hbox(18)
-	top.add_child(UI.button("←  Brifing", "Ghost", func() -> void: app.go("briefing")))
+	var back_btn := UI.button("←  Brifing", "Ghost", func() -> void: app.go("briefing"))
+	top.add_child(back_btn)
 	var tt := UI.vbox(0)
 	tt.add_child(UI.label("Seviye %d · %s" % [int(def["number"]), def["title"]], 13, UI.MUTED))
 	tt.add_child(UI.label("Garaj", 30, UI.TEXT, true))
@@ -108,7 +112,7 @@ func open(_args: Dictionary) -> void:
 		wind_btn.toggle_mode = true
 		wind_btn.custom_minimum_size.y = 40
 		sc.add_child(wind_btn)
-		sc.add_child(UI.para("Açıksa uçak eğitimde de seviyenin rüzgârıyla uçar: eğitim zorlaşır, ama sınavdaki rüzgâr sürpriz olmaz.", 13, UI.MUTED))
+		sc.add_child(UI.para("Açıksa uçak eğitimde de seviyenin rüzgârıyla uçar.", 13, UI.MUTED))
 	# Eğitimde uçağın göstergeleri böyle görünecek: başlangıçta
 	sc.add_child(HSeparator.new())
 	sc.add_child(UI.label("Uçağın göstergeleri (başlangıçta)", 14, UI.TEXT2))
@@ -208,6 +212,10 @@ func open(_args: Dictionary) -> void:
 
 	_build_reward_cards()
 	_changed()
+	# İlk eğitim olduğu gibi: seviye hiç sınanmadıysa denetimler kapalı, hazır kurulum eğitilir; garaj
+	# ilk sınavdan sonra açılır (kesif.gd)
+	if app.first_training(app.level_id):
+		Kesif.lock_garage(root, [back_btn, start_btn, code_btn])
 
 
 func _column(parent: Control, title: String) -> VBoxContainer:
@@ -366,9 +374,9 @@ func _changed(rebuild_params: bool = true) -> void:
 	if curr_label != null:
 		var pc := int(round(float(setup.get("curriculum", 0.0)) * 100.0))
 		if landing:
-			curr_label.text = "Eğitim uçuşlarının %%%d'i piste yakın başlar (nişan noktasına 40 m ile 1 km arasında): beyin önce son metreleri, sonra uzun yaklaşmayı öğrenir. Sınav her zaman yaklaşmanın başından başlar." % pc
+			curr_label.text = "Eğitim uçuşlarının %%%d'i piste yakın başlar (nişan noktasına 40 m ile 1 km arasında). Sınav her zaman yaklaşmanın başından başlar." % pc
 		else:
-			curr_label.text = "Eğitim uçuşlarının %%%d'i pistte değil, kalkıştan hemen sonra havada başlar (pistin 350 m ilerisinde, 25 m yükseklikte): beyin önce uçmayı, sonra kalkmayı öğrenir. Sınav her zaman pistten başlar." % pc
+			curr_label.text = "Eğitim uçuşlarının %%%d'i pistte değil, kalkıştan hemen sonra havada başlar (pistin 350 m ilerisinde, 25 m yükseklikte). Sınav her zaman pistten başlar." % pc
 		if pc == 0:
 			curr_label.text = "Kapalı: bütün eğitim uçuşları sınavdaki gibi %s başlar." % ("yaklaşmanın başından" if landing else "pistin başından")
 	if wind_btn != null:
@@ -377,9 +385,9 @@ func _changed(rebuild_params: bool = true) -> void:
 		var on := bool(setup.get("variety", true))
 		variety_btn.button_pressed = on
 		if on:
-			variety_label.text = "Açık: her eğitim yaklaşması biraz farklı yerden başlar (eksenin 50 m'ye kadar sağı ya da solu, süzülüş yolunun ±10 m'si, burun ±8° yana dönük). Beyin, yoldan sapınca nasıl düzeleceğini görür. Deneme uçuşları hizalı başlar; sınav pistin 45 m solundan."
+			variety_label.text = "Açık: her eğitim yaklaşması biraz farklı yerden başlar (eksenin 50 m'ye kadar sağı ya da solu, süzülüş yolunun ±10 m'si, burun ±8° yana dönük). Deneme uçuşları hizalı başlar; sınav pistin 45 m solundan."
 		else:
-			variety_label.text = "Kapalı: bütün eğitim yaklaşmaları süzülüş yolunun tam üstünde, pistle hizalı başlar. Sınav ise pistin 45 m solundan başlar: beyin bunu hiç görmemiş olur."
+			variety_label.text = "Kapalı: bütün eğitim yaklaşmaları süzülüş yolunun tam üstünde, pistle hizalı başlar. Deneme uçuşları da hizalı başlar; sınav pistin 45 m solundan."
 	for rc in reward_cards:
 		(rc[1] as Button).button_pressed = rc[0] == setup["reward"]
 	if rebuild_params or _last_reward != setup["reward"]:

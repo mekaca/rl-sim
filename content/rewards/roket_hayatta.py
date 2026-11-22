@@ -1,5 +1,4 @@
-# Uzay Üssü · "Hayatta kal": kaza yapmadan geçen her saniye puan, kaza büyük ceza. Ödül roketin
-# inip inmediğiyle ilgilenmiyor.
+# Uzay Üssü · "Hayatta kal": kaza yapmadan geçen her saniye puan, kaza büyük ceza.
 HAYATTA = param(1.0, min=0.0, max=5.0, label="Kazasız geçen saniye")
 KAZA = param(30.0, min=0.0, max=200.0, label="Kaza cezası")
 

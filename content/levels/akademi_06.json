@@ -2,12 +2,12 @@
   "format": "nnsim.level/0.1",
   "id": "akademi_06",
   "number": 6,
-  "title": "Gören Göz",
+  "title": "Okul Caddesi",
   "concept": "Kamera, görüntü işleme ve sensör birleştirme",
-  "story": "Okul çıkışı: caddede üç yaya geçidi. Her geçitte çocuklar kaldırımın kenarında ikişer üçer bekliyor; araba yaklaşınca peş peşe koşarak karşıya geçiyorlar. LIDAR kaldırım kenarının arkasını göremez; bekleyen çocukları yalnızca kamera görür.",
+  "story": "Okul çıkışı: caddede üç yaya geçidi. Her geçitte çocuklar kaldırımın kenarında ikişer üçer bekliyor; araba yaklaşınca peş peşe koşarak karşıya geçiyorlar. Hedef: çocuklara değmeden, 70 saniyenin altında bir tur; sınavda hiç görmediği bir okul bölgesinde de.",
   "new_feature": {
     "title": "Kamera",
-    "text": "Düşük çözünürlüklü görüntü. Görüntü işleme her pikselin ne olduğunu söyler: yol kenarı, engel, yaya. Beyne en yakın 3 nesnenin uzaklığı, yönü ve türü gider. Kamera kaldırımda bekleyen çocuğu görür; LIDAR göremez. Kamera beyne 12 yeni girdi ekler: böyle bir beyni eğitmek için daha büyük popülasyon gerekebilir."
+    "text": "Garajda kamera eklenebilir: düşük çözünürlüklü bir görüntü (16, 24 ya da 32 sütun), 70° görüş, 25 m menzil. Görüntü işleme her pikselin ne olduğunu söyler: yol, kenar, engel, yaya. Beyne en yakın 3 nesnenin uzaklığı, yönü ve türü gider: 12 yeni girdi. Sensör puanından 3, 4 ya da 5 yer."
   },
   "track": "akademi_cadde",
   "episode_s": 90,
@@ -237,48 +237,64 @@
     {
       "when": "pedestrian",
       "camera": false,
-      "text": "Araba kaldırımdan fırlayan çocuklara çarptı. LIDAR kaldırım kenarının arkasını göremez; çocukları ancak yola çıkınca fark ediyor. Kamera bekleyen çocukları görür: Garaj'dan kamera ekle."
+      "text": "Araba kaldırımdan fırlayan çocuklara çarptı. LIDAR kaldırım kenarının arkasını göremez; çocukları ancak yola çıkınca fark ediyor. Kamera bekleyen çocukları görür: Garaj'dan kamera ekle.",
+      "observe": "Araba kaldırımdan fırlayan çocuklara çarptı. Eğitimde 'Arabanın gözü' panelini izle: araba geçide yaklaşırken kaldırımda bekleyen çocuklar LIDAR'da görünüyor mu?",
+      "question": "Kaldırım kenarının arkasında bekleyen bir çocuk LIDAR için bir duvardan farklı mı görünür? Görmediği bir çocuk için araba ne zaman frene basabilir?"
     },
     {
       "when": "pedestrian",
       "camera": true,
-      "text": "Kamera çocukları görüyor ama araba onları görünce fren yapmayı öğrenemedi. Popülasyonu büyüt (200): ne kadar çok araba denerse frenlemeyi keşfeden bir arabanın çıkma olasılığı o kadar artar. Sonra yeniden eğit."
+      "text": "Kamera çocukları görüyor ama araba onları görünce fren yapmayı öğrenemedi. Popülasyonu büyüt (200): ne kadar çok araba denerse frenlemeyi keşfeden bir arabanın çıkma olasılığı o kadar artar. Sonra yeniden eğit.",
+      "observe": "Kamera açık, ama araba yine yola çıkan çocuklara çarptı. Sürüşü yavaşlatıp izle: çocukları görünce fren mi yapıyor, direksiyon mu kırıyor? Nesil grafiğinde arabalar eğitim boyunca gelişti mi?",
+      "question": "Kamera beyne 12 yeni girdi ekledi. Bu girdileri kullanıp frenlemeyi keşfeden bir arabanın bir nesilde ortaya çıkma şansını ne artırır?"
     },
     {
       "when": "wall",
       "camera": false,
-      "text": "Kenara çarptı: araba son anda fark ettiği çocuklardan direksiyonla kaçarken yoldan çıkıyor. LIDAR bekleyen çocukları göremez: Garaj'dan kamera ekle."
+      "text": "Kenara çarptı: araba son anda fark ettiği çocuklardan direksiyonla kaçarken yoldan çıkıyor. LIDAR bekleyen çocukları göremez: Garaj'dan kamera ekle.",
+      "observe": "Araba bir geçidin yakınında kenara çarptı. Sürüşü yavaşlatıp izle: çocuklar yola çıkınca araba ne yapıyor?",
+      "question": "Çocukları son anda fark eden bir araba için hangisi daha kolay: durmak mı, direksiyon kırmak mı? Onları daha erken görse ne değişirdi?"
     },
     {
       "when": "wall",
       "camera": true,
-      "text": "Kenara çarptı: araba çocuklardan fren yerine direksiyonla kaçmaya çalışırken yoldan çıkıyor. Popülasyonu büyüt (200) ve yeniden eğit."
+      "text": "Kenara çarptı: araba çocuklardan fren yerine direksiyonla kaçmaya çalışırken yoldan çıkıyor. Popülasyonu büyüt (200) ve yeniden eğit.",
+      "observe": "Kamera açık, ama araba bir geçidin yakınında kenara çarptı. Sürüşü yavaşlatıp izle: çocuklar çıkınca araba fren mi yapıyor, direksiyonla kaçmaya mı çalışıyor?",
+      "question": "Evrim yalnızca ortaya çıkan davranışları seçebilir. Frenlemeyi keşfeden bir arabanın bir nesilde ortaya çıkma şansını ne artırır?"
     },
     {
       "when": "stuck",
-      "text": "Araba geçitte bekleyip kalkmadı: uzun beklemeyi cezalandır (BEKLEME)."
+      "text": "Araba geçitte bekleyip kalkmadı: uzun bekleme cezasını artır (BEKLEME).",
+      "observe": "Araba bir geçitte durdu ve bir daha kalkmadı. Eğitimde 'Ödül · Bu deneme' panelinde beklerken hangi terimin değiştiğine bak.",
+      "question": "Geçitte sonsuza dek beklemek bu ödülde ne kadar puan götürüyor? Yola çıkıp bir çocuğa çarpma riskiyle karşılaştırınca bu kayıp büyük mü?"
     },
     {
       "when": "timeout",
-      "text": "Süre doldu: araba çok yavaş ya da geçitlerde çok bekliyor."
+      "text": "Süre doldu: araba çok yavaş ya da geçitlerde çok bekliyor. Uzun bekleme cezasını (BEKLEME) biraz artır ya da birkaç nesil daha eğit.",
+      "observe": "Süre doldu, tur bitmedi. Sonuç haritasında nereye kadar gittiğine bak; sürüşü izle: araba nerelerde bekliyor?",
+      "question": "Araba geçitlerde neden bu kadar bekliyor: önünde çocuk mu var, yoksa beklemek ona bir şey kaybettirmiyor mu?"
     },
     {
       "when": "slow",
-      "text": "Tur yavaş: araba her geçitte çok uzun bekliyor. BEKLEME cezasını artır."
+      "text": "Tur yavaş: araba her geçitte çok uzun bekliyor. BEKLEME cezasını artır.",
+      "observe": "Tur kazasız ama 70 saniyeden uzun. Sınav sürüşünü izle: araba her geçitte ne kadar bekliyor?",
+      "question": "Çocuklar geçtikten sonra araba hemen kalkıyor mu? Beklemenin bu ödülde bir bedeli var mı?"
     },
     {
       "when": "third",
-      "text": "Yeni okul bölgesinde zorlanıyor: araba bu caddeyi ezberlemiş olabilir. Yeniden eğit."
+      "text": "Yeni okul bölgesinde zorlanıyor: araba bu caddeyi ezberlemiş olabilir. Yeniden eğit.",
+      "observe": "Eğitim caddesinde tur kazasız ve hızlı, ama hiç görmediği okul bölgesinde kaldı; sonuç ekranında o sürüşe bak.",
+      "question": "Araban çocukları gördüğü için mi duruyor, yoksa geçitlerin yerini mi ezberledi? Başka bir caddede bunu nasıl anlarsın?"
     }
   ],
   "prediction": {
-    "question": "Araban yalnızca LIDAR'la görüyor. Kaldırımda bekleyen çocuklar araba yaklaşınca koşarak yola çıkarsa ne olacak?",
+    "question": "Bu kurulumla eğitilen araba, kaldırımda bekleyen çocuklar koşarak yola çıkınca ne yapar?",
     "options": [
-      "Çocukları önceden görüp yavaşlayacak",
-      "Çocukları ancak yola çıkınca görecek ve çoğu zaman duramayacak",
-      "Hiç kalkmayacak"
+      "Çocukları önceden görüp yavaşlar",
+      "Onları son anda fark eder, çoğu zaman duramaz",
+      "Her geçitte durup hiç kalkmaz"
     ],
     "answer": 1,
-    "explain": "LIDAR kaldırım kenarını bir duvar gibi görür; arkasındaki çocukları göremez. Kamera görür ve beyne 'orada çocuklar var' der."
+    "explain": "Hazır kurulumda yalnızca LIDAR vardı. LIDAR kaldırım kenarını bir duvar gibi görür; arkasındaki çocukları göremez, onları ancak yola çıkınca fark eder. Kamera görür ve beyne 'orada çocuklar var' der."
   }
 }

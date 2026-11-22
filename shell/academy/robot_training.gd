@@ -9,9 +9,11 @@ extends Control
 ##   karede en çok ~9 ms; bilgisayar istenen hıza yetişemezse görüntü yavaşlar ve üst çubuk gerçek hızı
 ##   yazar. Biten denemeler çekirdeğin bitiş kayıtlarından (`last_ends`): düşen robot bir an yerde
 ##   yatar. Anlatıcı her turun deneme yürüyüşünü, sürünün o turdaki bitişlerini ve dikkat çeken
-##   davranışları (olduğu yerde dikilen robotlar, yerde puan toplayan düşmüş robotlar, küçük beynin
-##   uyumsuz bacakları, sensörsüz (IMU'suz ya da eklem hızı sensörsüz) robotun dengesizliği, zayıf
-##   motorlar, ilk adımlar) anlatır. Bütçe bitince en iyi beyin deneme yürüyüşlerini tekrar tekrar yapar.
+##   davranışları (olduğu yerde dikilen, adım atmadan sallanan, birkaç adımda devrilen robotlar, çöken
+##   gövdeler, yerde yatıp denemesi süren düşmüş robotlar, ilk adımlar) anlatır: nedenini değil,
+##   davranışı (teşhis oyuncunun). Ortalama ödül belirgin biçimde artıp deneme yürüyüşünün yolu
+##   artmıyorsa bir kez "ödül hackleniyor olabilir" der (kesif.gd). Bütçe bitince en iyi beyin deneme
+##   yürüyüşlerini tekrar tekrar yapar.
 ## - "exam": en iyi beynin sınav yürüyüşü (gerçek zamanlı), sonra sonuç ekranı. "replay": aynı
 ##   yürüyüşü yeniden izlemek (sonuç ekranından).
 ## Her kipte: 3D görünüm (robot_view.gd), robotun göstergeleri (hız, gövde yüksekliği, diklik, motor
@@ -25,6 +27,7 @@ extends Control
 ## --sonuc-goruntusu=/dosya.png ile kendi görüntüsünü alıp kapanır).
 
 const UI := preload("res://academy/ui.gd")
+const Kesif := preload("res://academy/kesif.gd")
 const RobotView := preload("res://academy/robot_view.gd")
 const RobotCharts := preload("res://academy/robot_charts.gd")
 const Ayarlar := preload("res://academy/ayarlar.gd")
@@ -86,6 +89,9 @@ var _reward_file := ""
 var _observe_t := 0.0
 var _remark_cool := {}
 var _first_said := false
+## Ödül hackleme uyarısı söylendi mi (eğitim başına bir kez)
+var _hack_said := false
+var hack_note: Label
 var _setup: Dictionary = {}
 var _cost: Dictionary = {}
 var _speed_s := 0.0
@@ -375,6 +381,9 @@ func open(a: Dictionary) -> void:
 	if mode == "train":
 		var rc: Array = UI.card("ÖDÜL · BU DENEME", "", 4)
 		rc[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
+		# Ödül hackleme uyarısı burada kalıcı (anlatıcıda bir kez söylenir)
+		hack_note = Kesif.hack_note()
+		rc[1].add_child(hack_note)
 		# Terimler kaydırılabilir: sağ sütun pencereden uzayıp alttaki anlatıcıyı taşırmasın
 		var rsc := ScrollContainer.new()
 		rsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1322,6 +1331,7 @@ func _after_rounds(count: int) -> void:
 		if not _first_said and String(e.get("end", "")) != "fallen" and float(e.get("distance", 0.0)) >= 1.0:
 			_first_said = true
 			lines.append("[color=#4ade80]İlk adımlar![/color] Deneme yürüyüşünde robot %s m yürüdü: beyin bacaklarını sırayla oynatmayı buldu." % UI.num(float(e["distance"]), 1))
+	_hack_check(hist)
 	if count > 0:
 		_round_ends.clear()
 		_round_pushes = 0
@@ -1330,6 +1340,24 @@ func _after_rounds(count: int) -> void:
 		if not user_ff:
 			view.set_ghost(lab.ghost())
 	_refresh_top()
+
+
+## Ödül hackleme uyarısı (bir kez): son ~10 turun ortalama ödülü eğitimin başındakinden belirgin
+## biçimde yüksek ama deneme yürüyüşünün yolu artmadı
+func _hack_check(hist: Array) -> void:
+	if _hack_said or mode != "train" or hist.size() < 10:
+		return
+	var rw: Array = []
+	var gl: Array = []
+	for r in hist:
+		rw.append(float(r.get("mean_return", 0.0)))
+		gl.append(float(r.get("eval", {}).get("distance", 0.0)))
+	# Robot yürümeyi geç öğrenir (doğru kurulumda da yol bütçenin ~%60'ına dek küçük): uyarı daha geç
+	if Kesif.reward_hacking(rw, gl, Kesif.goal_value(def, "distance", 8.0), int(lab.budget()), 0.65):
+		_hack_said = true
+		lines.append(Kesif.hack_line())
+		if hack_note != null:
+			hack_note.visible = true
 
 
 func _show_lines() -> void:
@@ -1410,12 +1438,15 @@ func _narrate(r: Dictionary) -> String:
 	return out
 
 
-## Sürüye bakıp dikkat çeken bir davranışı anlatır (aynı gözlem en erken 40 sn sonra tekrarlanır)
+## Sürüye bakıp dikkat çeken bir davranışı anlatır (aynı gözlem en erken 40 sn sonra tekrarlanır).
+## Anlatıcı davranışı söyler, nedenini değil: teşhis oyuncunun (kesif.gd).
 func _observe() -> void:
 	var n := _robot_count()
 	if n == 0 or shown_states.size() != n * 6:
 		return
-	var c := {"still": 0, "down": 0, "low": 0, "walk": 0, "alive": 0}
+	# Bacaklar kıpırdıyor sayılan motor gücü: en yüksek gücün %6'sı (güç = eklemlerde |tork · açısal hız|)
+	var busy := 0.06 * 16.0 * float(_cost.get("max_torque", 25.0))
+	var c := {"still": 0, "jitter": 0, "down": 0, "low": 0, "walk": 0, "alive": 0}
 	for i in n:
 		if shown_states[i * 6] < 0.5:
 			continue
@@ -1425,7 +1456,10 @@ func _observe() -> void:
 			continue
 		var prog := shown_states[i * 6 + 2]
 		if i < ep_steps.size() and ep_steps[i] > 150 and absf(prog) < 0.3:
-			c["still"] += 1
+			if shown_states[i * 6 + 3] > busy:
+				c["jitter"] += 1
+			else:
+				c["still"] += 1
 		if shown_cur[i * POSE + 1] < 0.3:
 			c["low"] += 1
 		if prog > 1.0:
@@ -1435,33 +1469,21 @@ func _observe() -> void:
 	_obs_ends.clear()
 	# Düşüş oranı yalnızca yeterince deneme bittiyse anlamlı (çoğu robot yürüyorsa az deneme biter)
 	var fall_ratio := float(fallen) / float(ended) if ended >= maxi(6, int(n * 0.15)) else 0.0
-	var neurons := int(_setup.get("brain", {}).get("layers", 2)) * int(_setup.get("brain", {}).get("neurons", 64))
 	var many := func(k: int, frac: float) -> bool: return k >= maxi(3, int(n * frac))
 	var cands: Array = []
 	if not _first_said and many.call(c["walk"], 0.05):
 		_first_said = true
 		cands.append(["first", "[color=#4ade80]İlk adımlar![/color] %d robot bir metreden fazla yürüdü: beyin bacaklarını sırayla oynatmayı buluyor." % c["walk"]])
-	var imu_on := bool(_cost.get("imu", true))
-	var js_on := bool(_cost.get("joint_speed", true))
-	if (not imu_on or not js_on) and (fall_ratio >= 0.5 or many.call(c["still"], 0.35)):
-		var why := "%d / %d deneme düşüşle bitti" % [fallen, ended] if fall_ratio >= 0.5 else "%d / %d robot olduğu yerde dikiliyor" % [c["still"], n]
-		if not imu_on and not js_on:
-			cands.append(["noimu", "Sensörsüz robot dengesini bulamıyor: denge sensörü (IMU) de eklem hızı sensörleri de kapalı; gövdesinin ne yana yattığını da bacaklarının ne hızla döndüğünü de bilmiyor (%s)." % why])
-		elif not imu_on:
-			cands.append(["noimu", "IMU'suz robot dengesini bulamıyor: gövdesinin ne yana yattığını bilmediği için düşmeden önce düzeltemiyor (%s)." % why])
-		else:
-			cands.append(["noimu", "Eklem hızlarını bilmeyen robot dengesini zor buluyor: bacaklarının ne hızla döndüğünü görmediği için hareketini zamanında frenleyemiyor (%s)." % why])
-	if neurons <= 16 and (fall_ratio >= 0.5 or many.call(c["still"], 0.3)):
-		cands.append(["small", "Küçük beyin bacakları uyumsuz oynatıyor: %d nöron sekiz eklemi birlikte zamanlayamıyor." % neurons])
-	if String(_setup.get("motors", "guclu")) == "zayif" and (many.call(c["low"], 0.2) or fall_ratio >= 0.5):
-		cands.append(["weak", "Zayıf motorlar gövdeyi taşıyamıyor: %d / %d robotun gövdesi 0,3 m'nin altına çöktü." % [c["low"], n] if many.call(c["low"], 0.2) else "Zayıf motorlar gövdeyi taşıyamıyor: adım atmaya çalışan robot çöküyor (%d / %d deneme düşüşle bitti)." % [fallen, ended]])
-	if not bool(_setup.get("end_on_fall", true)) and many.call(c["down"], 0.2):
-		cands.append(["down", "Düşen robot yerde puan topluyor: %d / %d robot yerde yatıyor ama denemesi sürüyor; ödül onlara yine ayakta kalma puanı veriyor." % [c["down"], n]])
+	if fall_ratio >= 0.5:
+		cands.append(["topple", "Robotlar birkaç adımda devriliyor: %d / %d deneme düşüşle bitti." % [fallen, ended]])
+	if many.call(c["jitter"], 0.3):
+		cands.append(["jitter", "Robotlar adım atmadan sallanıyor (%d / %d): bacaklar kıpırdıyor, gövde ilerlemiyor." % [c["jitter"], n]])
+	if many.call(c["low"], 0.2):
+		cands.append(["low", "Robotların gövdesi çöküyor: %d / %d robotun gövdesi 0,3 m'nin altında." % [c["low"], n]])
+	if many.call(c["down"], 0.2):
+		cands.append(["down", "Düşen robotlar yerde yatıyor ama denemeleri sürüyor (%d / %d)." % [c["down"], n]])
 	if many.call(c["still"], 0.35):
-		var why := " Ödül yürümeyi istemiyor." if String(_setup.get("reward", "")) == "robot_ayakta.py" else ""
-		cands.append(["still", "Robotlar olduğu yerde dikiliyor (%d / %d): ayakta kalmak puan getiriyor, adım atmak düşürebilir.%s" % [c["still"], n, why]])
-	if ended >= maxi(8, int(n * 0.25)) and fall_ratio >= 0.7:
-		cands.append(["falls", "Denemelerin çoğu (%d / %d) düşüşle bitiyor: robotlar henüz dengede durmayı bilmiyor." % [fallen, ended]])
+		cands.append(["still", "Robotlar olduğu yerde dikiliyor (%d / %d)." % [c["still"], n]])
 	for cand in cands:
 		var key: String = cand[0]
 		if key != "first" and float(_remark_cool.get(key, -1e9)) > _sim_clock() - 40.0:

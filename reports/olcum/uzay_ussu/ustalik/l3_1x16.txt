@@ -1,0 +1,11 @@
+uzay_03 · Hız Göstergesi — kurulum solution: beyin 1×16, 32 roket, öğrenme orta, keşif orta, ufuk uzun, denetim bilgisayar, hız sensörü true, yerçekimi sensörü false, eğitim ay, sınav ay, ödül roket_inis.py {}, bütçe 300 tur
+  tohum 1: 2 yıldız │ sınav (ay) landed 28,7 sn │ değme 1,65 m/s ×1 │ alan 1,6 m │ yakıt %94,2 │ asılı 0,0 sn │ en iyi tur 165 │ eğitim 11,4 sn │ ipucu (slow): Roket indi ama hedefler tam tutmadı. Yeniden eğit: her eğitim farklı başlar.
+  tohum 2: 0 yıldız │ sınav (ay) timeout 60,0 sn │ değme 0,56 m/s ×2 │ alan 1,1 m │ yakıt %88,8 │ asılı 0,0 sn │ en iyi tur 255 │ eğitim 11,4 sn │ ipucu (hop): Roket inip durmadan birkaç kez yere değdi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar.
+  tohum 3: 3 yıldız │ sınav (ay) landed 21,2 sn │ değme 1,48 m/s ×1 │ alan 2,1 m │ yakıt %95,5 │ asılı 0,0 sn │ en iyi tur 287 │ eğitim 11,4 sn
+  tohum 4: 3 yıldız │ sınav (ay) landed 41,9 sn │ değme 0,14 m/s ×1 │ alan 3,9 m │ yakıt %91,3 │ asılı 0,0 sn │ en iyi tur 94 │ eğitim 11,4 sn
+  tohum 5: 3 yıldız │ sınav (ay) landed 29,2 sn │ değme 1,31 m/s ×1 │ alan 6,9 m │ yakıt %94,5 │ asılı 0,0 sn │ en iyi tur 131 │ eğitim 11,3 sn
+  tohum 6: 2 yıldız │ sınav (ay) landed 20,4 sn │ değme 1,75 m/s ×1 │ alan 4,9 m │ yakıt %95,8 │ asılı 0,0 sn │ en iyi tur 283 │ eğitim 11,4 sn │ ipucu (slow): Roket indi ama hedefler tam tutmadı. Yeniden eğit: her eğitim farklı başlar.
+  tohum 7: 2 yıldız │ sınav (ay) landed 23,7 sn │ değme 2,19 m/s ×1 │ alan 1,8 m │ yakıt %94,7 │ asılı 0,0 sn │ en iyi tur 147 │ eğitim 11,3 sn │ ipucu (hard): Roket sert indi. 'Yumuşak değme' ya da 'Güvenli düşüş hızını aşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene.
+  tohum 8: 3 yıldız │ sınav (ay) landed 31,7 sn │ değme 0,73 m/s ×1 │ alan 0,5 m │ yakıt %93,4 │ asılı 0,0 sn │ en iyi tur 144 │ eğitim 11,5 sn
+özet: 0★ 1 · 1★ 0 · 2★ 3 · 3★ 4 │ medyan eğitim 11,4 sn
+

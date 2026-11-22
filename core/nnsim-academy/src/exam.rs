@@ -92,8 +92,11 @@ pub struct ExamReport {
     pub tests: Vec<ExamResult>,
     pub stars: [bool; 3],
     pub generations: u32,
-    /// Ne olduğuna göre seviyenin ipuçları
+    /// Ne olduğuna göre seviyenin ipuçları (açık çözüm) ve her birinin gözlem ve soru kademesi
+    /// (yoksa boş metin; diziler aynı sırada)
     pub hints: Vec<String>,
+    pub hints_observe: Vec<String>,
+    pub hints_question: Vec<String>,
 }
 
 impl ExamReport {
@@ -131,13 +134,15 @@ pub fn full_exam(level: &Level, setup: &Setup, mlp: &Mlp, genome: &[f32], genera
     } else {
         "done".to_string()
     };
-    let hints = d.hints.iter().filter(|h| h.applies(&when, setup)).map(|h| h.text.clone()).collect();
+    let matched: Vec<_> = d.hints.iter().filter(|h| h.applies(&when, setup)).collect();
     ExamReport {
         main,
         tests,
         stars: [s1, s2, s3],
         generations,
-        hints,
+        hints: matched.iter().map(|h| h.text.clone()).collect(),
+        hints_observe: matched.iter().map(|h| h.observe.clone().unwrap_or_default()).collect(),
+        hints_question: matched.iter().map(|h| h.question.clone().unwrap_or_default()).collect(),
     }
 }
 

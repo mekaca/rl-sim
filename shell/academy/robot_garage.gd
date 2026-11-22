@@ -5,13 +5,16 @@ extends Control
 ## ve öğrenme (girdilerin sayısı `cost_json`'dan, katman, nöron, öğrenme hızı, seviye izin veriyorsa
 ## keşif ve ufuk, paralel robot sayısı), ödül (seviyenin ödül kartları, kaydırıcılar, "Kodu göster").
 ## Nöron göstergesi canlı.
+## İlk eğitim (seviye hiç sınanmadıysa): bütün denetimler kapalı, hazır kurulum eğitilir; garaj ilk
+## sınavdan sonra açılır (kesif.gd).
 
 const UI := preload("res://academy/ui.gd")
+const Kesif := preload("res://academy/kesif.gd")
 const RobotCharts := preload("res://academy/robot_charts.gd")
 const RobotVitrin := preload("res://academy/robot_vitrin.gd")
 
 const LEARNING := [
-	["yavas", "Yavaş", "Küçük adımlar: kararlı, ama çok tur ister. Yürüyüş gibi ince bir beceri için iyi bir başlangıç."],
+	["yavas", "Yavaş", "Küçük adımlar: kararlı, ama çok tur ister."],
 	["orta", "Orta", "Dengeli adımlar: daha çabuk öğrenir, ama beyin bazen öğrendiğini bozar."],
 	["hizli", "Hızlı", "Büyük adımlar: çabuk değişir, ama beyin sık sık zıplar ve unutur."],
 ]
@@ -21,14 +24,14 @@ const EXPLORATION := [
 	["cok", "Çok", "σ 1: her eklemi büyük bir rastgelelikle oynatır. Başta robotlar sarsılır, ama yürümeyi bulmak için çok şey dener."],
 ]
 const HORIZON := [
-	["kisa", "Kısa", "γ 0,9: beyin yaklaşık 0,2 saniye ilerisini düşünür. Düşmenin bedelini geç fark eder."],
+	["kisa", "Kısa", "γ 0,9: beyin yaklaşık 0,2 saniye ilerisini düşünür."],
 	["orta", "Orta", "γ 0,97: yaklaşık 0,7 saniye ilerisini düşünür."],
-	["uzun", "Uzun", "γ 0,99: yaklaşık 2 saniye ilerisini düşünür: bugünkü adımın yarınki düşüşe etkisini görür."],
+	["uzun", "Uzun", "γ 0,99: yaklaşık 2 saniye ilerisini düşünür."],
 ]
 const MOTORS := [
-	["zayif", "Zayıf · 8 Nm", "Ucuz ve hafif. Robotu ayakta tutar, ama adım atarken gereken ani güçleri veremez."],
-	["orta", "Orta · 15 Nm", "Yürümeye yeter, ama hızlı ve kararlı bir yürüyüş için zorlanır."],
-	["guclu", "Güçlü · 25 Nm", "Her eklem hızlı ve güçlü döner: beyin istediği yürüyüşü yapabilir."],
+	["zayif", "Zayıf · 8 Nm", "Her eklemde en çok 8 Nm tork. Ucuz ve hafif."],
+	["orta", "Orta · 15 Nm", "Her eklemde en çok 15 Nm tork."],
+	["guclu", "Güçlü · 25 Nm", "Her eklemde en çok 25 Nm tork."],
 ]
 
 var app
@@ -78,7 +81,8 @@ func open(_args: Dictionary) -> void:
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var top := UI.hbox(18)
-	top.add_child(UI.button("←  Brifing", "Ghost", func() -> void: app.go("briefing")))
+	var back_btn := UI.button("←  Brifing", "Ghost", func() -> void: app.go("briefing"))
+	top.add_child(back_btn)
 	var tt := UI.vbox(0)
 	tt.add_child(UI.label("Seviye %d · %s" % [int(def["number"]), def["title"]], 13, UI.MUTED))
 	tt.add_child(UI.label("Garaj", 30, UI.TEXT, true))
@@ -144,7 +148,7 @@ func open(_args: Dictionary) -> void:
 		sc.add_child(UI.para("Açıksa eğitimde de yolun üstünde rastgele aralıklı alçak tahtalar olur.", 13, UI.MUTED))
 	if bool(lim.get("push_option", false)):
 		push_btn = _toggle(sc, "Eğitimde itmeler", _toggle_key.bind("push_training"))
-		sc.add_child(UI.para("Açıksa robotlar eğitimde ara sıra itilir: beyin dengesini toplamayı öğrenir.", 13, UI.MUTED))
+		sc.add_child(UI.para("Açıksa robotlar eğitimde ara sıra itilir.", 13, UI.MUTED))
 	if bool(lim.get("payload_option", false)):
 		payload_btn = _toggle(sc, "Eğitimde yük", _toggle_key.bind("payload_training"))
 		sc.add_child(UI.para("Açıksa robotların sırtına eğitimde rastgele ağırlıkta yük konur.", 13, UI.MUTED))
@@ -252,6 +256,10 @@ func open(_args: Dictionary) -> void:
 
 	_build_reward_cards()
 	_changed()
+	# İlk eğitim olduğu gibi: seviye hiç sınanmadıysa denetimler kapalı, hazır kurulum eğitilir; garaj
+	# ilk sınavdan sonra açılır (kesif.gd)
+	if app.first_training(app.level_id):
+		Kesif.lock_garage(root, [back_btn, start_btn, code_btn])
 
 
 func _column(parent: Control, title: String) -> VBoxContainer:
@@ -364,7 +372,7 @@ func _changed(rebuild_params: bool = true) -> void:
 	var js := bool(cost.get("joint_speed", setup.get("joint_speed", true)))
 	var inputs := int(cost.get("inputs", 26))
 	vitrin.set_options(imu, bool(setup.get("payload_training", false)))
-	robot_label.text = "8 kg · 8 motor, en çok %s Nm · IMU %s · eklem hızı %s" % [UI.num(float(cost.get("max_torque", 25.0)), 0), "açık" if imu else "yok", "açık" if js else "yok"]
+	robot_label.text = "8 kg · 8 motor, en çok %s Nm · IMU %s · eklem hızı %s" % [UI.num(float(cost.get("max_torque", 25.0)), 0), "açık" if imu else "kapalı", "açık" if js else "kapalı"]
 	var groups: Array = [["gövde", 4, true, UI.SKY_L], ["IMU", 6, imu, UI.GREEN], ["eklem açısı", 8, true, UI.SKY_L], ["eklem hızı", 8, js, UI.GREEN]]
 	if inputs > 26:
 		groups.append(["tarayıcı", inputs - 26, true, UI.ORANGE_L])
@@ -395,9 +403,9 @@ func _changed(rebuild_params: bool = true) -> void:
 		var on := bool(setup.get("end_on_fall", true))
 		fall_btn.button_pressed = on
 		if on:
-			fall_text.text = "Açık: gövdesi yere değen ya da devrilen robotun denemesi biter, yeni deneme baştan başlar. Düşmek, sonraki bütün puanları götürür."
+			fall_text.text = "Açık: gövdesi yere değen ya da devrilen robotun denemesi biter, yeni deneme baştan başlar."
 		else:
-			fall_text.text = "Kapalı: düşen robot yerde devam eder; yerde yatarken de ödülün verdiği puanları toplar. Sınavda düşen robotun denemesi yine biter."
+			fall_text.text = "Kapalı: düşen robotun denemesi bitmez, robot yerde devam eder. Sınavda düşen robotun denemesi yine biter."
 	_mark(learn_buttons, learn_text, LEARNING, String(setup.get("learning", "orta")))
 	_mark(expl_buttons, expl_text, EXPLORATION, String(setup.get("exploration", "orta")))
 	_mark(hor_buttons, hor_text, HORIZON, String(setup.get("horizon", "uzun")))

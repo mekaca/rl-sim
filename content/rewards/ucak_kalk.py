@@ -1,10 +1,9 @@
-# Uçak Akademisi · "Kalk ve uç": yalnızca yaklaşmayı ödüllendiren sürüm (ucak_yaklas.py) uçağa
-# uçmak yerine pistte, rota noktasının altına kadar taksi yaptırıyordu. Bu sürümde:
-# - yerdeyken yaklaşmanın yalnızca küçük bir payı sayılır (uçak pistte hızlanmayı öğrensin, ama
-#   taksiyle yetinmesin); havada geçen her saniye ödüllü;
-# - sıradaki nokta yukarıdayken tırmanmak ödüllü; inmek aynı oranda cezalı olduğu için inip çıkarak
-#   puan toplanamaz. Noktanın üstüne çıkmak ödül getirmez;
-# - kaza cezası küçük: büyük olunca uçak uçmaktan "korkup" pistte bekliyor.
+# Uçak Akademisi · "Kalk ve uç":
+# - yerdeyken rota noktasına yaklaşmanın yalnızca küçük bir payı sayılır; havada geçen her saniye
+#   ödüllü;
+# - sıradaki nokta yukarıdayken tırmanmak ödüllü, inmek aynı oranda cezalı; noktanın üstüne çıkmak
+#   ödül getirmez;
+# - kazada ceza (kaydırıcıyla ayarlanır).
 YAKLASMA = param(1.0, min=0.0, max=5.0, label="Rota noktasına yaklaşma (100 m başına)")
 YERDE = param(0.25, min=0.0, max=1.0, label="Yerde yaklaşmanın payı")
 HAVADA = param(0.1, min=0.0, max=1.0, label="Havada kalma (saniye başına)")

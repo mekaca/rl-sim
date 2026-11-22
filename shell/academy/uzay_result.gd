@@ -4,14 +4,19 @@ extends Control
 ## yere değiş sayısı, havada asılı geçen süre, gezegen), "Ne oldu?" ve ipucu, hedefler, kullanılan
 ## bütçe, eğitimdeki deneme inişleri grafiği (her turun deneme inişlerinden kaçı indi, kaçı iniş alanına) ve
 ## öğrenilen kavram. Robot Laboratuvarı'nın sonuç ekranıyla aynı düzen.
+## Önce keşif (kesif.gd): ipucu kademeli (gözlem, soru, çözüm; "İpucunun devamını göster"), seviyenin ilk
+## sınavından sonra "Tahminin" kartı, kavram yalnızca geçen sınavda ("Öğrendiğin kavram"). Ustalık
+## yıldızlarının denemesi: seviyenin `goals.histogram`ı varsa öteki eğitimlerin sonuçlarının histogramı ve
+## oyuncunun yeri; sınav raporunda `also_planet` varsa aynı beynin öteki gezegendeki inişi.
 
 const UI := preload("res://academy/ui.gd")
 const UzayCharts := preload("res://academy/uzay_charts.gd")
+const Kesif := preload("res://academy/kesif.gd")
 
 const HEADLINES := ["Henüz olmadı", "İlk yıldız! Ama daha iyisi var", "İyi iniş, ama henüz usta değil", "Usta pilot!"]
 
 var app
-## Sınav raporu: {stars, star_ok, hint, hint_when, eval, end_label, best_round}
+## Sınav raporu: {stars, star_ok, hint, hint_observe, hint_question, hint_when, eval, end_label, best_round}
 var res: Dictionary = {}
 var path := PackedVector3Array()
 
@@ -51,10 +56,7 @@ func open(args: Dictionary) -> void:
 	root.add_child(body)
 
 	# ---------------------------------------------------------------- sol: iniş
-	var left := UI.vbox(14)
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 1.35
-	body.add_child(left)
+	var left := Kesif.column(body, 1.35)
 	var fc: Array = UI.card("", "", 8)
 	fc[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var h := UI.hbox(8)
@@ -109,23 +111,30 @@ func open(args: Dictionary) -> void:
 		v.custom_minimum_size.x = 150
 		stats.add_child(v)
 	sv.add_child(stats)
+	# Ustalık: öteki eğitimlerin sonuçları (seviyenin goals.histogram'ı varsa) ve oyuncunun yeri; görev
+	# yapıldıysa (en az bir yıldız)
+	if stars >= 1:
+		var hc := Kesif.histogram_card(def.get("goals", {}).get("histogram", null), ev)
+		if hc != null:
+			sv.add_child(hc)
 	sv.add_child(UI.spacer())
 	sv.add_child(UI.button("İnişi izle", "", _watch))
 	split.add_child(sv)
 	left.add_child(fc[0])
 
 	var wc: Array = UI.card("NE OLDU?", "", 8)
-	wc[1].add_child(UI.para(what_happened(ev, flags, def, cost), 15, UI.TEXT))
-	var hint = res.get("hint", null)
-	if hint != null and String(hint) != "" and stars < 3:
-		wc[1].add_child(UI.label("Denenebilecekler", 14, UI.ORANGE_L, true))
-		wc[1].add_child(UI.para("→  " + String(hint), 15, UI.TEXT2))
+	var what := what_happened(ev, flags, def, cost)
+	wc[1].add_child(UI.para(what, 15, UI.TEXT))
+	# Kademeli ipucu: gözlem, soru, çözüm
+	wc[1].add_child(Kesif.hint_box(app, app.level_id, Kesif.hint_entries(res, def), what, stars))
 	left.add_child(wc[0])
 
 	# ---------------------------------------------------------------- sağ: hedefler ve bütçe
-	var right := UI.vbox(14)
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(right)
+	var right := Kesif.column(body)
+	# Seviyenin ilk sınavından sonra: brifingdeki tahmin, doğru muydu, açıklaması
+	var pc := Kesif.prediction_result_card(app, app.level_id, def)
+	if pc != null:
+		right.add_child(pc)
 	var g: Array = UI.card("HEDEFLER", "", 8)
 	var texts: Array = def["goals"]["texts"]
 	for k in 3:
@@ -145,7 +154,8 @@ func open(args: Dictionary) -> void:
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 12)
 	var br: Dictionary = su.get("brain", {})
-	for item in [["Kullanılan tur", "%d / %d" % [int(lab.generation()), int(lab.budget())]],
+	var used := int(ev.get("rounds_used", lab.generation()))
+	for item in [["Kullanılan tur", "%d / %d" % [used, int(lab.budget())]],
 			["En iyi deneme", "%d. tur" % int(res.get("best_round", 0))],
 			["Kurulum", "%d roket · %d × %d · %s" % [int(su.get("rockets", 0)), int(br.get("layers", 0)), int(br.get("neurons", 0)), learn.get(String(su.get("learning", "")), "?")]]]:
 		var c: Array = UI.card("", "Card2", 2)
@@ -165,7 +175,8 @@ func open(args: Dictionary) -> void:
 		chart.goals = def.get("goals", {})
 		chart.setup = su
 		chart.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		chart.custom_minimum_size.y = 110
+		# İlk sınavda üstte "Tahminin" kartı da var: grafik biraz kısalır, sütun taşmasın
+		chart.custom_minimum_size.y = 76 if pc != null else 110
 		rc[1].add_child(chart)
 		var lg := UI.hbox(12)
 		lg.add_child(UI.label("■ iniş alanına", 12, UI.GREEN))
@@ -173,12 +184,10 @@ func open(args: Dictionary) -> void:
 		lg.add_child(UI.label("En iyisi sınava girdi: %d. tur" % int(res.get("best_round", 0)), 12, UI.TEXT2))
 		rc[1].add_child(lg)
 		right.add_child(rc[0])
-	var lc: Array = UI.card("", "Callout", 6)
-	var concept_head := "Öğrendiğin kavram: " if stars >= 1 else "Bu seviyenin kavramı: "
-	lc[1].add_child(UI.label(concept_head + String(def["concept"]).to_lower(), 16, UI.ORANGE_L, true))
-	var nf = def.get("new_feature", null)
-	lc[1].add_child(UI.para(String(nf["text"]) if nf is Dictionary else String(def["story"]), 14, Color("D9C3AE")))
-	right.add_child(lc[0])
+	# Kavram seviye geçilince açılır
+	var lc := Kesif.concept_card(app, app.level_id, def, stars)
+	if lc != null:
+		right.add_child(lc)
 
 	var bottom := UI.hbox(12)
 	bottom.add_child(UI.button("Garaja dön ve dene", "", func() -> void: app.go("garage")))
@@ -223,11 +232,27 @@ static func stat_rows(ev: Dictionary) -> Array:
 	rows.append(["En yüksek", "%s m" % UI.num(float(ev.get("max_alt", 0.0)), 0)])
 	if bool(ev.get("fuel_out", false)):
 		rows.append(["Yakıt", "bitti"])
+	# Seviye isterse çekirdek sınavdan sonra aynı beyinle öteki gezegende de iner
+	var ap = ev.get("also_planet", null)
+	if ap != null and String(ap) != "":
+		rows.append(["Aynı beyin " + UzayCharts.planet_loc(String(ap)), also_text(ev)])
 	return rows
 
 
+## Aynı beynin öteki gezegendeki inişi: "indi · 0,8 m/s · merkeze 1,2 m" ya da bitiş nedeni
+static func also_text(ev: Dictionary) -> String:
+	var ts := float(ev.get("also_touchdown_speed", -1.0))
+	if bool(ev.get("also_landed", false)):
+		var where := "indi" if bool(ev.get("also_on_pad", false)) else "alanın dışına indi"
+		return "%s · %s m/s · merkeze %s m" % [where, UI.num(ts, 1), UI.num(float(ev.get("also_pad_distance", 0.0)), 1)]
+	var out := UzayCharts.end_text(String(ev.get("also_end", "")))
+	if ts >= 0.0:
+		out += " · %s m/s" % UI.num(ts, 1)
+	return out
+
+
 ## Sınav inişinin hikâyesi
-static func what_happened(ev: Dictionary, flags: Array, def: Dictionary, cost: Dictionary) -> String:
+static func what_happened(ev: Dictionary, flags: Array, def: Dictionary, _cost: Dictionary) -> String:
 	if ev.is_empty():
 		return "Sınav sonucu yok."
 	var end := String(ev.get("end", ""))
@@ -255,13 +280,14 @@ static func what_happened(ev: Dictionary, flags: Array, def: Dictionary, cost: D
 			if td >= 2:
 				out = "Roket %d sn boyunca inmedi: iniş alanında %d kez yere değip yeniden havalandı (zıpladı)." % [int(round(t)), td]
 			elif hv > 10.0:
-				out = "Roket %d sn boyunca inmedi: %d sn havada asılı kaldı. Beyin inmeden hayatta kalmayı öğrenmiş." % [int(round(t)), int(round(hv))]
+				out = "Roket %d sn boyunca inmedi: %d sn havada asılı kaldı." % [int(round(t)), int(round(hv))]
 			else:
 				out = "Roket %d sn boyunca inmedi." % int(round(t))
 	if bool(ev.get("fuel_out", false)):
 		out += " Yakıtı bitti."
-	if UzayCharts.Yardim.crashed(end) and String(ev.get("planet", "")) == "mars" and String(cost.get("planets", "")) == "ay":
-		out += " Beyin yalnızca Ay'da eğitildi: Mars'ın yerçekimi Ay'ınkinin iki katından fazla, roket alıştığından çok daha hızlı düştü."
+	var ap = ev.get("also_planet", null)
+	if ap != null and String(ap) != "":
+		out += " Aynı beyin %s: %s." % [UzayCharts.planet_loc(String(ap)), also_text(ev)]
 	if end == "landed":
 		for k in 3:
 			if k < flags.size() and not bool(flags[k]):

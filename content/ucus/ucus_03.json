@@ -4,10 +4,10 @@
   "number": 3,
   "title": "Halka Turu",
   "concept": "Öğrenme hızı (hiperparametre)",
-  "story": "Sekiz kapılı bir halka. Ödül doğru, beyin yeterince büyük; ama beynin her turda ne kadar değiştiğini sen seçiyorsun. Çok yavaş öğrenen drone bütçe bitmeden turu kapatamaz.",
+  "story": "Sekiz kapılı bir halka: drone kalkış pistinden kalkıp kapıların hepsinden sırayla geçmeli ve turu kapatmalı. Hedef: turu 7 saniyenin altında bitirmek. Bütçe 60 tur.",
   "new_feature": {
-    "title": "Öğrenme hızı",
-    "text": "Her güncellemede beynin ağırlıklarının ne kadar oynatılacağı. Yavaş: kararlı ama çok tur ister. Hızlı: çabuk öğrenir ama zıplayabilir. Ödül ya da sensör değil, öğrenme yönteminin bir ayarı: hiperparametre."
+    "title": "Dar kapılar ve tur",
+    "text": "Halkanın kapıları öncekilerden dar: açıklık 2 m (önceki parkurlarda 2,5 m). Sekiz kapının hepsinden sırayla geçen drone turu tamamlar; yıldızlar tur süresine bakar."
   },
   "course": "ucus_halka",
   "episode_s": 30,
@@ -79,19 +79,27 @@
   "hints": [
     {
       "when": "frame",
-      "text": "Drone kapının çerçevesine çarpıyor: beyin henüz yeterince öğrenemedi. Öğrenme hızını artır ('Orta' ya da 'Hızlı')."
+      "text": "Drone kapının çerçevesine çarpıyor: beyin henüz yeterince öğrenemedi. Öğrenme hızını artır ('Orta' ya da 'Hızlı'); zaten 'Hızlı' ise yeniden eğit.",
+      "observe": "Drone birkaç kapıdan geçti, sonra bir kapının çerçevesine çarptı. Deneme uçuşları grafiğine bak: geçilen kapı sayısı turlar boyunca ne hızla arttı, bütçe bittiğinde hâlâ artıyor muydu?",
+      "question": "Grafik bütçe bittiğinde hâlâ yükseliyorsa sorun neyi öğrendiğinde mi, ne kadar hızlı öğrendiğinde mi? Beynin her turda ne kadar değişeceğini ne belirler?"
     },
     {
       "when": "few_gates",
-      "text": "Bütçe bitti ama tur tamamlanmadı: öğrenme hızı çok düşük. Garajda 'Hızlı'yı dene."
+      "text": "Bütçe bitti ama tur tamamlanmadı: öğrenme hızı çok düşük. Garajda 'Hızlı'yı dene.",
+      "observe": "Drone turu tamamlayamadı. Deneme uçuşları grafiğine bak: geçilen kapı sayısı bütçe bittiğinde hâlâ artıyor muydu?",
+      "question": "Beyin doğru yönde ilerliyor ama bütçeye yetişemiyorsa, her turda ne kadar değişmesine izin veriyorsun?"
     },
     {
       "when": "ground",
-      "text": "Drone düştü: beyin yavaş öğreniyor. Öğrenme hızını artır."
+      "text": "Drone düştü: beyin yavaş öğreniyor. Öğrenme hızını artır.",
+      "observe": "Drone sınavda yere düştü. Deneme uçuşları grafiğine bak: turlar boyunca bir ilerleme var mıydı?",
+      "question": "Bu bütçede beyin, uçmayı öğrenecek kadar değişebildi mi?"
     },
     {
       "when": "slow",
-      "text": "Tur yavaş: daha hızlı öğrenme ya da ödüle zaman cezası (ZAMAN) dene."
+      "text": "Tur yavaş: daha hızlı öğrenme ya da ödüle zaman cezası (ZAMAN) dene.",
+      "observe": "Drone turu bitirdi ama hedef süreden uzun. Sınav uçuşunu izle: kapılar arasında nerede yavaşlıyor?",
+      "question": "Bu ödülde acele etmenin bir karşılığı var mı? Beyin bu bütçede daha iyisini bulacak kadar hızlı öğrendi mi?"
     }
   ],
   "rewards": [
@@ -102,13 +110,13 @@
     }
   ],
   "prediction": {
-    "question": "Öğrenme hızı 'Yavaş'. 60 turda ne olur?",
+    "question": "Bu kurulumla 60 turda ne olur?",
     "options": [
-      "Drone öğrenir ama bütçe yetmez",
-      "Drone hiç değişmez",
-      "Drone çok hızlı uçar"
+      "Drone turu hızla atmayı öğrenir",
+      "Drone birkaç kapıdan geçer ama turu kapatamaz",
+      "Drone hiç kalkmaz"
     ],
-    "answer": 0,
-    "explain": "Küçük adımlar kararlıdır ama yavaştır: bütçe bitmeden hedefe varamayabilirsin."
+    "answer": 1,
+    "explain": "Öğrenme hızı 'Yavaş'tı: her güncellemede beyin çok az değişir. Küçük adımlar kararlıdır ama yavaştır: bütçe bitmeden hedefe varamayabilirsin. Öğrenme hızı ödül ya da sensör değil, öğrenme yönteminin bir ayarıdır: hiperparametre."
   }
 }

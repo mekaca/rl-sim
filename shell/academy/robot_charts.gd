@@ -565,14 +565,14 @@ class RobotDiagram extends Control:
 		draw_rect(Rect2(imu_at + Vector2(-9, -9), Vector2(18, 9)), ic)
 		if not imu:
 			draw_line(imu_at + Vector2(-12, -12), imu_at + Vector2(12, 2), UI.RED, 2.0)
-		draw_string(bold, imu_at + Vector2(-40, -13), "IMU" + ("" if imu else " (yok)"), HORIZONTAL_ALIGNMENT_CENTER, 80, 11, ic)
+		draw_string(bold, imu_at + Vector2(-40, -13), "IMU" + ("" if imu else " (kapalı)"), HORIZONTAL_ALIGNMENT_CENTER, 80, 11, ic)
 		# Etiketler: ön bacağın sağında
 		var hip_r: Vector2 = p.call(0.2, hipy)
 		var knee_r: Vector2 = p.call(0.13, 0.196)
 		draw_string(font, hip_r + Vector2(16, 10), "kalça", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.ORANGE_L)
 		draw_string(font, knee_r + Vector2(12, 4), "diz", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.ORANGE_L)
 		draw_string(font, Vector2(w - 150, 14), "8 motor · en çok %s Nm" % UI.num(torque, 0), HORIZONTAL_ALIGNMENT_RIGHT, 142, 11, UI.TEXT2)
-		draw_string(font, Vector2(w - 150, 28), "eklem hızı: " + ("açık" if joint_speed else "yok"), HORIZONTAL_ALIGNMENT_RIGHT, 142, 11, UI.TEXT2 if joint_speed else UI.DIM)
+		draw_string(font, Vector2(w - 150, 28), "eklem hızı: " + ("açık" if joint_speed else "kapalı"), HORIZONTAL_ALIGNMENT_RIGHT, 142, 11, UI.TEXT2 if joint_speed else UI.DIM)
 		# Gövde yüksekliği ölçüsü
 		var ax := 24.0
 		var top: Vector2 = p.call(-0.25, 0.42)

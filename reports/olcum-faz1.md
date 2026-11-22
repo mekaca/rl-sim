@@ -525,10 +525,10 @@ Yarış dikey diliminin sekiz seviyesi, her seviyenin hazır kurulumu (garaj) ve
 |---|---|---|---|
 | 1 | İlk Tur | Geçemiyor (park ya da süre) | 2–3. nesilde ★★, tur ≈ 22 sn |
 | 2 | Virajlar | Yalnızca ★ (25,3–27,3 sn) | ★★ (22,7–24 sn) |
-| 3 | Hız Tuzağı | 0 ★, daire çiziyor | ★ 4–8. nesil, ★★ 7–11. nesil |
+| 3 | Meydanlı Pist | 0 ★, daire çiziyor | ★ 4–8. nesil, ★★ 7–11. nesil |
 | 4 | Yol Çalışması | ★ (37–38 sn); sağlamlık %55–80 | ★★ (31–33 sn); sağlamlık %75–90 |
 | 5 | Yaya Geçidi | 3 tohumun 2'sinde ★ | 3/3 ★★★; sağlamlık ≈ %60 |
-| 6 | Gören Göz | 6 tohumda 0 ★; sağlamlık %0–30 | 6 tohumun 5'inde yıldız (ort. 2,2); sağlamlık %50–100 |
+| 6 | Okul Caddesi | 6 tohumda 0 ★; sağlamlık %0–30 | 6 tohumun 5'inde yıldız (ort. 2,2); sağlamlık %50–100 |
 | 7 | Gece Sürüşü | 3 tohumda 0 ★ | 3 tohumun 2'sinde yıldız (ort. 1,7); sağlamlık %50–80 |
 | 8 | Şehir Turu | 3 tohumun 2'sinde ★★ (şans), ★★★ yok | 3/3 yıldızlı (ort. 2,3); sağlamlık %70–80 |
 
@@ -632,10 +632,10 @@ Bot (`--bot=hepsi`) her seviyede önce hazır kurulumla eğitip sınava girdi, s
 |---|---|---|---|
 | 1 · İlk Tur | 0 ★ (yerinde sayıyor) | Ödül kartlarına bak → "İlerleme" ödülü; 8 nesil hedefi için 5 nesil | ★★★ (24,5 sn) |
 | 2 · Virajlar | ★ (27,3 sn) | LIDAR menzilini artır → 40 m | ★★★ (23,1 sn) |
-| 3 · Hız Tuzağı | 0 ★ (daire çiziyor) | İlerlemeyi ödüllendir → "İlerleme" ödülü; 12 nesil hedefi için 10 nesil | ★★★ (38,0 sn) |
+| 3 · Meydanlı Pist | 0 ★ (daire çiziyor) | İlerlemeyi ödüllendir → "İlerleme" ödülü; 12 nesil hedefi için 10 nesil | ★★★ (38,0 sn) |
 | 4 · Yol Çalışması | ★ (39,9 sn) | Daha çok LIDAR ışını → 16 ışın | ★★★ (30,9 sn) |
 | 5 · Yaya Geçidi | 0 ★ (çocuğa çarptı) | LIDAR menzilini artır → 40 m | ★★★ (44,4 sn) |
-| 6 · Gören Göz | 0 ★ (kenara çarptı) | Kamera ekle → 24 × 8 | ★★★ (59,7 sn) |
+| 6 · Okul Caddesi | 0 ★ (kenara çarptı) | Kamera ekle → 24 × 8 | ★★★ (59,7 sn) |
 | 7 · Gece Sürüşü | 0 ★ (kenara çarptı) | Hız sınırı koy → 9 m/s, aşma cezası 2 (ipucu ışından da söz ettiği için 12 ışın) | ★★★ (76,9 sn) |
 | 8 · Şehir Turu | 0 ★ (yayaya çarptı) | Kamera ve hız sınırı → 24 × 8, 9 m/s, aşma cezası 2 | ★★★ (77,5 sn) |
 
@@ -649,10 +649,10 @@ Her seviyede ipucu doğrudan dersi gösteriyor ve tek düzeltme yetiyor. Bunlar 
 |---|---|---|---|
 | 1 · İlk Tur | tur 36,5 sn | 0 ★ (yerinde sayıyor) | ★★★ (24,5 sn) |
 | 2 · Virajlar | tur 37,4 sn | ★ (27,3 sn) | ★★★ (23,1 sn) |
-| 3 · Hız Tuzağı | tur 47,7 sn | 0 ★ (süre doldu) | ★★★ (38,0 sn) |
+| 3 · Meydanlı Pist | tur 47,7 sn | 0 ★ (süre doldu) | ★★★ (38,0 sn) |
 | 4 · Yol Çalışması | pistin %63'ünde engele çarptı | ★ (39,9 sn) | ★★★ (30,9 sn) |
 | 5 · Yaya Geçidi | 45 sn'de pistin %98'i | 0 ★ (çocuğa çarptı) | ★★★ (44,4 sn) |
-| 6 · Gören Göz | pistin %10'unda yayaya çarptı | 0 ★ (kenara çarptı) | ★★★ (59,7 sn) |
+| 6 · Okul Caddesi | pistin %10'unda yayaya çarptı | 0 ★ (kenara çarptı) | ★★★ (59,7 sn) |
 | 7 · Gece Sürüşü | 45 sn'de pistin %93'ü | 0 ★ (kenara çarptı) | ★★★ (76,9 sn) |
 | 8 · Şehir Turu | 45 sn'de pistin %84'ü | 0 ★ (yayaya çarptı) | ★★★ (77,5 sn) |
 
@@ -733,7 +733,7 @@ Altı uçak seviyesi, PPO (64 uçak × 128 adım = bir tur; tur 5,12 sn'lik uçu
 | Seviye | Kavram | Başlangıç kurulumu | Çözüm |
 |---|---|---|---|
 | 1 İlk Kalkış | Ödül açığı (taksi) | 1 × ★★★, 2 × ★, 5 × 0 ★ | 8 × ★★★ |
-| 2 Korkak Pilot | Ceza dozu | 5 × ★, 3 × 0 ★ | 6 × ★★★, 1 × ★★, 1 × ★ |
+| 2 Sağa Dönüş | Ceza dozu | 5 × ★, 3 × 0 ★ | 6 × ★★★, 1 × ★★, 1 × ★ |
 | 3 Üçgen Rota | Müfredat | 2 × ★★★, 6 × ★ | 8 × ★★★ |
 | 4 Tepe ve Vadi | Baskın yardımcı terim | 2 × ★, 6 × 0 ★ | 7 × ★★★, 1 × ★ |
 | 5 İlk İniş | Hızı ödüllendirmek | 1 × ★★, 3 × ★, 4 × 0 ★ | 7 × ★★★, 1 × ★★ |
@@ -764,10 +764,10 @@ Altı robot seviyesi, PPO (64 robot × 128 adım = bir tur; tur 2,56 sn'lik dene
 | Seviye | Kavram | Başlangıç kurulumu | Çözüm |
 |---|---|---|---|
 | 1 İlk Adımlar | Ödül davranışı belirler | 8 × ★ | 7 × ★★★, 1 × ★★ |
-| 2 Düşmek Serbest | Erken bitirme | 1 × ★★★, 7 × ★ | 7 × ★★★, 1 × ★★ |
-| 3 Küçük Beyin | Beyin büyüklüğü | 8 × ★ | 7 × ★★★, 1 × ★★ |
-| 4 Robotun Duyuları | Sensörler | 8 × ★ | 7 × ★★★, 1 × ★★ |
-| 5 Motor Gücü | Donanım (motor gücü) | 1 × ★★★, 1 × ★★, 6 × ★ | 7 × ★★★, 1 × ★★ |
+| 2 İkinci Adımlar | Erken bitirme | 1 × ★★★, 7 × ★ | 7 × ★★★, 1 × ★★ |
+| 3 Misafir Robot | Beyin büyüklüğü | 8 × ★ | 7 × ★★★, 1 × ★★ |
+| 4 Ucuz Robot | Sensörler | 8 × ★ | 7 × ★★★, 1 × ★★ |
+| 5 Kısık Bütçe | Donanım (motor gücü) | 1 × ★★★, 1 × ★★, 6 × ★ | 7 × ★★★, 1 × ★★ |
 | 6 Mezuniyet Koşusu | Hepsi bir arada | 8 × ★ | 7 × ★★★, 1 × ★★ |
 
 Tek eğitimin süresi (çözüm kurulumu, 200 tur, bir tohum; oyundaki Hızlı ileriye yakın): 1. seviye 96 sn, 6. seviye 80 sn. İzleme kipinde (1× = gerçek zaman) bir tur 2,56 sn: 200 tur 8,5 dk. Ham çıktılar: `reports/olcum/robot_lab/`.
@@ -786,16 +786,16 @@ cargo run --release -p nnsim-bench -- robot --level hepsi --setup solution --see
 
 Altı uzay üssü seviyesi, PPO (32 roket × 128 adım = bir tur; tur 12,8 sn'lik uçuş), 300 tur. `nnsim-bench uzay --level uzay_0N --setup garage|solution --seeds 8`; her tohum bütçenin tamamını eğitir, her turdan sonra beş gürültüsüz deneme inişi yapılır, oyuncunun ödülüne göre en iyi (ya da ona %3 kadar yakın daha yeni) beyin sınava girer. Ayrıntı ve öğrenilenler: [uzay tasarımı](../docs/uzay-tasarimi.md).
 
-| Seviye | Kavram | Başlangıç kurulumu | Çözüm |
-|---|---|---|---|
-| 1 İlk İniş | Ödül davranışı belirler | 8 × 0★ | 8 × ★★★ |
-| 2 Zıplayan Roket | Ödül istismarı | 8 × 0★ | 7 × ★★★, 1 × 0★ |
-| 3 Hız Göstergesi | Gözlem tasarımı | 8 × 0★ | 8 × ★★★ |
-| 4 Uzak Görüş | Ufuk | 3 × ★, 4 × ★★, 1 × ★★★ | 8 × ★★★ |
-| 5 Kızıl Gezegen | Eğitimin dünyası | 7 × ★, 1 × 0★ | 8 × ★★★ |
-| 6 Mezuniyet: Mars İnişi | Hepsi bir arada | 8 × 0★ | 7 × ★★★, 1 × ★★ |
+| Seviye | Kavram | Başlangıç kurulumu | Düz çözüm | Ustalık ayarıyla ★★★ |
+|---|---|---|---|---|
+| 1 İlk İniş | Ödül davranışı belirler | 8 × 0★ | 8 × ★★ | en çok 100 turda sınav: 8/8 |
+| 2 Mühendisin Ödülü | Ödül istismarı | 8 × 0★ | 1 × ★★★, 6 × ★★, 1 × 0★ | iki kaydırıcı: 6/8 |
+| 3 Alacakaranlık | Gözlem tasarımı | 8 × 0★ | 8 × ★★ | 1 × 32 beyin: 6/8 |
+| 4 Uzaktan Yaklaşma | Ufuk | 4 × ★, 4 × ★★ | 3 × ★★★, 5 × ★★ | yaklaşma 8: 6/8 |
+| 5 Kızıl Gezegen | Eğitimin dünyası | 7 × ★, 1 × 0★ | 8 × ★★ | iki gezegen + yerçekimi sensörü: 7/8 |
+| 6 Mezuniyet: Mars İnişi | Hepsi bir arada | 8 × 0★ | 7 × ★★★, 1 × ★★ | — |
 
-Beşinci seviyede iki gezegende eğitim + yerçekimi sensörü 7 × ★★★, 1 × ★★; sensörsüz 4 × 0★ (Mars'ta asılı kalır). Tek eğitimin süresi (çözüm kurulumu, bir tohum): ~35 sn. İzleme kipinde 300 tur 64 dk (8× ile 8 dk). Ham çıktılar: `reports/olcum/uzay_ussu/` (son kalibrasyon `kal_v4/`; ödül ve seçim denemeleri `odul_fg/`, `odul_hij/`, `kal_v1`–`kal_v3`).
+Üçüncü yıldızlar [öğrenme denetiminden](../docs/ogrenme-denetimi.md) sonra ustalık hedefi oldu (ayrıntı: uzay tasarımı 3b); tablo bu yıldızlarla yeniden yapılan kalibrasyon (`kal_v5`). Beşinci seviyede iki gezegende sensörsüz eğitim 4 × 0★ (Mars'ta asılı kalır). Tek eğitimin süresi (çözüm kurulumu, bir tohum): ~35 sn. İzleme kipinde 300 tur 64 dk (8× ile 8 dk). Ham çıktılar: `reports/olcum/uzay_ussu/` (son kalibrasyon `kal_v5/`, ustalık denemeleri `ustalik/`; ödül ve seçim denemeleri `odul_fg/`, `odul_hij/`, `kal_v1`–`kal_v4`).
 
 Kalibrasyonda değişenler (ayrıntı tasarım belgesinin 4b bölümünde): çözüm ödülünde yaklaşma 10 m başına 1'den 4'e, yatma cezası 0,5'ten 0,1'e (roketler alanı 10–40 m kaçırıyordu), yakıt cezası (alanın üstünde motor açık bekleme); zaman cezası ve düşüş koridoru denendi, Mars'ta asılı kalma ya da sert değme yüzünden alınmadı; deneme inişi üçten beşe, sınava en yüksek puana %3 yakın en yeni beyin. Ayrışmayan dersler: elle denetim (8'de 7 yine 3★), küçük beyin (8'de 6), az roket (8'de 4).
 

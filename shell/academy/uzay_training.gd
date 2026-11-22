@@ -11,8 +11,10 @@ extends Control
 ##   durur ve altında yeşil halka söner, kaza yerinde parlama ve enkaz; izlenen roketin denemesi bitince
 ##   kamera bir an orada kalır, sonra öndeki rokete geçer. Anlatıcı her turun deneme inişini, sürünün o
 ##   turdaki bitişlerini ve dikkat çeken davranışları (havada asılı bekleyen roketler, iniş alanında
-##   zıplayanlar, hız sensörsüz roketin sert inişleri, elle denetimde devrilenler, ilk yumuşak iniş,
-##   azalan yakıt) anlatır. Bütçe bitince en iyi beyin deneme inişlerini tekrar tekrar yapar.
+##   zıplayanlar, yere hızla yaklaşanlar, yan yatanlar, ilk yumuşak iniş, azalan yakıt) anlatır: nedenini
+##   değil, davranışı (teşhis oyuncunun). Ortalama ödül belirgin biçimde artıp deneme inişleri hedefe
+##   yaklaşmıyorsa bir kez "ödül hackleniyor olabilir" der (kesif.gd). Bütçe bitince en iyi beyin deneme
+##   inişlerini tekrar tekrar yapar.
 ## - "exam": en iyi beynin sınav inişi (gerçek zamanlı), sonra sonuç ekranı. "replay": aynı inişi
 ##   yeniden izlemek (sonuç ekranından).
 ## Her kipte: 3D görünüm (uzay_view.gd), roketin göstergeleri (yükseklik, dikey hız, yatay hız, iniş
@@ -30,6 +32,7 @@ const UI := preload("res://academy/ui.gd")
 const UzayView := preload("res://academy/uzay_view.gd")
 const UzayCharts := preload("res://academy/uzay_charts.gd")
 const Ayarlar := preload("res://academy/ayarlar.gd")
+const Kesif := preload("res://academy/kesif.gd")
 
 const SPEEDS := [[0.0, "Duraklat"], [1.0, "1×"], [2.0, "2×"], [4.0, "4×"], [8.0, "8×"]]
 const STEPS_PER_S := 10.0
@@ -106,6 +109,12 @@ var _observe_t := 0.0
 var _remark_cool := {}
 var _first_said := false
 var _planet_said := false
+## Ödül hackleme uyarısı söylendi mi (eğitim başına bir kez)
+var _hack_said := false
+var hack_note: Label
+## Yıldız koşulu "en çok N turda" ise N ve o yıldızın sırası (1–3); yoksa 0 (üst çubukta bütçenin yanında)
+var _round_goal := 0
+var _round_goal_star := 0
 var _setup: Dictionary = {}
 var _cost: Dictionary = {}
 var _layout: Dictionary = {}
@@ -194,6 +203,7 @@ func open(a: Dictionary) -> void:
 	_cost = co if co is Dictionary else {}
 	_layout = UzayView.rocket_layout()
 	_both = mode == "train" and String(site.get("planet", "")) == "ikisi"
+	_find_round_goal()
 
 	var root := UI.vbox(12)
 	var m := UI.margin(root, 20, 14, 20, 16)
@@ -410,6 +420,9 @@ func open(a: Dictionary) -> void:
 	if mode == "train":
 		var rc: Array = UI.card("ÖDÜL · BU DENEME", "", 4)
 		rc[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
+		# Ödül hackleme uyarısı burada kalıcı (anlatıcıda bir kez söylenir)
+		hack_note = Kesif.hack_note()
+		rc[1].add_child(hack_note)
 		# Terimler kaydırılabilir: sağ sütun pencereden uzayıp alttaki anlatıcıyı taşırmasın
 		var rsc := ScrollContainer.new()
 		rsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -848,7 +861,7 @@ func _landing_end() -> void:
 	var title := "Sınav bitti: roket indi" if end == "landed" else "Sınav bitti: " + String(st.get("end_label", UzayCharts.end_text(end)))
 	var text := _landing_summary(st) + "."
 	if UzayCharts.Yardim.crashed(end) and String(_cost.get("planets", "")) == "ay" and String(site.get("planet", "")) == "mars":
-		text += " Ay'da eğitilen beyin Mars'ta sert indi: Mars'ın yerçekimi Ay'ınkinin iki katından fazla (3,71 m/s²); beyin bu kadar hızlı bir düşüşü hiç görmedi."
+		text += " Roket Mars'ta yere hızla yaklaştı ve yavaşlayamadı."
 	_show_banner(title, text)
 	_end_wait = 3.0 if not args.get("replay", false) else 1e9
 
@@ -1440,12 +1453,33 @@ func _describe(a: PackedFloat32Array, iv: Dictionary) -> String:
 	return "Şu an: " + ", ".join(parts) + "."
 
 
+## Seviyenin yıldız koşullarında "rounds" (sınava girilene dek eğitilen tur, en çok N): N ve yıldızın sırası
+func _find_round_goal() -> void:
+	_round_goal = 0
+	_round_goal_star = 0
+	var stars = def.get("goals", {}).get("stars", [])
+	if not stars is Array:
+		return
+	for k in stars.size():
+		if not stars[k] is Array:
+			continue
+		for cnd in stars[k]:
+			if cnd is Dictionary and String(cnd.get("metric", "")) == "rounds" and String(cnd.get("op", "<=")) in ["<=", "<"]:
+				_round_goal = int(cnd.get("value", 0)) - (1 if String(cnd.get("op", "<=")) == "<" else 0)
+				_round_goal_star = k + 1
+
+
 func _refresh_top() -> void:
 	if round_label == null:
 		return
 	var g: int = lab.generation()
 	var b: int = lab.budget()
 	round_label.text = "Tur %d / %d" % [mini(g + (0 if lab.training_finished() else 1), b), b]
+	if _round_goal > 0:
+		# Yıldız "en çok N turda": oyuncu o turdan önce de sınava geçebilir
+		round_label.text += " · %s için en çok %d%s" % ["★".repeat(_round_goal_star), _round_goal, " (aşıldı)" if g > _round_goal else ""]
+		round_label.add_theme_color_override("font_color", UI.RED if g > _round_goal else UI.TEXT)
+		round_label.tooltip_text = "%s yıldız için sınava en çok %d turluk eğitimle girmelisin: \"Sınava geç\" her an basılabilir." % ["★".repeat(_round_goal_star), _round_goal]
 	if practice or lab.training_finished():
 		time_label.text = "bütçe bitti"
 	elif user_ff:
@@ -1574,13 +1608,14 @@ func _after_rounds(count: int) -> void:
 		if not _first_said and String(e.get("end", "")) == "landed":
 			_first_said = true
 			lines.append("[color=#4ade80]İlk yumuşak iniş![/color] Deneme inişinde roket %s m/s ile değdi ve durdu: beyin yere yaklaşırken yavaşlamayı buldu." % UI.num(float(e.get("touchdown_speed", 0.0)), 1))
+	_hack_check(hist)
 	if count > 0:
 		_round_ends.clear()
 	if hist.is_empty() and lines.is_empty() and mode == "train":
 		lines.append("[color=#9fb0c2]%d roket aynı beyinle iniyor. Her tur (roket başına 12,8 sn) sonunda beyin güncellenir ve gürültüsüz deneme inişleri yapar; anlatıcı onları anlatır.[/color]" % int(_setup.get("rockets", 32)))
 	if not _planet_said and mode == "train" and String(_cost.get("planets", "")) != String(_cost.get("exam_planet", "")) and String(_cost.get("planets", "")) != "ikisi":
 		_planet_said = true
-		lines.append("[color=#7dd3fc]Not:[/color] Roketler %s eğitiliyor, sınav %s. %s" % [UzayCharts.planet_loc(String(_cost.get("planets", "ay"))), UzayCharts.planet_loc(String(_cost.get("exam_planet", "mars"))), "Mars'ın yerçekimi Ay'ınkinin iki katından fazla: beyin sınavda hiç görmediği kadar hızlı bir düşüşle karşılaşacak." if String(_cost.get("exam_planet", "")) == "mars" else "Ay'ın yerçekimi çok daha zayıf."])
+		lines.append("[color=#7dd3fc]Not:[/color] Roketler %s eğitiliyor, sınav %s." % [UzayCharts.planet_loc(String(_cost.get("planets", "ay"))), UzayCharts.planet_loc(String(_cost.get("exam_planet", "mars")))])
 	_show_lines()
 	if count > 0 or hist.size() > 0:
 		if hist.size() > 0:
@@ -1589,6 +1624,26 @@ func _after_rounds(count: int) -> void:
 		if not user_ff:
 			_refresh_ghost()
 	_refresh_top()
+
+
+## Ödül hackleme uyarısı (bir kez): son ~10 turun ortalama ödülü (grafikteki çizgi) eğitimin
+## başındakinden belirgin biçimde yüksek ama deneme inişleri hedefe yaklaşmadı (inen ve iniş alanına
+## inen deneme sayısı)
+func _hack_check(hist: Array) -> void:
+	if _hack_said or mode != "train" or hist.size() < 10:
+		return
+	var rw: Array = []
+	var gl: Array = []
+	var full := 6.0
+	for r in hist:
+		rw.append(float(r.get("mean_return", 0.0)))
+		gl.append(float(r.get("landed", 0)) + float(r.get("on_pad", 0)))
+		full = 2.0 * float(r.get("practice_flights", 3))
+	if Kesif.reward_hacking(rw, gl, full, int(lab.budget())):
+		_hack_said = true
+		lines.append(Kesif.hack_line())
+		if hack_note != null:
+			hack_note.visible = true
 
 
 func _show_lines() -> void:
@@ -1683,12 +1738,14 @@ func _narrate(r: Dictionary) -> String:
 	return out
 
 
-## Sürüye bakıp dikkat çeken bir davranışı anlatır (aynı gözlem en erken 40 sn sonra tekrarlanır)
+## Sürüye bakıp dikkat çeken bir davranışı anlatır (aynı gözlem en erken 40 sn sonra tekrarlanır).
+## Anlatıcı davranışı söyler, nedenini değil: teşhis oyuncunun (kesif.gd).
 func _observe() -> void:
 	var n := _rocket_count()
 	if n == 0 or shown_states.size() != n * 6 or shown_prev.size() != shown_cur.size():
 		return
-	var c := {"hover": 0, "hop": 0, "alive": 0, "low_fast": 0}
+	var c := {"hover": 0, "hover_mars": 0, "hop": 0, "alive": 0, "low_fast": 0, "tilt": 0}
+	var tilt_cos := cos(deg_to_rad(30.0))
 	for i in n:
 		if shown_states[i * 6] < 0.5:
 			continue
@@ -1699,10 +1756,14 @@ func _observe() -> void:
 			continue
 		if alt > 3.0 and absf(vy) < 0.6 and i < ep_steps.size() and ep_steps[i] > 150:
 			c["hover"] += 1
+			if shown_states[i * 6 + 4] > 0.5:
+				c["hover_mars"] += 1
 		if i < hops.size() and hops[i] >= 2:
 			c["hop"] += 1
 		if alt < 10.0 and -vy > 1.0 + 0.15 * alt + 1.5:
 			c["low_fast"] += 1
+		if alt > 2.0 and UzayCharts.Yardim.pose_tf(shown_cur, i * FRAME).basis.y.y < tilt_cos:
+			c["tilt"] += 1
 	var landed := int(_obs_ends.get("landed", 0))
 	var crash := int(_obs_ends.get("crash", 0))
 	var lost := int(_obs_ends.get("lost", 0))
@@ -1711,37 +1772,27 @@ func _observe() -> void:
 	_obs_ends.clear()
 	var enough := ended >= maxi(6, int(n * 0.15))
 	var crash_ratio := float(crash) / float(ended) if enough else 0.0
-	var many := func(k: int, frac: float) -> bool: return k >= maxi(3, int(n * frac))
-	var reward := String(_setup.get("reward", ""))
-	var cands: Array = []
 	var lost_ratio := float(lost) / float(ended) if enough else 0.0
+	var many := func(k: int, frac: float) -> bool: return k >= maxi(3, int(n * frac))
+	var cands: Array = []
 	var on_pad := _obs_on_pad
 	if many.call(c["hover"], 0.3):
-		if reward.contains("hayatta"):
-			cands.append(["hover", "Roketler havada asılı bekliyor (%d / %d): hayatta kalmak inmekten daha çok puan getiriyor. Ödül inmeyi istemiyor: kazasız geçen her saniye puan." % [c["hover"], n]])
-		elif _both and not bool(_cost.get("gravity_sensor", false)):
-			cands.append(["hover", "Roketler havada asılı bekliyor (%d / %d): yerçekimi sensörü olmayan beyin Ay'da mı Mars'ta mı olduğunu bilmiyor; iki gezegene birden uyan tek güvenli hareket havada beklemek." % [c["hover"], n]])
-		else:
-			cands.append(["hover", "Roketler havada asılı bekliyor (%d / %d): alçalmak puan getirdi, ama yere değmeyi henüz göze alamıyorlar. İnip durmanın büyük ödülünü buldukça inecekler." % [c["hover"], n]])
+		var where := ""
+		if _both:
+			where = " · %d Ay'da, %d Mars'ta" % [c["hover"] - c["hover_mars"], c["hover_mars"]]
+		cands.append(["hover", "Roketler havada asılı bekliyor (%d / %d%s): alçalıyorlar ama yere inmiyorlar." % [c["hover"], n, where]])
 	if landed >= 6 and float(on_pad) / float(landed) < 0.35:
-		var why := " Kısa ufuklu beyin yalnızca bir saniye kadar ilerisini düşünüyor: alana doğru gitmenin getirisini göremiyor." if String(_setup.get("horizon", "uzun")) == "kisa" else ""
-		cands.append(["offpad", "Roketler iniyor ama iniş alanını kaçırıyor: son %d inişin yalnızca %d%s alanın içinde.%s" % [landed, on_pad, UzayCharts.ek_i(on_pad), why]])
+		cands.append(["offpad", "Roketler iniyor ama iniş alanını kaçırıyor: son %d inişin yalnızca %d%s alanın içinde." % [landed, on_pad, UzayCharts.ek_i(on_pad)]])
 	if many.call(c["hop"], 0.2):
-		var why := " Ödül her yere değişe puan veriyor; inip durmanın ödülü yok." if reward.contains("temas") else ""
-		cands.append(["hop", "Roket iniş alanında zıplıyor: %d roket bu denemesinde iki kez ya da daha çok yere değdi, her değişte ödül alıyor.%s" % [c["hop"], why]])
-	if not bool(_cost.get("velocity_sensor", true)) and (crash_ratio >= 0.4 or lost_ratio >= 0.4 or many.call(c["low_fast"], 0.15)):
-		var how := "%d roket yere hızla yaklaşıyor" % c["low_fast"]
-		if lost_ratio >= 0.4:
-			how = "%d / %d deneme roketin yükselip kaybolmasıyla bitti" % [lost, ended]
-		elif crash_ratio >= 0.4:
-			how = "%d / %d deneme kazayla bitti" % [crash, ended]
-		cands.append(["novel", "Hız sensörü olmayan roket ne kadar hızlı gittiğini bilmiyor: nerede olduğunu görüyor, ama yükseldiğini ya da hızlandığını ancak iş işten geçince fark ediyor (%s)." % how])
-	if String(_cost.get("control", "bilgisayar")) == "elle" and crash_ratio >= 0.4:
-		cands.append(["manual", "Elle denetimde beyin gövdeyi dik tutmayı da kendisi öğrenmeli: motorun yalpasıyla hem dengede durmak hem yön vermek zor (%d / %d deneme kazayla bitti)." % [crash, ended]])
+		cands.append(["hop", "Roketler iniş alanında zıplıyor: %d roket bu denemesinde iki kez ya da daha çok yere değip yeniden havalandı." % c["hop"]])
+	if many.call(c["low_fast"], 0.15):
+		cands.append(["fast", "Roketler yere hızla yaklaşıyor: %d roket yere yakınken güvenli hızdan hızlı düşüyor." % c["low_fast"]])
+	if many.call(c["tilt"], 0.2):
+		cands.append(["tilt", "Roketler havada yan yatıyor: %d roket 30°'den fazla eğik%s." % [c["tilt"], " (%d / %d deneme kazayla bitti)" % [crash, ended] if enough else ""]])
 	if enough and crash_ratio >= 0.6:
-		cands.append(["crash", "Denemelerin çoğu (%d / %d) kazayla bitiyor: roketler henüz yere yaklaşırken yavaşlamayı bilmiyor." % [crash, ended]])
-	if enough and float(lost) / float(ended) >= 0.4:
-		cands.append(["lost", "Roketler iniş alanından uzaklaşıp kayboluyor (%d / %d): beyin henüz alana yönelmeyi bilmiyor." % [lost, ended]])
+		cands.append(["crash", "Denemelerin çoğu (%d / %d) kazayla bitiyor." % [crash, ended]])
+	if enough and lost_ratio >= 0.4:
+		cands.append(["lost", "Roketler iniş alanından uzaklaşıp kayboluyor (%d / %d)." % [lost, ended]])
 	var iv := _instrument_values(sel)
 	var fp := float(iv["fuel_pct"])
 	if fp >= 0.0 and fp < 20.0:
