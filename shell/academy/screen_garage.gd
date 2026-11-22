@@ -78,8 +78,8 @@ func open(_args: Dictionary) -> void:
 	var top := UI.hbox(18)
 	top.add_child(UI.button("←  Brifing", "Ghost", func() -> void: app.go("briefing")))
 	var tt := UI.vbox(0)
-	tt.add_child(UI.label("Seviye %d · %s" % [int(def["number"]), def["title"]], 13, UI.MUTED))
-	tt.add_child(UI.label("Garaj", 30, UI.TEXT, true))
+	tt.add_child(UI.kicker("Seviye %d · %s" % [int(def["number"]), def["title"]]))
+	tt.add_child(UI.title("Garaj", 46, UI.TEXT, true))
 	top.add_child(tt)
 	top.add_child(UI.spacer())
 	m_points = UI.meter("Sensör puanı")
@@ -205,7 +205,7 @@ func _column(parent: Control, title: String) -> VBoxContainer:
 	var v := UI.vbox(10)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.add_child(v)
-	v.add_child(UI.label(title, 13, UI.MUTED, true))
+	v.add_child(UI.section(title))
 	return v
 
 

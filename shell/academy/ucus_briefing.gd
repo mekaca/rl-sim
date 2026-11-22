@@ -24,8 +24,8 @@ func open(_args: Dictionary) -> void:
 	var top := UI.hbox(14)
 	top.add_child(UI.button("←  Akademi", "Ghost", func() -> void: app.go("map")))
 	var tt := UI.vbox(0)
-	tt.add_child(UI.label("Uçuş Akademisi · Seviye %d / %d · Brifing" % [int(d["number"]), app.flight_levels.size()], 13, UI.MUTED))
-	tt.add_child(UI.label(d["title"], 30, UI.TEXT, true))
+	tt.add_child(UI.kicker("Uçuş Akademisi · Seviye %d / %d · Brifing" % [int(d["number"]), app.flight_levels.size()]))
+	tt.add_child(UI.title(d["title"], 46, UI.TEXT, true))
 	top.add_child(tt)
 	top.add_child(UI.spacer())
 	top.add_child(UI.stars(app.stars_of(app.level_id), 20))
@@ -49,7 +49,7 @@ func open(_args: Dictionary) -> void:
 	if nf is Dictionary:
 		var c: Array = UI.card("", "Callout", 6)
 		c[1].add_child(UI.label("Yeni: " + String(nf["title"]), 16, UI.ORANGE_L, true))
-		c[1].add_child(UI.para(nf["text"], 14, Color("D9C3AE")))
+		c[1].add_child(UI.para(nf["text"], 14, UI.TEXT2))
 		left.add_child(c[0])
 
 	var sensors := UI.hbox(12)
@@ -73,7 +73,7 @@ func open(_args: Dictionary) -> void:
 
 	var warn: Array = UI.card("", "Callout", 6)
 	warn[1].add_child(UI.label("Drone parkuru bilmiyor", 16, UI.ORANGE_L, true))
-	warn[1].add_child(UI.para("Bu haritayı yalnızca sen görüyorsun. Drone dünyayı pusulası ve uçuş bilgisayarıyla bilir. Neyin iyi olduğunu ona yalnızca ödül söyler: hakem parkuru bilir, ödülü o verir.", 14, Color("D9C3AE")))
+	warn[1].add_child(UI.para("Bu haritayı yalnızca sen görüyorsun. Drone dünyayı pusulası ve uçuş bilgisayarıyla bilir. Neyin iyi olduğunu ona yalnızca ödül söyler: hakem parkuru bilir, ödülü o verir.", 14, UI.TEXT2))
 	left.add_child(warn[0])
 
 	var pred = d.get("prediction", null)
@@ -120,9 +120,7 @@ func open(_args: Dictionary) -> void:
 	var texts: Array = d["goals"]["texts"]
 	for k in 3:
 		var row := UI.hbox(10)
-		var sl := UI.label(UI.stars_text(k + 1, k + 1), 15, UI.STAR)
-		sl.custom_minimum_size.x = 52
-		row.add_child(sl)
+		row.add_child(UI.goal_stars(k + 1))
 		var t := UI.para(texts[k], 15, UI.TEXT)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(t)

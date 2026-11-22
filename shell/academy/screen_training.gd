@@ -6,6 +6,7 @@ extends Control
 ## Her kipte: 3D görünüm, arabanın gözü (kamera + LIDAR), beynin kararı.
 
 const UI := preload("res://academy/ui.gd")
+const Ses := preload("res://academy/ses.gd")
 const WorldView := preload("res://academy/world_view.gd")
 const CarEye := preload("res://academy/car_eye.gd")
 const Charts := preload("res://academy/charts.gd")
@@ -80,7 +81,7 @@ func open(a: Dictionary) -> void:
 		sub = "Sınav sürüşü: eğitimde hiç görmediği bir dünya"
 	elif mode == "manual":
 		sub = "Ajan ol: arabayı sen sür (↑ gaz, ↓ fren, ← → direksiyon)"
-	tt.add_child(UI.label(String(def["title"]) + ("  ·  Sınav" if mode == "exam" else ("  ·  Ajan ol" if mode == "manual" else "")), 22, UI.TEXT, true))
+	tt.add_child(UI.title(String(def["title"]) + ("  ·  Sınav" if mode == "exam" else ("  ·  Ajan ol" if mode == "manual" else "")), 30, UI.TEXT, true))
 	tt.add_child(UI.label(sub, 13, UI.MUTED))
 	top.add_child(tt)
 	top.add_child(UI.spacer())
@@ -128,7 +129,7 @@ func open(a: Dictionary) -> void:
 
 	var view_panel := PanelContainer.new()
 	view_panel.theme_type_variation = "Card2"
-	view_panel.add_theme_stylebox_override("panel", UI.box(Color("0a1017"), UI.BORDER, 12, 1, 0))
+	view_panel.add_theme_stylebox_override("panel", UI.panel_box(Color("05080C"), 16, 0, 14, 0.06))
 	view_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(view_panel)
 	var stack := Control.new()
@@ -141,7 +142,7 @@ func open(a: Dictionary) -> void:
 
 	# Görünüm üstü bilgi
 	var info := PanelContainer.new()
-	info.add_theme_stylebox_override("panel", UI.box(Color(0.04, 0.07, 0.1, 0.82), Color(0, 0, 0, 0), 10, 0, 10))
+	info.add_theme_stylebox_override("panel", UI.panel_box(Color(0.03, 0.045, 0.07, 0.8), 12, 12, 0, 0.08))
 	info.position = Vector2(14, 14)
 	var iv := UI.vbox(2)
 	sel_label = UI.label("", 14, UI.STAR, true)
@@ -169,10 +170,10 @@ func open(a: Dictionary) -> void:
 
 	# Nesil sonu / sınav sonu bandı
 	banner = PanelContainer.new()
-	banner.add_theme_stylebox_override("panel", UI.box(Color(0.06, 0.09, 0.13, 0.93), UI.ORANGE, 12, 2, 18))
+	banner.add_theme_stylebox_override("panel", UI.banner_box(20))
 	banner.custom_minimum_size = Vector2(620, 0)
 	var bv := UI.vbox(4)
-	banner_title = UI.label("", 20, UI.ORANGE_L, true)
+	banner_title = UI.label("", 22, UI.accent_l, true)
 	bv.add_child(banner_title)
 	banner_text = UI.para("", 15, UI.TEXT)
 	bv.add_child(banner_text)
@@ -183,7 +184,7 @@ func open(a: Dictionary) -> void:
 
 	# Hızlı ileri paneli
 	ff_panel = PanelContainer.new()
-	ff_panel.add_theme_stylebox_override("panel", UI.box(Color(0.04, 0.07, 0.1, 0.9), UI.BORDER2, 12, 1, 22))
+	ff_panel.add_theme_stylebox_override("panel", UI.panel_box(Color(0.03, 0.045, 0.07, 0.92), 16, 24, 24, 0.08))
 	ff_panel.custom_minimum_size = Vector2(420, 0)
 	var fv := UI.vbox(10)
 	ff_label = UI.label("", 18, UI.TEXT, true)
@@ -191,8 +192,8 @@ func open(a: Dictionary) -> void:
 	ff_bar = ProgressBar.new()
 	ff_bar.show_percentage = false
 	ff_bar.custom_minimum_size.y = 8
-	ff_bar.add_theme_stylebox_override("background", UI.box(Color("243142"), Color(0, 0, 0, 0), 4, 0, 0))
-	ff_bar.add_theme_stylebox_override("fill", UI.box(UI.ORANGE, Color(0, 0, 0, 0), 4, 0, 0))
+	ff_bar.add_theme_stylebox_override("background", UI.box(Color("1E2835"), Color(0, 0, 0, 0), 4, 0, 0))
+	ff_bar.add_theme_stylebox_override("fill", UI.box(UI.accent, Color(0, 0, 0, 0), 4, 0, 0))
 	fv.add_child(ff_bar)
 	fv.add_child(UI.para("Görüntüsüz eğitiliyor. Her nesil bütçeden düşer.", 13, UI.MUTED))
 	ff_panel.add_child(fv)
@@ -202,7 +203,7 @@ func open(a: Dictionary) -> void:
 
 	# Yalnızca sensörler (Ajan ol)
 	blind = PanelContainer.new()
-	blind.add_theme_stylebox_override("panel", UI.box(Color("05080d"), Color(0, 0, 0, 0), 12, 0, 24))
+	blind.add_theme_stylebox_override("panel", UI.panel_box(Color("05080d"), 16, 24, 0, 0.0))
 	var blv := UI.vbox(8)
 	blv.add_child(UI.label("Şimdi arabanın gördüğü kadarını görüyorsun", 18, UI.ORANGE_L, true))
 	big_eye = CarEye.new()
@@ -420,6 +421,8 @@ func _begin_generation() -> void:
 func _show_banner(title: String, text: String) -> void:
 	banner_title.text = title
 	banner_text.text = text
+	if not banner.visible:
+		Ses.play("nesil")
 	banner.visible = true
 
 

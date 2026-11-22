@@ -1,10 +1,20 @@
 extends RefCounted
-## Grafik ayarları: kalite düzeyi ve kaydı (user://ayarlar.json).
+## Oyun ayarları: grafik kalitesi, kare hızı sınırı, ekran kipi, ses düzeyi ve kaydı (user://ayarlar.json).
 ##
 ## Düzeyler: Düşük, Orta, Yüksek, Ultra. Pahalı efektler (dinamik küresel aydınlatma SDFGI, hacimsel
 ## sis, ekran uzayı yansıma ve dolaylı ışık, yoğun çimen, uzak ağaçlar) düzeye göre açılır. İlk açılışta
 ## Yüksek seçilir; oyuncu Ayarlar ekranından değiştirir.
-## Komut satırı: --quality=dusuk|orta|yuksek|ultra (o açılış için; kaydedilmez).
+##
+## Kare hızı sınırı: 60, 144 (ilk açılış), ekranın yenileme hızı ya da sınırsız. Sınır yokken ekran kartı
+## gücünün tamamını kullanır (300 Hz ekranda %80'in üstü); 144'te yük yaklaşık üçte bir düşer, görüntü
+## aynı kalır. Pencere arka plandayken oyun saniyede 30 kareyle çizer. Eğitim hızı kare hızından
+## bağımsızdır (adımlar geçen süreye göre atılır).
+##
+## Ekran kipi: pencere ya da tam ekran (F11 de değiştirir). Ses düzeyi: 0–100, arayüz sesleri ve ileride
+## müzik ana veri yolundan geçer (ses.gd).
+##
+## Komut satırı (o açılış için; ayarlar kaydedilmez): --quality=dusuk|orta|yuksek|ultra
+## --fps-limit=60|144|ekran|sinirsiz   --volume=0..100
 
 const PATH := "user://ayarlar.json"
 const LEVELS := ["dusuk", "orta", "yuksek", "ultra"]
@@ -15,13 +25,31 @@ const NOTES := {
 	"yuksek": "Hacimsel sis ve ışık huzmeleri, yansımalar, yoğun çimen, yağmur.",
 	"ultra": "Dinamik küresel aydınlatma (yansıyan ışık), yumuşak gölgeler, en yoğun bitki örtüsü, alan derinliği. Güçlü ekran kartı ister: şehirde kare hızı yarıya iner.",
 }
+const FPS_LEVELS := ["60", "144", "ekran", "sinirsiz"]
+const FPS_NAMES := {"60": "60", "144": "144", "ekran": "Ekran hızı", "sinirsiz": "Sınırsız"}
+const FPS_NOTES := {
+	"60": "En sessiz ve serin. Dizüstünde pil ömrünü uzatır.",
+	"144": "Akıcı ve dengeli. Önerilen.",
+	"ekran": "Ekranının yenileme hızı kadar (dikey eşitleme).",
+	"sinirsiz": "Ekran kartı gücünün tamamını kullanır. Yalnızca ölçüm için.",
+}
+## Pencere arka plandayken
+const BACKGROUND_FPS := 30
+const SCREEN_MODES := ["pencere", "tam"]
+const SCREEN_NAMES := {"pencere": "Pencere", "tam": "Tam ekran"}
+
+const Ses := preload("res://academy/ses.gd")
 
 static var quality := "yuksek"
+static var fps_limit := "144"
+static var screen_mode := "pencere"
+## 0–1
+static var volume := 0.8
 static var _loaded := false
 static var _persist := true
 
 
-## Açılışta bir kez: kayıtlı ayarı okur; `--quality` verilmişse o açılış için onu kullanır
+## Açılışta bir kez: kayıtlı ayarları okur; komut satırında verilen değer o açılış için geçerli olur
 static func load_settings(no_save: bool, opts: Dictionary) -> void:
 	if _loaded:
 		return
@@ -30,11 +58,29 @@ static func load_settings(no_save: bool, opts: Dictionary) -> void:
 	quality = default_quality()
 	if not no_save and FileAccess.file_exists(PATH):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-		if d is Dictionary and String(d.get("kalite", "")) in LEVELS:
-			quality = String(d["kalite"])
+		if d is Dictionary:
+			if String(d.get("kalite", "")) in LEVELS:
+				quality = String(d["kalite"])
+			if String(d.get("kare", "")) in FPS_LEVELS:
+				fps_limit = String(d["kare"])
+			if String(d.get("ekran", "")) in SCREEN_MODES:
+				screen_mode = String(d["ekran"])
+			if d.has("ses"):
+				volume = clampf(float(d["ses"]) / 100.0, 0.0, 1.0)
 	if String(opts.get("quality", "")) in LEVELS:
 		quality = String(opts["quality"])
 		_persist = false
+	if String(opts.get("fps-limit", "")) in FPS_LEVELS:
+		fps_limit = String(opts["fps-limit"])
+		_persist = false
+	if opts.has("volume"):
+		volume = clampf(float(opts["volume"]) / 100.0, 0.0, 1.0)
+		_persist = false
+	apply_fps(true)
+	Ses.set_volume(volume)
+	# Ekran görüntüsü, bot ve boyut verilen koşular pencerede kalır
+	if not (opts.has("size") or opts.has("screenshot") or opts.has("bot")):
+		apply_screen_mode()
 
 
 ## İlk açılışın düzeyi: Yüksek (Apple M4 Pro'da 1600 × 900'de saniyede 82–120 kare). Ultra'nın
@@ -47,15 +93,80 @@ static func set_quality(q: String) -> void:
 	if not q in LEVELS:
 		return
 	quality = q
-	if _persist:
-		var f := FileAccess.open(PATH, FileAccess.WRITE)
-		if f != null:
-			f.store_string(JSON.stringify({"kalite": quality}))
+	_save()
+
+
+static func set_fps_limit(v: String) -> void:
+	if not v in FPS_LEVELS:
+		return
+	fps_limit = v
+	apply_fps(true)
+	_save()
+
+
+## Kare hızı sınırını uygular. `focused` yanlışsa (pencere arka planda) saniyede 30 kare. Başsız
+## koşularda (testler) dokunmaz.
+static func apply_fps(focused: bool) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var vsync := DisplayServer.VSYNC_DISABLED if fps_limit == "sinirsiz" else DisplayServer.VSYNC_ENABLED
+	DisplayServer.window_set_vsync_mode(vsync)
+	if not focused:
+		Engine.max_fps = BACKGROUND_FPS
+		return
+	match fps_limit:
+		"60":
+			Engine.max_fps = 60
+		"144":
+			Engine.max_fps = 144
+		_:
+			Engine.max_fps = 0
+
+
+static func set_screen_mode(m: String) -> void:
+	if not m in SCREEN_MODES:
+		return
+	screen_mode = m
+	apply_screen_mode()
+	_save()
+
+
+## Pencere ve tam ekran arasında geçiş (F11)
+static func toggle_screen_mode() -> void:
+	set_screen_mode("pencere" if screen_mode == "tam" else "tam")
+
+
+static func apply_screen_mode() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var want := DisplayServer.WINDOW_MODE_FULLSCREEN if screen_mode == "tam" else DisplayServer.WINDOW_MODE_WINDOWED
+	if DisplayServer.window_get_mode() != want:
+		DisplayServer.window_set_mode(want)
+
+
+## 0–1
+static func set_volume(v: float) -> void:
+	volume = clampf(v, 0.0, 1.0)
+	Ses.set_volume(volume)
+	_save()
+
+
+static func _save() -> void:
+	if not _persist:
+		return
+	var f := FileAccess.open(PATH, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"kalite": quality, "kare": fps_limit, "ekran": screen_mode, "ses": roundi(volume * 100.0)}))
 
 
 ## 0 düşük … 3 ultra
 static func level() -> int:
 	return maxi(0, LEVELS.find(quality))
+
+
+## 3D görünümün çözünürlük çarpanı (ekran pikseline göre): Düşük ve Orta'da biraz düşük
+static func render_scale() -> float:
+	return [0.7, 0.85, 1.0, 1.0][level()]
 
 
 static func sdfgi() -> bool:

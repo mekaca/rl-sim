@@ -73,4 +73,29 @@ godot --path shell res://main.tscn -- --domain=plane --warmup=150 --overview
 
 Akademi haritasındaki **Ayarlar** ekranı: Düşük, Orta, Yüksek (ilk açılış), Ultra. Seçim `user://ayarlar.json`'da; o açılış için komut satırından `--quality=dusuk|orta|yuksek|ultra`. Yüksek'te hacimsel sis, yansıma, dolaylı ışık, yoğun çimen ve yağmur açık; Ultra'da ek olarak dinamik küresel aydınlatma (SDFGI), yumuşak gölgeler ve alan derinliği. Ölçüm (Apple M4 Pro, 1600 × 900): Yüksek 87–120, Ultra 39–79 kare/sn. Çevre kodu `academy/sahne.gd`, hava `academy/atmosfer.gd`, ayar `academy/ayarlar.gd`.
 - Varlıklar oyun açılırken doğrudan dosyadan okunur. `assets/.gdignore` yüzünden Godot düzenleyicisi bu klasörü içe aktarmaz; böylece gereksiz `.import` dosyaları ve modellerden çıkarılmış doku kopyaları oluşmaz. Bedeli: dışa aktarılan oyuna bu klasör kendiliğinden girmez; dışa aktarma kurulurken ayrıca ele alınmalı.
+- 3D görünümler ekranın gerçek piksel çözünürlüğünde çizilir (arayüz 1600 × 900 tabanından ölçeklenir; eskiden 3D de bu mantıksal boyutta çizilip büyütülüyordu ve büyük ekranda bulanıktı). Düşük'te 0,7, Orta'da 0,85 çarpanıyla; hiçbir zaman mantıksal boyutun altına inmez (`Ayarlar.render_scale`, `world_view.gd` ve `ucus_view.gd`'de `_fit_pixels`).
+
+Ayarlar ekranının diğer seçenekleri (hepsi aynı dosyada; o açılış için komut satırından da verilir, o zaman kaydedilmez):
+
+- **Kare hızı sınırı:** 60, 144 (ilk açılış), ekran hızı (dikey eşitleme), sınırsız; `--fps-limit=60|144|ekran|sinirsiz`. Sınırsızken ekran kartı tam güçte çalışır (300 Hz ekranlı RTX 5070 Ti'de eğitim ekranında %80 yük, 185 W); 144'te %55 ve 136 W, görüntü aynı. Pencere arka plandayken saniyede 30 kare. Eğitimin hızı kare hızından bağımsızdır.
+- **Ekran:** pencere ya da tam ekran; F11 her ekranda değiştirir. Ekran görüntüsü, bot ve `--size` koşuları pencerede kalır.
+- **Ses:** ana ses düzeyi (%0–100); `--volume=0..100`.
+
+## Arayüz ve görsel dil (22 Kasım 2026)
+
+Hedef: hazır bir web panosu gibi değil, bir oyun gibi görünmek; oyuncuyu az yazıyla yönlendirmek. Ortak parçalar `academy/ui.gd`'de; ekranlar yalnızca bunları kullanır.
+
+- **Yazı:** Barlow (gövde) ve Barlow Condensed (başlıklar, sayılar, ana düğmeler); oyunla gelir (`assets/yazitipi`, OFL), her makinede aynı görünür. Bulunamazsa sistem yazı tipine düşer. Barlow'da olmayan birkaç işaret (★ → ✓) sistemin yazı tipinden gelir. Bilerek yedek yazı tipi eklenmedi: Godot satır yüksekliğini yedeklerin en büyüğüne göre hesaplıyor (Noto Sans Symbols 2 ile bütün satırlar 1,7 kat açılmıştı).
+- **Renk:** akademiye göre vurgu rengi: Sürüş turuncu, Uçuş camgöbeği (`UI.set_academy`; ana düğme, seçili seçenek, kaydırıcı, bölüm çizgileri). Paneller kenarlıksız, üstte ince ışık çizgisi ve yumuşak gölge; 3D görünümün üstündekiler yarı saydam ("Glass").
+- **Düğmeler:** ana düğme eğik (yarış oyunu dili), parlayan; düğmeler fare üstüne gelince hafifçe büyür, basınca küçülür ve ses çıkarır. Seçili seçenek düğmelerinin dolgusu opaktır (3D'nin üstünde de okunur).
+- **Simgeler:** `academy/ikon.gd`, projede çizilmiş SVG'ler; çalışırken istenen boyut ve renkte dokuya çevrilir (yıldız, kilit, hava durumu, araba, drone, beyin, sensör…).
+- **Sesler:** `academy/ses.gd`; dosya yok, kısa sentez sesleri kodla üretilir: üzerine gelme, tıklama, seçim, onay, geri, hata, nesil (tur) sonu, yıldız (perdesi yükselir), başarı arpeji.
+- **Geçişler:** ekranlar yumuşakça belirir; bot ve ekran görüntüsü koşularında belirmeden açılır (görüntüler yarı saydam çıkmasın).
+- **Klavye:** F11 tam ekran, Esc geri (ekranın "←" düğmesi).
+
+Ekranlar:
+
+- **Akademi haritası** (`screen_map.gd`): arkada seçili seviyenin canlı 3D dünyası (`vitrin.gd`): sürüşte başlangıç çizgisinin gerisinde dizilmiş arabalar (öndeki sarı), uçuşta kalkış pistinin yanında süzülen drone'lar; kamera yavaşça dolaşır, sürüşte hep yolun üstünde kalır (kaldırımdaki lambalar, ağaçlar, binalar kameraya giremez); gece seviyesinde arkadan bakar (farlar kameraya dönükse hacimsel sis ışığı saçıp sahneyi pusa boğuyordu). Seviye değişince kısa bir kararmayla yeni dünya kurulur. Solda seviye paneli (ortam, ad, yıldızlar, kavram, hikâye, yeni özellik, hedefler; kazanılan hedefte onay), tek ana düğme "Brifinge geç" ve yanında "Ajan ol". Altta seviye şeridi (`seviye_seridi.gd`: numara, ad, ortam simgesi, yıldızlar, kilit, nabız gibi atan "SIRADAKİ"; geçilen seviyelerde ilerleme yolu renklenir). Üstte akademi sekmeleri, toplam yıldız, **Kavramlar** (öğrenilen kavramlar koleksiyonu; geçilmemiş seviyeninki kilitli), Serbest sürüş, Ayarlar. Bütçe ve kurallar haritadan kalktı (brifingde). Kullanılmayan "Ajanlarım" ve "Akademi" düğmeleri kalktı. `--screen=map --level=akademi_07` haritayı o seviye seçili açar.
+- **Sonuç** (`kutlama.gd`, iki akademide ortak): yıldızlar sırayla büyüyerek yerine oturur, çan sesinin perdesi her yıldızda yükselir, sonra altın konfeti; üç yıldızda başarı arpeji. Hedefler onay ya da çarpı rozetiyle, göstergeler simgeli şeritte.
+- **Eğitim:** nesil (tur) sonu bandı ve hızlı ileri paneli cam görünümde; nesil bitince yumuşak bir ses.
 

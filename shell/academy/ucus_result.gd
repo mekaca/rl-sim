@@ -5,6 +5,7 @@ extends Control
 
 const UI := preload("res://academy/ui.gd")
 const UcusCharts := preload("res://academy/ucus_charts.gd")
+const Kutlama := preload("res://academy/kutlama.gd")
 
 const HEADLINES := ["Henüz olmadı", "İlk yıldız! Ama daha iyisi var", "İyi uçuş, ama henüz usta değil", "Usta pilot!"]
 
@@ -30,14 +31,8 @@ func open(args: Dictionary) -> void:
 	add_child(m)
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	var top := UI.hbox(16)
-	var tv := UI.vbox(2)
-	tv.add_child(UI.label("Uçuş Akademisi · Seviye %d · %s · Sınav" % [int(def["number"]), def["title"]], 13, UI.MUTED))
-	tv.add_child(UI.label(HEADLINES[clampi(stars, 0, 3)], 32, UI.TEXT, true))
-	top.add_child(tv)
-	top.add_child(UI.spacer())
-	top.add_child(UI.stars(stars, 46))
-	root.add_child(top)
+	var animate: bool = not (app.opts.has("bot") or app.opts.has("screenshot") or bool(args.get("replay", false)))
+	root.add_child(Kutlama.header("Uçuş Akademisi · Seviye %d · %s · Sınav" % [int(def["number"]), def["title"]], HEADLINES[clampi(stars, 0, 3)], stars, animate))
 
 	var body := UI.hbox(18)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -56,11 +51,11 @@ func open(args: Dictionary) -> void:
 	h.add_child(tl)
 	var end := String(ev.get("end", ""))
 	if end == "finished":
-		h.add_child(UI.chip("bitirdi", UI.GREEN, Color("12301F")))
+		h.add_child(UI.badge("onay", "bitirdi", UI.GREEN, Color(0.24, 0.84, 0.55, 0.12)))
 	elif hover and end == "timeout":
-		h.add_child(UI.chip("havada kaldı", UI.SKY_L, Color("10202A")))
+		h.add_child(UI.badge("onay", "havada kaldı", UI.SKY_L, Color(0.25, 0.78, 0.95, 0.12)))
 	else:
-		h.add_child(UI.chip(String(res.get("end_label", UcusCharts.end_text(end))), UI.RED, Color("3A1616")))
+		h.add_child(UI.badge("carpi", String(res.get("end_label", UcusCharts.end_text(end))), UI.RED, Color(1, 0.39, 0.39, 0.1)))
 	fc[1].add_child(h)
 	var split := UI.hbox(14)
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -70,7 +65,7 @@ func open(args: Dictionary) -> void:
 	cm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cm.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cm.show_heights = false
-	cm.trails = [{"points": path, "color": UI.ORANGE, "end": end}]
+	cm.trails = [{"points": path, "color": UI.accent, "end": end}]
 	cm.set_course(course)
 	split.add_child(cm)
 	var sv := UI.vbox(8)
@@ -84,15 +79,15 @@ func open(args: Dictionary) -> void:
 		stats.add_child(UI.label(row[1], 15, UI.TEXT, true))
 	sv.add_child(stats)
 	sv.add_child(UI.spacer())
-	sv.add_child(UI.button("Uçuşu izle", "", _watch))
+	sv.add_child(UI.icon_button("Uçuşu izle", "oynat", "", _watch))
 	split.add_child(sv)
 	left.add_child(fc[0])
 
-	var wc: Array = UI.card("NE OLDU?", "", 8)
+	var wc: Array = UI.card("Ne oldu?", "", 8)
 	wc[1].add_child(UI.para(_what_happened(ev, flags, def, course), 15, UI.TEXT))
 	var hint = res.get("hint", null)
 	if hint != null and String(hint) != "" and stars < 3:
-		wc[1].add_child(UI.label("Denenebilecekler", 14, UI.ORANGE_L, true))
+		wc[1].add_child(UI.label("Denenebilecekler", 15, UI.accent_l, true))
 		wc[1].add_child(UI.para("→  " + String(hint), 15, UI.TEXT2))
 	left.add_child(wc[0])
 
@@ -100,40 +95,19 @@ func open(args: Dictionary) -> void:
 	var right := UI.vbox(14)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(right)
-	var g: Array = UI.card("HEDEFLER", "", 8)
-	var texts: Array = def["goals"]["texts"]
-	for k in 3:
-		var row := UI.hbox(10)
-		var sl := UI.label(UI.stars_text(k + 1, k + 1), 15, UI.STAR)
-		sl.custom_minimum_size.x = 52
-		row.add_child(sl)
-		var t := UI.para(texts[k], 15, UI.TEXT)
-		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(t)
-		var ok: bool = k < flags.size() and bool(flags[k])
-		row.add_child(UI.chip("tamam" if ok else "olmadı", UI.GREEN if ok else UI.RED, Color("12301F") if ok else Color("3A1616")))
-		g[1].add_child(row)
-	right.add_child(g[0])
+	right.add_child(Kutlama.goals_card(def["goals"]["texts"], flags))
 	var su = JSON.parse_string(hangar.setup_json())
 	if not su is Dictionary:
 		su = {}
 	var learn := {"yavas": "yavaş", "orta": "orta", "hizli": "hızlı"}
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 12)
-	for item in [["Kullanılan tur", "%d / %d" % [int(hangar.generation()), int(hangar.budget())]],
-			["En iyi deneme", "%d. tur" % int(res.get("best_round", 0))],
-			["Kurulum", "%d drone · %s" % [int(su.get("drones", 0)), learn.get(String(su.get("learning", "")), "?")]]]:
-		var c: Array = UI.card("", "Card2", 2)
-		c[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		c[1].add_child(UI.label(item[0], 12, UI.MUTED))
-		c[1].add_child(UI.label(item[1], 19, UI.TEXT, true))
-		grid.add_child(c[0])
-	right.add_child(grid)
+	right.add_child(Kutlama.stat_strip([
+		["bayrak", "%d / %d" % [int(hangar.generation()), int(hangar.budget())], "kullanılan tur"],
+		["kupa", "%d. tur" % int(res.get("best_round", 0)), "en iyi deneme"],
+		["drone", "%d · %s" % [int(su.get("drones", 0)), learn.get(String(su.get("learning", "")), "?")], "drone · öğrenme hızı"]]))
 	# Eğitimdeki deneme uçuşları: beyin turlar boyunca nasıl değişti
 	var hist = JSON.parse_string(hangar.history_json())
 	if hist is Array and not hist.is_empty():
-		var rc: Array = UI.card("EĞİTİMDE DENEME UÇUŞLARI · " + ("HEDEFTE GEÇEN SÜRE" if hover else "GEÇİLEN KAPI"), "", 4)
+		var rc: Array = UI.card("Eğitimde deneme uçuşları · " + ("hedefte geçen süre" if hover else "geçilen kapı"), "", 4)
 		rc[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
 		var chart := UcusCharts.RoundChart.new()
 		chart.rounds = hist
@@ -149,16 +123,12 @@ func open(args: Dictionary) -> void:
 		lg.add_child(UI.label("En iyisi sınava girdi: %d. tur" % int(res.get("best_round", 0)), 12, UI.TEXT2))
 		rc[1].add_child(lg)
 		right.add_child(rc[0])
-	var lc: Array = UI.card("", "Callout", 6)
-	var concept_head := "Öğrendiğin kavram: " if stars >= 1 else "Bu seviyenin kavramı: "
-	lc[1].add_child(UI.label(concept_head + String(def["concept"]).to_lower(), 16, UI.ORANGE_L, true))
 	var nf = def.get("new_feature", null)
-	lc[1].add_child(UI.para(String(nf["text"]) if nf is Dictionary else String(def["story"]), 14, Color("D9C3AE")))
-	right.add_child(lc[0])
+	right.add_child(Kutlama.concept_card(stars, String(def["concept"]), String(nf["text"]) if nf is Dictionary else String(def["story"])))
 
 	var bottom := UI.hbox(12)
-	bottom.add_child(UI.button("Garaja dön ve dene", "", func() -> void: app.go("garage")))
-	bottom.add_child(UI.button("Akademiye dön", "", func() -> void: app.go("map")))
+	bottom.add_child(UI.icon_button("Garaja dön ve dene", "anahtar", "", func() -> void: app.go("garage")))
+	bottom.add_child(UI.icon_button("Akademiye dön", "bayrak", "", func() -> void: app.go("map")))
 	bottom.add_child(UI.spacer())
 	var nxt: String = app.next_after(app.level_id)
 	if nxt != "" and app.stars_of(app.level_id) > 0:

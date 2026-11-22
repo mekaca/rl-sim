@@ -1,5 +1,6 @@
 extends RefCounted
-## Küçük çizim bileşenleri: nesil grafiği, beynin kararı (çubuklar ve ağ), akademi yol haritası.
+## Küçük çizim bileşenleri: nesil grafiği, beynin kararı (çubuklar ve ağ). Akademi haritasının
+## seviye şeridi: seviye_seridi.gd.
 
 const UI := preload("res://academy/ui.gd")
 
@@ -123,98 +124,3 @@ class BrainView extends Control:
 				draw_circle(p, rad, c)
 				if l == 0 and idx == focus:
 					draw_arc(p, rad + 3.5, 0, TAU, 16, UI.STAR, 1.5)
-
-
-## Akademi haritası: kıvrılan yol üstünde 8 seviye; tıklanınca `picked` sinyali
-class RoadMap extends Control:
-	signal picked(index: int)
-	## [{number, title, stars, locked, next}]
-	var nodes: Array = []
-	var selected := 0
-
-	func _ready() -> void:
-		custom_minimum_size = Vector2(400, 300)
-		mouse_filter = Control.MOUSE_FILTER_STOP
-
-	func _node_pos(i: int) -> Vector2:
-		var n := maxi(nodes.size(), 1)
-		var cols := 4
-		var row := i / cols
-		var k := i % cols
-		if row % 2 == 1:
-			k = cols - 1 - k
-		var x := size.x * (0.1 + 0.66 * k / float(cols - 1))
-		var rows := ceili(n / float(cols))
-		var y := size.y * (0.24 + 0.48 * row / float(maxi(rows - 1, 1)))
-		return Vector2(x, y)
-
-	func _draw() -> void:
-		var font := UI.font()
-		var bold := UI.bold()
-		var n := nodes.size()
-		if n == 0:
-			return
-		# Yol
-		var pts := PackedVector2Array()
-		for i in n:
-			pts.append(_node_pos(i))
-		var curve := PackedVector2Array()
-		for i in n - 1:
-			var a := pts[i]
-			var b := pts[i + 1]
-			if absf(a.y - b.y) < 1.0:
-				curve.append(a)
-			else:
-				var r := (b.y - a.y) * 0.5
-				var side := 1.0 if a.x > size.x * 0.5 else -1.0
-				for k in 13:
-					var t := k / 12.0
-					var ang := -PI * 0.5 + PI * t
-					curve.append(Vector2(a.x + side * r * cos(ang) * 0.9, (a.y + b.y) * 0.5 + r * sin(ang)))
-		curve.append(pts[n - 1])
-		draw_polyline(curve, Color("1f2b3a"), 30.0, true)
-		draw_polyline(curve, Color("2e3d50"), 2.0, true)
-		for i in n:
-			var p := pts[i]
-			var nd: Dictionary = nodes[i]
-			var locked: bool = nd.get("locked", false)
-			var stars: int = nd.get("stars", 0)
-			var is_next: bool = nd.get("next", false)
-			if i == selected:
-				draw_circle(p, 40, Color(0.22, 0.74, 0.97, 0.18))
-				draw_arc(p, 38, 0, TAU, 48, UI.SKY, 2.0)
-			var fill := Color("121b25")
-			var ring := Color("2e3d50")
-			var txt := UI.DIM
-			if stars > 0:
-				fill = UI.ORANGE
-				ring = UI.ORANGE_L
-				txt = UI.ORANGE_DARK
-			elif is_next:
-				fill = Color("1c2734")
-				ring = UI.ORANGE
-				txt = UI.ORANGE_XL
-			draw_circle(p, 30, ring)
-			draw_circle(p, 27, fill)
-			if locked:
-				var lc := Color("6b7c90")
-				draw_rect(Rect2(p + Vector2(-9, -3), Vector2(18, 13)), lc)
-				draw_arc(p + Vector2(0, -4), 6, PI, TAU, 12, lc, 2.5)
-			else:
-				var s := str(int(nd["number"]))
-				draw_string(bold, p + Vector2(-20, 8), s, HORIZONTAL_ALIGNMENT_CENTER, 40, 22, txt)
-			var title: String = nd["title"]
-			draw_string(bold, p + Vector2(-80, 52), title, HORIZONTAL_ALIGNMENT_CENTER, 160, 15, UI.TEXT if not locked else UI.DIM)
-			var sx := p.x - 24
-			for k in 3:
-				draw_string(font, Vector2(sx + k * 16, p.y + 72), "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UI.STAR if k < stars else Color("2e3d50"))
-			if is_next and stars == 0:
-				draw_string(font, p + Vector2(-60, -40), "Sıradaki", HORIZONTAL_ALIGNMENT_CENTER, 120, 12, UI.ORANGE_L)
-
-	func _gui_input(ev: InputEvent) -> void:
-		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			for i in nodes.size():
-				if _node_pos(i).distance_to(ev.position) < 36:
-					picked.emit(i)
-					accept_event()
-					return

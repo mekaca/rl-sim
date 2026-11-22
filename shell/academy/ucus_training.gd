@@ -11,6 +11,7 @@ extends Control
 ## Her kipte: 3D görünüm, drone'un gözü (uçuş bilgisayarı, pusula, pil, rüzgâr), beynin kararı.
 
 const UI := preload("res://academy/ui.gd")
+const Ses := preload("res://academy/ses.gd")
 const UcusView := preload("res://academy/ucus_view.gd")
 const UcusCharts := preload("res://academy/ucus_charts.gd")
 const Ayarlar := preload("res://academy/ayarlar.gd")
@@ -119,7 +120,7 @@ func open(a: Dictionary) -> void:
 	var sub := "Hedef: " + String(def["goals"]["texts"][0])
 	if mode == "exam":
 		sub = "Sınav uçuşu: en iyi beyin, gürültüsüz" + (", sert rüzgârda" if bool(course.get("wind", false)) and def.get("exam_wind", null) != null else "")
-	tt.add_child(UI.label(String(def["title"]) + ("  ·  Sınav" if mode == "exam" else ""), 22, UI.TEXT, true))
+	tt.add_child(UI.title(String(def["title"]) + ("  ·  Sınav" if mode == "exam" else ""), 30, UI.TEXT, true))
 	tt.add_child(UI.label(sub, 13, UI.MUTED))
 	top.add_child(tt)
 	top.add_child(UI.spacer())
@@ -162,7 +163,7 @@ func open(a: Dictionary) -> void:
 	body.add_child(left)
 
 	var view_panel := PanelContainer.new()
-	view_panel.add_theme_stylebox_override("panel", UI.box(Color("0a1017"), UI.BORDER, 12, 1, 0))
+	view_panel.add_theme_stylebox_override("panel", UI.panel_box(Color("05080C"), 16, 0, 14, 0.06))
 	view_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(view_panel)
 	var stack := Control.new()
@@ -175,7 +176,7 @@ func open(a: Dictionary) -> void:
 
 	# Görünüm üstü bilgi
 	var info := PanelContainer.new()
-	info.add_theme_stylebox_override("panel", UI.box(Color(0.04, 0.07, 0.1, 0.82), Color(0, 0, 0, 0), 10, 0, 10))
+	info.add_theme_stylebox_override("panel", UI.panel_box(Color(0.03, 0.045, 0.07, 0.8), 12, 12, 0, 0.08))
 	info.position = Vector2(14, 14)
 	var iv := UI.vbox(2)
 	sel_label = UI.label("", 14, UI.STAR, true)
@@ -209,7 +210,7 @@ func open(a: Dictionary) -> void:
 
 	# Tur sonu bildirimi (sol alt)
 	toast = PanelContainer.new()
-	toast.add_theme_stylebox_override("panel", UI.box(Color(0.04, 0.07, 0.1, 0.86), UI.BORDER2, 10, 1, 10))
+	toast.add_theme_stylebox_override("panel", UI.panel_box(Color(0.03, 0.045, 0.07, 0.86), 12, 12, 12, 0.08))
 	toast_label = UI.label("", 14, UI.TEXT2)
 	toast.add_child(toast_label)
 	toast.visible = false
@@ -223,10 +224,10 @@ func open(a: Dictionary) -> void:
 
 	# Bütçe sonu / uçuş sonu bandı
 	banner = PanelContainer.new()
-	banner.add_theme_stylebox_override("panel", UI.box(Color(0.06, 0.09, 0.13, 0.93), UI.ORANGE, 12, 2, 18))
+	banner.add_theme_stylebox_override("panel", UI.banner_box(20))
 	banner.custom_minimum_size = Vector2(620, 0)
 	var bv := UI.vbox(4)
-	banner_title = UI.label("", 20, UI.ORANGE_L, true)
+	banner_title = UI.label("", 22, UI.accent_l, true)
 	bv.add_child(banner_title)
 	banner_text = UI.para("", 15, UI.TEXT)
 	bv.add_child(banner_text)
@@ -237,7 +238,7 @@ func open(a: Dictionary) -> void:
 
 	# Hızlı ileri paneli
 	ff_panel = PanelContainer.new()
-	ff_panel.add_theme_stylebox_override("panel", UI.box(Color(0.04, 0.07, 0.1, 0.9), UI.BORDER2, 12, 1, 22))
+	ff_panel.add_theme_stylebox_override("panel", UI.panel_box(Color(0.03, 0.045, 0.07, 0.92), 16, 24, 24, 0.08))
 	ff_panel.custom_minimum_size = Vector2(420, 0)
 	var fv := UI.vbox(10)
 	ff_label = UI.label("", 18, UI.TEXT, true)
@@ -245,8 +246,8 @@ func open(a: Dictionary) -> void:
 	ff_bar = ProgressBar.new()
 	ff_bar.show_percentage = false
 	ff_bar.custom_minimum_size.y = 8
-	ff_bar.add_theme_stylebox_override("background", UI.box(Color("243142"), Color(0, 0, 0, 0), 4, 0, 0))
-	ff_bar.add_theme_stylebox_override("fill", UI.box(UI.ORANGE, Color(0, 0, 0, 0), 4, 0, 0))
+	ff_bar.add_theme_stylebox_override("background", UI.box(Color("1E2835"), Color(0, 0, 0, 0), 4, 0, 0))
+	ff_bar.add_theme_stylebox_override("fill", UI.box(UI.accent, Color(0, 0, 0, 0), 4, 0, 0))
 	fv.add_child(ff_bar)
 	fv.add_child(UI.para("Görüntüsüz eğitiliyor. Her tur bütçeden düşer.", 13, UI.MUTED))
 	ff_panel.add_child(fv)
@@ -667,6 +668,8 @@ func _start_practice() -> void:
 func _show_banner(title: String, text: String) -> void:
 	banner_title.text = title
 	banner_text.text = text
+	if not banner.visible:
+		Ses.play("nesil")
 	banner.visible = true
 
 
@@ -1007,6 +1010,7 @@ func _after_rounds(count: int) -> void:
 		if j == hist.size() - 1 and count > 0 and not user_ff:
 			toast_label.text = "%d. tur bitti · beyin güncellendi · deneme uçuşu: %s" % [int(r["round"]), _short(r)]
 			toast.visible = true
+			Ses.play("nesil")
 			_toast_t = 2.6
 	if narrator != null:
 		narrator.text = "\n".join(lines.slice(maxi(0, lines.size() - 40)))

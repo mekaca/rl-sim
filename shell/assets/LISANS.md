@@ -82,6 +82,24 @@ Atıf oyunda da gösterilir (Akademi haritasının altı). Değiştirilmiş mode
 lisansıyla dağıtılır. Özgün dosya yalnızca yeniden üretim için `tools/blender/kaynak/` içinde
 durur; oyuna eklenmez.
 
+## Yazı tipleri (SIL Open Font License 1.1)
+
+`yazitipi/` klasöründeki yazı tipleri SIL Open Font License 1.1 ile dağıtılır: oyunla birlikte
+dağıtmak ve gömmek serbest; yazı tipleri tek başına satılamaz. Lisans metni aynı klasörde.
+22 Kasım 2026'da Google Fonts deposundan (<https://github.com/google/fonts>) indirildi, değiştirilmedi.
+
+| Dosya | Yazı tipi | Telif | Kullanım |
+|---|---|---|---|
+| `Barlow-*.ttf` | Barlow | © 2017 The Barlow Project Authors (<https://github.com/jpt/barlow>) | gövde metni, düğmeler |
+| `BarlowCondensed-*.ttf` | Barlow Condensed | © 2017 The Barlow Project Authors | başlıklar, sayılar |
+
+Lisans metni: `yazitipi/OFL-Barlow.txt`. Barlow'da olmayan birkaç işaret (★ → ✓) işletim sisteminin yazı tipinden gelir.
+
+## Arayüz sesleri
+
+Arayüz sesleri (tıklama, yıldız, kilit açma…) oyunun içinde kodla üretilir (`academy/ses.gd`); ses
+dosyası yoktur.
+
 ## Projede üretilen modeller
 
 Sokak lambası, yedek ağaç, yedek yaya ve yedek sedan modelleri bu projede Blender ile üretilir

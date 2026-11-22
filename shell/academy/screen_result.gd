@@ -4,6 +4,7 @@ extends Control
 
 const UI := preload("res://academy/ui.gd")
 const TrackMap := preload("res://academy/track_map.gd")
+const Kutlama := preload("res://academy/kutlama.gd")
 
 const HEADLINES := ["Henüz olmadı", "Tur tamam! Ama daha iyisi var", "İyi sürüş, ama henüz usta değil", "Usta sürücü!"]
 
@@ -25,14 +26,8 @@ func open(args: Dictionary) -> void:
 	add_child(m)
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	var top := UI.hbox(16)
-	var tv := UI.vbox(2)
-	tv.add_child(UI.label("Seviye %d · %s · Sınav" % [int(def["number"]), def["title"]], 13, UI.MUTED))
-	tv.add_child(UI.label(HEADLINES[clampi(stars, 0, 3)], 32, UI.TEXT, true))
-	top.add_child(tv)
-	top.add_child(UI.spacer())
-	top.add_child(UI.stars(stars, 46))
-	root.add_child(top)
+	var animate: bool = not (app.opts.has("bot") or app.opts.has("screenshot") or bool(args.get("replay", false)))
+	root.add_child(Kutlama.header("Seviye %d · %s · Sınav" % [int(def["number"]), def["title"]], HEADLINES[clampi(stars, 0, 3)], stars, animate))
 
 	var body := UI.hbox(18)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -52,12 +47,12 @@ func open(args: Dictionary) -> void:
 		var r: Dictionary = tests[k] if k < tests.size() else {}
 		drives.add_child(_drive_card(String(level_tests[k]["name"]), r, k + 1, not r.is_empty()))
 
-	var wc: Array = UI.card("NE OLDU?", "", 8)
+	var wc: Array = UI.card("Ne oldu?", "", 8)
 	var hints: Array = rep.get("hints", [])
 	var what := _what_happened(main, star_flags, def)
 	wc[1].add_child(UI.para(what, 15, UI.TEXT))
 	if hints.size() > 0:
-		wc[1].add_child(UI.label("Denenebilecekler", 14, UI.ORANGE_L, true))
+		wc[1].add_child(UI.label("Denenebilecekler", 15, UI.accent_l, true))
 		for h in hints:
 			wc[1].add_child(UI.para("→  " + String(h), 15, UI.TEXT2))
 	left.add_child(wc[0])
@@ -66,43 +61,18 @@ func open(args: Dictionary) -> void:
 	var right := UI.vbox(14)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(right)
-	var g: Array = UI.card("HEDEFLER", "", 8)
-	var texts: Array = def["goals"]["texts"]
-	for k in 3:
-		var row := UI.hbox(10)
-		var sl := UI.label(UI.stars_text(k + 1, k + 1), 15, UI.STAR)
-		sl.custom_minimum_size.x = 52
-		row.add_child(sl)
-		var t := UI.para(texts[k], 15, UI.TEXT)
-		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(t)
-		var ok: bool = k < star_flags.size() and bool(star_flags[k])
-		row.add_child(UI.chip("tamam" if ok else "olmadı", UI.GREEN if ok else UI.RED, Color("12301F") if ok else Color("3A1616")))
-		g[1].add_child(row)
-	right.add_child(g[0])
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 12)
-	for item in [["Kullanılan nesil", "%d / %d" % [int(res.get("used_generations", 0)), int(res.get("budget", 0))]],
-			["En iyi nesil", "%d." % int(res.get("best_gen", 0))],
-			["Sensör puanı", UI.num(float(res.get("sensor_points", 0)))]]:
-		var c: Array = UI.card("", "Card2", 2)
-		c[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		c[1].add_child(UI.label(item[0], 12, UI.MUTED))
-		c[1].add_child(UI.label(item[1], 20, UI.TEXT, true))
-		grid.add_child(c[0])
-	right.add_child(grid)
-	var lc: Array = UI.card("", "Callout", 6)
-	var concept_head := "Öğrendiğin kavram: " if stars >= 1 else "Bu seviyenin kavramı: "
-	lc[1].add_child(UI.label(concept_head + String(def["concept"]).to_lower(), 16, UI.ORANGE_L, true))
+	right.add_child(Kutlama.goals_card(def["goals"]["texts"], star_flags))
+	right.add_child(Kutlama.stat_strip([
+		["bayrak", "%d / %d" % [int(res.get("used_generations", 0)), int(res.get("budget", 0))], "kullanılan nesil"],
+		["kupa", "%d." % int(res.get("best_gen", 0)), "en iyi nesil"],
+		["sensor", UI.num(float(res.get("sensor_points", 0))), "sensör puanı"]]))
 	var nf = def.get("new_feature", null)
-	lc[1].add_child(UI.para(String(nf["text"]) if nf is Dictionary else String(def["story"]), 14, Color("D9C3AE")))
-	right.add_child(lc[0])
+	right.add_child(Kutlama.concept_card(stars, String(def["concept"]), String(nf["text"]) if nf is Dictionary else String(def["story"])))
 	right.add_child(UI.spacer())
 
 	var bottom := UI.hbox(12)
-	bottom.add_child(UI.button("Garaja dön ve dene", "", _garage))
-	bottom.add_child(UI.button("Akademiye dön", "", _map))
+	bottom.add_child(UI.icon_button("Garaja dön ve dene", "anahtar", "", _garage))
+	bottom.add_child(UI.icon_button("Akademiye dön", "bayrak", "", _map))
 	bottom.add_child(UI.spacer())
 	var nxt: String = app.next_after(app.level_id)
 	if nxt != "" and app.stars_of(app.level_id) > 0:
@@ -120,11 +90,11 @@ func _drive_card(title: String, r: Dictionary, which: int, ran: bool) -> PanelCo
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(tl)
 	if not ran:
-		h.add_child(UI.chip("denenmedi", UI.MUTED))
+		h.add_child(UI.badge("kilit", "denenmedi", UI.MUTED, Color(1, 1, 1, 0.05)))
 	elif bool(r.get("lap", false)):
-		h.add_child(UI.chip("geçti", UI.GREEN, Color("12301F")))
+		h.add_child(UI.badge("onay", "geçti", UI.GREEN, Color(0.24, 0.84, 0.55, 0.12)))
 	else:
-		h.add_child(UI.chip("kaldı", UI.RED, Color("3A1616")))
+		h.add_child(UI.badge("carpi", "kaldı", UI.RED, Color(1, 0.39, 0.39, 0.1)))
 	c[1].add_child(h)
 	if not ran:
 		c[1].add_child(UI.para("Bu sınav ikinci yıldızdan sonra yapılır.", 14, UI.DIM))
@@ -141,7 +111,7 @@ func _drive_card(title: String, r: Dictionary, which: int, ran: bool) -> PanelCo
 	var ys: Array = r.get("ys", [])
 	for i in mini(xs.size(), ys.size()):
 		pts.append(Vector2(float(xs[i]), float(ys[i])))
-	tm.trails = [{"points": pts, "color": UI.ORANGE, "end": r.get("end", "")}]
+	tm.trails = [{"points": pts, "color": UI.accent, "end": r.get("end", "")}]
 	app.acad.solo_end()
 	c[1].add_child(tm)
 	var stats := GridContainer.new()
@@ -159,7 +129,7 @@ func _drive_card(title: String, r: Dictionary, which: int, ran: bool) -> PanelCo
 		stats.add_child(UI.label(row[0], 14, UI.MUTED))
 		stats.add_child(UI.label(row[1], 15, UI.TEXT, true))
 	c[1].add_child(stats)
-	c[1].add_child(UI.button("Sürüşü izle", "", _watch.bind(which)))
+	c[1].add_child(UI.icon_button("Sürüşü izle", "oynat", "", _watch.bind(which)))
 	return c[0]
 
 

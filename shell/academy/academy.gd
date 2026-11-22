@@ -12,9 +12,14 @@ extends Control
 ##   --unlock-all   --screenshot=/yol/resim.png   --shot-delay=4   --size=1280x720
 ##   --no-save (oyuncunun ilerlemesini okumaz ve yazmaz: denetim ve ekran görüntüsü koşuları için)
 ##   --bot=akademi_06|hepsi|hepsi-hazir|ucus_03|ucus-hepsi --bot-shots=/klasör (oyuncu botu düğmelere basarak, ipuçlarına uyarak oynar; bot.gd)
+##   --quality=… --fps-limit=… --volume=0..100 (ayarlar.gd)
+##
+## Klavye: F11 tam ekran, Esc geri (ekranın "←" düğmesi). Ekranlar yumuşakça belirir (bot ve ekran
+## görüntüsü koşularında belirmeden açılır).
 
 const UI := preload("res://academy/ui.gd")
 const Ayarlar := preload("res://academy/ayarlar.gd")
+const Ses := preload("res://academy/ses.gd")
 const SCREENS := {
 	"map": preload("res://academy/screen_map.gd"),
 	"briefing": preload("res://academy/screen_briefing.gd"),
@@ -52,16 +57,16 @@ var _shot_path := ""
 var _shot_delay := 4.0
 var _elapsed := 0.0
 var _shot_done := false
+## Ekranın arka planı (degrade; vurgu rengi akademiyle değişir)
+var bg: Control
 
 
 func _ready() -> void:
+	UI.set_academy("surus")
 	theme = UI.make_theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var bg := ColorRect.new()
-	bg.color = UI.BG
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
+	_make_bg()
+	Ses.prepare()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--") and a.contains("="):
 			var kv := a.substr(2).split("=", true, 1)
@@ -91,6 +96,9 @@ func _ready() -> void:
 	if String(opts.get("academy", "")) == "ucus" or String(opts.get("level", "")).begins_with("ucus_"):
 		academy = "ucus"
 	var lid: String = opts.get("level", next_level_id())
+	if start == "map" and opts.has("level"):
+		# Harita o seviye seçili açılır (vitrinde o seviyenin dünyası)
+		level_id = lid
 	if start != "map":
 		select_level(lid)
 		if opts.get("setup", "") == "solution":
@@ -123,6 +131,14 @@ func _ready() -> void:
 		add_child(bot)
 
 
+## Pencere arka plana geçince kare hızı düşer (Ayarlar.BACKGROUND_FPS), öne gelince ayardaki sınıra döner
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		Ayarlar.apply_fps(false)
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		Ayarlar.apply_fps(true)
+
+
 func _process(delta: float) -> void:
 	_elapsed += delta
 	if _shot_path != "" and not _shot_done and _elapsed >= _shot_delay:
@@ -136,6 +152,11 @@ func _process(delta: float) -> void:
 func go(screen: String, args: Dictionary = {}) -> void:
 	if current != null:
 		current.queue_free()
+	# Vurgu rengi: haritada açık akademi, diğer ekranlarda seçili seviyenin akademisi
+	var which := academy if screen == "map" or screen == "settings" else ("ucus" if is_flight(level_id) else "surus")
+	if UI.set_academy(which):
+		theme = UI.make_theme()
+		_make_bg()
 	var table: Dictionary = FLIGHT_SCREENS if is_flight(level_id) and FLIGHT_SCREENS.has(screen) else SCREENS
 	var s: Control = table[screen].new()
 	s.set("app", self)
@@ -143,6 +164,53 @@ func go(screen: String, args: Dictionary = {}) -> void:
 	s.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	current = s
 	s.call("open", args)
+	if not (opts.has("bot") or _shot_path != ""):
+		# Yumuşak belirme: saydamdan, hafif aşağıdan
+		s.modulate.a = 0.0
+		s.position.y = 10.0
+		var tw := s.create_tween().set_parallel(true)
+		tw.tween_property(s, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(s, "position:y", 0.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _make_bg() -> void:
+	if bg != null:
+		bg.queue_free()
+	bg = UI.backdrop()
+	add_child(bg)
+	move_child(bg, 0)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+## F11: tam ekran. Esc: ekranın geri düğmesi ("←" ile başlayan ilk görünür düğme) ya da ekranın
+## kendi `go_back` yöntemi.
+func _unhandled_input(event: InputEvent) -> void:
+	var ke := event as InputEventKey
+	if ke == null or not ke.pressed or ke.echo:
+		return
+	var k := ke.keycode
+	if k == KEY_F11:
+		Ayarlar.toggle_screen_mode()
+		get_viewport().set_input_as_handled()
+	elif k == KEY_ESCAPE and current != null:
+		if current.has_method("go_back"):
+			current.call("go_back")
+			get_viewport().set_input_as_handled()
+			return
+		var b := _find_back(current)
+		if b != null and not b.disabled:
+			b.pressed.emit()
+			get_viewport().set_input_as_handled()
+
+
+func _find_back(n: Node) -> Button:
+	for c in n.get_children():
+		if c is Button and (c as Button).is_visible_in_tree() and String((c as Button).text).strip_edges().begins_with("←"):
+			return c
+		var r := _find_back(c)
+		if r != null:
+			return r
+	return null
 
 
 # ------------------------------------------------------------------ seviyeler
