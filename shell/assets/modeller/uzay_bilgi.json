@@ -1,0 +1,1855 @@
+{
+  "aciklama": "Godot koordinatı: +Y yukarı, metre. İniş pistinin merkezi dünya orijininde; fizikte yer her yerde düz (y = 0). Eşyaların orijini ayak izinin (sınır kutusunun XZ) ortası, zeminde (y = 0); yaw = Y ekseni çevresinde (Godot rotation.y, derece). Üretici: tools/blender/uzay_varliklari.py",
+  "duz_bolge": {
+    "yaricap": 90.0,
+    "gecis": [
+      90.0,
+      170.0
+    ],
+    "not": "zemin ağı r ≤ 90 m'de tam y = 0 (yalnızca ince doku, çıkartmalar ve küçük kayalar); 90–170 m arasında yumuşakça yükselmeye başlar. Roketler 90–130 m yükseklikte, pistten en çok 40 m yanda başlar, 150 m'nin ötesinde kaybolur"
+  },
+  "pist": {
+    "dosya": "us_pist.glb",
+    "ucgen": 4672,
+    "bayt": 1221696,
+    "sinir_kutusu": {
+      "min": [
+        -10.259,
+        0.0,
+        -10.259
+      ],
+      "max": [
+        10.259,
+        0.098,
+        10.259
+      ]
+    },
+    "malzemeler": [
+      "pist",
+      "metal",
+      "isik",
+      "koyu"
+    ],
+    "boyut": [
+      20.518,
+      0.098,
+      20.518
+    ],
+    "yaricap": 10.0,
+    "ust_y": 0.01,
+    "isiklar": {
+      "sayi": 16,
+      "yaricap": 10.35,
+      "y_ust": 0.098,
+      "konumlar": [
+        [
+          10.1511,
+          0.0,
+          -2.0192
+        ],
+        [
+          8.6057,
+          0.0,
+          -5.7502
+        ],
+        [
+          5.7502,
+          0.0,
+          -8.6057
+        ],
+        [
+          2.0192,
+          0.0,
+          -10.1511
+        ],
+        [
+          -2.0192,
+          0.0,
+          -10.1511
+        ],
+        [
+          -5.7502,
+          0.0,
+          -8.6057
+        ],
+        [
+          -8.6057,
+          0.0,
+          -5.7502
+        ],
+        [
+          -10.1511,
+          0.0,
+          -2.0192
+        ],
+        [
+          -10.1511,
+          0.0,
+          2.0192
+        ],
+        [
+          -8.6057,
+          0.0,
+          5.7502
+        ],
+        [
+          -5.7502,
+          0.0,
+          8.6057
+        ],
+        [
+          -2.0192,
+          0.0,
+          10.1511
+        ],
+        [
+          2.0192,
+          0.0,
+          10.1511
+        ],
+        [
+          5.7502,
+          0.0,
+          8.6057
+        ],
+        [
+          8.6057,
+          0.0,
+          5.7502
+        ],
+        [
+          10.1511,
+          0.0,
+          2.0192
+        ]
+      ],
+      "malzeme": "isik"
+    },
+    "isaretler": {
+      "dis_halka_beyaz": [
+        9.15,
+        9.55
+      ],
+      "hedef_halkasi_sari": [
+        4.6,
+        5.0
+      ],
+      "orta_halka": [
+        1.0,
+        1.15
+      ],
+      "orta_kollar": "dört kol r 1,45–3,3, 0,28 m geniş",
+      "olcu_centikleri": "24 çentik r 8,55–9,05"
+    },
+    "doku": "2048 px (1 cm/px) renk + normal (JPEG, dosyaya gömülü): sinterlenmiş regolit altıgen karolar, derzler, ortada eski inişlerin yanığı, aşınmış boya",
+    "not": "üst yüz y = 0,01 (zeminle z-fighting olmasın), kenarı y = 0'a 4 cm'de pahlı; ışıklar pistin 0,35 m dışında zemine gömülü (y ≤ 0,1)"
+  },
+  "zeminler": {
+    "ay": {
+      "dosya": "ay_zemin.glb",
+      "ucgen": 59684,
+      "bayt": 2541304,
+      "sinir_kutusu": {
+        "min": [
+          -3000.0,
+          -83.5323,
+          -3000.0
+        ],
+        "max": [
+          3000.0,
+          307.9241,
+          3000.0
+        ]
+      },
+      "malzemeler": [
+        "ay_regolit",
+        "iz",
+        "krater"
+      ],
+      "boyut": [
+        6000.0,
+        391.456,
+        6000.0
+      ],
+      "nesneler": [
+        {
+          "ad": "ay_zemin",
+          "ucgen": 58940,
+          "konum_dosyada": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -3000.0,
+              -83.5323,
+              -3000.0
+            ],
+            "max": [
+              3000.0,
+              307.9241,
+              3000.0
+            ]
+          }
+        },
+        {
+          "ad": "ay_izler",
+          "ucgen": 648,
+          "konum_dosyada": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -71.6532,
+              0.006,
+              -61.8194
+            ],
+            "max": [
+              48.66,
+              0.007,
+              85.6927
+            ]
+          }
+        },
+        {
+          "ad": "ay_kucuk_kraterler",
+          "ucgen": 96,
+          "konum_dosyada": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -46.5599,
+              0.004,
+              -74.0194
+            ],
+            "max": [
+              84.8209,
+              0.004,
+              82.6721
+            ]
+          }
+        }
+      ],
+      "yaricap": 3000.0,
+      "duz_bolge_yaricapi": 90.0,
+      "en_yuksek": 307.9,
+      "en_alcak": -83.5,
+      "halka_sayisi": 140,
+      "kose_sayisi": 29583,
+      "ince_doku": {
+        "karo_m": 16.0,
+        "cozunurluk": 2048,
+        "uv": "UV0 = (x, −z) / 16 (dünya ekseninde)",
+        "renk_carpani": "COLOR_0 (köşe rengi) büyük ölçekli renk değişimini taşır; Godot'nun glTF içe aktarıcısı vertex_color_use_as_albedo'yu kendisi açar, malzeme değiştirilirse açık tutulmalı"
+      },
+      "nesneler_aciklama": {
+        "ay_zemin": "zemin ağı (r ≤ 90 m'de y = 0, ötesinde yükselir)",
+        "ay_izler": "tekerlek izi (3,4 m) ve ayak izi (0,8 m) şeritleri, y = 0,006, malzeme 'iz' (alfa BLEND + normal)",
+        "ay_kucuk_kraterler": "düz bölgede 1,4–9 m'lik küçük krater çıkartmaları (geometri yerine normal haritalı alfa çıkartma), y = 0,004, malzeme 'krater'"
+      },
+      "ufuk_acilari": [
+        {
+          "yon_godot": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "en_yuksek_aci_derece": 4.69
+        },
+        {
+          "yon_godot": [
+            0.92388,
+            0.0,
+            -0.38268
+          ],
+          "en_yuksek_aci_derece": 7.1
+        },
+        {
+          "yon_godot": [
+            0.70711,
+            0.0,
+            -0.70711
+          ],
+          "en_yuksek_aci_derece": 7.41
+        },
+        {
+          "yon_godot": [
+            0.38268,
+            0.0,
+            -0.92388
+          ],
+          "en_yuksek_aci_derece": 5.18
+        },
+        {
+          "yon_godot": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "en_yuksek_aci_derece": 6.81
+        },
+        {
+          "yon_godot": [
+            -0.38268,
+            0.0,
+            -0.92388
+          ],
+          "en_yuksek_aci_derece": 6.81
+        },
+        {
+          "yon_godot": [
+            -0.70711,
+            0.0,
+            -0.70711
+          ],
+          "en_yuksek_aci_derece": 3.26
+        },
+        {
+          "yon_godot": [
+            -0.92388,
+            0.0,
+            -0.38268
+          ],
+          "en_yuksek_aci_derece": 2.33
+        },
+        {
+          "yon_godot": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "en_yuksek_aci_derece": 1.71
+        },
+        {
+          "yon_godot": [
+            -0.92388,
+            0.0,
+            0.38268
+          ],
+          "en_yuksek_aci_derece": 2.23
+        },
+        {
+          "yon_godot": [
+            -0.70711,
+            0.0,
+            0.70711
+          ],
+          "en_yuksek_aci_derece": 3.26
+        },
+        {
+          "yon_godot": [
+            -0.38268,
+            0.0,
+            0.92388
+          ],
+          "en_yuksek_aci_derece": 4.11
+        },
+        {
+          "yon_godot": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "en_yuksek_aci_derece": 7.05
+        },
+        {
+          "yon_godot": [
+            0.38268,
+            0.0,
+            0.92388
+          ],
+          "en_yuksek_aci_derece": 5.52
+        },
+        {
+          "yon_godot": [
+            0.70711,
+            0.0,
+            0.70711
+          ],
+          "en_yuksek_aci_derece": 4.68
+        },
+        {
+          "yon_godot": [
+            0.92388,
+            0.0,
+            0.38268
+          ],
+          "en_yuksek_aci_derece": 6.66
+        }
+      ],
+      "ufuk_en_yuksek_derece": 7.41,
+      "sapma_90_150_m": 0.419,
+      "sapma_notu": "pistten 90–150 m arasında (roketin kaybolmadan inebileceği halka) zeminin y = 0'dan en büyük sapması; fizikte yer düz olduğundan burada inen bir roketin ayakları bu kadar havada ya da gömülü görünebilir",
+      "ufuk_notu": "pistten bakınca uzak dağların yükseldiği en büyük açı (16 yönde, her biri ±11,25°); −X yönünde (üs ve Dünya tarafı) alçak. Güneşin yükseltisi o yöndeki açıdan küçükse üs dağların gölgesinde kalır: güneşi bu açının en az 1° üstünde tutun",
+      "ozellikler": "kraterler (en büyüğü r 300 m, (−260, 820)'de), kenarlar, ışınlı açık püskürtü, uzakta yuvarlak dağlar; pistin çevresinde parlak üfleme halkası, üs çevresinde koyu çiğnenmiş toprak"
+    },
+    "mars": {
+      "dosya": "mars_zemin.glb",
+      "ucgen": 59640,
+      "bayt": 2765052,
+      "sinir_kutusu": {
+        "min": [
+          -3000.0,
+          -46.6211,
+          -3000.0
+        ],
+        "max": [
+          3000.0,
+          319.1834,
+          3000.0
+        ]
+      },
+      "malzemeler": [
+        "mars_toprak",
+        "iz",
+        "krater"
+      ],
+      "boyut": [
+        6000.0,
+        365.805,
+        6000.0
+      ],
+      "nesneler": [
+        {
+          "ad": "mars_zemin",
+          "ucgen": 58940,
+          "konum_dosyada": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -3000.0,
+              -46.6211,
+              -3000.0
+            ],
+            "max": [
+              3000.0,
+              319.1834,
+              3000.0
+            ]
+          }
+        },
+        {
+          "ad": "mars_izler",
+          "ucgen": 648,
+          "konum_dosyada": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -71.6532,
+              0.006,
+              -61.8194
+            ],
+            "max": [
+              48.66,
+              0.007,
+              85.6927
+            ]
+          }
+        },
+        {
+          "ad": "mars_kucuk_kraterler",
+          "ucgen": 52,
+          "konum_dosyada": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -55.659,
+              0.004,
+              -73.6393
+            ],
+            "max": [
+              76.4598,
+              0.004,
+              83.8332
+            ]
+          }
+        }
+      ],
+      "yaricap": 3000.0,
+      "duz_bolge_yaricapi": 90.0,
+      "en_yuksek": 319.2,
+      "en_alcak": -46.6,
+      "halka_sayisi": 140,
+      "kose_sayisi": 29583,
+      "ince_doku": {
+        "karo_m": 16.0,
+        "cozunurluk": 2048,
+        "uv": "UV0 = (x, −z) / 16 (dünya ekseninde)",
+        "renk_carpani": "COLOR_0 (köşe rengi) büyük ölçekli renk değişimini taşır; Godot'nun glTF içe aktarıcısı vertex_color_use_as_albedo'yu kendisi açar, malzeme değiştirilirse açık tutulmalı"
+      },
+      "nesneler_aciklama": {
+        "mars_zemin": "zemin ağı (r ≤ 90 m'de y = 0, ötesinde yükselir)",
+        "mars_izler": "tekerlek izi (3,4 m) ve ayak izi (0,8 m) şeritleri, y = 0,006, malzeme 'iz' (alfa BLEND + normal)",
+        "mars_kucuk_kraterler": "düz bölgede 1,4–9 m'lik küçük krater çıkartmaları (geometri yerine normal haritalı alfa çıkartma), y = 0,004, malzeme 'krater'"
+      },
+      "ufuk_acilari": [
+        {
+          "yon_godot": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "en_yuksek_aci_derece": 5.99
+        },
+        {
+          "yon_godot": [
+            0.92388,
+            0.0,
+            -0.38268
+          ],
+          "en_yuksek_aci_derece": 6.17
+        },
+        {
+          "yon_godot": [
+            0.70711,
+            0.0,
+            -0.70711
+          ],
+          "en_yuksek_aci_derece": 5.95
+        },
+        {
+          "yon_godot": [
+            0.38268,
+            0.0,
+            -0.92388
+          ],
+          "en_yuksek_aci_derece": 5.67
+        },
+        {
+          "yon_godot": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "en_yuksek_aci_derece": 6.32
+        },
+        {
+          "yon_godot": [
+            -0.38268,
+            0.0,
+            -0.92388
+          ],
+          "en_yuksek_aci_derece": 6.42
+        },
+        {
+          "yon_godot": [
+            -0.70711,
+            0.0,
+            -0.70711
+          ],
+          "en_yuksek_aci_derece": 5.68
+        },
+        {
+          "yon_godot": [
+            -0.92388,
+            0.0,
+            -0.38268
+          ],
+          "en_yuksek_aci_derece": 5.37
+        },
+        {
+          "yon_godot": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "en_yuksek_aci_derece": 5.37
+        },
+        {
+          "yon_godot": [
+            -0.92388,
+            0.0,
+            0.38268
+          ],
+          "en_yuksek_aci_derece": 4.68
+        },
+        {
+          "yon_godot": [
+            -0.70711,
+            0.0,
+            0.70711
+          ],
+          "en_yuksek_aci_derece": 5.36
+        },
+        {
+          "yon_godot": [
+            -0.38268,
+            0.0,
+            0.92388
+          ],
+          "en_yuksek_aci_derece": 6.18
+        },
+        {
+          "yon_godot": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "en_yuksek_aci_derece": 5.86
+        },
+        {
+          "yon_godot": [
+            0.38268,
+            0.0,
+            0.92388
+          ],
+          "en_yuksek_aci_derece": 5.52
+        },
+        {
+          "yon_godot": [
+            0.70711,
+            0.0,
+            0.70711
+          ],
+          "en_yuksek_aci_derece": 7.36
+        },
+        {
+          "yon_godot": [
+            0.92388,
+            0.0,
+            0.38268
+          ],
+          "en_yuksek_aci_derece": 8.38
+        }
+      ],
+      "ufuk_en_yuksek_derece": 8.38,
+      "sapma_90_150_m": 0.164,
+      "sapma_notu": "pistten 90–150 m arasında (roketin kaybolmadan inebileceği halka) zeminin y = 0'dan en büyük sapması; fizikte yer düz olduğundan burada inen bir roketin ayakları bu kadar havada ya da gömülü görünebilir",
+      "ufuk_notu": "pistten bakınca uzak dağların yükseldiği en büyük açı (16 yönde, her biri ±11,25°); −X yönünde (üs ve Dünya tarafı) alçak. Güneşin yükseltisi o yöndeki açıdan küçükse üs dağların gölgesinde kalır: güneşi bu açının en az 1° üstünde tutun",
+      "ozellikler": "kumul alanı üs kümesinin arkasında (−X yönü, r 180–1050 m), beş mesa (biri −X'te 1,5 km'de), aşınmış kraterler, koyu bazalt lekeleri, ufukta dağlar"
+    }
+  },
+  "kayalar": {
+    "ay": {
+      "dosya": "ay_kayalar.glb",
+      "ucgen": 6400,
+      "bayt": 872984,
+      "sinir_kutusu": {
+        "min": [
+          -0.0053,
+          -0.456,
+          -2.442
+        ],
+        "max": [
+          21.6297,
+          3.344,
+          2.2845
+        ]
+      },
+      "malzemeler": [
+        "kaya"
+      ],
+      "boyut": [
+        21.635,
+        3.8,
+        4.726
+      ],
+      "nesneler": [
+        {
+          "ad": "ay_kaya_01",
+          "ucgen": 320,
+          "konum_dosyada": [
+            0.15,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -0.1553,
+              -0.0264,
+              -0.1272
+            ],
+            "max": [
+              0.1447,
+              0.1936,
+              0.0966
+            ]
+          }
+        },
+        {
+          "ad": "ay_kaya_02",
+          "ucgen": 320,
+          "konum_dosyada": [
+            1.525,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -0.2174,
+              -0.042,
+              -0.1647
+            ],
+            "max": [
+              0.2326,
+              0.308,
+              0.2227
+            ]
+          }
+        },
+        {
+          "ad": "ay_kaya_03",
+          "ucgen": 320,
+          "konum_dosyada": [
+            3.15,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -0.3551,
+              -0.066,
+              -0.3781
+            ],
+            "max": [
+              0.4449,
+              0.484,
+              0.3782
+            ]
+          }
+        },
+        {
+          "ad": "ay_kaya_04",
+          "ucgen": 320,
+          "konum_dosyada": [
+            5.1,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -0.6022,
+              -0.096,
+              -0.5414
+            ],
+            "max": [
+              0.4978,
+              0.704,
+              0.5893
+            ]
+          }
+        },
+        {
+          "ad": "ay_kaya_05",
+          "ucgen": 1280,
+          "konum_dosyada": [
+            7.35,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -0.686,
+              -0.132,
+              -0.7922
+            ],
+            "max": [
+              0.714,
+              0.968,
+              0.7685
+            ]
+          }
+        },
+        {
+          "ad": "ay_kaya_06",
+          "ucgen": 1280,
+          "konum_dosyada": [
+            10.25,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -1.3554,
+              -0.204,
+              -1.1837
+            ],
+            "max": [
+              1.0446,
+              1.496,
+              1.1343
+            ]
+          }
+        },
+        {
+          "ad": "ay_kaya_07",
+          "ucgen": 1280,
+          "konum_dosyada": [
+            14.05,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -1.7332,
+              -0.288,
+              -1.3185
+            ],
+            "max": [
+              1.4668,
+              2.112,
+              1.4806
+            ]
+          }
+        },
+        {
+          "ad": "ay_kaya_08",
+          "ucgen": 1280,
+          "konum_dosyada": [
+            19.15,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -2.5203,
+              -0.456,
+              -2.442
+            ],
+            "max": [
+              2.4797,
+              3.344,
+              2.2845
+            ]
+          }
+        }
+      ],
+      "orijin": "her nesnenin orijini kayanın zemin çizgisi: kaya boyunun %12'si y = 0'ın altında (gömülü görünsün); dosyada nesneler X boyunca yan yana dizili",
+      "sacma_onerisi": "küçükler (_01–_03, 0,2–0,6 m) düz bölgede pistten (r > 16 m) ve üs kümesinden uzakta, 100 m²'ye 1–2; büyükler (_04–_08) 95 m'nin ötesinde, zemin yüksekliğine oturtularak; rastgele yaw ve 0,7–1,4 ölçek. Roketin inebileceği düz bölgeye 0,6 m'den büyük kaya konmamalı"
+    },
+    "mars": {
+      "dosya": "mars_kayalar.glb",
+      "ucgen": 6400,
+      "bayt": 891520,
+      "sinir_kutusu": {
+        "min": [
+          0.0125,
+          -0.456,
+          -2.5921
+        ],
+        "max": [
+          20.9166,
+          3.344,
+          2.6756
+        ]
+      },
+      "malzemeler": [
+        "kaya"
+      ],
+      "boyut": [
+        20.904,
+        3.8,
+        5.268
+      ],
+      "nesneler": [
+        {
+          "ad": "mars_kaya_01",
+          "ucgen": 320,
+          "konum_dosyada": [
+            0.15,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -0.1375,
+              -0.0264,
+              -0.1313
+            ],
+            "max": [
+              0.1625,
+              0.1936,
+              0.1321
+            ]
+          }
+        },
+        {
+          "ad": "mars_kaya_02",
+          "ucgen": 320,
+          "konum_dosyada": [
+            1.525,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -0.2147,
+              -0.042,
+              -0.2077
+            ],
+            "max": [
+              0.2353,
+              0.308,
+              0.191
+            ]
+          }
+        },
+        {
+          "ad": "mars_kaya_03",
+          "ucgen": 320,
+          "konum_dosyada": [
+            3.15,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -0.3798,
+              -0.066,
+              -0.3302
+            ],
+            "max": [
+              0.4202,
+              0.484,
+              0.3925
+            ]
+          }
+        },
+        {
+          "ad": "mars_kaya_04",
+          "ucgen": 320,
+          "konum_dosyada": [
+            5.1,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -0.4951,
+              -0.096,
+              -0.5433
+            ],
+            "max": [
+              0.6049,
+              0.704,
+              0.5495
+            ]
+          }
+        },
+        {
+          "ad": "mars_kaya_05",
+          "ucgen": 1280,
+          "konum_dosyada": [
+            7.35,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -0.7338,
+              -0.132,
+              -0.5733
+            ],
+            "max": [
+              0.6662,
+              0.968,
+              0.5
+            ]
+          }
+        },
+        {
+          "ad": "mars_kaya_06",
+          "ucgen": 1280,
+          "konum_dosyada": [
+            10.25,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -1.3684,
+              -0.204,
+              -1.0108
+            ],
+            "max": [
+              1.0316,
+              1.496,
+              0.9547
+            ]
+          }
+        },
+        {
+          "ad": "mars_kaya_07",
+          "ucgen": 1280,
+          "konum_dosyada": [
+            14.05,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -1.2332,
+              -0.288,
+              -1.9953
+            ],
+            "max": [
+              1.9668,
+              2.112,
+              1.581
+            ]
+          }
+        },
+        {
+          "ad": "mars_kaya_08",
+          "ucgen": 1280,
+          "konum_dosyada": [
+            19.15,
+            0.0,
+            0.0
+          ],
+          "sinir_kutusu": {
+            "min": [
+              -3.2334,
+              -0.456,
+              -2.5921
+            ],
+            "max": [
+              1.7666,
+              3.344,
+              2.6756
+            ]
+          }
+        }
+      ],
+      "orijin": "her nesnenin orijini kayanın zemin çizgisi: kaya boyunun %12'si y = 0'ın altında (gömülü görünsün); dosyada nesneler X boyunca yan yana dizili",
+      "sacma_onerisi": "küçükler (_01–_03, 0,2–0,6 m) düz bölgede pistten (r > 16 m) ve üs kümesinden uzakta, 100 m²'ye 1–2; büyükler (_04–_08) 95 m'nin ötesinde, zemin yüksekliğine oturtularak; rastgele yaw ve 0,7–1,4 ölçek. Roketin inebileceği düz bölgeye 0,6 m'den büyük kaya konmamalı"
+    }
+  },
+  "dunya": {
+    "dosya": "ay_dunya.glb",
+    "ucgen": 10304,
+    "bayt": 445392,
+    "sinir_kutusu": {
+      "min": [
+        -1.1,
+        -1.1,
+        -1.0
+      ],
+      "max": [
+        1.1,
+        1.1,
+        1.0
+      ]
+    },
+    "malzemeler": [
+      "dunya",
+      "atmosfer"
+    ],
+    "boyut": [
+      2.2,
+      2.2,
+      2.0
+    ],
+    "nesneler": [
+      {
+        "ad": "ay_dunya",
+        "ucgen": 9024,
+        "konum_dosyada": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sinir_kutusu": {
+          "min": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "max": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "ad": "ay_dunya_atmosfer",
+        "ucgen": 1280,
+        "konum_dosyada": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sinir_kutusu": {
+          "min": [
+            -1.1,
+            -1.1,
+            0.0
+          ],
+          "max": [
+            1.1,
+            1.1,
+            0.0
+          ]
+        }
+      }
+    ],
+    "yaricap": 1.0,
+    "nesneler_aciklama": {
+      "ay_dunya": "küre (96 × 48), eşdikdörtgen doku 2048 × 1024, kuzey kutbu +Y; malzeme 'dunya' (aydınlatılır: evresini güneş verir)",
+      "ay_dunya_atmosfer": "ince mavi halka (r 0,985–1,12) Godot'da XY düzleminde, +Z'ye bakar: atmosfer malzemesinde billboard_mode = BILLBOARD_ENABLED ya da düğüm kameraya çevrilir; alfa BLEND, ışıyan"
+    },
+    "yerlesim_onerisi": {
+      "yon_godot": [
+        -0.98786,
+        0.13917,
+        -0.06908
+      ],
+      "azimut_yukselti": "−X yönünde (üs kümesinin arkası), 8° yukarıda",
+      "uzaklik": 6000.0,
+      "olcek_gercek": 99.5,
+      "olcek_onizleme": 157.1,
+      "not": "gerçek görünür çap 1,9° (ölçek ≈ 100); önizlemede 3° (ölçek ≈ 157). Kameranın uzak kırpması 6,2 km'yi aşmalı ya da Dünya kameraya göre konumlanmalı (gökyüzü nesnesi gibi)"
+    }
+  },
+  "gokyuzu": {
+    "dosya": "shell/assets/gokyuzu/uzay_yildizlar.png",
+    "boyut": [
+      4096,
+      2048
+    ],
+    "izdusum": "eşdikdörtgen (PanoramaSkyMaterial), üst kenar zenit",
+    "yildiz_sayisi": 48000,
+    "not": "çoğu siyah; güç yasasıyla parlaklık, renk sıcaklığı, kutuplara doğru yatayda uzayan (kürede yuvarlak) yıldızlar; ekvatora 62° eğik silik Samanyolu. Ay'da gökyüzü; Mars'ta söndürülür (gündüz göğü butterscotch)"
+  },
+  "us_esyalari": {
+    "habitat": {
+      "dosya": "us_habitat.glb",
+      "ucgen": 5988,
+      "bayt": 351004,
+      "sinir_kutusu": {
+        "min": [
+          -7.2481,
+          0.0,
+          -2.45
+        ],
+        "max": [
+          7.2481,
+          5.6728,
+          2.45
+        ]
+      },
+      "malzemeler": [
+        "kumas",
+        "boya",
+        "metal",
+        "koyu",
+        "cam",
+        "isik",
+        "turuncu"
+      ],
+      "boyut": [
+        14.496,
+        5.673,
+        4.9
+      ],
+      "on_yon": [
+        1,
+        0,
+        0
+      ],
+      "notlar": "4 m çaplı, 8 m'lik sert yaşam modülü (MMOD kumaş örtü 'kumas'), +X ucunda hava kilidi, kapı sahanlığı ve zemine merdiven; lombozlar ve kapı penceresi 'cam' (alfa BLEND); iki dış ışık 'isik'"
+    },
+    "kubbe": {
+      "dosya": "us_kubbe.glb",
+      "ucgen": 6884,
+      "bayt": 408032,
+      "sinir_kutusu": {
+        "min": [
+          -5.07,
+          0.0,
+          -4.25
+        ],
+        "max": [
+          5.07,
+          4.6507,
+          4.25
+        ]
+      },
+      "malzemeler": [
+        "cam",
+        "metal",
+        "boya",
+        "koyu",
+        "turuncu",
+        "bitki",
+        "isik_mor"
+      ],
+      "boyut": [
+        10.14,
+        4.651,
+        8.5
+      ],
+      "on_yon": [
+        -1,
+        0,
+        0
+      ],
+      "notlar": "4 m yarıçaplı jeodezik sera: cam paneller 'cam' (alfa BLEND, iki yüzlü), metal çatkı, içeride bitkiler ve mor yetiştirme ışıkları ('isik_mor'); giriş tüneli −X'te"
+    },
+    "gunes_paneli": {
+      "dosya": "us_gunes_paneli.glb",
+      "ucgen": 884,
+      "bayt": 83944,
+      "sinir_kutusu": {
+        "min": [
+          -2.58,
+          0.0,
+          -1.4114
+        ],
+        "max": [
+          2.58,
+          9.05,
+          1.4114
+        ]
+      },
+      "malzemeler": [
+        "metal",
+        "boya",
+        "koyu",
+        "hucre",
+        "uyari"
+      ],
+      "boyut": [
+        5.16,
+        9.05,
+        2.823
+      ],
+      "on_yon": [
+        0,
+        0,
+        1
+      ],
+      "notlar": "güneşi izleyen dikey dizi: iki kanat 2,3 × 6,0 m, hücreli ön yüz yerel +Z'ye bakar; oyun güneşe çevirir: rotation.y = atan2(güneş.x, güneş.z)"
+    },
+    "anten": {
+      "dosya": "us_anten.glb",
+      "ucgen": 2796,
+      "bayt": 96376,
+      "sinir_kutusu": {
+        "min": [
+          -1.6123,
+          0.0,
+          -1.64
+        ],
+        "max": [
+          1.6123,
+          7.4053,
+          1.64
+        ]
+      },
+      "malzemeler": [
+        "koyu",
+        "boya",
+        "isik",
+        "metal"
+      ],
+      "boyut": [
+        3.225,
+        7.405,
+        3.28
+      ],
+      "on_yon": [
+        -1,
+        0,
+        0
+      ],
+      "notlar": "3,2 m çaplı haberleşme çanağı −X'e 30° yukarı bakar (Ay'da Dünya'ya çevrilebilir); dolapta küçük 'isik'"
+    },
+    "yakit_tanki": {
+      "dosya": "us_yakit_tanki.glb",
+      "ucgen": 5048,
+      "bayt": 394592,
+      "sinir_kutusu": {
+        "min": [
+          -6.1618,
+          0.0,
+          -3.711
+        ],
+        "max": [
+          6.1618,
+          3.8,
+          3.711
+        ]
+      },
+      "malzemeler": [
+        "boya",
+        "turuncu",
+        "koyu",
+        "metal",
+        "folyo_gumus",
+        "uyari"
+      ],
+      "boyut": [
+        12.324,
+        3.8,
+        7.422
+      ],
+      "on_yon": [
+        1,
+        0,
+        0
+      ],
+      "notlar": "iki yatay tank (turuncu kimlik bantları), gümüş MLI'lı küre tank, boru başlığı, pompa kızağı, tehlike levhaları"
+    },
+    "gezici": {
+      "dosya": "us_gezici.glb",
+      "ucgen": 6376,
+      "bayt": 318420,
+      "sinir_kutusu": {
+        "min": [
+          -2.56,
+          0.0,
+          -1.795
+        ],
+        "max": [
+          2.56,
+          4.6201,
+          1.795
+        ]
+      },
+      "malzemeler": [
+        "boya",
+        "cam",
+        "koyu",
+        "turuncu",
+        "lastik",
+        "metal",
+        "isik",
+        "uyari"
+      ],
+      "boyut": [
+        5.12,
+        4.62,
+        3.59
+      ],
+      "on_yon": [
+        1,
+        0,
+        0
+      ],
+      "notlar": "basınçlı gezgin, ön +X: ön cam ve yan camlar 'cam', farlar ve tavan ışığı 'isik', altı tekerlek 'lastik'"
+    },
+    "kule": {
+      "dosya": "us_kule.glb",
+      "ucgen": 1552,
+      "bayt": 107976,
+      "sinir_kutusu": {
+        "min": [
+          -2.2332,
+          0.0,
+          -2.1304
+        ],
+        "max": [
+          2.2332,
+          12.221,
+          2.1304
+        ]
+      },
+      "malzemeler": [
+        "metal",
+        "koyu",
+        "turuncu",
+        "boya",
+        "cam",
+        "isik_kirmizi",
+        "isik"
+      ],
+      "boyut": [
+        4.466,
+        12.221,
+        4.261
+      ],
+      "on_yon": [
+        1,
+        0,
+        0
+      ],
+      "notlar": "≈ 12 m kontrol kulesi: kabin cam bandı 'cam', iki projektör +X'e (piste çevrilir) 'isik', tepede kırmızı 'isik_kirmizi'"
+    },
+    "isik_diregi": {
+      "dosya": "us_isik_diregi.glb",
+      "ucgen": 516,
+      "bayt": 31316,
+      "sinir_kutusu": {
+        "min": [
+          -0.6,
+          0.0,
+          -1.0
+        ],
+        "max": [
+          0.6,
+          9.16,
+          1.0
+        ]
+      },
+      "malzemeler": [
+        "koyu",
+        "boya",
+        "metal",
+        "isik"
+      ],
+      "boyut": [
+        1.2,
+        9.16,
+        2.0
+      ],
+      "on_yon": [
+        1,
+        0,
+        0
+      ],
+      "notlar": "9 m iniş ışığı direği: dört projektör +X'e 30° aşağı ('isik'); oyun piste çevirir ve bir SpotLight3D ekleyebilir (ışıyan malzeme sahneyi aydınlatmaz)"
+    },
+    "kargo": {
+      "dosya": "us_kargo.glb",
+      "ucgen": 1720,
+      "bayt": 137828,
+      "sinir_kutusu": {
+        "min": [
+          -1.825,
+          0.0,
+          -1.8
+        ],
+        "max": [
+          1.825,
+          3.05,
+          1.8
+        ]
+      },
+      "malzemeler": [
+        "koyu",
+        "metal",
+        "turuncu",
+        "boya",
+        "uyari"
+      ],
+      "boyut": [
+        3.65,
+        3.05,
+        3.6
+      ],
+      "notlar": "kızak üstünde üç konteyner ve iki sandık"
+    }
+  },
+  "yerlesim_onerisi": [
+    {
+      "dosya": "us_habitat.glb",
+      "konum": [
+        -80.0,
+        0.0,
+        -6.0
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "us_kubbe.glb",
+      "konum": [
+        -72.0,
+        0.0,
+        17.0
+      ],
+      "yaw_derece": 150.0
+    },
+    {
+      "dosya": "us_gezici.glb",
+      "konum": [
+        -61.0,
+        0.0,
+        3.0
+      ],
+      "yaw_derece": 25.0
+    },
+    {
+      "dosya": "us_kargo.glb",
+      "konum": [
+        -67.0,
+        0.0,
+        -21.0
+      ],
+      "yaw_derece": 10.0
+    },
+    {
+      "dosya": "us_yakit_tanki.glb",
+      "konum": [
+        -91.0,
+        0.0,
+        -31.0
+      ],
+      "yaw_derece": 70.0
+    },
+    {
+      "dosya": "us_anten.glb",
+      "konum": [
+        -97.0,
+        0.0,
+        9.0
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "us_gunes_paneli.glb",
+      "konum": [
+        -84.0,
+        0.0,
+        38.0
+      ],
+      "yaw_derece": 190.0
+    },
+    {
+      "dosya": "us_gunes_paneli.glb",
+      "konum": [
+        -92.0,
+        0.0,
+        31.0
+      ],
+      "yaw_derece": 190.0
+    },
+    {
+      "dosya": "us_gunes_paneli.glb",
+      "konum": [
+        -76.0,
+        0.0,
+        45.0
+      ],
+      "yaw_derece": 190.0
+    },
+    {
+      "dosya": "us_kule.glb",
+      "konum": [
+        -58.0,
+        0.0,
+        31.0
+      ],
+      "yaw_derece": 28.1
+    },
+    {
+      "dosya": "us_isik_diregi.glb",
+      "konum": [
+        -52.0,
+        0.0,
+        -29.0
+      ],
+      "yaw_derece": 330.9
+    },
+    {
+      "dosya": "us_isik_diregi.glb",
+      "konum": [
+        -60.0,
+        0.0,
+        0.0
+      ],
+      "yaw_derece": 0.0
+    },
+    {
+      "dosya": "us_isik_diregi.glb",
+      "konum": [
+        -52.0,
+        0.0,
+        29.0
+      ],
+      "yaw_derece": 29.1
+    }
+  ],
+  "yerlesim_notu": "üs kümesi pistin −X yanında, merkezden 58–100 m uzakta (inişleri engellemez, ana kameralarda pistin arkasında görünür). Güneş panellerinin yaw'ı Ay önizlemesindeki güneşe göredir (güneşe doğru yön Godot'da (−0,17, 0,17, −0,97)); oyun kendi güneşine göre hesaplamalı: ön yüz yerel +Z, rotation.y = atan2(güneş.x, güneş.z) (güneş: güneşe doğru birim vektör). Kule ve ışık direklerinin +X'i piste bakar: rotation.y = atan2(konum.z, −konum.x)",
+  "teker_yollari": [
+    [
+      [
+        -57.0,
+        0.0,
+        2.0
+      ],
+      [
+        -45.0,
+        0.0,
+        -2.0
+      ],
+      [
+        -32.0,
+        0.0,
+        -5.0
+      ],
+      [
+        -21.0,
+        0.0,
+        -9.0
+      ],
+      [
+        -14.0,
+        0.0,
+        -9.0
+      ],
+      [
+        -8.0,
+        0.0,
+        -13.0
+      ],
+      [
+        2.0,
+        0.0,
+        -14.5
+      ],
+      [
+        10.0,
+        0.0,
+        -11.0
+      ],
+      [
+        14.0,
+        0.0,
+        -3.0
+      ],
+      [
+        13.5,
+        0.0,
+        6.0
+      ],
+      [
+        7.0,
+        0.0,
+        12.0
+      ],
+      [
+        -3.0,
+        0.0,
+        14.0
+      ],
+      [
+        -14.0,
+        0.0,
+        10.0
+      ],
+      [
+        -24.0,
+        0.0,
+        10.0
+      ],
+      [
+        -40.0,
+        0.0,
+        8.0
+      ],
+      [
+        -55.0,
+        0.0,
+        5.0
+      ]
+    ],
+    [
+      [
+        -58.0,
+        0.0,
+        -1.0
+      ],
+      [
+        -60.0,
+        0.0,
+        -8.0
+      ],
+      [
+        -62.0,
+        0.0,
+        -15.0
+      ],
+      [
+        -63.0,
+        0.0,
+        -19.0
+      ]
+    ],
+    [
+      [
+        -63.0,
+        0.0,
+        7.0
+      ],
+      [
+        -66.0,
+        0.0,
+        30.0
+      ],
+      [
+        -62.0,
+        0.0,
+        52.0
+      ],
+      [
+        -50.0,
+        0.0,
+        66.0
+      ],
+      [
+        -34.0,
+        0.0,
+        76.0
+      ],
+      [
+        -14.0,
+        0.0,
+        82.0
+      ],
+      [
+        6.0,
+        0.0,
+        84.0
+      ]
+    ],
+    [
+      [
+        -58.0,
+        0.0,
+        -4.0
+      ],
+      [
+        -46.0,
+        0.0,
+        -16.0
+      ],
+      [
+        -30.0,
+        0.0,
+        -30.0
+      ],
+      [
+        -12.0,
+        0.0,
+        -45.0
+      ],
+      [
+        6.0,
+        0.0,
+        -56.0
+      ],
+      [
+        28.0,
+        0.0,
+        -60.0
+      ],
+      [
+        48.0,
+        0.0,
+        -52.0
+      ]
+    ]
+  ],
+  "ayak_yollari": [
+    [
+      [
+        -71.5,
+        0.0,
+        -6.0
+      ],
+      [
+        -67.0,
+        0.0,
+        -4.0
+      ],
+      [
+        -63.0,
+        0.0,
+        -1.0
+      ]
+    ],
+    [
+      [
+        -71.5,
+        0.0,
+        -6.5
+      ],
+      [
+        -60.0,
+        0.0,
+        -7.5
+      ],
+      [
+        -45.0,
+        0.0,
+        -8.0
+      ],
+      [
+        -30.0,
+        0.0,
+        -6.0
+      ],
+      [
+        -18.0,
+        0.0,
+        -4.0
+      ],
+      [
+        -12.5,
+        0.0,
+        -2.5
+      ]
+    ],
+    [
+      [
+        -70.0,
+        0.0,
+        -8.0
+      ],
+      [
+        -69.0,
+        0.0,
+        -13.0
+      ],
+      [
+        -68.0,
+        0.0,
+        -18.0
+      ]
+    ],
+    [
+      [
+        -69.0,
+        0.0,
+        3.0
+      ],
+      [
+        -70.5,
+        0.0,
+        10.0
+      ],
+      [
+        -71.0,
+        0.0,
+        12.0
+      ]
+    ]
+  ],
+  "ucgen": {
+    "us_pist.glb": 4672,
+    "us_habitat.glb": 5988,
+    "us_kubbe.glb": 6884,
+    "us_gunes_paneli.glb": 884,
+    "us_anten.glb": 2796,
+    "us_yakit_tanki.glb": 5048,
+    "us_gezici.glb": 6376,
+    "us_kule.glb": 1552,
+    "us_isik_diregi.glb": 516,
+    "us_kargo.glb": 1720,
+    "ay_zemin.glb": 59684,
+    "ay_kayalar.glb": 6400,
+    "ay_dunya.glb": 10304,
+    "mars_zemin.glb": 59640,
+    "mars_kayalar.glb": 6400
+  },
+  "ucgen_siniri_esya": 10000,
+  "toplam_bayt_tum_yeni_glb": 12761308,
+  "toplam_bayt_aciklama": "klasördeki bütün roket_*, ay_*, mars_*, us_* glb dosyaları (sınır 30 MB)"
+}

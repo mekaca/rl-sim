@@ -104,3 +104,13 @@ bilgisayar masası, raf, sunucu kabini, şarj istasyonu, bariyer, koni, büyük 
 da projede üretilir (`tools/blender/robot_varliklari.py`); dokuları (cilalı beton zemin, panel ve trapez sac normal
 haritaları, tehlike şeridi, ahşap, delikli pano, koli, ekranlardaki gösterge paneli) betikte hesaplanır, dış
 kaynaklı hiçbir dosya kullanılmaz. Robot özgün bir tasarımdır; gerçek bir ürünü, markayı ya da logoyu taklit etmez.
+
+Uzay Üssü'nün iniş roketi (`modeller/roket_*`: gövde, yalpalı motor, kalabalık sürümü, alev, iniş izi), Ay ve Mars iniş
+alanları (`modeller/ay_*`, `modeller/mars_*`: zeminler, iz ve krater çıkartmaları, kayalar, Ay göğündeki Dünya), iniş pisti
+ve üs eşyaları (`modeller/us_*`: yaşam modülü, sera kubbesi, güneş paneli dizisi, haberleşme çanağı, yakıt tankları,
+basınçlı gezgin, kontrol kulesi, iniş ışığı direği, kargo konteynerleri) ile yıldızlı gökyüzü dokusu
+(`gokyuzu/uzay_yildizlar.png`) da projede üretilir (`tools/blender/uzay_varliklari.py`); dokuları (panel boyası, buruşuk MLI
+folyo, motor çanının ısı renkleri, regolit ve Mars toprağı, pist karoları, tekerlek ve ayak izleri, kayalar, güneş
+hücreleri, kapitone örtü, Dünya, yıldız alanı) betikte gürültüden hesaplanır, dış kaynaklı hiçbir dosya kullanılmaz. Roket
+ve üs özgün tasarımlardır; gerçek bir aracı, kurumu, markayı, logoyu ya da ulusal bayrağı taklit etmez; roketin üstündeki
+"NN-SIM" yazısı oyunun adıdır.

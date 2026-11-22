@@ -1,0 +1,239 @@
+{
+  "format": "nnsim.uzay/0.1",
+  "id": "uzay_03",
+  "number": 3,
+  "episode_s": 60,
+  "planet": "ay",
+  "exam_planet": "ay",
+  "start": {
+    "alt": [
+      90,
+      130
+    ],
+    "vz": [
+      -10,
+      -5
+    ],
+    "offset": 40,
+    "hspeed": 4,
+    "tilt_deg": 5
+  },
+  "pad_radius": 10,
+  "limits": {
+    "rounds": 300,
+    "max_neurons": 256,
+    "max_rockets": 32,
+    "sensor_option": true
+  },
+  "title": "Hız Göstergesi",
+  "concept": "Gözlem tasarımı: beyin bilmediğine göre davranamaz",
+  "story": "Bu roketin hız sensörü (Doppler radar) kapalı: beyin roketin ne kadar yüksekte olduğunu, nereye yattığını, ne kadar yakıtı kaldığını biliyor ama ne hızla düştüğünü bilmiyor. Yumuşak inebilir mi?",
+  "new_feature": {
+    "title": "Hız sensörü",
+    "text": "Hız sensörü (Doppler radar) roketin yere göre hızını ölçer. Kapalıyken beynin bu üç girdisi sıfırdır. Beyin yalnızca şu anki ölçümleri görür, geçmişi hatırlamaz: hızı yükseklikteki değişimden kendisi çıkaramaz. Gerçek iniş araçları da inişin son kilometrelerinde radara güvenir."
+  },
+  "exam_start": {
+    "pos": [
+      15,
+      25,
+      120
+    ],
+    "vel": [
+      0.0,
+      -2.0,
+      -9
+    ],
+    "tilt_deg": [
+      -3,
+      0
+    ]
+  },
+  "garage": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "rockets": 32,
+    "learning": "orta",
+    "exploration": "orta",
+    "horizon": "uzun",
+    "control": "bilgisayar",
+    "velocity_sensor": false,
+    "gravity_sensor": false,
+    "planets": "",
+    "reward": "roket_inis.py",
+    "params": {}
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "rockets": 32,
+    "learning": "orta",
+    "exploration": "orta",
+    "horizon": "uzun",
+    "control": "bilgisayar",
+    "velocity_sensor": true,
+    "gravity_sensor": false,
+    "planets": "",
+    "reward": "roket_inis.py",
+    "params": {}
+  },
+  "goals": {
+    "texts": [
+      "Roketi kaza yapmadan indir",
+      "İniş alanına in",
+      "İniş alanına yumuşakça in (1,5 m/s'den yavaş)"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "landed",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "on_pad",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "on_pad",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "touchdown_speed",
+          "op": "<=",
+          "value": 1.5
+        }
+      ]
+    ]
+  },
+  "rewards": [
+    {
+      "file": "roket_inis.py",
+      "title": "İn ve dur",
+      "text": "İniş alanına yaklaşmak ve alçalmak puan, yere yaklaşırken hızlı düşmek ve yakıt az da olsa ceza; inip durmak büyük ödül, alanın merkezine yakın ve yumuşak inmek ek ödül, kaza büyük ceza."
+    }
+  ],
+  "prediction": {
+    "question": "Beyin roketin yüksekliğini görüyor ama hızını görmüyor. Ne olur?",
+    "options": [
+      "Sorun olmaz, yükseklik yeter",
+      "Ne hızla düştüğünü bilmeden frenleyemez",
+      "Yalnızca biraz daha yavaş iner"
+    ],
+    "answer": 1,
+    "explain": "Yumuşak iniş, yere yaklaşırken hızı doğru anda kesmektir. Beyin her an yalnızca o anki ölçümü görür: aynı yükseklikte saniyede 1 m ile 10 m düşen iki roketi ayırt edemez. Hangi bilginin gerekli olduğunu seçmek, gözlem tasarımının ta kendisi."
+  },
+  "hints": [
+    {
+      "when": "hop",
+      "velocity_sensor": false,
+      "text": "Hız sensörü kapalı: beyin ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "hover",
+      "velocity_sensor": false,
+      "text": "Roket inemedi: ne hızla düştüğünü bilmeden yere yaklaşmayı beceremiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "fuel_out",
+      "velocity_sensor": false,
+      "text": "Roket yere hızlı çarptı: ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "leg_break",
+      "velocity_sensor": false,
+      "text": "Roket yere hızlı çarptı: ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "belly",
+      "velocity_sensor": false,
+      "text": "Roket yere hızlı çarptı: ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "tip_over",
+      "velocity_sensor": false,
+      "text": "Roket yere hızlı çarptı: ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "lost",
+      "velocity_sensor": false,
+      "text": "Roket motoru fazla yakıp yükseldi ve kayboldu: düştüğünü mü yükseldiğini mi bilmiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "timeout",
+      "velocity_sensor": false,
+      "text": "Roket inemedi: ne hızla düştüğünü bilmeden yere yaklaşmayı beceremiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "crash",
+      "velocity_sensor": false,
+      "text": "Roket yere hızlı çarptı: ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "off_pad",
+      "velocity_sensor": false,
+      "text": "Roket iniş alanının dışına indi: yana ne hızla kaydığını bilmiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "hard",
+      "velocity_sensor": false,
+      "text": "Hız sensörü kapalı: beyin ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "slow",
+      "velocity_sensor": false,
+      "text": "Hız sensörü kapalı: beyin ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "third",
+      "velocity_sensor": false,
+      "text": "Hız sensörü kapalı: beyin ne hızla düştüğünü bilmeden frenleyemiyor. Garajda hız sensörünü aç."
+    },
+    {
+      "when": "hop",
+      "text": "Roket inip durmadan birkaç kez yere değdi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "hover",
+      "text": "Roket havada bekledi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "crash",
+      "text": "Roket kaza yaptı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "lost",
+      "text": "Roket iniş alanından uzaklaştı ve kayboldu. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "timeout",
+      "text": "Roket süre dolana kadar inmedi. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "off_pad",
+      "text": "Roket indi ama iniş alanının dışına. 'İniş alanına yaklaşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene."
+    },
+    {
+      "when": "hard",
+      "text": "Roket sert indi. 'Yumuşak değme' ya da 'Güvenli düşüş hızını aşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene."
+    },
+    {
+      "when": "third",
+      "text": "Bir yıldız kaldı. Yeniden eğitmek işe yarayabilir: her eğitim farklı başlar."
+    },
+    {
+      "when": "slow",
+      "text": "Roket indi ama hedefler tam tutmadı. Yeniden eğit: her eğitim farklı başlar."
+    }
+  ],
+  "look": "ay_alacakaranlik"
+}

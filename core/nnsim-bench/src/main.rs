@@ -69,7 +69,7 @@ use std::time::Instant;
 use svg::Ghost;
 
 fn usage() -> String {
-    "kullanım: nnsim-bench <run|hash|istismar|ppo|fizik|ucak|gpu|akademi|ucus|pilot|robot> [--seçenek değer]… (ayrıntı için kaynak koddaki açıklamaya bakın)"
+    "kullanım: nnsim-bench <run|hash|istismar|ppo|fizik|ucak|gpu|akademi|ucus|pilot|robot|uzay|roket> [--seçenek değer]… (ayrıntı için kaynak koddaki açıklamaya bakın)"
         .to_string()
 }
 
@@ -147,6 +147,8 @@ fn real_main() -> Result<(), String> {
         "ucus" => cmd_flight(&args),
         "pilot" => cmd_pilot(&args),
         "robot" => cmd_robot(&args),
+        "uzay" => cmd_space(&args),
+        "roket" => cmd_rocket(&args),
         _ => Err(usage()),
     }
 }
@@ -2474,6 +2476,323 @@ fn cmd_robot(args: &Args) -> Result<(), String> {
         );
     }
     Ok(())
+}
+
+/// İniş roketi: örnek otopilotla Ay'a ve Mars'a inişler (eylemlere gürültü eklenerek), rastgele
+/// eylemlerle hız ve belirlenimcilik özeti (`roket`; CI özeti Mac'tekiyle karşılaştırır)
+fn cmd_rocket(args: &Args) -> Result<(), String> {
+    use nnsim_envs::rocket_env::landing_autopilot;
+    use nnsim_envs::{RocketEnd, RocketEnv, RocketEnvConfig, MARS, MOON};
+    let n: usize = args.get("agents", 64)?;
+    let steps: u32 = args.get("steps", 3000)?;
+    let trials: usize = args.get("episodes", 64)?;
+    let cfg = RocketEnvConfig::default();
+    let machine = machine_name();
+    println!(
+        "NN-SIM iniş roketi — denetim {} Hz × {} fizik alt adımı, {machine}",
+        tr(1.0 / cfg.dt as f64, 0),
+        cfg.substeps
+    );
+    // 1) Otopilotla inişler: Ay ve Mars, gürültüsüz ve gürültülü
+    for planet in [MOON, MARS] {
+        for noise in [0.0f32, 0.1, 0.25, 0.5] {
+            let c = RocketEnvConfig {
+                planets: vec![planet],
+                ..RocketEnvConfig::default()
+            };
+            let mut env = RocketEnv::new(c, trials);
+            env.reset(&(0..trials as u64).collect::<Vec<_>>());
+            let mut rng = Rng::new(11);
+            let mut act = vec![0.0f32; trials * 3];
+            while env.alive().iter().any(|&a| a) {
+                for i in 0..trials {
+                    let a = landing_autopilot(&env, i);
+                    for k in 0..3 {
+                        act[i * 3 + k] = (a[k] + noise * rng.normal()).clamp(-1.0, 1.0);
+                    }
+                }
+                env.step(&act);
+            }
+            let (mut landed, mut pad, mut crash, mut soft) = (0, 0, 0, 0.0f32);
+            let (mut t, mut fuel) = (0.0f32, 0.0f32);
+            let mut ends: std::collections::BTreeMap<&str, u32> = Default::default();
+            for i in 0..trials {
+                let e = env.end_reason(i);
+                if e != RocketEnd::Landed {
+                    *ends.entry(e.id()).or_default() += 1;
+                }
+                if e == RocketEnd::Landed {
+                    landed += 1;
+                    pad += env.on_pad(i) as u32;
+                    soft += env.log(i).first_impact;
+                    t += env.time_s(i);
+                    fuel += env.log(i).fuel_used;
+                }
+                crash += e.is_crash() as u32;
+            }
+            let k = landed.max(1) as f32;
+            println!(
+                "  {:<4} otopilot + gürültü σ {:<4}: {landed}/{trials} indi ({pad} alanda), {crash} kaza │ değme {} m/s │ süre {} sn │ yakıt {} kg{}",
+                planet.id(),
+                tr(noise as f64, 2),
+                tr((soft / k) as f64, 2),
+                tr((t / k) as f64, 1),
+                tr((fuel / k) as f64, 1),
+                if ends.is_empty() { String::new() } else { format!(" │ inmeyenler {ends:?}") },
+            );
+        }
+    }
+    // 2) Hız ve belirlenimcilik: rastgele eylemler, biten roket yeniden başlar
+    let mut env = RocketEnv::new(RocketEnvConfig::default(), n);
+    let mut rng = Rng::new(3);
+    let mut act = vec![0.0f32; n * 3];
+    let seeds: Vec<u64> = (0..n as u64).collect();
+    env.reset(&seeds);
+    let mut hasher = nnsim_core::StateHasher::new();
+    let t0 = Instant::now();
+    for k in 0..steps {
+        for x in act.iter_mut() {
+            *x = rng.range(-1.0, 1.0);
+        }
+        env.step(&act);
+        if k % 100 == 99 {
+            hasher.write_u64(env.state_hash());
+        }
+        let dead: Vec<bool> = env.alive().iter().map(|a| !a).collect();
+        if dead.iter().any(|&d| d) {
+            env.reset_agents(&dead, &seeds);
+        }
+    }
+    let secs = t0.elapsed().as_secs_f64();
+    println!(
+        "  hız: {} denetim adımı/sn (tek iş parçacığı) │ özet {:016x}",
+        tr((n as f64 * steps as f64) / secs, 0),
+        hasher.finish()
+    );
+    Ok(())
+}
+
+/// Uzay Üssü seviyeleri: başlangıç ya da çözüm kurulumuyla PPO eğitimi ve sınav (`uzay --level
+/// uzay_01 --setup garage --seeds 8`). Kurulumun her parçası seçenekle değiştirilebilir.
+fn cmd_space(args: &Args) -> Result<(), String> {
+    use nnsim_academy::uzay::Descent;
+    use nnsim_academy::{list_space_levels, load_space_reward, space_exam, SpaceLevel, SpaceTrainer};
+    use rayon::prelude::*;
+    let content = content_dir(args);
+    let ids: Vec<String> = match args.get_str("level") {
+        None | Some("hepsi") => list_space_levels(&content),
+        Some(id) => vec![id.to_string()],
+    };
+    let which = args.get_str("setup").unwrap_or("solution").to_string();
+    let seeds: u64 = args.get("seeds", 3)?;
+    let first: u64 = args.get("first-seed", 1)?;
+    let every: u32 = args.get("every", 0)?;
+    let serial = args.get_str("serial").is_some();
+    let trace = args.get_str("trace").is_some();
+    let ent: Option<f32> = args.get_opt("ent")?;
+    let lr: Option<f32> = args.get_opt("lr")?;
+    for id in ids {
+        let base = SpaceLevel::load(&content, &id)?;
+        let mut def = base.def.clone();
+        if let Some(r) = args.get_opt::<u32>("rounds")? {
+            def.limits.rounds = r;
+        }
+        let mut setup = if which == "garage" { def.garage.clone() } else { def.solution.clone() };
+        let flag = |name: &str| -> Result<Option<bool>, String> { Ok(args.get_opt::<u32>(name)?.map(|v| v == 1)) };
+        if let Some(r) = args.get_str("reward") {
+            setup.reward = r.to_string();
+        }
+        if let Some(l) = args.get_str("learning") {
+            setup.learning = l.to_string();
+        }
+        if let Some(l) = args.get_str("explore") {
+            setup.exploration = l.to_string();
+        }
+        if let Some(h) = args.get_str("horizon") {
+            setup.horizon = h.to_string();
+        }
+        if let Some(c) = args.get_str("control") {
+            setup.control = c.to_string();
+            def.limits.control_option = true;
+        }
+        if let Some(v) = flag("velocity")? {
+            setup.velocity_sensor = v;
+            def.limits.sensor_option = true;
+        }
+        if let Some(v) = flag("gravity")? {
+            setup.gravity_sensor = v;
+            def.limits.gravity_option = true;
+        }
+        if let Some(p) = args.get_str("planets") {
+            setup.planets = p.to_string();
+            def.limits.planet_option = true;
+        }
+        if let Some(n) = args.get_opt::<usize>("rockets")? {
+            setup.rockets = n;
+        }
+        if let Some(n) = args.get_opt::<usize>("neurons")? {
+            setup.brain.neurons = n;
+        }
+        if let Some(n) = args.get_opt::<usize>("layers")? {
+            setup.brain.layers = n;
+        }
+        if let Some(kv) = args.get_str("param") {
+            for part in kv.split(',') {
+                if let Some((k, v)) = part.split_once('=') {
+                    setup.params.insert(k.to_string(), v.parse().map_err(|_| format!("--param: {part}"))?);
+                }
+            }
+        }
+        def.limits.max_neurons = def.limits.max_neurons.max(setup.neurons());
+        def.limits.max_rockets = def.limits.max_rockets.max(setup.rockets);
+        def.garage = setup.clone();
+        def.solution = setup.clone();
+        let lvl = Arc::new(SpaceLevel::from_def(def)?);
+        let prog = load_space_reward(&content, &lvl, &setup)?;
+        println!(
+            "{} · {} — kurulum {which}: beyin {}×{}, {} roket, öğrenme {}, keşif {}, ufuk {}, denetim {}, hız sensörü {}, yerçekimi sensörü {}, eğitim {}, sınav {}, ödül {} {:?}, bütçe {} tur",
+            lvl.def.id,
+            lvl.def.title,
+            setup.brain.layers,
+            setup.brain.neurons,
+            setup.rockets,
+            setup.learning,
+            setup.exploration,
+            setup.horizon,
+            lvl.control_of(&setup),
+            lvl.env_config(&setup, Descent::Training).velocity_sensor,
+            lvl.env_config(&setup, Descent::Training).gravity_sensor,
+            lvl.training_planets_id(&setup),
+            lvl.def.exam_planet,
+            setup.reward,
+            setup.params,
+            lvl.def.limits.rounds
+        );
+        let run = |seed: u64| -> String {
+            let t0 = Instant::now();
+            let mut t = SpaceTrainer::with_ppo(lvl.clone(), setup.clone(), prog.clone(), seed, |c| {
+                if let Some(e) = ent {
+                    c.ent_coef = e;
+                }
+                if let Some(l) = lr {
+                    c.learning_rate = l;
+                }
+            });
+            let mut log = String::new();
+            while !t.finished() {
+                t.train_round();
+                let r = t.rounds.last().unwrap();
+                if every > 0 && r.round % every == 0 {
+                    let e = &r.eval;
+                    log.push_str(&format!(
+                        "      t{seed} tur {:>4}: {} {} sn │ indi {}/{} alanda {} │ değme {} m/s ×{} │ alan {} m │ yakıt %{} │ asılı {} sn │ ödül {} │ getiri {} │ σ {}\n",
+                        r.round,
+                        e.end,
+                        tr(e.time_s as f64, 1),
+                        r.landed,
+                        r.practice_flights,
+                        r.on_pad,
+                        tr(e.touchdown_speed as f64, 2),
+                        e.touchdowns,
+                        tr(e.pad_distance as f64, 1),
+                        tr(e.fuel_left as f64, 0),
+                        tr(e.hover_s as f64, 1),
+                        tr(r.practice_reward as f64, 1),
+                        tr(r.mean_return as f64, 2),
+                        tr(t.exploration_sigma() as f64, 2),
+                    ));
+                }
+            }
+            let train_s = t0.elapsed().as_secs_f64();
+            let best_round = t.best.as_ref().map_or(0, |b| b.1);
+            let rep = space_exam(&lvl, &setup, &t.ppo.actor, t.exam_params(), best_round);
+            let e = &rep.eval;
+            log.push_str(&format!(
+                "  tohum {seed}: {} yıldız │ sınav ({}) {} {} sn │ değme {} m/s ×{} │ alan {} m │ yakıt %{}{} │ asılı {} sn │ en iyi tur {} │ eğitim {} sn{}",
+                rep.stars,
+                e.planet,
+                e.end,
+                tr(e.time_s as f64, 1),
+                tr(e.touchdown_speed as f64, 2),
+                e.touchdowns,
+                tr(e.pad_distance as f64, 1),
+                tr(e.fuel_left as f64, 0),
+                if e.fuel_out { " (bitti)" } else { "" },
+                tr(e.hover_s as f64, 1),
+                best_round,
+                tr(train_s, 1),
+                rep.hint.as_ref().map_or(String::new(), |h| format!(" │ ipucu ({}): {h}", rep.hint_when))
+            ));
+            if trace {
+                log.push('\n');
+                log.push_str(&trace_rocket(&lvl, &setup, &t.ppo.actor, t.exam_params()));
+            }
+            format!("{}\t{}\t{}", rep.stars, train_s, log)
+        };
+        let seeds_v: Vec<u64> = (0..seeds).map(|s| first + s).collect();
+        let outs: Vec<String> = if serial {
+            seeds_v.iter().map(|&s| run(s)).collect()
+        } else {
+            seeds_v.par_iter().map(|&s| run(s)).collect()
+        };
+        let mut hist = [0u32; 4];
+        let mut times = Vec::new();
+        for o in outs {
+            let mut it = o.splitn(3, '\t');
+            let stars: usize = it.next().unwrap().parse().unwrap();
+            let ts: f64 = it.next().unwrap().parse().unwrap();
+            hist[stars] += 1;
+            times.push(ts);
+            println!("{}", it.next().unwrap());
+        }
+        println!(
+            "özet: 0★ {} · 1★ {} · 2★ {} · 3★ {} │ medyan eğitim {} sn\n",
+            hist[0],
+            hist[1],
+            hist[2],
+            hist[3],
+            tr(median(&times), 1)
+        );
+    }
+    Ok(())
+}
+
+/// Sınav inişinin saniye saniye dökümü (`uzay --trace`)
+fn trace_rocket(lvl: &nnsim_academy::SpaceLevel, setup: &nnsim_academy::SpaceSetup, actor: &nnsim_nn::Mlp, params: &[f32]) -> String {
+    use nnsim_academy::uzay::Descent;
+    use nnsim_envs::RocketEnv;
+    let mut env = RocketEnv::new(lvl.env_config(setup, Descent::Exam), 1);
+    env.reset(&[lvl.def.exam_seed]);
+    let mut obs = vec![0.0; env.spec().obs_dim];
+    let mut act = vec![0.0; 3];
+    let mut scratch = vec![0.0; actor.scratch_len()];
+    let mut out = String::new();
+    let mut k = 0u32;
+    while env.alive()[0] {
+        env.observations(&mut obs);
+        actor.forward(params, &obs, &mut scratch, &mut act);
+        if k % 10 == 0 {
+            let s = env.rocket(0);
+            out.push_str(&format!(
+                "      {:>5} sn │ yük {:>6} m │ vz {:>6} │ yatay {:>5} m/s │ alan {:>5} m │ eğim {:>5}° │ gaz {:>4} │ yakıt %{:>3} │ eylem [{}, {}, {}]\n",
+                tr(env.time_s(0) as f64, 1),
+                tr(env.altitude(0) as f64, 1),
+                tr(s.vel.z as f64, 2),
+                tr((s.vel.x * s.vel.x + s.vel.y * s.vel.y).sqrt() as f64, 2),
+                tr(env.pad_distance(0) as f64, 1),
+                tr(s.tilt().to_degrees() as f64, 1),
+                tr(s.engine as f64, 2),
+                tr(100.0 * env.fuel_fraction(0) as f64, 0),
+                tr(act[0] as f64, 2),
+                tr(act[1] as f64, 2),
+                tr(act[2] as f64, 2),
+            ));
+        }
+        env.step(&act);
+        k += 1;
+    }
+    out.push_str(&format!("      bitiş: {} ({} sn)\n", env.end_reason(0).id(), tr(env.time_s(0) as f64, 1)));
+    out
 }
 
 /// Sınav uçuşunun saniye saniye dökümü (`pilot --trace`): pist eksenine göre konum, irtifa, hız,

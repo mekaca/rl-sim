@@ -1,0 +1,1 @@
+uzay_06 · Mezuniyet: Mars İnişi — kurulum garage: beyin 2×64, 32 roket, öğrenme orta, keşif orta, ufuk kisa, denetim bilgisayar, hız sensörü false, yerçekimi sensörü false, eğitim ay, sınav mars, ödül roket_hayatta.py {}, bütçe 300 tur

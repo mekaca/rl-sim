@@ -781,3 +781,29 @@ cd core
 cargo run --release -p nnsim-bench -- robot --level hepsi --setup garage --seeds 8
 cargo run --release -p nnsim-bench -- robot --level hepsi --setup solution --seeds 8
 ```
+
+## Uzay Üssü kalibrasyonu (21 Kasım 2026)
+
+Altı uzay üssü seviyesi, PPO (32 roket × 128 adım = bir tur; tur 12,8 sn'lik uçuş), 300 tur. `nnsim-bench uzay --level uzay_0N --setup garage|solution --seeds 8`; her tohum bütçenin tamamını eğitir, her turdan sonra beş gürültüsüz deneme inişi yapılır, oyuncunun ödülüne göre en iyi (ya da ona %3 kadar yakın daha yeni) beyin sınava girer. Ayrıntı ve öğrenilenler: [uzay tasarımı](../docs/uzay-tasarimi.md).
+
+| Seviye | Kavram | Başlangıç kurulumu | Çözüm |
+|---|---|---|---|
+| 1 İlk İniş | Ödül davranışı belirler | 8 × 0★ | 8 × ★★★ |
+| 2 Zıplayan Roket | Ödül istismarı | 8 × 0★ | 7 × ★★★, 1 × 0★ |
+| 3 Hız Göstergesi | Gözlem tasarımı | 8 × 0★ | 8 × ★★★ |
+| 4 Uzak Görüş | Ufuk | 3 × ★, 4 × ★★, 1 × ★★★ | 8 × ★★★ |
+| 5 Kızıl Gezegen | Eğitimin dünyası | 7 × ★, 1 × 0★ | 8 × ★★★ |
+| 6 Mezuniyet: Mars İnişi | Hepsi bir arada | 8 × 0★ | 7 × ★★★, 1 × ★★ |
+
+Beşinci seviyede iki gezegende eğitim + yerçekimi sensörü 7 × ★★★, 1 × ★★; sensörsüz 4 × 0★ (Mars'ta asılı kalır). Tek eğitimin süresi (çözüm kurulumu, bir tohum): ~35 sn. İzleme kipinde 300 tur 64 dk (8× ile 8 dk). Ham çıktılar: `reports/olcum/uzay_ussu/` (son kalibrasyon `kal_v4/`; ödül ve seçim denemeleri `odul_fg/`, `odul_hij/`, `kal_v1`–`kal_v3`).
+
+Kalibrasyonda değişenler (ayrıntı tasarım belgesinin 4b bölümünde): çözüm ödülünde yaklaşma 10 m başına 1'den 4'e, yatma cezası 0,5'ten 0,1'e (roketler alanı 10–40 m kaçırıyordu), yakıt cezası (alanın üstünde motor açık bekleme); zaman cezası ve düşüş koridoru denendi, Mars'ta asılı kalma ya da sert değme yüzünden alınmadı; deneme inişi üçten beşe, sınava en yüksek puana %3 yakın en yeni beyin. Ayrışmayan dersler: elle denetim (8'de 7 yine 3★), küçük beyin (8'de 6), az roket (8'de 4).
+
+Roket fiziği (`nnsim-physics/src/rocket.rs`) yeni; öteki özetler değişmedi (araba `ecca30428a29f3db`, robot `527d1f3642d6e7c1`, uçak `6a6e86b4e14d6cf9`). Roketin belirlenimcilik özeti (`roket`, 64 roket, 3 000 adım, rastgele eylemler): `3b00b8592beb536e`. Örnek otopilot gürültü σ ≤ 0,25'te Ay'da ve Mars'ta 64/64 iniyor (değme 0,8–1,0 m/s); hız tek iş parçacığında ~1,3 milyon denetim adımı/sn.
+
+```bash
+cd core
+cargo run --release -p nnsim-bench -- uzay --level hepsi --setup garage --seeds 8
+cargo run --release -p nnsim-bench -- uzay --level hepsi --setup solution --seeds 8
+cargo run --release -p nnsim-bench -- roket
+```

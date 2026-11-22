@@ -7,15 +7,15 @@ Simülasyon, ödül, sinir ağı ve eğitim burada çalışır; görüntü ve ar
 | Paket | İçerik |
 |---|---|
 | `nnsim-core` | Toplu ortam arayüzü (`BatchEnv`), alan tablosu, ödül arayüzü, deterministik matematik, rastgele sayı üreteci, durum özeti |
-| `nnsim-physics` | Fizik modülleri: araba v0, drone v0 (rüzgârlı), pervaneli uçak v0 (rüzgâr ve tekerlek freni); ortak 3B vektör ve dördey |
-| `nnsim-envs` | Araba, ters sarkaç, drone, pervaneli uçak (kalkış ve rota ya da iniş) ve dört bacaklı robot (Rapier; isteğe bağlı sensör kapatma, motor gücü, tahtalar, itmeler, yük) ortamları; pist, parkur ve rota yükleyicileri (`../content/tracks`, `courses`, `routes`); yerleşik ödüller |
-| `nnsim-academy` | Akademiler: Sürüş (evrim, `../content/levels`), Uçuş (drone, PPO, `../content/ucus`), Uçak (pervaneli uçak, PPO, `../content/ucak`) ve Robot Laboratuvarı (dört bacaklı robot, PPO, `../content/robot`) seviyeleri, garaj kurulumu, eğitim, sınav, yıldızlar ve ipuçları |
+| `nnsim-physics` | Fizik modülleri: araba v0, drone v0 (rüzgârlı), pervaneli uçak v0 (rüzgâr ve tekerlek freni), iniş roketi v0 (yalpalı motor, RCS, yanan yakıt, dört ayak; Ay ve Mars); ortak 3B vektör ve dördey |
+| `nnsim-envs` | Araba, ters sarkaç, drone, pervaneli uçak (kalkış ve rota ya da iniş) dört bacaklı robot (Rapier; isteğe bağlı sensör kapatma, motor gücü, tahtalar, itmeler, yük) ve iniş roketi (Ay ve Mars; hız ve yerçekimi sensörleri, iki denetim kipi) ortamları; pist, parkur ve rota yükleyicileri (`../content/tracks`, `courses`, `routes`); yerleşik ödüller |
+| `nnsim-academy` | Akademiler: Sürüş (evrim, `../content/levels`), Uçuş (drone, PPO, `../content/ucus`), Uçak (pervaneli uçak, PPO, `../content/ucak`) Robot Laboratuvarı (dört bacaklı robot, PPO, `../content/robot`) ve Uzay Üssü (iniş roketi, PPO, `../content/uzay`) seviyeleri, garaj kurulumu, eğitim, sınav, yıldızlar ve ipuçları |
 | `nnsim-nn` | Tam bağlantılı sinir ağı: ileri geçiş, geri yayılım, Adam |
 | `nnsim-algos` | Genetik algoritma, PPO, paralel ve deterministik değerlendirme |
 | `nnsim-dsl` | Ödül dili: Python'un katı alt kümesi, `param()` kaydırıcıları, terimler, toplu yorumlayıcı |
-| `nnsim-bench` | Ölçüm aracı: eğitim süresi, hız, determinizm, nesil hayaletleri, istismar deneyleri, robot ve uçak fiziği, CPU–GPU karşılaştırması |
+| `nnsim-bench` | Ölçüm aracı: eğitim süresi, hız, determinizm, nesil hayaletleri, istismar deneyleri, robot, uçak ve roket fiziği, CPU–GPU karşılaştırması |
 | `nnsim-gpu` | GPU denemesi (wgpu): tam bağlantılı ağın ileri ve geri geçişi ve Adam adımı |
-| `nnsim-godot` | Godot kabuğu için eklenti (`NnsimAcademy`: Sürüş Akademisi; `NnsimHangar`: Uçuş Akademisi; `NnsimAirfield`: Uçak Akademisi; `NnsimRobotLab`: Robot Laboratuvarı; eski prototip için `NnsimSession` ve `NnsimArena`); bkz. [../shell/README.md](../shell/README.md) |
+| `nnsim-godot` | Godot kabuğu için eklenti (`NnsimAcademy`: Sürüş Akademisi; `NnsimHangar`: Uçuş Akademisi; `NnsimAirfield`: Uçak Akademisi; `NnsimRobotLab`: Robot Laboratuvarı; `NnsimSpaceport`: Uzay Üssü; eski prototip için `NnsimSession` ve `NnsimArena`); bkz. [../shell/README.md](../shell/README.md) |
 
 ## Komutlar
 
@@ -38,10 +38,12 @@ cargo run --release -p nnsim-bench -- ucus --level ucus_03 --setup solution --se
 cargo run --release -p nnsim-bench -- pilot --level ucak_05 --setup garage --seeds 8
 cargo run --release -p nnsim-bench -- pilot --level ucak_05 --setup solution --seeds 1 --trace 1
 cargo run --release -p nnsim-bench -- robot --level robot_04 --setup garage --seeds 8
+cargo run --release -p nnsim-bench -- uzay --level uzay_05 --setup solution --seeds 8 --planets ikisi --gravity 1
+cargo run --release -p nnsim-bench -- roket
 ```
 
-`akademi`, `ucus`, `pilot` ve `robot` komutları akademi seviyelerini ölçer: her tohumda başlangıç (`--setup garage`) ya da çözüm (`--setup solution`) kurulumuyla bütçenin tamamı kadar eğitir, en iyi beyni sınava sokar, yıldızları ve ipucunu yazar. `pilot` (Uçak Akademisi) kurulumu komut satırından değiştirmeye izin verir (`--reward`, `--learning`, `--explore`, `--curriculum 0.5`, `--variety 1`, `--wind 1`, `--planes`, `--neurons`, `--layers`, `--param K=V,…`, `--rounds`); `--every N` her N turda deneme uçuşunu, `--trace 1` sınav uçuşunun saniye saniye dökümünü yazar; tohumlar paralel eğitilir. `robot` (Robot Laboratuvarı) da benzer seçenekler alır (`--reward`, `--learning`, `--explore`, `--horizon`, `--fall-end 0|1`, `--imu 0|1`, `--joint-speed 0|1`, `--motors zayif|orta|guclu`, `--terrain 0|1`, `--push 0|1`, `--payload 0|1`, `--scanner 0|1`, `--robots`, `--neurons`, `--layers`, `--param`, `--rounds`, `--every`).
+`akademi`, `ucus`, `pilot`, `robot` ve `uzay` komutları akademi seviyelerini ölçer: her tohumda başlangıç (`--setup garage`) ya da çözüm (`--setup solution`) kurulumuyla bütçenin tamamı kadar eğitir, en iyi beyni sınava sokar, yıldızları ve ipucunu yazar. `pilot` (Uçak Akademisi) kurulumu komut satırından değiştirmeye izin verir (`--reward`, `--learning`, `--explore`, `--curriculum 0.5`, `--variety 1`, `--wind 1`, `--planes`, `--neurons`, `--layers`, `--param K=V,…`, `--rounds`); `--every N` her N turda deneme uçuşunu, `--trace 1` sınav uçuşunun saniye saniye dökümünü yazar; tohumlar paralel eğitilir. `robot` (Robot Laboratuvarı) da benzer seçenekler alır (`--reward`, `--learning`, `--explore`, `--horizon`, `--fall-end 0|1`, `--imu 0|1`, `--joint-speed 0|1`, `--motors zayif|orta|guclu`, `--terrain 0|1`, `--push 0|1`, `--payload 0|1`, `--scanner 0|1`, `--robots`, `--neurons`, `--layers`, `--param`, `--rounds`, `--every`). `uzay` (Uzay Üssü): `--reward`, `--learning`, `--explore`, `--horizon`, `--control elle|bilgisayar`, `--velocity 0|1`, `--gravity 0|1`, `--planets ay|mars|ikisi`, `--rockets`, `--neurons`, `--layers`, `--param`, `--rounds`, `--every`, `--trace 1`. `roket` örnek otopilotla Ay'a ve Mars'a inişleri (eylemlere gürültü ekleyerek), fiziğin hızını ve belirlenimcilik özetini yazar.
 
 Ödül programları `../content/rewards/*.py`, görevler `../content/challenges/*.json`, pistler `../content/tracks/*.json`, drone parkurları `../content/courses/*.json`, uçak rotaları `../content/routes/*.json` altında. `ppo` komutunda `--param AD=değer` ödülün kaydırıcılarını değiştirir.
 
-`hash` komutunun son satırı her makinede aynı olmalıdır (circuit_01, 64 ajan, 10.000 adım, tohum 1 için `ecca30428a29f3db`). Robot için `fizik` (`527d1f3642d6e7c1`), uçak için `ucak` (`6a6e86b4e14d6cf9`) komutlarının özetleri de öyle.
+`hash` komutunun son satırı her makinede aynı olmalıdır (circuit_01, 64 ajan, 10.000 adım, tohum 1 için `ecca30428a29f3db`). Robot için `fizik` (`527d1f3642d6e7c1`), uçak için `ucak` (`6a6e86b4e14d6cf9`), roket için `roket` (`3b00b8592beb536e`) komutlarının özetleri de öyle.

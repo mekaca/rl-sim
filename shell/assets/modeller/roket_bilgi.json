@@ -1,0 +1,665 @@
+{
+  "aciklama": "Godot koordinatı (modelin yereli): +Y gövde ekseni (burun), X ve Z yanlar; metre. Oyun (core/nnsim-godot/src/spaceport.rs) poz karesindeki 'gövdenin yan ekseni'ni modelin yerel X'ine, 'gövdenin ekseni'ni yerel Y'sine koyar, yerel Z = X × Y. Fiziğin gövde ekseni (x, y, z yukarı) Godot'da (x, z, −y)'dir (uzay.rs g3). Bütün konumlar bu yerel eksende, orijin ağırlık merkezi (fizik gövdesinin konumu). Üretici: tools/blender/uzay_varliklari.py",
+  "fizik": {
+    "kaynak": "core/nnsim-physics/src/rocket.rs (RocketParams::lander)",
+    "yaricap": 1.4,
+    "boy": 4.5,
+    "leg_spread": 2.4,
+    "leg_drop": 2.1,
+    "belly_drop": 1.5,
+    "engine_offset": 1.6,
+    "gimbal_max_rad": 0.14,
+    "not": "Fizikte motor itkisi ağırlık merkezinin 1,6 m altındaki bir noktaya uygulanır (engine_offset: yalnızca tork kolu). Modelde görünen yalpa noktası 0,9 m aşağıda, motor yuvasının ortasındadır; çan çıkışı fizikteki karın noktasıyla (belly_drop 1,5) aynı yükseklikte"
+  },
+  "dosyalar": {
+    "govde_lod0": {
+      "dosya": "roket_govde_lod0.glb",
+      "ucgen": 28594,
+      "bayt": 1671220,
+      "sinir_kutusu": {
+        "min": [
+          -1.9971,
+          -2.1,
+          -1.9971
+        ],
+        "max": [
+          1.9971,
+          3.3876,
+          1.9971
+        ]
+      },
+      "malzemeler": [
+        "govde",
+        "serit",
+        "koyu",
+        "metal",
+        "uyari",
+        "folyo_gumus",
+        "folyo",
+        "cam",
+        "nozul",
+        "led"
+      ],
+      "boyut": [
+        3.994,
+        5.488,
+        3.994
+      ],
+      "orijin": "ağırlık merkezi",
+      "not": "motor çanı ve alev ayrı dosyalarda; ayak tabanları en alt noktalar (y = −2,10); bacaklar dışında hiçbir parça y = −1,5'in altına inmez"
+    },
+    "motor_lod0": {
+      "dosya": "roket_motor_lod0.glb",
+      "ucgen": 5976,
+      "bayt": 190800,
+      "sinir_kutusu": {
+        "min": [
+          -0.464,
+          -0.6,
+          -0.464
+        ],
+        "max": [
+          0.464,
+          0.4518,
+          0.464
+        ]
+      },
+      "malzemeler": [
+        "nozul",
+        "metal"
+      ],
+      "boyut": [
+        0.928,
+        1.052,
+        0.928
+      ],
+      "orijin": "yalpa noktası (pimlerin ekseni ±X'te)",
+      "govdede_konum": [
+        0.0,
+        -0.9,
+        0.0
+      ],
+      "not": "çan −Y'ye sarkar; çıkış düzlemi y = −0,60; yalpa noktasının üstünde (gövdenin motor yuvası içinde) yanma odası, enjektör kubbesi ve yakıt girişleri"
+    },
+    "lod1": {
+      "dosya": "roket_lod1.glb",
+      "ucgen": 1092,
+      "bayt": 58964,
+      "sinir_kutusu": {
+        "min": [
+          -1.9971,
+          -2.1,
+          -1.9971
+        ],
+        "max": [
+          1.9971,
+          3.3827,
+          1.9971
+        ]
+      },
+      "malzemeler": [
+        "govde",
+        "serit",
+        "koyu",
+        "metal",
+        "folyo_gumus",
+        "folyo",
+        "led",
+        "nozul"
+      ],
+      "boyut": [
+        3.994,
+        5.483,
+        3.994
+      ],
+      "orijin": "ağırlık merkezi",
+      "not": "kalabalık (MultiMesh) için; motor çanı yalpa 0'da gövdeyle birleşik; çan çıkışı y = −1,50; LED 4 küçük dörtgen"
+    },
+    "alev": {
+      "dosya": "roket_alev.glb",
+      "ucgen": 448,
+      "bayt": 14476,
+      "sinir_kutusu": {
+        "min": [
+          -0.5,
+          -1.0,
+          -0.5
+        ],
+        "max": [
+          0.5,
+          0.0,
+          0.5
+        ]
+      },
+      "malzemeler": [
+        "alev"
+      ],
+      "boyut": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "orijin": "çan çıkışının ortası",
+      "boy": 1.0,
+      "taban_capi": 0.9,
+      "not": "−Y'ye uzanır; iç içe üç kabuk (çekirdek 0,78 m, orta 0,92 m, dış 1,0 m), tek malzeme 'alev' (ışıyan, alfa BLEND, iki yüzlü, UV atlası). Oyun boyunu gazla ölçekler (scale.y); taban çapı çan çıkışıyla aynı kalır"
+    },
+    "bacak_izi": {
+      "dosya": "roket_bacak_izi.glb",
+      "ucgen": 2,
+      "bayt": 158412,
+      "sinir_kutusu": {
+        "min": [
+          -3.0,
+          0.002,
+          -3.0
+        ],
+        "max": [
+          3.0,
+          0.002,
+          3.0
+        ]
+      },
+      "malzemeler": [
+        "iz"
+      ],
+      "boyut": [
+        6.0,
+        0.0,
+        6.0
+      ],
+      "orijin": "izin ortası (motorun altı); çıkartma y = +0,002",
+      "not": "6 × 6 m; ortada yanık, (±1,697, ±1,697)'de dört ayak tabanı izi. Roketin indiği yere, yaw'ıyla döndürülerek konur; pistte y = 0,012'ye, regolitte y = 0,003'e. Malzeme 'iz' (alfa BLEND)"
+    }
+  },
+  "yalpa_noktasi": [
+    0.0,
+    -0.9,
+    0.0
+  ],
+  "nozul_cikisi": {
+    "govdede": [
+      0.0,
+      -1.5,
+      0.0
+    ],
+    "motorda": [
+      0.0,
+      -0.6,
+      0.0
+    ],
+    "dis_cap": 0.904,
+    "ic_cap": 0.884,
+    "dudak_halkasi_dis_cap": 0.928,
+    "en_uc_yalpada_dudagin_en_alt_y": -1.578,
+    "not": "yalpa 0'da çanın en alt noktası tam y = −1,50 (fizikteki belly_drop). İki eksen birden 0,14 rad yalpalıyken dudağın bir kenarı y ≈ -1.58'ye iner (fizik yalnızca eksendeki noktayı denetler)"
+  },
+  "ayaklar": {
+    "noktalar": [
+      [
+        1.6971,
+        -2.1,
+        -1.6971
+      ],
+      [
+        -1.6971,
+        -2.1,
+        -1.6971
+      ],
+      [
+        -1.6971,
+        -2.1,
+        1.6971
+      ],
+      [
+        1.6971,
+        -2.1,
+        1.6971
+      ]
+    ],
+    "sira": "fiziğin RocketParams::feet() sırası: (+x, +y), (−x, +y), (−x, −y), (+x, −y) fizik gövde ekseninde; RocketState.contact[i] ile aynı sıra",
+    "taban_yaricapi": 0.3,
+    "taban_yuksekligi": 0.14,
+    "not": "ayak noktası, yuvarlak ayak tabanının düz alt yüzünün ortası; dört taban modelin en alt noktalarıdır. Ayakta dururken ağırlık merkezi zeminden 2,10 m yukarıda (pistte 2,11)"
+  },
+  "rcs": {
+    "memeler": [
+      {
+        "dortlu": "+X",
+        "meme": "yukari",
+        "cikis": [
+          1.4925,
+          2.495,
+          0.0
+        ],
+        "yon": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "tork_fizik": [
+          0.0,
+          1.4925,
+          0.0
+        ]
+      },
+      {
+        "dortlu": "+X",
+        "meme": "asagi",
+        "cikis": [
+          1.4925,
+          2.105,
+          0.0
+        ],
+        "yon": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "tork_fizik": [
+          0.0,
+          -1.4925,
+          0.0
+        ]
+      },
+      {
+        "dortlu": "+X",
+        "meme": "sol",
+        "cikis": [
+          1.4925,
+          2.3,
+          -0.195
+        ],
+        "yon": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "tork_fizik": [
+          2.3,
+          0.0,
+          -1.4925
+        ]
+      },
+      {
+        "dortlu": "+X",
+        "meme": "sag",
+        "cikis": [
+          1.4925,
+          2.3,
+          0.195
+        ],
+        "yon": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "tork_fizik": [
+          -2.3,
+          0.0,
+          1.4925
+        ]
+      },
+      {
+        "dortlu": "-Z",
+        "meme": "yukari",
+        "cikis": [
+          0.0,
+          2.495,
+          -1.4925
+        ],
+        "yon": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "tork_fizik": [
+          -1.4925,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "dortlu": "-Z",
+        "meme": "asagi",
+        "cikis": [
+          0.0,
+          2.105,
+          -1.4925
+        ],
+        "yon": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "tork_fizik": [
+          1.4925,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "dortlu": "-Z",
+        "meme": "sol",
+        "cikis": [
+          -0.195,
+          2.3,
+          -1.4925
+        ],
+        "yon": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "tork_fizik": [
+          0.0,
+          2.3,
+          -1.4925
+        ]
+      },
+      {
+        "dortlu": "-Z",
+        "meme": "sag",
+        "cikis": [
+          0.195,
+          2.3,
+          -1.4925
+        ],
+        "yon": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "tork_fizik": [
+          0.0,
+          -2.3,
+          1.4925
+        ]
+      },
+      {
+        "dortlu": "-X",
+        "meme": "yukari",
+        "cikis": [
+          -1.4925,
+          2.495,
+          0.0
+        ],
+        "yon": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "tork_fizik": [
+          0.0,
+          -1.4925,
+          0.0
+        ]
+      },
+      {
+        "dortlu": "-X",
+        "meme": "asagi",
+        "cikis": [
+          -1.4925,
+          2.105,
+          0.0
+        ],
+        "yon": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "tork_fizik": [
+          0.0,
+          1.4925,
+          0.0
+        ]
+      },
+      {
+        "dortlu": "-X",
+        "meme": "sol",
+        "cikis": [
+          -1.4925,
+          2.3,
+          0.195
+        ],
+        "yon": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "tork_fizik": [
+          -2.3,
+          0.0,
+          -1.4925
+        ]
+      },
+      {
+        "dortlu": "-X",
+        "meme": "sag",
+        "cikis": [
+          -1.4925,
+          2.3,
+          -0.195
+        ],
+        "yon": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "tork_fizik": [
+          2.3,
+          0.0,
+          1.4925
+        ]
+      },
+      {
+        "dortlu": "+Z",
+        "meme": "yukari",
+        "cikis": [
+          0.0,
+          2.495,
+          1.4925
+        ],
+        "yon": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "tork_fizik": [
+          1.4925,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "dortlu": "+Z",
+        "meme": "asagi",
+        "cikis": [
+          0.0,
+          2.105,
+          1.4925
+        ],
+        "yon": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "tork_fizik": [
+          -1.4925,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "dortlu": "+Z",
+        "meme": "sol",
+        "cikis": [
+          0.195,
+          2.3,
+          1.4925
+        ],
+        "yon": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "tork_fizik": [
+          0.0,
+          -2.3,
+          -1.4925
+        ]
+      },
+      {
+        "dortlu": "+Z",
+        "meme": "sag",
+        "cikis": [
+          -0.195,
+          2.3,
+          1.4925
+        ],
+        "yon": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "tork_fizik": [
+          0.0,
+          2.3,
+          1.4925
+        ]
+      }
+    ],
+    "meme_cikis_capi": 0.064,
+    "kullanim": "rocket_state_json'daki 'rcs' (fizik gövde ekseninde tork komutu, −1…1): her meme için puf = max(0, dot(normalize(tork_fizik), rcs)); 0,15'in üstündeyse memenin 'cikis' noktasından 'yon' boyunca kısa gaz pufu (0,3–0,6 m, 0,1 s). Yukarı/aşağı memeler ±X dörtlülerinde yunuslamayı, ±Z dörtlülerinde yatışı; yan memeler gövde ekseni çevresindeki dönüşü verir"
+  },
+  "led": {
+    "seritler": [
+      [
+        0.9963,
+        2.47,
+        -0.9963
+      ],
+      [
+        -0.9963,
+        2.47,
+        -0.9963
+      ],
+      [
+        -0.9963,
+        2.47,
+        0.9963
+      ],
+      [
+        0.9963,
+        2.47,
+        0.9963
+      ]
+    ],
+    "tepe_isigi": [
+      0.0,
+      3.02,
+      0.0
+    ],
+    "malzeme": "led",
+    "not": "dört LED şeridi bacakların üstünde (y = 2.47), tepede küçük ışık; hepsi 'led' malzemesi (varsayılan yeşil, emission güç 5): oyun rengini değiştirir (ör. uçuşta beyaz, inince yeşil, kazada kırmızı)"
+  },
+  "kameralar": {
+    "takip": {
+      "konum_ofseti": [
+        0.0,
+        6.5,
+        15.0
+      ],
+      "bakis_ofseti": [
+        0.0,
+        -2.0,
+        0.0
+      ],
+      "fov_dikey": 50,
+      "cerceve": "dünya ekseninde ağırlık merkezine göre (roketle dönmez); 0,3 s yumuşatma",
+      "alternatif": "pistin tersinden: konum = agirlik_merkezi + yatay(agirlik_merkezi − pist).normalized() × 14 + (0, 7, 0), bakış = agirlik_merkezi.lerp(pist, 0,35): roket ve hedef aynı kadrajda"
+    },
+    "pist_kamerasi": {
+      "konum": [
+        13.5,
+        1.2,
+        9.0
+      ],
+      "bakis": "roketin ağırlık merkezi (izler)",
+      "fov_dikey": "clamp(2·atan(7 / uzaklık), 12°, 60°)",
+      "cerceve": "dünya (pist orijinde)",
+      "not": "pistin kenarının 6 m dışında yerde; roket yükseldikçe yakınlaşır"
+    },
+    "inis_kamerasi": {
+      "konum": [
+        0.74,
+        -1.13,
+        -0.13
+      ],
+      "ileri": [
+        0.25882,
+        -0.96593,
+        0.0
+      ],
+      "yukari": [
+        0.96593,
+        0.25882,
+        0.0
+      ],
+      "fov_dikey": 70,
+      "yakin_kirpma": 0.05,
+      "cerceve": "gövdenin tam dönüşüyle (gövdeye çocuk)",
+      "not": "sensör bölmesindeki (+X, altta) kameranın merceği; aşağı ve 15° dışa bakar: zemin, +X yanındaki iki ayak tabanı görünür, çan ve alev görüş alanının dışında"
+    },
+    "yan": {
+      "konum": "(roket.x, max(roket.y × 0,55, 4), roket.z + 42)",
+      "bakis": "(roket.x, roket.y × 0,5, roket.z)",
+      "fov_dikey": 40,
+      "cerceve": "dünya; +Z yanından, roketi ve zemini birlikte gösterir"
+    },
+    "vitrin": {
+      "konum": [
+        6.0,
+        3.4,
+        9.5
+      ],
+      "bakis_noktasi": [
+        0.0,
+        2.3,
+        0.0
+      ],
+      "fov_dikey": 35,
+      "cerceve": "dünya; roket pistte ayakları üstünde (ağırlık merkezi y = 2,11)"
+    }
+  },
+  "montaj": {
+    "izlenen": "Her karede: gövde.global_transform = Transform3D(Basis(yan, eksen, yan.cross(eksen)), agirlik_merkezi) (poz karesindeki vektörler). Motor gövdenin çocuğu: konum (0, −0,9, 0), d = Vector3(sin(yalpa_x), 1, −sin(yalpa_y)).normalized(), motor.basis = Basis(Quaternion(Vector3.UP, d)) (itki modelin +x ve −z yönüne yaslanır; çanın ağzı ters yöne döner). Alev motorun çocuğu: konum (0, −0,6, 0), scale = Vector3(1, boy, 1), boy ≈ 0,25 + 1,6 × itki; itki < 0,02 ise gizle.",
+    "kalabalik": "roket_lod1.glb (MultiMesh, çan sabit); alevler ikinci bir MultiMesh'te: dönüşüm = roket dönüşümü × Transform3D(Basis.from_scale(Vector3(1, boy, 1)), Vector3(0, −1,5, 0))",
+    "renk": "'serit' her rokete ayrı renk (MultiMesh'te serit malzemesinde vertex_color_use_as_albedo + set_instance_color; dosyalarda köşe rengi yok, beyaz sayılır); 'govde' renklendirilebilir (panel dokusuyla çarpılır); 'led' emission rengi durum ışığı"
+  },
+  "ucgen": {
+    "roket_govde_lod0.glb": 28594,
+    "roket_motor_lod0.glb": 5976,
+    "roket_lod1.glb": 1092,
+    "roket_alev.glb": 448,
+    "roket_bacak_izi.glb": 2
+  },
+  "ucgen_toplam": {
+    "izlenen_roket": 34570,
+    "sinir": 40000,
+    "kalabalik_32_roket": 34944
+  },
+  "malzemeler": {
+    "govde": "beyaz boya; üst modülde panel dokusu (1024 px renk + normal: aralıklar, perçinler, bakım kapağı); küçük parçalar dokunun düz noktasını kullanır",
+    "serit": "vurgu kuşağı (y 1,02–1,22) ve kapı tutamakları; oyun her rokete ayrı renk verir",
+    "folyo": "altın MLI (tanklar, ayak tabanlarının üstü): buruşuk normal haritası, metalik",
+    "folyo_gumus": "gümüş MLI (kolonlar, alt güvertenin altı)",
+    "metal": "dikmeler, borular, yataklar, piston (krom), anten çubukları",
+    "koyu": "ısı kalkanı, motor yuvası, 'NN-SIM' yazısı, ince çizgiler, anten ve kamera gövdeleri",
+    "uyari": "sarı–siyah tehlike şeridi (orta güverte, kolon altları, RCS plakaları, sensör bölmesi)",
+    "nozul": "çan ve RCS memeleri: tepede bakır-tunç, boğazda ısı renkleri, çanda koyu metal (dikey doku)",
+    "cam": "kamera ve yıldız izleyici mercekleri (opak koyu cam)",
+    "led": "ışıyan durum ışıkları",
+    "alev": "alev dosyası; oyun kendi gölgelendiricisiyle değiştirebilir"
+  }
+}

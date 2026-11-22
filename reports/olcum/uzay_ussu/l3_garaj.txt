@@ -1,0 +1,11 @@
+uzay_03 · Hız Göstergesi — kurulum garage: beyin 2×64, 32 roket, öğrenme orta, keşif orta, ufuk uzun, denetim bilgisayar, hız sensörü false, yerçekimi sensörü false, eğitim ay, sınav ay, ödül roket_inis.py {}, bütçe 300 tur
+  tohum 1: 0 yıldız │ sınav (ay) lost 17,0 sn │ değme -1,00 m/s ×0 │ alan 35,7 m │ yakıt %94 │ asılı 0,7 sn │ en iyi tur 19 │ eğitim 52,3 sn
+  tohum 2: 0 yıldız │ sınav (ay) lost 21,1 sn │ değme -1,00 m/s ×0 │ alan 34,6 m │ yakıt %93 │ asılı 0,9 sn │ en iyi tur 22 │ eğitim 52,3 sn
+  tohum 3: 0 yıldız │ sınav (ay) lost 15,6 sn │ değme -1,00 m/s ×0 │ alan 29,3 m │ yakıt %94 │ asılı 0,5 sn │ en iyi tur 19 │ eğitim 54,5 sn
+  tohum 4: 0 yıldız │ sınav (ay) lost 11,9 sn │ değme -1,00 m/s ×0 │ alan 18,3 m │ yakıt %95 │ asılı 0,3 sn │ en iyi tur 7 │ eğitim 54,1 sn
+  tohum 5: 0 yıldız │ sınav (ay) lost 14,6 sn │ değme -1,00 m/s ×0 │ alan 20,1 m │ yakıt %94 │ asılı 0,5 sn │ en iyi tur 14 │ eğitim 53,8 sn
+  tohum 6: 0 yıldız │ sınav (ay) lost 19,9 sn │ değme -1,00 m/s ×0 │ alan 31,3 m │ yakıt %93 │ asılı 0,9 sn │ en iyi tur 26 │ eğitim 55,0 sn
+  tohum 7: 0 yıldız │ sınav (ay) lost 16,0 sn │ değme -1,00 m/s ×0 │ alan 32,2 m │ yakıt %94 │ asılı 0,6 sn │ en iyi tur 18 │ eğitim 53,2 sn
+  tohum 8: 0 yıldız │ sınav (ay) lost 22,9 sn │ değme -1,00 m/s ×0 │ alan 28,0 m │ yakıt %93 │ asılı 0,2 sn │ en iyi tur 167 │ eğitim 52,3 sn
+özet: 0★ 8 · 1★ 0 · 2★ 0 · 3★ 0 │ medyan eğitim 53,5 sn
+
