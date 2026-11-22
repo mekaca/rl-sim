@@ -1,0 +1,11 @@
+uzay_07 · Ödülü Sen Yaz — kurulum solution: beyin 2×64, 32 roket, öğrenme orta, keşif orta, ufuk uzun, denetim bilgisayar, hız sensörü true, yerçekimi sensörü false, eğitim ay, sınav ay, ödül bos_uzay.py {}, bütçe 300 tur
+  tohum 1: 2 yıldız │ sınav (ay) landed 28,5 sn │ değme 1,09 m/s ×1 │ alan 0,6 m │ yakıt %94,4 │ asılı 0,0 sn │ en iyi tur 56 │ eğitim 75,6 sn │ ipucu (third): Daha hassas bir iniş için merkeze yakın inmeyi ek ödülle (ör. inince `r += 40.0 * max(0.0, 1.0 - s.pad_distance / 10.0)`) ve değme hızını cezalandır.
+  tohum 2: 3 yıldız │ sınav (ay) landed 32,5 sn │ değme 0,88 m/s ×1 │ alan 2,3 m │ yakıt %93,8 │ asılı 0,0 sn │ en iyi tur 45 │ eğitim 82,7 sn
+  tohum 3: 3 yıldız │ sınav (ay) landed 31,5 sn │ değme 0,88 m/s ×1 │ alan 2,7 m │ yakıt %93,9 │ asılı 0,0 sn │ en iyi tur 41 │ eğitim 104,5 sn
+  tohum 4: 3 yıldız │ sınav (ay) landed 47,0 sn │ değme 0,21 m/s ×1 │ alan 1,3 m │ yakıt %91,4 │ asılı 0,9 sn │ en iyi tur 37 │ eğitim 103,6 sn
+  tohum 5: 2 yıldız │ sınav (ay) landed 28,6 sn │ değme 1,06 m/s ×1 │ alan 0,8 m │ yakıt %94,3 │ asılı 0,0 sn │ en iyi tur 75 │ eğitim 75,5 sn │ ipucu (third): Daha hassas bir iniş için merkeze yakın inmeyi ek ödülle (ör. inince `r += 40.0 * max(0.0, 1.0 - s.pad_distance / 10.0)`) ve değme hızını cezalandır.
+  tohum 6: 3 yıldız │ sınav (ay) landed 27,1 sn │ değme 0,69 m/s ×1 │ alan 0,5 m │ yakıt %94,7 │ asılı 0,0 sn │ en iyi tur 44 │ eğitim 188,0 sn
+  tohum 7: 3 yıldız │ sınav (ay) landed 31,5 sn │ değme 0,81 m/s ×1 │ alan 1,4 m │ yakıt %94,0 │ asılı 0,0 sn │ en iyi tur 45 │ eğitim 75,6 sn
+  tohum 8: 3 yıldız │ sınav (ay) landed 30,6 sn │ değme 0,66 m/s ×1 │ alan 1,1 m │ yakıt %94,0 │ asılı 0,0 sn │ en iyi tur 49 │ eğitim 83,6 sn
+özet: 0★ 0 · 1★ 0 · 2★ 2 · 3★ 6 │ medyan eğitim 83,2 sn
+

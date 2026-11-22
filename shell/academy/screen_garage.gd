@@ -6,6 +6,7 @@ extends Control
 
 const UI := preload("res://academy/ui.gd")
 const Kesif := preload("res://academy/kesif.gd")
+const OdulEditoru := preload("res://academy/odul_editoru.gd")
 const Charts := preload("res://academy/charts.gd")
 
 const REWARD_CARDS := [
@@ -30,6 +31,8 @@ var start_btn: Button
 var reward_box: VBoxContainer
 var params_box: VBoxContainer
 var code_view: CodeEdit
+## Ödül editörü: kaydırıcılar ve düzenlenebilir kod paneli (odul_editoru.gd)
+var editor
 var neuron_slider: HSlider
 var reward_cards: Array = []
 
@@ -172,17 +175,16 @@ func open(_args: Dictionary) -> void:
 	var rcol := _column(body, "ÖDÜL")
 	reward_box = UI.vbox(6)
 	rcol.add_child(reward_box)
-	params_box = UI.vbox(8)
-	rcol.add_child(params_box)
-	var code_btn := UI.button("Kodu göster", "")
-	rcol.add_child(code_btn)
-	code_view = CodeEdit.new()
-	code_view.editable = false
-	code_view.custom_minimum_size = Vector2(0, 260)
-	code_view.visible = false
-	code_view.gutters_draw_line_numbers = true
-	rcol.add_child(code_view)
-	code_btn.pressed.connect(_toggle_code.bind(code_btn))
+	# Kaydırıcılar ve düzenlenebilir kod paneli (kullan → değiştir → yarat; odul_editoru.gd)
+	editor = OdulEditoru.new()
+	editor.garage = self
+	editor.core = app.acad
+	editor.to_json = func(s: Dictionary) -> String: return UI.setup_to_json(s)
+	editor.step_mode = "surus"
+	rcol.add_child(editor)
+	editor.build()
+	params_box = editor.params_box
+	code_view = editor.code_view
 
 	# ---------------------------------------------------------------- alt çubuk
 	var bottom := UI.hbox(12)
@@ -198,10 +200,13 @@ func open(_args: Dictionary) -> void:
 
 	_build_reward_cards()
 	_changed()
+	# "Ödülü Sen Yaz" seviyesi (free_garage): kod paneli ve alanlar açık gelir; kilit yok (app.first_training)
+	if bool(def.get("free_garage", false)):
+		editor.expand()
 	# İlk eğitim olduğu gibi: seviye hiç sınanmadıysa denetimler kapalı, hazır kurulum eğitilir; garaj
 	# ilk sınavdan sonra açılır (kesif.gd)
 	if app.first_training(app.level_id):
-		Kesif.lock_garage(root, [back_btn, start_btn, code_btn, manual_btn])
+		Kesif.lock_garage(root, [back_btn, start_btn, manual_btn] + editor.keep_controls())
 
 
 func _column(parent: Control, title: String) -> VBoxContainer:
@@ -225,6 +230,9 @@ func _reward_options() -> Array:
 		for c in choices:
 			out.append([c["file"], c["title"], c["text"]])
 		return out
+	# "Ödülü Sen Yaz": tek kart, boş şablon (garajın ödülü)
+	if bool(def.get("free_garage", false)):
+		return [[String(def["garage"]["reward"]), "Boş sayfa", "Ödülü sen yaz."]]
 	return REWARD_CARDS
 
 
@@ -248,25 +256,9 @@ func _build_reward_cards() -> void:
 		reward_box.add_child(b)
 
 
+## Kaydırıcılar ve kod kurulumun kartından ya da düzenlenmiş kodundan (odul_editoru.gd)
 func _build_params() -> void:
-	for c in params_box.get_children():
-		c.queue_free()
-	var params = JSON.parse_string(app.acad.reward_params_json(setup["reward"]))
-	if not params is Array:
-		return
-	if params.size() > 0:
-		params_box.add_child(UI.label("Kaydırıcılar", 14, UI.TEXT2))
-	var cur: Dictionary = setup.get("params", {})
-	for p in params:
-		var name: String = p["name"]
-		var lo := float(p["min"])
-		var hi := float(p["max"])
-		var val := float(cur.get(name, p["default"]))
-		var step := 0.1 if hi - lo <= 10.0 else (1.0 if hi - lo <= 300.0 else 10.0)
-		var title: String = p["label"] if String(p["label"]) != "" else name
-		var fmt := _fmt_fine if step < 1.0 else _fmt_int
-		params_box.add_child(UI.slider_row(title, lo, hi, step, val, fmt, _set_param.bind(name))[0])
-	code_view.text = app.acad.reward_source(setup["reward"])
+	editor.load_from_setup()
 
 
 var _last_reward := ""
@@ -320,11 +312,14 @@ func _changed(rebuild_params: bool = true) -> void:
 		parts.append("12 kamera değeri")
 	parts.append("hız")
 	inputs_label.text = "%d giriş (%s) → %s → 2 çıkış: direksiyon, gaz/fren" % [int(cost.get("inputs", 0)), ", ".join(parts), " → ".join(Array(sizes.slice(1, sizes.size() - 1)).map(func(x): return str(x)))]
-	for rc in reward_cards:
-		(rc[1] as Button).button_pressed = rc[0] == setup["reward"]
 	if rebuild_params or _last_reward != setup["reward"]:
 		_last_reward = setup["reward"]
 		_build_params()
+	editor.mark_cards(reward_cards)
+	# Ödül kodu derlenmiyorsa eğitim başlamaz (bütçe hatası önce yazılır)
+	if err == "" and editor.has_error():
+		err_label.text = editor.blocking_error()
+		start_btn.disabled = true
 
 
 func _set_lidar(x: float, key: String) -> void:
@@ -351,27 +346,9 @@ func _set_reward(file: String) -> void:
 	if setup["reward"] != file:
 		setup["reward"] = file
 		setup["params"] = {}
+		# Başka karta geçmek koddaki düzenlemeyi atar (kartın ipucu söyler)
+		setup.erase("reward_code")
 	_changed()
-
-
-func _set_param(x: float, name: String) -> void:
-	if not setup.has("params") or not setup["params"] is Dictionary:
-		setup["params"] = {}
-	setup["params"][name] = x
-	_changed(false)
-
-
-func _fmt_fine(x: float) -> String:
-	return UI.num(x, 1)
-
-
-func _fmt_int(x: float) -> String:
-	return UI.num(x, 0)
-
-
-func _toggle_code(btn: Button) -> void:
-	code_view.visible = not code_view.visible
-	btn.text = "Kodu gizle" if code_view.visible else "Kodu göster"
 
 
 func _manual() -> void:
@@ -380,6 +357,10 @@ func _manual() -> void:
 
 
 func _apply() -> bool:
+	editor.flush()
+	if editor.has_error():
+		err_label.text = editor.blocking_error()
+		return false
 	var err: String = app.acad.set_setup_json(UI.setup_to_json(setup))
 	if err != "":
 		err_label.text = err

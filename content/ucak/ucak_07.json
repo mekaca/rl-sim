@@ -1,0 +1,140 @@
+{
+  "format": "nnsim.ucak/0.1",
+  "id": "ucak_07",
+  "number": 7,
+  "title": "Ödülü Sen Yaz",
+  "concept": "Ödül tasarımı: hedefi puana çevirmek",
+  "story": "Bu kez hazır ödül yok. Eğitim uçağı pistin başında; pistin ilerisinde, 80 m yükseklikte bir rota noktası var: pistten havalan ve oraya uç. Uçağın neyi öğreneceğine yazacağın ödül karar verecek.",
+  "new_feature": {
+    "title": "Ödül editörü",
+    "text": "Bu seviyede hazır ödül yok: ödülü sen yazacaksın. Garajın kod panelinde yazdıkça kod derlenir; hata varsa satırı işaretlenir ve ne olduğu yazılır. 'Alanlar' listesinde ödülün okuyabileceği her alan ve açıklaması var; birine tıklamak onu koda ekler. param(...) satırları kaydırıcıya dönüşür. Bu seviye isteğe bağlıdır: akademiyi bitirmek için gerekmez."
+  },
+  "route": "ucak_kalkis",
+  "task": "route",
+  "episode_s": 60,
+  "finish_waypoints": 1,
+  "look": "cayir_sabah",
+  "limits": {
+    "rounds": 100,
+    "max_neurons": 128,
+    "max_planes": 64,
+    "curriculum_option": true,
+    "exploration_option": true
+  },
+  "garage": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "planes": 64,
+    "learning": "orta",
+    "exploration": "orta",
+    "curriculum": 0.0,
+    "wind_training": false,
+    "variety": true,
+    "reward": "bos_ucak.py",
+    "params": {}
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "planes": 64,
+    "learning": "orta",
+    "exploration": "orta",
+    "curriculum": 0.0,
+    "wind_training": false,
+    "variety": true,
+    "reward": "bos_ucak.py",
+    "params": {},
+    "reward_code": "# Örnek çözüm (Kalk ve uç); oyuncu görmez, kalibrasyon ve oyuncu botu için.\nYAKLASMA = param(1.0, min=0.0, max=5.0, label=\"Rota noktasına yaklaşma (100 m başına)\")\nYERDE = param(0.25, min=0.0, max=1.0, label=\"Yerde yaklaşmanın payı\")\nHAVADA = param(0.1, min=0.0, max=1.0, label=\"Havada kalma (saniye başına)\")\nTIRMANMA = param(1.0, min=0.0, max=5.0, label=\"Tırmanma, nokta yukarıdayken (10 m başına)\")\nVARIS = param(10.0, min=0.0, max=50.0, label=\"Rota noktasına varış\")\nKAZA = param(2.0, min=0.0, max=50.0, label=\"Kaza cezası\")\n\ndef reward(s):\n    r = 0.0\n    if s.on_ground > 0.5:\n        r += YERDE * YAKLASMA * s.waypoint_progress / 100.0\n    else:\n        r += YAKLASMA * s.waypoint_progress / 100.0\n        r += HAVADA * s.dt\n        if s.waypoint_rel_pos[2] > 0.0:\n            r += TIRMANMA * s.vertical_speed * s.dt / 10.0\n    if s.waypoint_reached:\n        r += VARIS\n    if s.crashed:\n        r -= KAZA\n    return r\n"
+  },
+  "goals": {
+    "texts": [
+      "Pistin bitiminden önce havalan, düşme",
+      "Rota noktasına var",
+      "Ustalık: noktaya 45 sn'den kısa sürede var"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "liftoff_on_runway",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "finished",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "finish_time",
+          "op": "<=",
+          "value": 45
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "taxi",
+      "text": "Uçak yerde kalıyor ya da pistin bitiminden sonra kalkıyor: yerde yaklaşmak da puan getiriyorsa uçak taksiyle gider. Yerdeki yaklaşmanın payını küçült, havada geçen zamanı ödüllendir (`if s.on_ground < 0.5:`).",
+      "observe": "Uçak pistte ya da çimde ilerledi. Sınav uçuşunu izle: ne zaman havalanıyor?",
+      "question": "Bu ödülde havalanmak, yerde ilerlemekten daha mı kârlı?"
+    },
+    {
+      "when": "coward",
+      "text": "Uçak kalkmaya korkuyor: kaza cezası çok büyük olabilir ya da kalkış hiç ödüllendirilmiyor. Kaza cezasını küçült, havada kalmayı ödüllendir.",
+      "observe": "Uçak pistten hiç kalkmadı.",
+      "question": "Bu ödülde kalkmayı denemek uçağa neye mal oluyor?"
+    },
+    {
+      "when": "few_waypoints",
+      "text": "Uçak noktaya varamadı: noktaya yaklaşmayı (`s.waypoint_progress`) ve varışı (`if s.waypoint_reached:`) ödüllendir; nokta yukarıdaysa tırmanmak da puan getirsin.",
+      "observe": "Uçak rota noktasına varamadı. Yan kesite bak: noktaya hangi yükseklikte yaklaştı?",
+      "question": "Ödülün noktaya yaklaşmayı ve varmayı ödüllendiriyor mu?"
+    },
+    {
+      "when": "climb",
+      "text": "Uçak noktanın çok üstüne tırmanıyor: tırmanmayı noktanın yüksekliğine göre ödüllendir (`sign(s.waypoint_rel_pos[2]) * s.vertical_speed`).",
+      "observe": "Uçak noktanın üstünden geçti.",
+      "question": "Ödülün nokta aşağıdayken de tırmanmayı ödüllendiriyor mu?"
+    },
+    {
+      "when": "nose",
+      "text": "Uçak burnunu yere vurdu: kaza cezası ekle (`if s.crashed:`).",
+      "observe": "Uçak yere çarptı.",
+      "question": "Ödülünde çarpmak bir şeye mal oluyor mu?"
+    },
+    {
+      "when": "timeout",
+      "text": "Süre doldu: noktaya varışa büyük ödül ver ve geçen zamanı biraz cezalandır.",
+      "observe": "Süre doldu.",
+      "question": "Bu ödülde noktaya erken varmanın bir karşılığı var mı?"
+    },
+    {
+      "when": "third",
+      "text": "Daha hızlı varmak için noktaya yaklaşmanın ağırlığını artır ya da geçen her saniyeye küçük bir ceza ekle.",
+      "observe": "Uçak noktaya vardı. Sonuç ekranında süreye bak.",
+      "question": "Ödülünde 40 saniyede varmakla 50 saniyede varmak arasında bir fark var mı?"
+    }
+  ],
+  "rewards": [
+    {
+      "file": "bos_ucak.py",
+      "title": "Boş sayfa",
+      "text": "Ödülü sen yaz."
+    }
+  ],
+  "free_garage": true
+}

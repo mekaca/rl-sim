@@ -1,0 +1,99 @@
+{
+  "format": "nnsim.level/0.1",
+  "id": "akademi_09",
+  "number": 9,
+  "title": "Ödülü Sen Yaz",
+  "concept": "Ödül tasarımı: hedefi puana çevirmek",
+  "story": "Bu kez hazır ödül yok. Oval pistte araba başlangıç çizgisinde. Görev: çarpmadan, hızlı bir tur. Arabaların neyi öğreneceğine yazacağın ödül karar verecek.",
+  "new_feature": {
+    "title": "Ödül editörü",
+    "text": "Bu seviyede hazır ödül yok: ödülü sen yazacaksın. Garajın kod panelinde yazdıkça kod derlenir; hata varsa satırı işaretlenir ve ne olduğu yazılır. 'Alanlar' listesinde ödülün okuyabileceği her alan ve açıklaması var; birine tıklamak onu koda ekler. param(...) satırları kaydırıcıya dönüşür. Bu seviye isteğe bağlıdır: akademiyi bitirmek için gerekmez."
+  },
+  "track": "akademi_oval",
+  "episode_s": 60,
+  "limits": {
+    "generations": 20,
+    "sensor_points": 4,
+    "max_neurons": 16,
+    "max_rays": 8
+  },
+  "garage": {
+    "lidar": {
+      "rays": 5,
+      "fov_deg": 150,
+      "range_m": 30
+    },
+    "brain": {
+      "layers": 1,
+      "neurons": 8
+    },
+    "population": 100,
+    "reward": "bos_surus.py"
+  },
+  "solution": {
+    "lidar": {
+      "rays": 5,
+      "fov_deg": 150,
+      "range_m": 30
+    },
+    "brain": {
+      "layers": 1,
+      "neurons": 8
+    },
+    "population": 100,
+    "reward": "bos_surus.py",
+    "reward_code": "# Örnek çözüm (Pistte ilerle); oyuncu görmez, kalibrasyon ve oyuncu botu için.\nILERLEME = param(1.0, min=0.0, max=5.0, label=\"Pist boyunca ilerleme (m başına)\")\nCARPMA = param(20.0, min=0.0, max=200.0, label=\"Çarpma cezası\")\n\ndef reward(s):\n    r = 0.0\n    r += ILERLEME * s.checkpoint_progress\n    if s.wall_contact or s.obstacle_hit:\n        r -= CARPMA\n    return r\n"
+  },
+  "goals": {
+    "texts": [
+      "Çarpmadan 1 tur",
+      "Tur 25 sn'den kısa",
+      "En çok 8 nesilde"
+    ],
+    "lap_time_s": 25,
+    "third": {
+      "kind": "max_generations",
+      "value": 8
+    }
+  },
+  "hints": [
+    {
+      "when": "stuck",
+      "text": "Araba yerinde duruyor ya da ilerlemiyor: ödülün ilerlemeyi ödüllendirmiyor. Pist boyunca ilerlemeyi ödüllendir (ör. `r += 1.0 * s.checkpoint_progress`).",
+      "observe": "Araba ilerlemedi. 'Ödül · Bu deneme' panelinde puanın nereden geldiğine bak.",
+      "question": "Bu ödülde ilerlemek mi kârlı, yerinde durmak mı?"
+    },
+    {
+      "when": "timeout",
+      "text": "Süre doldu: araba turu bitirmiyor. Pist boyunca ilerlemeyi ödüllendir; yalnızca hızı ödüllendirmek arabayı daire çizdirebilir.",
+      "observe": "Süre doldu, tur bitmedi. Üstten görünüşe bak: araba pist boyunca mı gidiyor?",
+      "question": "Ödülün pistte ilerlemekle olduğu yerde dönmeyi ayırıyor mu?"
+    },
+    {
+      "when": "wall",
+      "text": "Araba kenara çarptı: çarpmayı cezalandır (`if s.wall_contact:` altında `r -= 20.0`).",
+      "observe": "Araba kenara çarptı. Sınav sürüşünü izle: hangi virajda?",
+      "question": "Ödülünde çarpmak bir şeye mal oluyor mu?"
+    },
+    {
+      "when": "wrong_way",
+      "text": "Araba ters yöne gidiyor: ilerlemeyi pist yönünde ödüllendir (`s.checkpoint_progress` ters yönde eksidir).",
+      "observe": "Araba ters yöne gitti.",
+      "question": "Ödülün doğru yönde gitmekle ters yönde gitmeyi ayırıyor mu?"
+    },
+    {
+      "when": "slow",
+      "text": "Tur yavaş: ilerlemenin ağırlığını artır ya da birkaç nesil daha eğit.",
+      "observe": "Tur 25 saniyeden uzun sürdü.",
+      "question": "Bu ödülde hızlı bitirmenin bir karşılığı var mı?"
+    },
+    {
+      "when": "third",
+      "text": "Üç yıldız için eğitimi erken bitir: deneme grafiği iyileşmeyi bırakınca 'Sınava geç'e bas (en çok 8. nesilde).",
+      "observe": "Araba hızlı bir tur attı. Nesil grafiğine bak: kaçıncı nesilden sonra iyileşme durdu?",
+      "question": "Bütçenin hepsini harcamak gerekiyor muydu?"
+    }
+  ],
+  "stuck_window_s": 60,
+  "free_garage": true
+}

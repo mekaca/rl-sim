@@ -597,7 +597,7 @@ impl<'a> Compiler<'a> {
         self.schema.index(attr).ok_or_else(|| {
             let mut msg = format!("'{}.{attr}' diye bir alan yok", self.arg);
             if let Some(s) = suggest(attr, self.schema.names().iter().copied()) {
-                msg.push_str(&format!(". Bunu mu demek istediniz: {}.{s}?", self.arg));
+                msg.push_str(&format!(". Bunu mu demek istedin: {}.{s}?", self.arg));
             } else {
                 msg.push_str(&format!(
                     ". Kullanılabilir alanlar: {}",
@@ -645,7 +645,7 @@ impl<'a> Compiler<'a> {
                 names.extend(self.consts.keys().map(|s| s.as_str()));
                 let mut msg = format!("'{n}' tanımlı değil");
                 if let Some(s) = suggest(n, names) {
-                    msg.push_str(&format!(". Bunu mu demek istediniz: {s}?"));
+                    msg.push_str(&format!(". Bunu mu demek istedin: {s}?"));
                 }
                 Err(d(*pos, msg))
             }
@@ -865,7 +865,7 @@ impl<'a> Compiler<'a> {
             other => {
                 let mut msg = format!("'{other}' diye bir fonksiyon yok");
                 if let Some(s) = suggest(other, crate::BUILTINS.iter().copied()) {
-                    msg.push_str(&format!(". Bunu mu demek istediniz: {s}?"));
+                    msg.push_str(&format!(". Bunu mu demek istedin: {s}?"));
                 }
                 Err(d(pos, msg))
             }

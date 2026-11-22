@@ -11,6 +11,7 @@ extends Control
 
 const UI := preload("res://academy/ui.gd")
 const Kesif := preload("res://academy/kesif.gd")
+const OdulEditoru := preload("res://academy/odul_editoru.gd")
 const UzayCharts := preload("res://academy/uzay_charts.gd")
 const UzayVitrin := preload("res://academy/uzay_vitrin.gd")
 
@@ -65,6 +66,8 @@ var start_btn: Button
 var reward_box: VBoxContainer
 var params_box: VBoxContainer
 var code_view: CodeEdit
+## Ödül editörü: kaydırıcılar ve düzenlenebilir kod paneli (odul_editoru.gd)
+var editor
 var neuron_slider: HSlider
 var reward_cards: Array = []
 var _last_reward := ""
@@ -203,17 +206,15 @@ func open(_args: Dictionary) -> void:
 	var rcol := _column(body, "ÖDÜL")
 	reward_box = UI.vbox(6)
 	rcol.add_child(reward_box)
-	params_box = UI.vbox(8)
-	rcol.add_child(params_box)
-	var code_btn := UI.button("Kodu göster", "")
-	rcol.add_child(code_btn)
-	code_view = CodeEdit.new()
-	code_view.editable = false
-	code_view.custom_minimum_size = Vector2(0, 260)
-	code_view.visible = false
-	code_view.gutters_draw_line_numbers = true
-	rcol.add_child(code_view)
-	code_btn.pressed.connect(_toggle_code.bind(code_btn))
+	# Kaydırıcılar ve düzenlenebilir kod paneli (kullan → değiştir → yarat; odul_editoru.gd)
+	editor = OdulEditoru.new()
+	editor.garage = self
+	editor.core = lab
+	editor.to_json = app.space_setup_json
+	rcol.add_child(editor)
+	editor.build()
+	params_box = editor.params_box
+	code_view = editor.code_view
 
 	# ---------------------------------------------------------------- alt çubuk
 	var bottom := UI.hbox(12)
@@ -227,10 +228,13 @@ func open(_args: Dictionary) -> void:
 
 	_build_reward_cards()
 	_changed()
+	# "Ödülü Sen Yaz" seviyesi (free_garage): kod paneli ve alanlar açık gelir; kilit yok (app.first_training)
+	if bool(def.get("free_garage", false)):
+		editor.expand()
 	# İlk eğitim olduğu gibi: seviye hiç sınanmadıysa denetimler kapalı, hazır kurulum eğitilir; garaj
 	# ilk sınavdan sonra açılır (kesif.gd)
 	if app.first_training(app.level_id):
-		Kesif.lock_garage(root, [back_btn, start_btn, code_btn])
+		Kesif.lock_garage(root, [back_btn, start_btn] + editor.keep_controls())
 
 
 func _column(parent: Control, title: String) -> VBoxContainer:
@@ -342,29 +346,9 @@ func _build_reward_cards() -> void:
 		reward_box.add_child(b)
 
 
+## Kaydırıcılar ve kod kurulumun kartından ya da düzenlenmiş kodundan (odul_editoru.gd)
 func _build_params() -> void:
-	for c in params_box.get_children():
-		c.queue_free()
-	var params = JSON.parse_string(lab.reward_params_json(setup["reward"]))
-	code_view.text = lab.reward_source(setup["reward"])
-	if not params is Array:
-		return
-	if params.size() > 0:
-		params_box.add_child(UI.label("Kaydırıcılar", 14, UI.TEXT2))
-	var cur: Dictionary = setup.get("params", {}) if setup.get("params", {}) is Dictionary else {}
-	for p in params:
-		var name: String = p["name"]
-		var lo := float(p["min"])
-		var hi := float(p["max"])
-		var val := float(cur.get(name, p["default"]))
-		# Adım aralığın yüzde biri ile binde biri arasında "yuvarlak" bir sayı (0,001 · 0,01 · 0,1 · 1)
-		var span := maxf(hi - lo, 1e-6)
-		var e := floori(log(span) / log(10.0) + 1e-4) - 2
-		var step := pow(10.0, e)
-		var title: String = p["label"] if String(p["label"]) != "" else name
-		var digits := clampi(-e, 0, 4)
-		var fmt := func(x: float) -> String: return UI.num(x, digits)
-		params_box.add_child(UI.slider_row(title, lo, hi, step, val, fmt, _set_param.bind(name))[0])
+	editor.load_from_setup()
 
 
 func _changed(rebuild_params: bool = true) -> void:
@@ -423,11 +407,14 @@ func _changed(rebuild_params: bool = true) -> void:
 	_mark(planet_buttons, planet_text, PLANETS, pl)
 	if planet_text != null:
 		planet_text.text += " Sınav: %s." % UzayCharts.planet_name(String(def.get("exam_planet", "ay")))
-	for rc in reward_cards:
-		(rc[1] as Button).button_pressed = rc[0] == setup["reward"]
 	if rebuild_params or _last_reward != setup["reward"]:
 		_last_reward = setup["reward"]
 		_build_params()
+	editor.mark_cards(reward_cards)
+	# Ödül kodu derlenmiyorsa eğitim başlamaz (bütçe hatası önce yazılır)
+	if err == "" and editor.has_error():
+		err_label.text = editor.blocking_error()
+		start_btn.disabled = true
 
 
 ## Seçenek düğmelerinden seçili olanı işaretler, açıklamasını yazar
@@ -465,22 +452,16 @@ func _set_reward(file: String) -> void:
 	if setup["reward"] != file:
 		setup["reward"] = file
 		setup["params"] = {}
+		# Başka karta geçmek koddaki düzenlemeyi atar (kartın ipucu söyler)
+		setup.erase("reward_code")
 	_changed()
 
 
-func _set_param(x: float, name: String) -> void:
-	if not setup.has("params") or not setup["params"] is Dictionary:
-		setup["params"] = {}
-	setup["params"][name] = x
-	_changed(false)
-
-
-func _toggle_code(btn: Button) -> void:
-	code_view.visible = not code_view.visible
-	btn.text = "Kodu gizle" if code_view.visible else "Kodu göster"
-
-
 func _apply() -> bool:
+	editor.flush()
+	if editor.has_error():
+		err_label.text = editor.blocking_error()
+		return false
 	var err: String = lab.set_setup_json(app.space_setup_json(setup))
 	if err != "":
 		err_label.text = err

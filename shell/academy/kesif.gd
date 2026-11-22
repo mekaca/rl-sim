@@ -262,14 +262,14 @@ static func _fill_hints(box: VBoxContainer, app, id: String, entries: Array, wha
 	if obs.is_empty():
 		obs = [_first_sentence(what) + " " + LOOK_TEXT]
 	for t in obs:
-		box.add_child(UI.para("Gözlem: " + String(t), 15, UI.TEXT2))
+		box.add_child(code_para("Gözlem: " + String(t), 15, UI.TEXT2))
 	if tier >= 2:
 		for t in _lines(entries, "question"):
-			box.add_child(UI.para("Soru: " + String(t), 15, UI.SKY_L))
+			box.add_child(code_para("Soru: " + String(t), 15, UI.SKY_L))
 	if tier >= 3:
 		for t in _lines(entries, "text"):
 			# Çözüm satırları "→" ile başlar (oyuncu botu ipucunu buradan okur)
-			box.add_child(UI.para("→  " + String(t), 15, UI.TEXT))
+			box.add_child(code_para("→  " + String(t), 15, UI.TEXT))
 	if tier < 3:
 		var more := UI.button(MORE_HINT, "", Callable())
 		more.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -279,6 +279,31 @@ static func _fill_hints(box: VBoxContainer, app, id: String, entries: Array, wha
 			app.reveal_hint(id, next)
 			_fill_hints(box, app, id, entries, what, next))
 		box.add_child(more)
+
+
+## Paragraf. Metinde ters tırnaklı kod varsa (kod düzeltme ipucu: "`if s.landed:` altında `r += 50.0`")
+## kod eş aralıklı yazıyla; ters tırnaklar kalır (oyuncu botu metni okur). Tırnaklar eşleşmiyorsa düz metin.
+static func code_para(text: String, size: int = 15, color: Color = UI.TEXT2) -> Control:
+	if text.count("`") < 2 or text.count("`") % 2 == 1:
+		return UI.para(text, size, color)
+	var r := RichTextLabel.new()
+	r.bbcode_enabled = true
+	r.fit_content = true
+	r.scroll_active = false
+	r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	r.custom_minimum_size.x = 60
+	r.add_theme_font_override("normal_font", UI.font())
+	r.add_theme_font_override("mono_font", UI.mono())
+	r.add_theme_font_size_override("normal_font_size", size)
+	r.add_theme_font_size_override("mono_font_size", size)
+	r.add_theme_color_override("default_color", color)
+	var parts := text.split("`")
+	var out := ""
+	for i in parts.size():
+		var p := parts[i].replace("[", "[lb]")
+		out += ("[code][color=#%s]`%s`[/color][/code]" % [UI.ORANGE_L.to_html(false), p]) if i % 2 == 1 else p
+	r.text = out
+	return r
 
 
 ## Metnin ilk cümlesi ("." ve boşlukla biter; sayılardaki virgül ve nokta bölmez)

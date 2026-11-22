@@ -396,11 +396,28 @@ func stars_of(id: String) -> int:
 	return int(progress.get(id, {}).get("stars", 0))
 
 
+## Akademinin yıldızları; isteğe bağlı "Ödülü Sen Yaz" seviyeleri (free_garage) sayılmaz
 func total_stars(which: String = "surus") -> int:
 	var t := 0
 	for l in academy_levels(which):
-		t += stars_of(l["def"]["id"])
+		if not bool(l["def"].get("free_garage", false)):
+			t += stars_of(l["def"]["id"])
 	return t
+
+
+## Akademinin en çok yıldızı (isteğe bağlı seviyeler hariç)
+func max_stars(which: String = "surus") -> int:
+	var n := 0
+	for l in academy_levels(which):
+		if not bool(l["def"].get("free_garage", false)):
+			n += 3
+	return n
+
+
+## "Ödülü Sen Yaz" seviyesi (`free_garage`): isteğe bağlı, akademiyi bitirmek için gerekmez; ilk eğitim
+## kilidi ve tahmin sorusu yok, garajın kod paneli açık
+func is_optional(id: String) -> bool:
+	return bool(level_def(id).get("free_garage", false))
 
 
 func unlocked(id: String) -> bool:
@@ -485,6 +502,9 @@ func select_level(id: String) -> void:
 ## aşar, önce hazır kurulumu eğitir).
 func first_training(id: String) -> bool:
 	if String(opts.get("setup", "")) == "solution":
+		return false
+	# "Ödülü Sen Yaz" seviyesi (free_garage): kilit yok, garaj baştan açık
+	if is_optional(id):
 		return false
 	if unlock_all and not opts.has("bot"):
 		return false

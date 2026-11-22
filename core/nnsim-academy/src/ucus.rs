@@ -40,6 +40,10 @@ pub struct FlightSetup {
     pub reward: String,
     #[serde(default)]
     pub params: BTreeMap<String, f32>,
+    /// Oyuncunun düzenlediği ödül kodu (garajın kod panelinden); yoksa kartın dosyası (`reward`)
+    /// kullanılır
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reward_code: Option<String>,
 }
 
 impl FlightSetup {
@@ -207,6 +211,9 @@ pub struct FlightLevelDef {
     pub rewards: Vec<RewardChoice>,
     #[serde(default)]
     pub prediction: Option<Prediction>,
+    /// "Ödülü sen yaz" gibi serbest seviyeler: ilk eğitim kilidi ve tahmin sorusu yok, garaj baştan açık
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub free_garage: bool,
     /// Görünüm: gökyüzü ve saat (kabuktaki atmosfer adı)
     #[serde(default)]
     pub look: String,
@@ -302,9 +309,18 @@ impl FlightLevel {
 
 /// Seviyenin alanlarıyla bir ödül dosyasını derler
 pub fn load_flight_reward(content: &Path, level: &FlightLevel, setup: &FlightSetup) -> Result<Arc<RewardProgram>, String> {
+    if let Some(code) = &setup.reward_code {
+        return compile_flight_reward(level, setup, code).map_err(|e| format!("ödül kodu: {e}"));
+    }
     let path = content.join("rewards").join(&setup.reward);
     let src = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     compile_flight_reward(level, setup, &src).map_err(|e| format!("{}: {e}", setup.reward))
+}
+
+/// Ödülün okuyabileceği alanlar: (ad, genişlik)
+pub fn flight_reward_fields(level: &FlightLevel, setup: &FlightSetup) -> Vec<(String, usize)> {
+    let probe = DroneEnv::new(level.course.clone(), level.env_config(setup, false), 1);
+    crate::field_list(probe.fields())
 }
 
 pub fn compile_flight_reward(level: &FlightLevel, setup: &FlightSetup, src: &str) -> Result<Arc<RewardProgram>, String> {

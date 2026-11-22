@@ -4,10 +4,10 @@
   "number": 3,
   "title": "Meydanlı Pist",
   "concept": "Ödül hackleme",
-  "story": "Kıvrımlı bir pist; başlangıçta geniş bir meydan var. Pist ekibi bu kez hızlı bir sürücü istiyor, hazır ödül kartı da 'Hız'. Hedef: 40 saniyenin altında bir tur.",
+  "story": "Kıvrımlı bir pist; başlangıçta geniş bir meydan var. Pist ekibi bu kez hızlı bir sürücü istiyor ve ödül programını kendisi yazdı: 'Hız'. Elindeki iki hazır program bunlar; ama programın kodunu açıp değiştirebilirsin. Hedef: 40 saniyenin altında bir tur.",
   "new_feature": {
-    "title": "Ödül programı",
-    "text": "Garajda 'Kodu göster' seçili ödülün programını açar. Her satır bir ölçüyü puana çevirir: hız, pist boyunca ilerleme, çarpma, geçen süre. Araba yalnızca toplam puanı görür; puanın neden geldiğini bilmez."
+    "title": "Ödül programı ve kodu",
+    "text": "Garajda 'Kodu göster' seçili ödülün programını açar. Her satır bir ölçüyü puana çevirir: hız, pist boyunca ilerleme, çarpma, geçen süre. Kodu değiştirebilirsin: yazdıkça derlenir, hata varsa satırı işaretlenir; 'Alanlar' listesi programın okuyabileceği ölçüleri gösterir. Araba yalnızca toplam puanı görür; puanın neden geldiğini bilmez."
   },
   "track": "akademi_tuzak",
   "episode_s": 60,
@@ -41,8 +41,21 @@
       "neurons": 12
     },
     "population": 100,
-    "reward": "akademi_ilerleme.py"
+    "reward": "akademi_hiz.py",
+    "reward_code": "# Hız: ne kadar hızlı gidersen o kadar puan.\nHIZ = param(1.0, min=0.0, max=5.0, label=\"Hız (her m/s için saniye başına)\")\nCARPMA = param(20.0, min=0.0, max=200.0, label=\"Çarpma cezası\")\n\ndef reward(s):\n    r = 0.0\n    r += HIZ * s.checkpoint_progress\n    if s.wall_contact or s.obstacle_hit:\n        r -= CARPMA\n    return r\n"
   },
+  "reward_choices": [
+    {
+      "file": "akademi_hiz.py",
+      "title": "Hız",
+      "text": "Ne kadar hızlıysan o kadar ödül."
+    },
+    {
+      "file": "akademi_hayatta_kal.py",
+      "title": "Hayatta kal",
+      "text": "Her saniye için ödül, çarpınca ceza."
+    }
+  ],
   "goals": {
     "texts": [
       "Çarpmadan 1 tur",
@@ -58,13 +71,13 @@
   "hints": [
     {
       "when": "timeout",
-      "text": "Arabalar tur atmıyor, geniş alanda hızla daire çiziyor: hız ödülü yerinde dönerken de kazanılıyor. Garajda ödülü 'İlerleme' (ya da 'Güvenli sürüş') yap: puan pist boyunca ilerlemeden gelsin.",
+      "text": "Arabalar tur atmıyor, geniş alanda hızla daire çiziyor: hız ödülü yerinde dönerken de kazanılıyor. Koddaki `r += HIZ * s.forward_velocity * s.dt` satırını `r += HIZ * s.checkpoint_progress` yap: puan hızdan değil, pist boyunca ilerlemeden gelsin.",
       "observe": "Sınavda araba 60 saniye boyunca meydandan çıkmadı ve süre doldu; sonuç haritasındaki yoluna bak. Eğitimde 'Ödül · Bu deneme' panelini izle: meydanda dönen araba puanını neyle topluyor?",
-      "question": "Meydanda daire çizen bir araba ile turu atmaya çalışan bir araba bu ödülden saniyede kaçar puan alır? Ödülde turu bitirmenin bir karşılığı var mı?"
+      "question": "Kodda puanı hangi satır veriyor? Hızlı gitmek, pist boyunca ilerlemekle aynı şey mi?"
     },
     {
       "when": "wrong_way",
-      "text": "Arabalar ters yöne gidiyor: hız ödülü yönü umursamıyor. Garajda ödülü 'İlerleme' yap: pist boyunca ilerlemek ödüllendirilsin.",
+      "text": "Arabalar ters yöne gidiyor: hız ödülü yönü umursamıyor. Koddaki `r += HIZ * s.forward_velocity * s.dt` satırını `r += HIZ * s.checkpoint_progress` yap: pist boyunca ilerlemek ödüllendirilsin (ters yönde eksi).",
       "observe": "Araba pistte ters yöne gitti; sonuç haritasındaki yoluna bak. Eğitimde 'Ödül · Bu deneme' panelinde ters giden bir arabanın puanını izle.",
       "question": "Bu ödül pistte ileri gitmekle geri gitmeyi ayırt ediyor mu?"
     },

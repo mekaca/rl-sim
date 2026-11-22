@@ -1,0 +1,7 @@
+ucus_07 · Ödülü Sen Yaz — kurulum garage: ışın 0×10 m, beyin 2×32, 64 drone, öğrenme orta, rüzgârla eğitim kapalı, ödül bos_ucus.py {}, bütçe 60 tur
+  tohum 1: 0 yıldız │ sınav lost 3,7 sn │ kapı 0 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 1 │ eğitim 12,3 sn │ ipucu (lost): Drone parkurdan uzaklaştı: kapıya yaklaşmayı ödüllendir, uzaklaşmayı cezalandır (`s.gate_progress` uzaklaşınca eksidir).
+  tohum 2: 0 yıldız │ sınav timeout 20,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 15 │ eğitim 12,0 sn │ ipucu (few_gates): Drone kapıları bulamıyor: yalnızca kapıdan geçişi ödüllendirmek seyrek bir ödüldür. Kapıya yaklaşmayı da ödüllendir (ör. `r += 1.0 * s.gate_progress`) ve kapıdan geçişe büyük ödül ver (`if s.gate_passed:`).
+  tohum 3: 0 yıldız │ sınav lost 3,6 sn │ kapı 0 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 1 │ eğitim 11,6 sn │ ipucu (lost): Drone parkurdan uzaklaştı: kapıya yaklaşmayı ödüllendir, uzaklaşmayı cezalandır (`s.gate_progress` uzaklaşınca eksidir).
+  tohum 4: 0 yıldız │ sınav timeout 20,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 21 │ eğitim 11,6 sn │ ipucu (few_gates): Drone kapıları bulamıyor: yalnızca kapıdan geçişi ödüllendirmek seyrek bir ödüldür. Kapıya yaklaşmayı da ödüllendir (ör. `r += 1.0 * s.gate_progress`) ve kapıdan geçişe büyük ödül ver (`if s.gate_passed:`).
+özet: 0★ 4 · 1★ 0 · 2★ 0 · 3★ 0 │ medyan eğitim 11,8 sn
+

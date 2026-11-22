@@ -77,6 +77,10 @@ pub struct SpaceSetup {
     pub reward: String,
     #[serde(default)]
     pub params: BTreeMap<String, f32>,
+    /// Oyuncunun düzenlediği ödül kodu (garajın kod panelinden); yoksa kartın dosyası (`reward`)
+    /// kullanılır
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reward_code: Option<String>,
 }
 
 impl SpaceSetup {
@@ -255,6 +259,9 @@ pub struct SpaceLevelDef {
     pub rewards: Vec<RewardChoice>,
     #[serde(default)]
     pub prediction: Option<Prediction>,
+    /// "Ödülü sen yaz" gibi serbest seviyeler: ilk eğitim kilidi ve tahmin sorusu yok, garaj baştan açık
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub free_garage: bool,
     /// Görünüm: gezegenin yüzeyi ve saat (kabuktaki atmosfer adı)
     #[serde(default)]
     pub look: String,
@@ -396,9 +403,18 @@ impl SpaceLevel {
 
 /// Seviyenin alanlarıyla bir ödül dosyasını derler
 pub fn load_space_reward(content: &Path, level: &SpaceLevel, setup: &SpaceSetup) -> Result<Arc<RewardProgram>, String> {
+    if let Some(code) = &setup.reward_code {
+        return compile_space_reward(level, setup, code).map_err(|e| format!("ödül kodu: {e}"));
+    }
     let path = content.join("rewards").join(&setup.reward);
     let src = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     compile_space_reward(level, setup, &src).map_err(|e| format!("{}: {e}", setup.reward))
+}
+
+/// Ödülün okuyabileceği alanlar: (ad, genişlik)
+pub fn space_reward_fields(level: &SpaceLevel, setup: &SpaceSetup) -> Vec<(String, usize)> {
+    let probe = RocketEnv::new(level.env_config(setup, Descent::Training), 1);
+    crate::field_list(probe.fields())
 }
 
 pub fn compile_space_reward(level: &SpaceLevel, setup: &SpaceSetup, src: &str) -> Result<Arc<RewardProgram>, String> {

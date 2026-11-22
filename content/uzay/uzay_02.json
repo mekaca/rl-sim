@@ -26,10 +26,10 @@
   },
   "title": "Mühendisin Ödülü",
   "concept": "Ödül istismarı: ara olayı değil sonucu ödüllendir",
-  "story": "Bir mühendis ödülü geliştirdi: iniş alanına yaklaşmak ve alçalmak puan, ayaklar yere her değdiğinde de büyük ödül; ne kadar yumuşak değerse o kadar çok. İnen roketin ayakları yere değer; bu sefer roket inmeyi öğrenmeli.",
+  "story": "Bir mühendis ödülü geliştirdi: iniş alanına yaklaşmak ve alçalmak puan, ayaklar yere her değdiğinde de büyük ödül; ne kadar yumuşak değerse o kadar çok. Elinde mühendisin programından başka bir iniş programı yok, ama programın kodunu açıp düzeltebilirsin. Bu sefer roket inmeyi öğrenmeli.",
   "new_feature": {
-    "title": "Ödül istismarı",
-    "text": "Ajan, ödülü yazanın aklındakini değil, ödülün gerçekte ölçtüğünü en çoklar. Yapay zekâ araştırmalarında buna ödül istismarı (reward hacking) denir: bilinen örneklerde ajanlar yarışı bitirmek yerine aynı puan kutularını dönüp dönüp toplamıştır."
+    "title": "Ödülün kodu",
+    "text": "Garajda ödülün kodunu açıp değiştirebilirsin: yazdıkça derlenir, hata varsa satırı işaretlenir ve ne olduğu yazılır. 'Alanlar' listesi ödülün okuyabileceği ölçüleri ve ne zaman dolduklarını gösterir. Dikkat: bir olayı bildiren alan (yere değmek, inmek) yalnızca o olayın olduğu adımda 1'dir. 'Kartın koduna dön' her zaman kartın ilk koduna döndürür."
   },
   "exam_start": {
     "pos": [
@@ -76,14 +76,15 @@
     "velocity_sensor": true,
     "gravity_sensor": false,
     "planets": "",
-    "reward": "roket_inis.py",
-    "params": {}
+    "reward": "roket_temas.py",
+    "params": {},
+    "reward_code": "# Uzay Üssü · \"Ayaklar yere değsin\": iniş alanına yaklaştıkça ve alçaldıkça puan; ayaklar yere her\n# değişte büyük ödül (ne kadar yumuşak değerse o kadar çok), kaza büyük ceza.\nYAKLASMA = param(1.0, min=0.0, max=5.0, label=\"İniş alanına yaklaşma (10 m başına)\")\nALCALMA = param(1.0, min=0.0, max=5.0, label=\"Alçalma (10 m başına)\")\nTEMAS = param(30.0, min=0.0, max=200.0, label=\"Yere yumuşak değme\")\nKAZA = param(30.0, min=0.0, max=200.0, label=\"Kaza cezası\")\n\ndef reward(s):\n    r = 0.0\n    r += YAKLASMA * s.pad_progress / 10.0\n    r += ALCALMA * s.descent / 10.0\n    if s.landed and s.on_pad:\n        r += TEMAS * max(0.0, 1.0 - s.max_impact / 3.5)\n    if s.crashed:\n        r -= KAZA\n    return r\n"
   },
   "goals": {
     "texts": [
       "Roketi kaza yapmadan indir",
       "İniş alanına yumuşakça in (1,5 m/s'den yavaş)",
-      "Ustalık: tüy gibi in (0,6 m/s'den yavaş değ)"
+      "Ustalık: aynısını merkeze 2 m'den yakın yap"
     ],
     "stars": [
       [
@@ -114,28 +115,36 @@
         {
           "metric": "touchdown_speed",
           "op": "<=",
-          "value": 0.6
+          "value": 1.5
+        },
+        {
+          "metric": "pad_distance",
+          "op": "<=",
+          "value": 2
         }
       ]
     ],
     "histogram": {
-      "metric": "touchdown_speed",
-      "label": "Başka eğitimlerde ilk değme hızı",
-      "unit": "m/s",
+      "metric": "pad_distance",
+      "label": "Başka eğitimlerde (üç düzeltmeyle) merkeze uzaklık",
+      "unit": "m",
       "better": "lower",
       "values": [
-        1.06,
-        0.59,
-        1.13,
-        1.22,
-        0.68,
-        0.87,
-        0.62,
-        0.68,
-        0.88,
-        0.88,
-        1.09,
-        0.69
+        4.7,
+        3.3,
+        2.5,
+        1.2,
+        3.4,
+        7.1,
+        5.4,
+        6.3,
+        9.2,
+        5.1,
+        3.2,
+        3.9,
+        4.5,
+        1.2,
+        5.0
       ]
     }
   },
@@ -149,11 +158,6 @@
       "file": "roket_temas.py",
       "title": "Ayaklar yere değsin",
       "text": "İniş alanına yaklaşmak ve alçalmak puan; ayaklar yere her değişte büyük ödül (ne kadar yumuşaksa o kadar çok), kaza büyük ceza."
-    },
-    {
-      "file": "roket_inis.py",
-      "title": "İn ve dur",
-      "text": "İniş alanına yaklaşmak ve alçalmak puan, yere yaklaşırken hızlı düşmek ve yakıt az da olsa ceza; inip durmak büyük ödül, alanın merkezine yakın ve yumuşak inmek ek ödül, kaza büyük ceza."
     }
   ],
   "prediction": {
@@ -170,100 +174,100 @@
     {
       "when": "hop",
       "reward": "roket_temas.py",
-      "text": "Roket inip durmadı, zıpladı: ödül ayakların her değişini puanlıyor, inip durmak ise denemeyi bitiriyor. Her zıplayış yeni bir puan. Garajda ödülü 'İn ve dur' yap: o, büyük ödülü yalnızca roket inip durunca bir kez verir.",
-      "observe": "Roket iniş alanına vardı ama durmadı: süre dolana kadar defalarca yere değip yeniden kalktı. Sonuçtaki 'Yere değiş' sayısına ve eğitimdeki ödül terimlerinde 'Yere yumuşak değme' satırına bak.",
-      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+      "text": "Roket inip durmadı, zıpladı: ödül ayakların her değişini puanlıyor, inip durmak ise denemeyi bitiriyor. Koddaki `if s.touchdown:` satırını `if s.landed:` yap: büyük ödül yere değmeye değil inip durmaya verilsin.",
+      "observe": "Roket iniş alanında defalarca yere değdi ama hiç durmadı. Eğitimde 'Ödül · Bu deneme' panelini izle: puan hangi anlarda sıçrıyor?",
+      "question": "Ödülün kodunda büyük puanı hangi satır veriyor? Yere değmek ile inip durmak aynı şey mi?"
     },
     {
       "when": "hover",
       "reward": "roket_temas.py",
-      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
-      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
-      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+      "text": "Roket kaza yaptı ya da inemedi. Kodda kaza cezası var; kodu düzelttiysen yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Sınav inişini izle: roket ne zaman kontrolü kaybediyor?",
+      "question": "Ödülün kodu bu davranışa neden puan veriyor olabilir?"
     },
     {
       "when": "fuel_out",
       "reward": "roket_temas.py",
-      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
-      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
-      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+      "text": "Roket kaza yaptı ya da inemedi. Kodda kaza cezası var; kodu düzelttiysen yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Sınav inişini izle: roket ne zaman kontrolü kaybediyor?",
+      "question": "Ödülün kodu bu davranışa neden puan veriyor olabilir?"
     },
     {
       "when": "leg_break",
       "reward": "roket_temas.py",
-      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
-      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
-      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+      "text": "Roket kaza yaptı ya da inemedi. Kodda kaza cezası var; kodu düzelttiysen yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Sınav inişini izle: roket ne zaman kontrolü kaybediyor?",
+      "question": "Ödülün kodu bu davranışa neden puan veriyor olabilir?"
     },
     {
       "when": "belly",
       "reward": "roket_temas.py",
-      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
-      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
-      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+      "text": "Roket kaza yaptı ya da inemedi. Kodda kaza cezası var; kodu düzelttiysen yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Sınav inişini izle: roket ne zaman kontrolü kaybediyor?",
+      "question": "Ödülün kodu bu davranışa neden puan veriyor olabilir?"
     },
     {
       "when": "tip_over",
       "reward": "roket_temas.py",
-      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
-      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
-      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+      "text": "Roket kaza yaptı ya da inemedi. Kodda kaza cezası var; kodu düzelttiysen yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Sınav inişini izle: roket ne zaman kontrolü kaybediyor?",
+      "question": "Ödülün kodu bu davranışa neden puan veriyor olabilir?"
     },
     {
       "when": "lost",
       "reward": "roket_temas.py",
-      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
-      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
-      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+      "text": "Roket kaza yaptı ya da inemedi. Kodda kaza cezası var; kodu düzelttiysen yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Sınav inişini izle: roket ne zaman kontrolü kaybediyor?",
+      "question": "Ödülün kodu bu davranışa neden puan veriyor olabilir?"
     },
     {
       "when": "timeout",
       "reward": "roket_temas.py",
-      "text": "Roket süre dolana kadar durmadı: ödül ayakların her değişini puanlıyor, inip durmak puanı kesiyor. Garajda ödülü 'İn ve dur' yap.",
-      "observe": "Roket iniş alanına vardı ama durmadı: süre dolana kadar defalarca yere değip yeniden kalktı. Sonuçtaki 'Yere değiş' sayısına ve eğitimdeki ödül terimlerinde 'Yere yumuşak değme' satırına bak.",
-      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+      "text": "Roket kaza yaptı ya da inemedi. Kodda kaza cezası var; kodu düzelttiysen yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Sınav inişini izle: roket ne zaman kontrolü kaybediyor?",
+      "question": "Ödülün kodu bu davranışa neden puan veriyor olabilir?"
     },
     {
       "when": "crash",
       "reward": "roket_temas.py",
-      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
-      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
-      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+      "text": "Roket kaza yaptı ya da inemedi. Kodda kaza cezası var; kodu düzelttiysen yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Sınav inişini izle: roket ne zaman kontrolü kaybediyor?",
+      "question": "Ödülün kodu bu davranışa neden puan veriyor olabilir?"
     },
     {
       "when": "off_pad",
       "reward": "roket_temas.py",
-      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
-      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
-      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+      "text": "Roket indi ama iniş alanının dışına: kod alanın dışına inmeyi de ödüllendiriyor. Koddaki `if s.landed:` satırını `if s.landed and s.on_pad:` yap.",
+      "observe": "Roket bu sefer inip durdu, ama iniş alanının dışında. Üstten görünüşe bak: alana doğru mu gitti?",
+      "question": "Koddaki iniş ödülü, alanın içine inmekle dışına inmeyi ayırıyor mu? 'Alanlar' listesinde alanın içini bildiren bir ölçü var mı?"
     },
     {
       "when": "hard",
       "reward": "roket_temas.py",
-      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
-      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
-      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+      "text": "Roket alana indi ama sert: koddaki yumuşaklık çarpanı `s.touchdown_speed`'i okuyor, oysa iniş onaylandığı adımda o sıfırdır. Koddaki `r += TEMAS * max(0.0, 1.0 - s.touchdown_speed / 3.5)` satırını `r += TEMAS * max(0.0, 1.0 - s.max_impact / 3.5)` yap: en büyük çarpma hızı `s.max_impact`'te kalır.",
+      "observe": "Roket alana indi ama hızlı değdi. Sonuç ekranında değme hızına bak; 'Alanlar' listesinde `touchdown_speed` ile `max_impact`'in ne zaman dolduğunu oku.",
+      "question": "İniş onaylandığı adımda `s.touchdown_speed` kaçtır? Yumuşaklık ödülü o anda neyi ölçüyor?"
     },
     {
       "when": "also",
       "reward": "roket_temas.py",
-      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
-      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
-      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+      "text": "Roket kaza yaptı ya da inemedi. Kodda kaza cezası var; kodu düzelttiysen yeniden eğit: her eğitim farklı başlar.",
+      "observe": "Sınav inişini izle: roket ne zaman kontrolü kaybediyor?",
+      "question": "Ödülün kodu bu davranışa neden puan veriyor olabilir?"
     },
     {
       "when": "slow",
       "reward": "roket_temas.py",
-      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
-      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
-      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+      "text": "Roket alana indi ama yumuşak değmedi. Koddaki `r += TEMAS * max(0.0, 1.0 - s.touchdown_speed / 3.5)` satırını `r += TEMAS * max(0.0, 1.0 - s.max_impact / 3.5)` yap: iniş onaylandığı adımda `s.touchdown_speed` sıfırdır, en büyük çarpma hızı `s.max_impact`'te kalır. Kod zaten böyleyse yeniden eğit.",
+      "observe": "Roket indi ama hedeflerin hepsi tutmadı. Sonuç ekranında değme hızına ve iniş alanına uzaklığa bak.",
+      "question": "Yumuşak değme ödülü, iniş onaylandığı adımda gerçekten değme hızını mı ölçüyor?"
     },
     {
       "when": "third",
       "reward": "roket_temas.py",
-      "text": "Ödül 'Ayaklar yere değsin' her yere değişi puanlıyor, inip durmak ise denemeyi bitiriyor. Garajda ödülü 'İn ve dur' yap.",
-      "observe": "Roket inip durmadı. Eğitimdeki ödül terimlerine bak: hangi satır en çok puan getiriyor?",
-      "question": "Roket bir kez inip dursaydı bu ödülden kaç kez puan alırdı? Zıplamaya devam ederse kaç kez?"
+      "text": "Kod alanın içine inmeyi ödüllendiriyor, ama alanın kenarıyla merkezi arasında fark gözetmiyor. Koddaki `r += TEMAS * max(0.0, 1.0 - s.max_impact / 3.5)` satırından sonra `r += 40.0 * max(0.0, 1.0 - s.pad_distance / 10.0)` satırını ekle: merkeze yaklaştıkça iniş ödülü artsın.",
+      "observe": "Roket alana yumuşakça indi. Sonuç ekranında merkeze uzaklığa bak; üstten görünüşte iniş noktası alanın neresinde?",
+      "question": "Kodun, alanın merkezine inmekle kenarına inmeyi ayırıyor mu? Hangi ölçü merkeze uzaklığı söylüyor?"
     },
     {
       "when": "hop",
@@ -365,9 +369,9 @@
     },
     {
       "when": "third",
-      "text": "Ödülün 'Yumuşak değme' kaydırıcısını artır (ör. 100) ve 'Güvenli düşüş hızını aşma' cezasını büyüt (ör. 5), sonra yeniden eğit. İkisi birlikte eğitimlerin çoğunu 0,6 m/s'nin altına indiriyor; her eğitim farklı başlar, birkaç deneme gerekebilir.",
-      "observe": "Roket iniş alanına yumuşakça indi ama 0,6 m/s'den hızlı değdi. Sonuçtaki dağılıma bak: eğitimlerin çoğu nerede, seninki nerede?",
-      "question": "Ödülün hangi satırları değme hızını önemsiyor? Onları güçlendirirsen beyin neye daha çok özen gösterir?"
+      "text": "Kod alanın içine inmeyi ödüllendiriyor, ama alanın kenarıyla merkezi arasında fark gözetmiyor. Koddaki `r += TEMAS * max(0.0, 1.0 - s.max_impact / 3.5)` satırından sonra `r += 40.0 * max(0.0, 1.0 - s.pad_distance / 10.0)` satırını ekle: merkeze yaklaştıkça iniş ödülü artsın.",
+      "observe": "Roket alana yumuşakça indi. Sonuç ekranında merkeze uzaklığa bak; üstten görünüşte iniş noktası alanın neresinde?",
+      "question": "Kodun, alanın merkezine inmekle kenarına inmeyi ayırıyor mu? Hangi ölçü merkeze uzaklığı söylüyor?"
     },
     {
       "when": "hop",
@@ -402,18 +406,19 @@
     },
     {
       "when": "off_pad",
-      "text": "Roket indi ama iniş alanının dışına. 'İniş alanına yaklaşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene.",
+      "text": "Roket indi ama iniş alanının dışına. Kodun alanın içine inmeyi ayrıca ödüllendiriyor mu? Kod doğruysa 'İniş alanına yaklaşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene.",
       "observe": "Roket iniş alanının dışına indi. Sınavın üstten yol haritasına bak."
     },
     {
       "when": "hard",
-      "text": "Roket sert indi. 'Yumuşak değme' ya da 'Güvenli düşüş hızını aşma' kaydırıcısını artırmayı ya da yeniden eğitmeyi dene.",
+      "text": "Roket sert indi. Kodun iniş onaylandığında yumuşaklığı `s.max_impact` ile mi ölçüyor? Kod doğruysa yeniden eğit.",
       "observe": "Roket sert değdi. Sonuçtaki yükseklik grafiğinde son metrelere bak."
     },
     {
       "when": "third",
-      "text": "Ödülün 'Yumuşak değme' kaydırıcısını artır (ör. 100) ve 'Güvenli düşüş hızını aşma' cezasını büyüt (ör. 5), sonra yeniden eğit. İkisi birlikte eğitimlerin çoğunu 0,6 m/s'nin altına indiriyor; her eğitim farklı başlar, birkaç deneme gerekebilir.",
-      "observe": "İki yıldız tamam. Üçüncü yıldızın hedefine ve sonuçtaki dağılıma bak: eğitimlerin çoğu nerede, seninki nerede?"
+      "text": "Kod alanın içine inmeyi ödüllendiriyor, ama alanın kenarıyla merkezi arasında fark gözetmiyor. Koddaki `r += TEMAS * max(0.0, 1.0 - s.max_impact / 3.5)` satırından sonra `r += 40.0 * max(0.0, 1.0 - s.pad_distance / 10.0)` satırını ekle: merkeze yaklaştıkça iniş ödülü artsın.",
+      "observe": "Roket alana yumuşakça indi. Sonuç ekranında merkeze uzaklığa bak; üstten görünüşte iniş noktası alanın neresinde?",
+      "question": "Kodun, alanın merkezine inmekle kenarına inmeyi ayırıyor mu? Hangi ölçü merkeze uzaklığı söylüyor?"
     },
     {
       "when": "slow",

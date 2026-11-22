@@ -1,6 +1,6 @@
 //! Sürüş Akademisi: seviye dosyaları, eğitim ve sınavın temel güvenceleri.
 
-use nnsim_academy::{full_exam, list_levels, load_reward, Level, Trainer};
+use nnsim_academy::{full_exam, list_levels, load_reward, load_setup_reward, Level, Trainer};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -12,7 +12,7 @@ fn content() -> PathBuf {
 fn levels_load_in_order_and_setups_fit_budget() {
     let c = content();
     let ids = list_levels(&c);
-    assert_eq!(ids.len(), 8, "8 seviye bekleniyor: {ids:?}");
+    assert_eq!(ids.len(), 9, "8 seviye ve isteğe bağlı 'Ödülü Sen Yaz' bekleniyor: {ids:?}");
     for (k, id) in ids.iter().enumerate() {
         let lvl = Level::load(&c, id).unwrap_or_else(|e| panic!("{id}: {e}"));
         assert_eq!(lvl.def.number as usize, k + 1, "{id} numarası");
@@ -21,6 +21,8 @@ fn levels_load_in_order_and_setups_fit_budget() {
         for file in [&lvl.def.garage.reward, &lvl.def.solution.reward] {
             load_reward(&c, &lvl, file).unwrap_or_else(|e| panic!("{id} ödül {file}: {e}"));
         }
+        // Çözümün ödül kodu (kod düzeltme ve "Ödülü Sen Yaz" seviyelerinde) derlenmeli
+        load_setup_reward(&c, &lvl, &lvl.def.solution).unwrap_or_else(|e| panic!("{id} çözümün ödül kodu: {e}"));
         for choice in &lvl.def.reward_choices {
             load_reward(&c, &lvl, &choice.file).unwrap_or_else(|e| panic!("{id} ödül kartı {}: {e}", choice.file));
         }

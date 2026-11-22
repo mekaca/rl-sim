@@ -1,0 +1,143 @@
+{
+  "format": "nnsim.robot/0.1",
+  "id": "robot_07",
+  "number": 7,
+  "title": "Ödülü Sen Yaz",
+  "concept": "Ödül tasarımı: hedefi puana çevirmek",
+  "story": "Bu kez hazır ödül yok. Laboratuvarın köpek robotu başlangıç çizgisinde. Görev: 20 saniyede düşmeden olabildiğince uzağa yürümek. Robotun neyi öğreneceğine yazacağın ödül karar verecek.",
+  "new_feature": {
+    "title": "Ödül editörü",
+    "text": "Bu seviyede hazır ödül yok: ödülü sen yazacaksın. Garajın kod panelinde yazdıkça kod derlenir; hata varsa satırı işaretlenir ve ne olduğu yazılır. 'Alanlar' listesinde ödülün okuyabileceği her alan ve açıklaması var; birine tıklamak onu koda ekler. param(...) satırları kaydırıcıya dönüşür. Bu seviye isteğe bağlıdır: akademiyi bitirmek için gerekmez."
+  },
+  "episode_s": 20,
+  "look": "cayir_sabah",
+  "limits": {
+    "rounds": 200,
+    "max_neurons": 128,
+    "max_robots": 64,
+    "fall_option": true,
+    "sensor_option": true,
+    "motor_option": true
+  },
+  "garage": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "robots": 64,
+    "learning": "yavas",
+    "exploration": "cok",
+    "horizon": "uzun",
+    "end_on_fall": true,
+    "terrain_training": false,
+    "push_training": false,
+    "payload_training": false,
+    "scanner": false,
+    "imu": true,
+    "joint_speed": true,
+    "motors": "guclu",
+    "reward": "bos_robot.py",
+    "params": {}
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "robots": 64,
+    "learning": "yavas",
+    "exploration": "cok",
+    "horizon": "uzun",
+    "end_on_fall": true,
+    "terrain_training": false,
+    "push_training": false,
+    "payload_training": false,
+    "scanner": false,
+    "imu": true,
+    "joint_speed": true,
+    "motors": "guclu",
+    "reward": "bos_robot.py",
+    "params": {},
+    "reward_code": "# Örnek çözüm (Yürü, ileri yürüme 2); oyuncu görmez, kalibrasyon ve oyuncu botu için.\nILERI = param(2.0, min=0.0, max=5.0, label=\"İleri yürüme (metre başına)\")\nAYAKTA = param(0.5, min=0.0, max=2.0, label=\"Ayakta kalma (saniye başına)\")\nYANA = param(0.5, min=0.0, max=2.0, label=\"Yana kayma cezası\")\nDUSME = param(5.0, min=0.0, max=50.0, label=\"Düşme cezası\")\n\ndef reward(s):\n    r = 0.0\n    r += ILERI * s.forward_velocity * s.dt\n    r += AYAKTA * s.dt\n    r -= YANA * abs(s.lateral_velocity) * s.dt\n    if s.fallen:\n        r -= DUSME\n    return r\n"
+  },
+  "goals": {
+    "texts": [
+      "20 sn düşmeden dur",
+      "8 m yürü",
+      "Ustalık: 20 saniyede 20 m yürü"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "distance",
+          "op": ">=",
+          "value": 8
+        }
+      ],
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "distance",
+          "op": ">=",
+          "value": 20
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "still",
+      "text": "Robot kıpırdamıyor: ödülün ilerlemeyi ödüllendirmiyor ya da ayakta durmak daha kârlı. İleri gidişi ödüllendir (ör. `r += 1.0 * s.progress`).",
+      "observe": "Robot yerinde durdu. 'Ödül · Bu deneme' panelinde puanın nereden geldiğine bak.",
+      "question": "Bu ödülde ilerlemek mi kârlı, yerinde durmak mı?"
+    },
+    {
+      "when": "fallen",
+      "text": "Robot düştü: düşmeyi cezalandır (`if s.fallen:` altında `r -= 5.0`) ve ayakta kalmaya biraz puan ver.",
+      "observe": "Robot düştü. Sınav yürüyüşünü izle: ne zaman dengesini kaybediyor?",
+      "question": "Ödülünde düşmek bir şeye mal oluyor mu?"
+    },
+    {
+      "when": "crawl",
+      "text": "Robot sürünüyor: gövdenin yüksekliğini ya da dikliğini ödüllendir (ör. `r += 0.5 * s.upright * s.dt`).",
+      "observe": "Robot gövdesi yere yakın ilerledi.",
+      "question": "Ödülün dik yürümekle sürünmeyi ayırıyor mu?"
+    },
+    {
+      "when": "short",
+      "text": "Robot birkaç adımda kalıyor: ileri gidişin ağırlığını artır.",
+      "observe": "Robot birkaç metrede kaldı.",
+      "question": "Ödülde ilerlemenin payı ne kadar?"
+    },
+    {
+      "when": "third",
+      "text": "Daha uzağa yürümek için ileri gidişin ağırlığını artır (ör. metre başına 2 puan).",
+      "observe": "Robot 8 metreyi geçti. Sınav yürüyüşünü izle: adımları kısa ve temkinli mi?",
+      "question": "Bu ödülde hızlı yürümek robota ne kazandırıyor?"
+    }
+  ],
+  "rewards": [
+    {
+      "file": "bos_robot.py",
+      "title": "Boş sayfa",
+      "text": "Ödülü sen yaz."
+    }
+  ],
+  "free_garage": true
+}

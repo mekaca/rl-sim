@@ -12,6 +12,7 @@ const WorldView := preload("res://academy/world_view.gd")
 const CarEye := preload("res://academy/car_eye.gd")
 const Charts := preload("res://academy/charts.gd")
 const Kesif := preload("res://academy/kesif.gd")
+const OdulEditoru := preload("res://academy/odul_editoru.gd")
 
 const SPEEDS := [[0.0, "Duraklat"], [0.5, "0,5×"], [1.0, "1×"], [2.0, "2×"], [4.0, "4×"]]
 const STEPS_PER_S := 30.0
@@ -283,7 +284,7 @@ func open(a: Dictionary) -> void:
 	right.add_child(bc[0])
 
 	if mode == "train":
-		var rc: Array = UI.card("ÖDÜL · BU DENEME", "", 4)
+		var rc: Array = UI.card("ÖDÜL · BU DENEME" + (" · DÜZENLENMİŞ KOD" if su is Dictionary and OdulEditoru.edited(su) else ""), "", 4)
 		rc[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
 		# Ödül hackleme uyarısı burada kalıcı (anlatıcıda bir kez söylenir)
 		hack_note = Kesif.hack_note()

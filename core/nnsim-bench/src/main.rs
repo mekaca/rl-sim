@@ -1159,7 +1159,7 @@ fn cmd_gpu(args: &Args) -> Result<(), String> {
 
 /// `akademi`: Sürüş Akademisi pistleri, seviyeleri ve kalibrasyonu
 fn cmd_academy(args: &Args) -> Result<(), String> {
-    use nnsim_academy::{full_exam, list_levels, load_reward, Level, Trainer};
+    use nnsim_academy::{full_exam, list_levels, load_setup_reward, Level, Trainer};
     let content = content_dir(args);
     let mode = args.get_str("mode").unwrap_or("train");
     match mode {
@@ -1193,8 +1193,8 @@ fn cmd_academy(args: &Args) -> Result<(), String> {
                 let inst = lvl.world.as_ref().map(|w| w.instance(&lvl.track, d.exam_seed, d.episode_s));
                 let g = &d.garage;
                 let so = &d.solution;
-                load_reward(&content, &lvl, &g.reward)?;
-                load_reward(&content, &lvl, &so.reward)?;
+                load_setup_reward(&content, &lvl, g)?;
+                load_setup_reward(&content, &lvl, so)?;
                 println!(
                     "  {:>2} · {:<14} pist {} ({} m) │ engel {} · yaya {} │ bütçe {} nesil, {} puan, {} nöron │ hazır: {} puan, {} giriş, ödül {} │ çözüm: {} puan, {} giriş, ödül {}",
                     d.number,
@@ -1231,6 +1231,9 @@ fn cmd_academy(args: &Args) -> Result<(), String> {
             if let Some(r) = args.get_str("reward") {
                 setup.reward = r.to_string();
             }
+            if let Some(p) = args.get_str("reward-code") {
+                setup.reward_code = Some(std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}"))?);
+            }
             setup.lidar.rays = args.get("rays", setup.lidar.rays)?;
             setup.lidar.fov_deg = args.get("fov", setup.lidar.fov_deg)?;
             setup.lidar.range_m = args.get("range", setup.lidar.range_m)?;
@@ -1250,7 +1253,7 @@ fn cmd_academy(args: &Args) -> Result<(), String> {
                 // Tepkili yayaların ilk turdaki olayları: sınav, deneme sürüşleri ve sağlamlık dünyaları
                 let w = lvl.world.as_ref().ok_or("seviyenin dünyası yok")?;
                 let mut worlds: Vec<(String, u64)> = vec![("sınav".into(), lvl.def.exam_seed)];
-                let probe = Trainer::new(lvl.clone(), setup.clone(), load_reward(&content, &lvl, &setup.reward)?, 1)?;
+                let probe = Trainer::new(lvl.clone(), setup.clone(), load_setup_reward(&content, &lvl, &setup)?, 1)?;
                 for k in 0..nnsim_academy::PRACTICE_DRIVES {
                     worlds.push((format!("deneme {}", k + 1), probe.practice_seed(k)));
                 }
@@ -1277,7 +1280,7 @@ fn cmd_academy(args: &Args) -> Result<(), String> {
                 }
                 return Ok(());
             }
-            let program = load_reward(&content, &lvl, &setup.reward)?;
+            let program = load_setup_reward(&content, &lvl, &setup)?;
             let seeds: u64 = args.get("seeds", 5)?;
             let first_seed: u64 = args.get("first-seed", 1)?;
             let gens: u32 = args.get("gens", lvl.def.limits.generations)?;
@@ -2319,6 +2322,9 @@ fn cmd_robot(args: &Args) -> Result<(), String> {
         if let Some(r) = args.get_str("reward") {
             setup.reward = r.to_string();
         }
+        if let Some(p) = args.get_str("reward-code") {
+            setup.reward_code = Some(std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}"))?);
+        }
         if let Some(l) = args.get_str("learning") {
             setup.learning = l.to_string();
         }
@@ -2605,6 +2611,9 @@ fn cmd_space(args: &Args) -> Result<(), String> {
         if let Some(r) = args.get_str("reward") {
             setup.reward = r.to_string();
         }
+        if let Some(p) = args.get_str("reward-code") {
+            setup.reward_code = Some(std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}"))?);
+        }
         if let Some(l) = args.get_str("learning") {
             setup.learning = l.to_string();
         }
@@ -2890,6 +2899,9 @@ fn cmd_pilot(args: &Args) -> Result<(), String> {
         if let Some(r) = args.get_str("reward") {
             setup.reward = r.to_string();
         }
+        if let Some(p) = args.get_str("reward-code") {
+            setup.reward_code = Some(std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}"))?);
+        }
         if let Some(l) = args.get_str("learning") {
             setup.learning = l.to_string();
         }
@@ -3073,6 +3085,9 @@ fn cmd_flight(args: &Args) -> Result<(), String> {
         }
         if let Some(r) = args.get_str("reward") {
             setup.reward = r.to_string();
+        }
+        if let Some(p) = args.get_str("reward-code") {
+            setup.reward_code = Some(std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}"))?);
         }
         if let Some(l) = args.get_str("learning") {
             setup.learning = l.to_string();

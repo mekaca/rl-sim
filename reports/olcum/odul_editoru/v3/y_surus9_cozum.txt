@@ -1,0 +1,10 @@
+NN-SIM akademi — 9 · Ödülü Sen Yaz (solution kurulum: 5 ışın, kamera yok, beyin 1×8, popülasyon 100, ödül bos_surus.py), 20 nesil, Apple M4 Pro
+  tohum 1: 2 yıldız │ ilk ★ 1. nesil · ilk ★★ 11. nesil · ilk ★★★ - │ sınav: tur 22,8 sn │ 1,5 sn eğitim │ ipucu: Üç yıldız için eğitimi erken bitir: deneme grafiği iyileşmeyi bırakınca 'Sınava geç'e bas (en çok 8. nesilde).
+  tohum 2: 2 yıldız │ ilk ★ 2. nesil · ilk ★★ 7. nesil · ilk ★★★ 7. nesil │ sınav: tur 21,6 sn │ 1,4 sn eğitim │ ipucu: Üç yıldız için eğitimi erken bitir: deneme grafiği iyileşmeyi bırakınca 'Sınava geç'e bas (en çok 8. nesilde).
+  tohum 3: 2 yıldız │ ilk ★ 1. nesil · ilk ★★ 4. nesil · ilk ★★★ 4. nesil │ sınav: tur 21,9 sn │ 1,5 sn eğitim │ ipucu: Üç yıldız için eğitimi erken bitir: deneme grafiği iyileşmeyi bırakınca 'Sınava geç'e bas (en çok 8. nesilde).
+  tohum 4: 2 yıldız │ ilk ★ 1. nesil · ilk ★★ 8. nesil · ilk ★★★ 8. nesil │ sınav: tur 22,8 sn │ 1,3 sn eğitim │ ipucu: Üç yıldız için eğitimi erken bitir: deneme grafiği iyileşmeyi bırakınca 'Sınava geç'e bas (en çok 8. nesilde).
+  tohum 5: 2 yıldız │ ilk ★ 1. nesil · ilk ★★ 6. nesil · ilk ★★★ 6. nesil │ sınav: tur 22,1 sn │ 1,5 sn eğitim │ ipucu: Üç yıldız için eğitimi erken bitir: deneme grafiği iyileşmeyi bırakınca 'Sınava geç'e bas (en çok 8. nesilde).
+  tohum 6: 2 yıldız │ ilk ★ 1. nesil · ilk ★★ 5. nesil · ilk ★★★ 5. nesil │ sınav: tur 22,7 sn │ 1,4 sn eğitim │ ipucu: Üç yıldız için eğitimi erken bitir: deneme grafiği iyileşmeyi bırakınca 'Sınava geç'e bas (en çok 8. nesilde).
+  tohum 7: 2 yıldız │ ilk ★ 2. nesil · ilk ★★ 9. nesil · ilk ★★★ - │ sınav: tur 22,1 sn │ 1,5 sn eğitim │ ipucu: Üç yıldız için eğitimi erken bitir: deneme grafiği iyileşmeyi bırakınca 'Sınava geç'e bas (en çok 8. nesilde).
+  tohum 8: 2 yıldız │ ilk ★ 2. nesil · ilk ★★ 11. nesil · ilk ★★★ - │ sınav: tur 23,0 sn │ 1,3 sn eğitim │ ipucu: Üç yıldız için eğitimi erken bitir: deneme grafiği iyileşmeyi bırakınca 'Sınava geç'e bas (en çok 8. nesilde).
+özet: 8/8 tohumda en az 1 yıldız, yıldız ortalaması 2,0

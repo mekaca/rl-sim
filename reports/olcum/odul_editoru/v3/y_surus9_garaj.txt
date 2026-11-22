@@ -1,0 +1,6 @@
+NN-SIM akademi — 9 · Ödülü Sen Yaz (garage kurulum: 5 ışın, kamera yok, beyin 1×8, popülasyon 100, ödül bos_surus.py), 20 nesil, Apple M4 Pro
+  tohum 1: 0 yıldız │ ilk ★ - · ilk ★★ - · ilk ★★★ - │ sınav: kenara çarptı │ 1,6 sn eğitim │ ipucu: Araba kenara çarptı: çarpmayı cezalandır (`if s.wall_contact:` altında `r -= 20.0`).
+  tohum 2: 0 yıldız │ ilk ★ - · ilk ★★ - · ilk ★★★ - │ sınav: süre doldu │ 2,0 sn eğitim │ ipucu: Süre doldu: araba turu bitirmiyor. Pist boyunca ilerlemeyi ödüllendir; yalnızca hızı ödüllendirmek arabayı daire çizdirebilir.
+  tohum 3: 0 yıldız │ ilk ★ - · ilk ★★ - · ilk ★★★ - │ sınav: takıldı (ilerlemedi) │ 1,8 sn eğitim │ ipucu: Araba yerinde duruyor ya da ilerlemiyor: ödülün ilerlemeyi ödüllendirmiyor. Pist boyunca ilerlemeyi ödüllendir (ör. `r += 1.0 * s.checkpoint_progress`).
+  tohum 4: 0 yıldız │ ilk ★ - · ilk ★★ - · ilk ★★★ - │ sınav: kenara çarptı │ 1,2 sn eğitim │ ipucu: Araba kenara çarptı: çarpmayı cezalandır (`if s.wall_contact:` altında `r -= 20.0`).
+özet: 0/4 tohumda en az 1 yıldız, yıldız ortalaması 0,0

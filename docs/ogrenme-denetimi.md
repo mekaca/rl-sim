@@ -82,11 +82,13 @@ Beklenen etki: seviye başına 2 yerine 3–5 eğitim, ustalık için isteğe ba
   - **Sürüş:** üçüncü yıldızlar zaten ustalık türündeydi, değişmedi.
   - Ayrıntılar akademilerin tasarım belgelerinde: [Uçuş 3b](ucus-tasarimi.md), [Uçak 3b](ucak-tasarimi.md), [Robot 3b](robot-tasarimi.md), [Sürüş 8b](yaris-tasarimi.md).
 
+- **22 Kasım 2026, ödül editörü (adım 3):** ödül kodu beş garajda düzenlenebilir. Kod canlı derleniyor, hatalı satır işaretleniyor ve hatalı kodla eğitim başlamıyor. Garajda alanların açıklamalı listesi ve "Kartın koduna dön" düğmesi var. İki kod düzeltme seviyesi var: Sürüş 3, Uzay 2 (üç adımlı hata ayıklama). Her akademinin sonunda isteğe bağlı bir "Ödülü Sen Yaz" seviyesi var. Ayrıntı: [ödül editörü](odul-editoru.md).
+
 ## 7. Önerilen sıra
 
 | Adım | İş | Kapsam |
 |---|---|---|
 | 1 | Öneri 1 ve 3 bütün akademilerde (metinler, ipucu katmanları, anlatıcı); öneri 2 | İçerik ve küçük kod; 1–2 oturum (yapıldı, 21 Kasım) |
 | 2 | Öneri 4 ve 5, önce Uzay Üssü'nde (eğitim hızlı, kalibrasyonu yeni), sonra öteki akademiler | Seviye tasarımı ve kalibrasyon; her akademi için yarım oturum (yapıldı, 21–22 Kasım) |
-| 3 | Öneri 6 (düzenlenebilir ödül, satır değiştirme seviyeleri, "Ödülü sen yaz") | Arayüz ve içerik; 1–2 oturum |
+| 3 | Öneri 6 (düzenlenebilir ödül, satır değiştirme seviyeleri, "Ödülü sen yaz") | Arayüz ve içerik; 1–2 oturum (yapıldı, 22 Kasım) |
 | 4 | Öneri 7 (meydan okumalar), sonra video stüdyosu ve lig | Ayrı iş |

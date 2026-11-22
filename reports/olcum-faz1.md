@@ -853,3 +853,42 @@ cargo run --release -p nnsim-bench -- pilot --level ucak_06 --setup solution --s
 cargo run --release -p nnsim-bench -- robot --level robot_04 --setup solution --seeds 8 --imu 0
 cargo run --release -p nnsim-bench -- akademi --level akademi_05 --setup garage --seeds 16 --camera 16 --rays 6
 ```
+
+## Ödül editörü: kod düzeltme ve "Ödülü Sen Yaz" seviyeleri (22 Kasım 2026)
+
+[Ödül editörü](../docs/odul-editoru.md) ile gelen seviyelerin kalibrasyonu. `--reward-code dosya.py` kurulumun ödülünü bir dosyadaki koddan alır.
+
+**Uzay 2 (Mühendisin Ödülü), üç adımlı hata ayıklama** (8–16 tohum, 300 tur):
+
+| Kod | Sonuç |
+|---|---|
+| hazır kart ("Ayaklar yere değsin") | 8 × 0 ★ (82–127 kez yere değiyor) |
+| 1. düzeltme: `if s.landed:` | 8 × ★: iniyor, alanın 15–18 m dışına, 1,4–2,6 m/s |
+| 2. düzeltme: `if s.landed and s.on_pad:` | 8 × ★: alana iniyor (2,7–7,0 m), 1,6–2,3 m/s |
+| 3. düzeltme: yumuşaklıkta `s.max_impact` | 16'da 15 ★★, 1 × 0 ★ |
+| ustalık: merkeze yakınlık ödülü satırı | 16'da 13 merkeze ≤ 2 m (★★★), eklemeden 16'da 2 |
+
+Denenenler: 1. düzeltmeyle "İniş alanına yaklaşma" 4–8 ★★ vermiyor. Yumuşaklık ölçeğinde `/ 1.5` hiçbir şey değiştirmiyor, çünkü iniş adımında `s.touchdown_speed` sıfır. "Yere yumuşak değme" 60–100 ve hızlı düşüş ceza satırı da 0,6 m/s'nin altına inmeyi belirgin artırmıyor.
+
+**Sürüş 3 (Meydanlı Pist):** `r += HIZ * s.checkpoint_progress` düzeltmesi 8 tohumda 8 × ★★; "İlerleme" kartıyla aynı sonuç.
+
+**Uçak 4:** "Tırmanma" kaydırıcısını 0'a çekmek 8'de 6 ★★ veriyor, yani kod düzeltmesine gerek yok. Bu yüzden kod düzeltme seviyesi yapılmadı.
+
+**"Ödülü Sen Yaz" seviyeleri** (örnek ödül oyuncuya görünmez; boş sayfa `return 0.0`):
+
+| Seviye | Boş sayfa | Örnek ödül |
+|---|---|---|
+| Sürüş 9 (oval) | 4'te 0 yıldız | "İlerleme": 8 × ★★ (★★★ "en çok 8 nesil" erken sınavla) |
+| Uçuş 7 (üç kapı) | 4 × 0 ★ | "Kapıya yaklaş", zaman cezası 2: 6 × ★★★, 2 × ★★ |
+| Uçak 7 (kalkış ve nokta) | 2 × ★, 2 × 0 ★ | "Kalk ve uç": 5 × ★★★, 3 × ★★ |
+| Robot 7 (yürü) | — | "Yürü", ileri yürüme 2: 8 × ★★★ (22–40 m) |
+| Uzay 7 (Ay'a iniş) | 4 × 0 ★ | "İn ve dur": 6 × ★★★, 2 × ★★ |
+
+Ham çıktılar: `reports/olcum/odul_editoru/`.
+
+```bash
+cd core
+cargo run --release -p nnsim-bench -- uzay --level uzay_02 --setup solution --seeds 8
+cargo run --release -p nnsim-bench -- uzay --level uzay_02 --setup solution --seeds 8 --reward roket_temas.py --reward-code ../reports/olcum/odul_editoru/kod/roket_temas_merkez.py
+cargo run --release -p nnsim-bench -- robot --level robot_07 --setup solution --seeds 8
+```

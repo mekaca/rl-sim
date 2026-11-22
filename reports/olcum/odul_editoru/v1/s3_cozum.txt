@@ -1,0 +1,10 @@
+NN-SIM akademi — 3 · Meydanlı Pist (solution kurulum: 7 ışın, kamera yok, beyin 1×12, popülasyon 100, ödül akademi_ilerleme.py), 25 nesil, Apple M4 Pro
+  tohum 1: 2 yıldız │ ilk ★ 7. nesil · ilk ★★ 11. nesil · ilk ★★★ 11. nesil │ sınav: tur 36,0 sn │ 2,3 sn eğitim │ ipucu: Üç yıldız için eğitim en çok 12 nesil sürmeli: ödülü baştan doğru kur ve 12. nesilden önce sınava geç.
+  tohum 2: 2 yıldız │ ilk ★ 4. nesil · ilk ★★ 7. nesil · ilk ★★★ 7. nesil │ sınav: tur 36,7 sn │ 2,4 sn eğitim │ ipucu: Üç yıldız için eğitim en çok 12 nesil sürmeli: ödülü baştan doğru kur ve 12. nesilden önce sınava geç.
+  tohum 3: 2 yıldız │ ilk ★ 8. nesil · ilk ★★ 10. nesil · ilk ★★★ 10. nesil │ sınav: tur 36,2 sn │ 2,3 sn eğitim │ ipucu: Üç yıldız için eğitim en çok 12 nesil sürmeli: ödülü baştan doğru kur ve 12. nesilden önce sınava geç.
+  tohum 4: 2 yıldız │ ilk ★ 6. nesil · ilk ★★ 11. nesil · ilk ★★★ 11. nesil │ sınav: tur 36,8 sn │ 2,5 sn eğitim │ ipucu: Üç yıldız için eğitim en çok 12 nesil sürmeli: ödülü baştan doğru kur ve 12. nesilden önce sınava geç.
+  tohum 5: 2 yıldız │ ilk ★ 3. nesil · ilk ★★ 10. nesil · ilk ★★★ 10. nesil │ sınav: tur 36,2 sn │ 2,5 sn eğitim │ ipucu: Üç yıldız için eğitim en çok 12 nesil sürmeli: ödülü baştan doğru kur ve 12. nesilden önce sınava geç.
+  tohum 6: 2 yıldız │ ilk ★ 5. nesil · ilk ★★ 11. nesil · ilk ★★★ 11. nesil │ sınav: tur 37,4 sn │ 2,5 sn eğitim │ ipucu: Üç yıldız için eğitim en çok 12 nesil sürmeli: ödülü baştan doğru kur ve 12. nesilden önce sınava geç.
+  tohum 7: 2 yıldız │ ilk ★ 5. nesil · ilk ★★ 7. nesil · ilk ★★★ 7. nesil │ sınav: tur 36,3 sn │ 2,1 sn eğitim │ ipucu: Üç yıldız için eğitim en çok 12 nesil sürmeli: ödülü baştan doğru kur ve 12. nesilden önce sınava geç.
+  tohum 8: 2 yıldız │ ilk ★ 4. nesil · ilk ★★ 13. nesil · ilk ★★★ - │ sınav: tur 37,5 sn │ 2,4 sn eğitim │ ipucu: Üç yıldız için eğitim en çok 12 nesil sürmeli: ödülü baştan doğru kur ve 12. nesilden önce sınava geç.
+özet: 8/8 tohumda en az 1 yıldız, yıldız ortalaması 2,0
