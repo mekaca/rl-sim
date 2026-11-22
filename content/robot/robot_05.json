@@ -1,0 +1,145 @@
+{
+  "format": "nnsim.robot/0.1",
+  "id": "robot_05",
+  "number": 5,
+  "title": "Motor Gücü",
+  "concept": "Donanım da önemli: en iyi beyin bile zayıf motorla yürüyemez",
+  "story": "Bütçe kısıldı: robota ucuz, zayıf motorlar takıldı (en çok 8 Nm). Beyin ne kadar iyi öğrenirse öğrensin, bacaklar onu taşıyabilecek mi?",
+  "new_feature": {
+    "title": "Motorlar",
+    "text": "Her eklemdeki motorun en büyük torku: zayıf 8 Nm, orta 15 Nm, güçlü 25 Nm. Zayıf motor robotu ayakta tutar, ama yürürken gereken ani güçleri veremez."
+  },
+  "episode_s": 20,
+  "look": "cayir_sabah",
+  "limits": {
+    "rounds": 200,
+    "max_neurons": 128,
+    "max_robots": 64,
+    "motor_option": true
+  },
+  "garage": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "robots": 64,
+    "learning": "yavas",
+    "exploration": "cok",
+    "horizon": "uzun",
+    "end_on_fall": true,
+    "terrain_training": false,
+    "push_training": false,
+    "payload_training": false,
+    "scanner": false,
+    "imu": true,
+    "joint_speed": true,
+    "motors": "zayif",
+    "reward": "robot_yuru.py",
+    "params": {}
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "robots": 64,
+    "learning": "yavas",
+    "exploration": "cok",
+    "horizon": "uzun",
+    "end_on_fall": true,
+    "terrain_training": false,
+    "push_training": false,
+    "payload_training": false,
+    "scanner": false,
+    "imu": true,
+    "joint_speed": true,
+    "motors": "guclu",
+    "reward": "robot_yuru.py",
+    "params": {}
+  },
+  "goals": {
+    "texts": [
+      "20 sn düşmeden dur",
+      "4 m yürü",
+      "8 m yürü"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "distance",
+          "op": ">=",
+          "value": 4
+        }
+      ],
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "distance",
+          "op": ">=",
+          "value": 8
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "still",
+      "motors": "zayif",
+      "text": "Robot yürüyemiyor: zayıf motorlar adım atarken gereken gücü veremiyor, gövde çöküyor. Garajda motorları güçlendir."
+    },
+    {
+      "when": "short",
+      "motors": "zayif",
+      "text": "Robot birkaç adımda kalıyor: motorlar zayıf. Garajda 'orta' ya da 'güçlü' motor seç."
+    },
+    {
+      "when": "fallen",
+      "text": "Robot düştü: dengesini koruyamadı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "slow",
+      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir."
+    },
+    {
+      "when": "third",
+      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir."
+    },
+    {
+      "when": "drift",
+      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "robot_yuru.py",
+      "title": "Yürü",
+      "text": "İleri gittiği her metre puan, ayakta kalmak da biraz puan; yana kayma ve düşme cezalı."
+    }
+  ],
+  "prediction": {
+    "question": "Motorlar zayıfsa daha uzun eğitmek yürümeyi öğretir mi?",
+    "options": [
+      "Evet, sonunda öğrenir",
+      "Hayır, donanım yetmez",
+      "Robot koşmayı öğrenir"
+    ],
+    "answer": 1,
+    "explain": "Beyin yalnızca vücudun yapabildiklerini öğrenebilir. Motor gereken torku veremiyorsa en iyi beyin de yürütemez: robotun gövdesi ve beyni birlikte tasarlanır."
+  }
+}

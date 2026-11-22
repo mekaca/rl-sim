@@ -20,6 +20,10 @@
 //!   nnsim-bench pilot --level ucak_01|hepsi [--setup garage|solution] [--seeds 3] [--rounds N] [--reward DOSYA]
 //!                     [--param AD=DEĞER,…] [--learning yavas|orta|hizli] [--explore az|orta|cok] [--curriculum 0..1]
 //!                     [--variety 0|1] [--wind 0|1] [--planes N] [--neurons N] [--layers N] [--every N] [--trace 1]
+//!   nnsim-bench robot --level robot_01|hepsi [--setup garage|solution] [--seeds 3] [--rounds N] [--reward DOSYA]
+//!                     [--param AD=DEĞER,…] [--learning yavas|orta|hizli] [--explore az|orta|cok] [--horizon kisa|orta|uzun]
+//!                     [--fall-end 0|1] [--terrain 0|1] [--push 0|1] [--payload 0|1] [--scanner 0|1] [--robots N]
+//!                     [--neurons N] [--layers N] [--every N]
 //!
 //! `run`: arabayı genetik algoritmayla eğitir; ilk görünür ilerlemeye ve ilk tam tura kadar
 //! geçen süreyi ölçer. `--gens` verilirse ilk turdan sonra da o nesle kadar devam eder.
@@ -65,7 +69,7 @@ use std::time::Instant;
 use svg::Ghost;
 
 fn usage() -> String {
-    "kullanım: nnsim-bench <run|hash|istismar|ppo|fizik|ucak|gpu|akademi|ucus|pilot> [--seçenek değer]… (ayrıntı için kaynak koddaki açıklamaya bakın)"
+    "kullanım: nnsim-bench <run|hash|istismar|ppo|fizik|ucak|gpu|akademi|ucus|pilot|robot> [--seçenek değer]… (ayrıntı için kaynak koddaki açıklamaya bakın)"
         .to_string()
 }
 
@@ -142,6 +146,7 @@ fn real_main() -> Result<(), String> {
         "akademi" => cmd_academy(&args),
         "ucus" => cmd_flight(&args),
         "pilot" => cmd_pilot(&args),
+        "robot" => cmd_robot(&args),
         _ => Err(usage()),
     }
 }
@@ -2282,6 +2287,194 @@ fn cmd_hash(args: &Args) -> Result<(), String> {
     Ok(())
 }
 
+
+/// `robot`: Robot Laboratuvarı seviyelerini ölçer (her tohumda bütçenin tamamı kadar eğitim, en iyi
+/// beynin sınavı). Kurulum komut satırından değiştirilebilir; tohumlar paralel eğitilir.
+fn cmd_robot(args: &Args) -> Result<(), String> {
+    use nnsim_academy::{list_robot_levels, load_robot_reward, robot_exam, RobotLevel, RobotTrainer};
+    use rayon::prelude::*;
+    let content = content_dir(args);
+    let ids: Vec<String> = match args.get_str("level") {
+        None | Some("hepsi") => list_robot_levels(&content),
+        Some(id) => vec![id.to_string()],
+    };
+    let which = args.get_str("setup").unwrap_or("solution").to_string();
+    let seeds: u64 = args.get("seeds", 3)?;
+    let first: u64 = args.get("first-seed", 1)?;
+    let every: u32 = args.get("every", 0)?;
+    let serial = args.get_str("serial").is_some();
+    let ent: Option<f32> = args.get_opt("ent")?;
+    let lr: Option<f32> = args.get_opt("lr")?;
+    for id in ids {
+        let base = RobotLevel::load(&content, &id)?;
+        let mut def = base.def.clone();
+        if let Some(r) = args.get_opt::<u32>("rounds")? {
+            def.limits.rounds = r;
+        }
+        let mut setup = if which == "garage" { def.garage.clone() } else { def.solution.clone() };
+        let flag = |name: &str| -> Result<Option<bool>, String> { Ok(args.get_opt::<u32>(name)?.map(|v| v == 1)) };
+        if let Some(r) = args.get_str("reward") {
+            setup.reward = r.to_string();
+        }
+        if let Some(l) = args.get_str("learning") {
+            setup.learning = l.to_string();
+        }
+        if let Some(l) = args.get_str("explore") {
+            setup.exploration = l.to_string();
+        }
+        if let Some(h) = args.get_str("horizon") {
+            setup.horizon = h.to_string();
+        }
+        if let Some(v) = flag("fall-end")? {
+            setup.end_on_fall = v;
+        }
+        if let Some(v) = flag("terrain")? {
+            setup.terrain_training = v;
+        }
+        if let Some(v) = flag("push")? {
+            setup.push_training = v;
+        }
+        if let Some(v) = flag("payload")? {
+            setup.payload_training = v;
+        }
+        if let Some(v) = flag("scanner")? {
+            setup.scanner = v;
+        }
+        if let Some(v) = flag("imu")? {
+            setup.imu = v;
+        }
+        if let Some(v) = flag("joint-speed")? {
+            setup.joint_speed = v;
+        }
+        if let Some(m) = args.get_str("motors") {
+            setup.motors = m.to_string();
+        }
+        if let Some(n) = args.get_opt::<usize>("robots")? {
+            setup.robots = n;
+        }
+        if let Some(n) = args.get_opt::<usize>("neurons")? {
+            setup.brain.neurons = n;
+        }
+        if let Some(n) = args.get_opt::<usize>("layers")? {
+            setup.brain.layers = n;
+        }
+        if let Some(kv) = args.get_str("param") {
+            for part in kv.split(',') {
+                if let Some((k, v)) = part.split_once('=') {
+                    setup.params.insert(k.to_string(), v.parse().map_err(|_| format!("--param: {part}"))?);
+                }
+            }
+        }
+        def.limits.max_neurons = def.limits.max_neurons.max(setup.neurons());
+        def.limits.max_robots = def.limits.max_robots.max(setup.robots);
+        def.garage = setup.clone();
+        def.solution = setup.clone();
+        let lvl = Arc::new(RobotLevel::from_def(def)?);
+        let prog = load_robot_reward(&content, &lvl, &setup)?;
+        println!(
+            "{} · {} — kurulum {which}: beyin {}×{}, {} robot, öğrenme {}, keşif {}, ufuk {}, düşünce bitir {}, engelle eğitim {}, itmeyle {}, yükle {}, tarayıcı {}, IMU {}, eklem hızı {}, motor {}, ödül {} {:?}, bütçe {} tur",
+            lvl.def.id,
+            lvl.def.title,
+            setup.brain.layers,
+            setup.brain.neurons,
+            setup.robots,
+            setup.learning,
+            setup.exploration,
+            setup.horizon,
+            setup.end_on_fall,
+            setup.terrain_training,
+            setup.push_training,
+            setup.payload_training,
+            setup.scanner,
+            setup.imu,
+            setup.joint_speed,
+            setup.motors,
+            setup.reward,
+            setup.params,
+            lvl.def.limits.rounds
+        );
+        let run = |seed: u64| -> String {
+            let t0 = Instant::now();
+            let mut t = RobotTrainer::with_ppo(lvl.clone(), setup.clone(), prog.clone(), seed, |c| {
+                if let Some(e) = ent {
+                    c.ent_coef = e;
+                }
+                if let Some(l) = lr {
+                    c.learning_rate = l;
+                }
+            });
+            let mut log = String::new();
+            while !t.finished() {
+                t.train_round();
+                let r = t.rounds.last().unwrap();
+                if every > 0 && r.round % every == 0 {
+                    let e = &r.eval;
+                    log.push_str(&format!(
+                        "      t{seed} tur {:>4}: {} {} sn │ yol {} m │ gövde {} m (en düşük {}) │ {} J/m │ düşüş {} │ getiri {} │ σ {}\n",
+                        r.round,
+                        e.end,
+                        tr(e.time_s as f64, 1),
+                        tr(e.distance as f64, 2),
+                        tr(e.mean_height as f64, 2),
+                        tr(e.min_height as f64, 2),
+                        tr(e.energy_per_m as f64, 0),
+                        e.falls,
+                        tr(r.mean_return as f64, 2),
+                        tr(t.exploration_sigma() as f64, 2),
+                    ));
+                }
+            }
+            let train_s = t0.elapsed().as_secs_f64();
+            let best_round = t.best.as_ref().map_or(0, |b| b.1);
+            let rep = robot_exam(&lvl, &setup, &t.ppo.actor, t.exam_params(), best_round);
+            let e = &rep.eval;
+            log.push_str(&format!(
+                "  tohum {seed}: {} yıldız │ sınav {} {} sn │ yol {} m │ gövde {} m (en düşük {}) │ {} J/m │ hız {} m/s │ yana {} m │ tahta {} │ itme {} │ yük {} kg │ en iyi tur {} │ eğitim {} sn{}",
+                rep.stars,
+                e.end,
+                tr(e.time_s as f64, 1),
+                tr(e.distance as f64, 2),
+                tr(e.mean_height as f64, 2),
+                tr(e.min_height as f64, 2),
+                tr(e.energy_per_m as f64, 0),
+                tr(e.speed as f64, 2),
+                tr(e.drift as f64, 2),
+                e.planks,
+                e.pushes,
+                tr(e.payload as f64, 1),
+                best_round,
+                tr(train_s, 1),
+                rep.hint.as_ref().map_or(String::new(), |h| format!(" │ ipucu ({}): {h}", rep.hint_when))
+            ));
+            format!("{}\t{}\t{}", rep.stars, train_s, log)
+        };
+        let seeds_v: Vec<u64> = (0..seeds).map(|s| first + s).collect();
+        let outs: Vec<String> = if serial {
+            seeds_v.iter().map(|&s| run(s)).collect()
+        } else {
+            seeds_v.par_iter().map(|&s| run(s)).collect()
+        };
+        let mut hist = [0u32; 4];
+        let mut times = Vec::new();
+        for o in outs {
+            let mut it = o.splitn(3, '\t');
+            let stars: usize = it.next().unwrap().parse().unwrap();
+            let ts: f64 = it.next().unwrap().parse().unwrap();
+            hist[stars] += 1;
+            times.push(ts);
+            println!("{}", it.next().unwrap());
+        }
+        println!(
+            "özet: 0★ {} · 1★ {} · 2★ {} · 3★ {} │ medyan eğitim {} sn\n",
+            hist[0],
+            hist[1],
+            hist[2],
+            hist[3],
+            tr(median(&times), 1)
+        );
+    }
+    Ok(())
+}
 
 /// Sınav uçuşunun saniye saniye dökümü (`pilot --trace`): pist eksenine göre konum, irtifa, hız,
 /// eylemler, tekerlekler

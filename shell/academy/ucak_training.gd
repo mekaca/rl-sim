@@ -419,8 +419,15 @@ func open(a: Dictionary) -> void:
 
 # ------------------------------------------------------------------ düğmeler
 
-func _back() -> void:
+## Başka ekrana geçerken: bu ekran kare sonunda silinene dek bir kez daha işlenmesin (yoksa turun
+## sonundaki güncellemeyi arka planda yeniden başlatabilir; sınav ekranı onu beklerken takılırdı)
+func _leave() -> void:
+	set_process(false)
 	_stop_background()
+
+
+func _back() -> void:
+	_leave()
 	airfield.solo_end()
 	if mode == "exam" and args.get("replay", false):
 		app.go("result", {"report": args.get("report", {}), "path": args.get("path", PackedVector3Array()), "replay": true})
@@ -491,6 +498,7 @@ func _go_exam() -> void:
 	_stop_background()
 	if airfield.generation() < 1:
 		return
+	_leave()
 	airfield.solo_end()
 	app.go("training", {"mode": "exam"})
 
@@ -498,6 +506,7 @@ func _go_exam() -> void:
 ## Sınavın sonucu: uçuş sürüyorsa görüntüsüz bitirilir; tekrar izlemede sonuca geri dönülür
 func _finish_exam() -> void:
 	if args.get("replay", false):
+		_leave()
 		airfield.solo_end()
 		app.go("result", {"report": args.get("report", {}), "path": args.get("path", PackedVector3Array()), "replay": true})
 		return
@@ -509,6 +518,7 @@ func _finish_exam() -> void:
 	airfield.solo_end()
 	if rep is Dictionary and rep.has("stars"):
 		app.record_result(app.level_id, rep)
+		_leave()
 		app.go("result", {"report": rep, "path": path})
 
 
@@ -1017,6 +1027,11 @@ func ff_panel_text(replaying: bool) -> void:
 
 ## Tek uçaklı uçuş (sınav, tekrar izleme ya da bütçe sonrası deneme)
 func _process_flight(delta: float) -> float:
+	# Sınavda arka planda kalmış bir güncelleme varsa bitmesini al (yoksa adım üretilemez); eğitimde ve
+	# bütçe sonrası denemede bunu _process_train yapar
+	if mode != "train" and airfield.ff_running():
+		airfield.ff_poll()
+		return 0.0
 	if _flight_over and queue.is_empty():
 		if practice:
 			_practice_wait -= delta

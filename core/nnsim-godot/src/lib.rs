@@ -16,6 +16,7 @@ mod academy;
 mod airfield;
 mod arena;
 mod hangar;
+mod robotlab;
 
 use godot::prelude::*;
 use nnsim_algos::{evaluate_population, rollout_single, Ga, GaConfig, Ppo, PpoConfig};

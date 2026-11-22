@@ -2,8 +2,8 @@
 #  1. Rust eklentisini derler (core/target/release/nnsim_godot.dll) ve "Artifacts" altına koyar (14 gün).
 #  2. Godot 4.7.2'yi indirir, eklentiyi kaydeder, duman testiyle oyunu başsız açar: Sürüş
 #     Akademisi'nin 6. seviyesi (hazır çözüm, 3 nesil), Uçuş Akademisi'nin 3. seviyesi (hazır
-#     çözüm, 3 tur) ve Uçak Akademisi'nin 2. seviyesi (hazır çözüm, 3 tur). Eğitim ilerlemezse ya da
-#     günlükte hata satırı varsa başarısız olur.
+#     çözüm, 3 tur), Uçak Akademisi'nin 2. seviyesi (hazır çözüm, 3 tur) ve Robot Laboratuvarı'nın
+#     1. seviyesi (hazır çözüm, 3 tur). Eğitim ilerlemezse ya da günlükte hata satırı varsa başarısız olur.
 #  3. Çekirdek testlerini çalıştırır.
 #  4. Determinizm: üç özet Mac'tekiyle aynı olmalı (core/README.md).
 name: Windows
@@ -80,7 +80,7 @@ jobs:
           Expand-Archive $zip -DestinationPath _godot
           Get-ChildItem _godot
 
-      - name: Oyunu Godot'ta başsız aç (Sürüş 6., Uçuş 3. ve Uçak 2. seviye, hazır çözüm)
+      - name: Oyunu Godot'ta başsız aç (Sürüş 6., Uçuş 3., Uçak 2. ve Robot 1. seviye, hazır çözüm)
         run: |
           G="./_godot/Godot_v${GODOT_VERSION}_win64_console.exe"
           # İlk açılış eklentiyi kaydeder. Godot bu adımın sonunda kapanırken çökebiliyor (bir
@@ -106,6 +106,13 @@ jobs:
           grep -q "duman testi tamam" godot_ucak.log
           if grep -n -E "ERROR|Parse Error|Failed to|Cannot |Can't " godot_ucak.log; then
             echo "::error::Godot günlüğünde hata var (Uçak Akademisi)"
+            exit 1
+          fi
+          # Robot Laboratuvarı: aynı denetimler (3 tur PPO eğitimi, NnsimRobotLab)
+          "$G" --headless --path shell --script res://tests/duman_testi.gd -- --no-save --screen=training --level=robot_01 --setup=solution --warmup=3 2>&1 | tee godot_robot.log
+          grep -q "duman testi tamam" godot_robot.log
+          if grep -n -E "ERROR|Parse Error|Failed to|Cannot |Can't " godot_robot.log; then
+            echo "::error::Godot günlüğünde hata var (Robot Laboratuvarı)"
             exit 1
           fi
           # Godot depoda olmayan dosya üretmemeli (ör. yeni bir betiğin .uid dosyası unutulduysa)

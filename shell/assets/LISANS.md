@@ -97,3 +97,10 @@ rüzgâr tulumu ve direği, pist kenar lambası, PAPI, pist ve yol tabelaları, 
 üretilir (`tools/blender/ucak_varliklari.py`); dokuları (kabin atlası ve kadranlar, oluklu sac, tulum bantları,
 örgü tel) betikte hesaplanır, dış kaynaklı hiçbir dosya kullanılmaz. Uçağın kuyruğundaki "TC-NNS" kodu
 uydurmadır; gerçek tescil, logo ya da marka yoktur.
+
+Robot Laboratuvarı'nın dört bacaklı robotu (`modeller/robot_*`: gövde, uyluk ve baldır, her biri iki ayrıntı
+düzeyinde; IMU modülü ve sırt yükü) ile laboratuvar salonu, zemin işaretleri ve eşyaları (`modeller/lab_*`: tezgâh,
+bilgisayar masası, raf, sunucu kabini, şarj istasyonu, bariyer, koni, büyük ekran, kablo kanalı, yangın söndürücü)
+da projede üretilir (`tools/blender/robot_varliklari.py`); dokuları (cilalı beton zemin, panel ve trapez sac normal
+haritaları, tehlike şeridi, ahşap, delikli pano, koli, ekranlardaki gösterge paneli) betikte hesaplanır, dış
+kaynaklı hiçbir dosya kullanılmaz. Robot özgün bir tasarımdır; gerçek bir ürünü, markayı ya da logoyu taklit etmez.

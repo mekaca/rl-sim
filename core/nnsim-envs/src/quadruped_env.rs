@@ -8,13 +8,19 @@
 //!
 //! Ödül alanları: forward_velocity, lateral_velocity, torso_height, upright (gövdenin dikliği,
 //! 1 = dik), action_sq_sum, foot_contacts (4 ayak, 1 = yerde), torso_contact, fallen, progress,
-//! time_alive, dt.
+//! time_alive, dt; ayrıca power (motorların o anki mekanik gücü, W), down (gövde yerde ya da
+//! devrik), pushed (o adımda itildi), planks_crossed (geçilen tahta sayısı).
 //!
 //! Gözlem (26): gövde yüksekliği, gövde ekseninde yerçekimi yönü, gövde ekseninde doğrusal ve
-//! açısal hız, 8 eklemin varsayılan duruştan sapması, 8 eklem hızı. Eylem (8, [-1, 1]): eklem
-//! hedef açılarının varsayılan duruştan sapması.
+//! açısal hız, 8 eklemin varsayılan duruştan sapması, 8 eklem hızı. Yükseklik tarayıcısı açıksa 31:
+//! gövdenin 0,2–1,0 m önündeki beş noktada zeminin yüksekliği. Eylem (8, [-1, 1]): eklem hedef
+//! açılarının varsayılan duruştan sapması.
+//!
+//! İsteğe bağlı (varsayılanda kapalı; kapalıyken sonuç eskisiyle bit düzeyinde aynı): düşünce
+//! denemeyi bitirmemek (robot yerde sürünebilir), yolun üstüne dizilen tahtalar (engel), rastgele
+//! itmeler, gövdeye yük, yükseklik tarayıcısı. Rastgele olanlar denemenin tohumundan çekilir.
 
-use nnsim_core::{BatchEnv, EnvSpec, FieldTable, RenderFrame, StateHasher};
+use nnsim_core::{BatchEnv, EnvSpec, FieldTable, RenderFrame, Rng, StateHasher};
 use rapier3d::prelude::*;
 use rayon::prelude::*;
 
@@ -74,6 +80,81 @@ pub struct QuadrupedConfig {
     /// Gövde bu yüksekliğin altına inerse ya da bu kadar devrilirse robot düştü sayılır
     pub fall_height: f32,
     pub min_upright: f32,
+    /// Düşünce deneme biter mi. Kapalıysa robot yerde devam eder; her düşüş bir kez `fallen` olur.
+    pub end_on_fall: bool,
+    /// Yolun üstüne dizilen tahtalar (yoksa düz zemin)
+    pub terrain: Option<TerrainConfig>,
+    /// Rastgele itmeler
+    pub pushes: Option<PushConfig>,
+    /// Gövdeye eklenen yük (kg) ve her denemede rastgele eklenen en çok yük (kg)
+    pub payload_kg: f32,
+    pub payload_jitter_kg: f32,
+    /// Yükseklik tarayıcısı (gözleme 5 öğe)
+    pub scanner: bool,
+    /// Denge sensörü (IMU: gövdenin yerçekimine göre duruşu ve dönüş hızı); kapalıysa bu gözlemler 0
+    pub imu: bool,
+    /// Eklem hızı sensörleri; kapalıysa bu gözlemler 0
+    pub joint_speed_sensors: bool,
+}
+
+/// Engel tahtaları: yolun enine uzanan alçak kutular
+#[derive(Clone, Debug)]
+pub struct TerrainConfig {
+    /// İlk tahtanın gövdenin başladığı yerden uzaklığı (m)
+    pub start_x: f32,
+    /// Ardışık tahtaların ön kenarları arası [en az, en çok] (m)
+    pub spacing: [f32; 2],
+    /// Tahta yüksekliği [en az, en çok] (m)
+    pub height: [f32; 2],
+    /// Tahtanın ileri doğru derinliği [en az, en çok] (m)
+    pub depth: [f32; 2],
+    /// Bu uzaklığa kadar tahta dizilir (m)
+    pub length: f32,
+}
+
+/// Rastgele itmeler: gövdeye kısa bir itiş (çarpan bir top gibi; bir denetim adımı süren kuvvet)
+#[derive(Clone, Debug)]
+pub struct PushConfig {
+    /// İlk itmenin anı (s) ve itmeler arası süre [en az, en çok] (s)
+    pub first_s: f32,
+    pub interval: [f32; 2],
+    /// İtmenin büyüklüğü [en az, en çok] (N·s)
+    pub impulse: [f32; 2],
+    /// Yana itmenin payı (0 = yalnızca ileri ya da geri, 1 = yalnızca yana)
+    pub lateral: f32,
+}
+
+/// Bir tahta: ön kenarı (m), derinliği (m), yüksekliği (m)
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Plank {
+    pub x: f32,
+    pub depth: f32,
+    pub height: f32,
+}
+
+/// Tahta dizisini tohumdan üretir
+pub fn make_planks(t: &TerrainConfig, seed: u64) -> Vec<Plank> {
+    let mut rng = Rng::derive(seed, 0x7a51_ab1e);
+    let mut out = Vec::new();
+    let mut x = t.start_x;
+    while x < t.length {
+        let h = rng.range(t.height[0], t.height[1]);
+        let d = rng.range(t.depth[0], t.depth[1]);
+        if h > 0.003 {
+            out.push(Plank { x, depth: d, height: h });
+        }
+        x += rng.range(t.spacing[0], t.spacing[1]).max(d + 0.1);
+    }
+    out
+}
+
+/// `x`'te zeminin yüksekliği (tahtanın üstü ya da 0)
+pub fn ground_height(planks: &[Plank], x: f32) -> f32 {
+    planks
+        .iter()
+        .filter(|p| x >= p.x && x <= p.x + p.depth)
+        .map(|p| p.height)
+        .fold(0.0, f32::max)
 }
 
 impl Default for QuadrupedConfig {
@@ -92,6 +173,25 @@ impl Default for QuadrupedConfig {
             knee_range: 0.8,
             fall_height: 0.2,
             min_upright: 0.3,
+            end_on_fall: true,
+            terrain: None,
+            pushes: None,
+            payload_kg: 0.0,
+            payload_jitter_kg: 0.0,
+            scanner: false,
+            imu: true,
+            joint_speed_sensors: true,
+        }
+    }
+}
+
+impl QuadrupedConfig {
+    /// Gözlemin boyu
+    pub fn obs_dim(&self) -> usize {
+        if self.scanner {
+            31
+        } else {
+            26
         }
     }
 }
@@ -115,10 +215,25 @@ struct Robot {
     ended_now: bool,
     start_x: f32,
     action_sq: f32,
+    /// Tahtalar ve çarpıştırıcıları (zeminle birlikte temas sayılır)
+    planks: Vec<Plank>,
+    terrain_cols: Vec<ColliderHandle>,
+    /// İtme takvimi: (adım, itme) ve sıradaki itmenin sırası
+    pushes: Vec<(u32, Vector)>,
+    next_push: usize,
+    pushed_now: bool,
+    last_push: Option<(u32, Vector)>,
+    /// Eklemlerin hedef açıları (güç hesabı için)
+    targets: [f32; 8],
+    /// Gövde yerde ya da devrik; bu adımda düştü (düşünce bitmeyen denemede bir kez)
+    down: bool,
+    fell_now: bool,
+    falls: u32,
+    payload: f32,
 }
 
 impl Robot {
-    fn build(cfg: &QuadrupedConfig) -> Robot {
+    fn build(cfg: &QuadrupedConfig, seed: u64) -> Robot {
         let start_h = start_height(cfg.hip_default, cfg.knee_default);
         let mut w = PhysicsWorld::default();
         w.integration_parameters.dt = cfg.dt / cfg.substeps as f32;
@@ -131,8 +246,37 @@ impl Robot {
                 .friction(1.0)
                 .collision_groups(ground_groups),
         );
+        // Engel tahtaları zeminle aynı grupta
+        let planks = match &cfg.terrain {
+            Some(t) => make_planks(t, seed),
+            None => Vec::new(),
+        };
+        let mut terrain_cols = Vec::with_capacity(planks.len());
+        for p in &planks {
+            let (_, c) = w.insert(
+                RigidBodyBuilder::fixed().translation(Vector::new(p.x + 0.5 * p.depth, 0.5 * p.height, 0.0)),
+                ColliderBuilder::cuboid(0.5 * p.depth, 0.5 * p.height, 1.0)
+                    .friction(1.0)
+                    .collision_groups(ground_groups),
+            );
+            terrain_cols.push(c);
+        }
+        let payload = if cfg.payload_kg > 0.0 || cfg.payload_jitter_kg > 0.0 {
+            let extra = if cfg.payload_jitter_kg > 0.0 {
+                Rng::derive(seed, 0x9a71_0ad5).range(0.0, cfg.payload_jitter_kg)
+            } else {
+                0.0
+            };
+            cfg.payload_kg + extra
+        } else {
+            0.0
+        };
+        let mut torso_body = RigidBodyBuilder::dynamic().translation(Vector::new(0.0, start_h, 0.0));
+        if payload > 0.0 {
+            torso_body = torso_body.additional_mass(payload);
+        }
         let (torso, torso_col) = w.insert(
-            RigidBodyBuilder::dynamic().translation(Vector::new(0.0, start_h, 0.0)),
+            torso_body,
             ColliderBuilder::cuboid(TORSO_HALF[0], TORSO_HALF[1], TORSO_HALF[2])
                 .density(350.0)
                 .collision_groups(robot_groups),
@@ -202,6 +346,29 @@ impl Robot {
             mb.forward_kinematics(&w.bodies, true);
             mb.update_rigid_bodies(&mut w.bodies, true);
         }
+        // İtme takvimi
+        let pushes = match &cfg.pushes {
+            Some(pc) => {
+                let mut rng = Rng::derive(seed, 0x9055_ba11);
+                let mut v = Vec::new();
+                let mut t = pc.first_s;
+                while t < cfg.episode_s {
+                    let mag = rng.range(pc.impulse[0], pc.impulse[1]);
+                    let fwd = if rng.uniform() < 0.5 { -1.0 } else { 1.0 };
+                    let side = if rng.uniform() < 0.5 { -1.0 } else { 1.0 };
+                    let (a, b) = (1.0 - pc.lateral, pc.lateral);
+                    let n = libm::sqrtf(a * a + b * b).max(1e-6);
+                    v.push(((t / cfg.dt).round() as u32, Vector::new(fwd * mag * a / n, 0.0, side * mag * b / n)));
+                    t += rng.range(pc.interval[0], pc.interval[1]);
+                }
+                v
+            }
+            None => Vec::new(),
+        };
+        let mut targets = [0.0; 8];
+        for (j, x) in targets.iter_mut().enumerate() {
+            *x = cfg.default_angle(j);
+        }
         Robot {
             world: w,
             torso,
@@ -219,11 +386,24 @@ impl Robot {
             ended_now: false,
             start_x: 0.0,
             action_sq: 0.0,
+            planks,
+            terrain_cols,
+            pushes,
+            next_push: 0,
+            pushed_now: false,
+            last_push: None,
+            targets,
+            down: false,
+            fell_now: false,
+            falls: 0,
+            payload,
         }
     }
 
     fn step(&mut self, cfg: &QuadrupedConfig, action: &[f32], episode_steps: u32) {
         self.ended_now = false;
+        self.pushed_now = false;
+        self.fell_now = false;
         if !self.alive {
             return;
         }
@@ -232,6 +412,7 @@ impl Robot {
             let a = action[j].clamp(-1.0, 1.0);
             sq += a * a;
             let target = cfg.default_angle(j) + a * cfg.range(j);
+            self.targets[j] = target;
             if let Some((mb, link)) = self.world.multibody_joints.get_mut(self.joints[j]) {
                 if let Some(l) = mb.link_mut(link) {
                     l.joint
@@ -241,8 +422,23 @@ impl Robot {
             }
         }
         self.action_sq = sq;
+        // İtme: çok gövdeli eklem zincirinde anlık hız değişimi işlenmez; itiş, bir denetim adımı
+        // boyunca gövdeye uygulanan kuvvetle verilir (kuvvet × süre = itme)
+        let mut pushing = false;
+        if let Some(&(at, imp)) = self.pushes.get(self.next_push) {
+            if self.t == at {
+                self.world.bodies[self.torso].add_force(imp / cfg.dt, true);
+                pushing = true;
+                self.next_push += 1;
+                self.pushed_now = true;
+                self.last_push = Some((self.t, imp));
+            }
+        }
         for _ in 0..cfg.substeps {
             self.world.step();
+        }
+        if pushing {
+            self.world.bodies[self.torso].reset_forces(true);
         }
         self.t += 1;
         for (k, &c) in self.feet.iter().enumerate() {
@@ -250,7 +446,13 @@ impl Robot {
         }
         self.torso_contact = self.touching(self.torso_col);
         let (h, up) = self.height_upright();
-        let fallen = h < cfg.fall_height || up < cfg.min_upright;
+        let down = h < cfg.fall_height || up < cfg.min_upright;
+        self.fell_now = down && !self.down;
+        if self.fell_now {
+            self.falls += 1;
+        }
+        self.down = down;
+        let fallen = down && cfg.end_on_fall;
         if fallen || self.t >= episode_steps {
             self.alive = false;
             self.fallen = fallen;
@@ -259,9 +461,23 @@ impl Robot {
     }
 
     fn touching(&self, c: ColliderHandle) -> bool {
-        self.world
-            .contact_pair(c, self.ground)
-            .is_some_and(|p| p.has_any_active_contact())
+        let hit = |g: ColliderHandle| self.world.contact_pair(c, g).is_some_and(|p| p.has_any_active_contact());
+        hit(self.ground) || self.terrain_cols.iter().any(|&g| hit(g))
+    }
+
+    /// Motorların o anki mekanik gücü (W): her eklemde PD torku × eklem hızı
+    fn power(&self, cfg: &QuadrupedConfig) -> f32 {
+        let mut p = 0.0;
+        for j in 0..8 {
+            let (a, v) = (self.joint_angle(j), self.joint_velocity(j));
+            let tau = (cfg.kp * (self.targets[j] - a) - cfg.kd * v).clamp(-cfg.max_torque, cfg.max_torque);
+            p += (tau * v).abs();
+        }
+        p
+    }
+
+    fn torso_x(&self) -> f32 {
+        self.world.bodies[self.torso].translation().x
     }
 
     fn height_upright(&self) -> (f32, f32) {
@@ -301,6 +517,19 @@ impl Robot {
             o[10 + j] = self.joint_angle(j) - cfg.default_angle(j);
             o[18 + j] = 0.1 * self.joint_velocity(j);
         }
+        if !cfg.imu {
+            o[1..4].fill(0.0);
+            o[7..10].fill(0.0);
+        }
+        if !cfg.joint_speed_sensors {
+            o[18..26].fill(0.0);
+        }
+        if cfg.scanner {
+            let x = b.translation().x;
+            for k in 0..5 {
+                o[26 + k] = ground_height(&self.planks, x + 0.2 * (k + 1) as f32) / 0.1;
+            }
+        }
     }
 }
 
@@ -316,12 +545,26 @@ struct FieldIdx {
     progress: usize,
     time_alive: usize,
     dt: usize,
+    power: usize,
+    down: usize,
+    pushed: usize,
+    planks_crossed: usize,
+}
+
+/// Bir robotun en son biten denemesi: düştü mü, o ana kadar biten deneme sayısı, gövdenin son yeri
+#[derive(Clone, Copy, Debug, Default)]
+pub struct RobotLastEnd {
+    pub fallen: bool,
+    pub count: u32,
+    pub pos: [f32; 3],
 }
 
 pub struct QuadrupedEnv {
     spec: EnvSpec,
     cfg: QuadrupedConfig,
     robots: Vec<Robot>,
+    /// Her robotun son biten denemesi (yeni deneme başlasa da kalır; görünüm için)
+    last_ends: Vec<RobotLastEnd>,
     episode_steps: u32,
     steps: u64,
     fields: FieldTable,
@@ -344,20 +587,26 @@ impl QuadrupedEnv {
             progress: fields.define("progress", 1),
             time_alive: fields.define("time_alive", 1),
             dt: fields.define("dt", 1),
+            power: fields.define("power", 1),
+            down: fields.define("down", 1),
+            pushed: fields.define("pushed", 1),
+            planks_crossed: fields.define("planks_crossed", 1),
         };
         fields.get_mut(f.dt).fill(cfg.dt);
         let episode_steps = (cfg.episode_s / cfg.dt).round() as u32;
-        let robots = (0..n).map(|_| Robot::build(&cfg)).collect();
+        let robots = (0..n).map(|_| Robot::build(&cfg, 0)).collect();
+        let obs_dim = cfg.obs_dim();
         let mut env = QuadrupedEnv {
             spec: EnvSpec {
                 name: "quadruped".into(),
-                obs_dim: 26,
+                obs_dim,
                 act_dim: 8,
                 discrete_actions: 0,
                 dt: cfg.dt,
             },
             cfg,
             robots,
+            last_ends: vec![RobotLastEnd::default(); n],
             episode_steps,
             steps: 0,
             fields,
@@ -387,6 +636,81 @@ impl QuadrupedEnv {
         self.episode_steps
     }
 
+    pub fn config(&self) -> &QuadrupedConfig {
+        &self.cfg
+    }
+
+    /// Bu denemenin tahtaları
+    pub fn planks(&self, i: usize) -> &[Plank] {
+        &self.robots[i].planks
+    }
+
+    /// Son itme: (adım, itme N·s; fizik ekseninde x ileri, y yukarı, z yan) ve şimdiye kadarki itme sayısı
+    pub fn last_push(&self, i: usize) -> (Option<(u32, [f32; 3])>, usize) {
+        let r = &self.robots[i];
+        (r.last_push.map(|(t, v)| (t, [v.x, v.y, v.z])), r.next_push)
+    }
+
+    /// Bu denemedeki düşüş sayısı (düşünce bitmeyen denemede birden çok olabilir)
+    pub fn falls(&self, i: usize) -> u32 {
+        self.robots[i].falls
+    }
+
+    /// Gövde şu an yerde ya da devrik mi
+    pub fn is_down(&self, i: usize) -> bool {
+        self.robots[i].down
+    }
+
+    /// `i`. robotun en son biten denemesi
+    pub fn last_end(&self, i: usize) -> RobotLastEnd {
+        self.last_ends[i]
+    }
+
+    /// Robot şu an yaşıyor mu (deneme sürüyor mu)
+    pub fn is_alive(&self, i: usize) -> bool {
+        self.robots[i].alive
+    }
+
+    /// Bölümün geçen süresi (s)
+    pub fn time_s(&self, i: usize) -> f32 {
+        self.robots[i].t as f32 * self.cfg.dt
+    }
+
+    /// Gövdenin dikliği (1 = dik)
+    pub fn upright(&self, i: usize) -> f32 {
+        self.robots[i].height_upright().1
+    }
+
+    /// Eklem açıları (varsayılan duruştan sapma, rad)
+    pub fn joint_offsets(&self, i: usize) -> [f32; 8] {
+        let r = &self.robots[i];
+        let mut out = [0.0; 8];
+        for (j, x) in out.iter_mut().enumerate() {
+            *x = r.joint_angle(j) - self.cfg.default_angle(j);
+        }
+        out
+    }
+
+    /// Gövdeye eklenen yük (kg)
+    pub fn payload(&self, i: usize) -> f32 {
+        self.robots[i].payload
+    }
+
+    /// Motorların o anki gücü (W)
+    pub fn power(&self, i: usize) -> f32 {
+        self.robots[i].power(&self.cfg)
+    }
+
+    /// Gövdenin yana kayması (m; fizik ekseninde z)
+    pub fn lateral(&self, i: usize) -> f32 {
+        self.robots[i].world.bodies[self.robots[i].torso].translation().z
+    }
+
+    /// Ayakların yere değip değmediği
+    pub fn foot_contacts(&self, i: usize) -> [bool; 4] {
+        self.robots[i].contacts
+    }
+
     /// Gövde ve 8 bacak parçasının dünya konumları ve dönüşleri (görüntü için):
     /// [x, y, z, qx, qy, qz, qw] × 9
     pub fn pose(&self, i: usize) -> Vec<f32> {
@@ -411,8 +735,12 @@ impl QuadrupedEnv {
         let v = b.linvel();
         let (h, up) = r.height_upright();
         let progress = b.translation().x - r.start_x;
-        let fallen = r.fallen && r.ended_now;
+        let fallen = if self.cfg.end_on_fall { r.fallen && r.ended_now } else { r.fell_now };
         let (t, aq) = (r.t, r.action_sq);
+        let power = if r.alive || r.ended_now { r.power(&self.cfg) } else { 0.0 };
+        let (down, pushed) = (r.down, r.pushed_now);
+        let rx = r.torso_x();
+        let crossed = r.planks.iter().filter(|p| rx > p.x + p.depth).count() as f32;
         let (contacts, torso_contact) = (r.contacts, r.torso_contact);
         let fl = &mut self.fields;
         for (k, &c) in contacts.iter().enumerate() {
@@ -427,6 +755,10 @@ impl QuadrupedEnv {
         fl.get_mut(self.f.fallen)[i] = if fallen { 1.0 } else { 0.0 };
         fl.get_mut(self.f.progress)[i] = progress;
         fl.get_mut(self.f.time_alive)[i] = t as f32 * self.cfg.dt;
+        fl.get_mut(self.f.power)[i] = power;
+        fl.get_mut(self.f.down)[i] = if down { 1.0 } else { 0.0 };
+        fl.get_mut(self.f.pushed)[i] = if pushed { 1.0 } else { 0.0 };
+        fl.get_mut(self.f.planks_crossed)[i] = crossed;
         self.alive[i] = self.robots[i].alive;
     }
 }
@@ -440,23 +772,26 @@ impl BatchEnv for QuadrupedEnv {
         self.robots.len()
     }
 
-    fn reset(&mut self, _seeds: &[u64]) {
+    fn reset(&mut self, seeds: &[u64]) {
         let cfg = self.cfg.clone();
-        self.robots.par_iter_mut().for_each(|r| *r = Robot::build(&cfg));
+        self.robots
+            .par_iter_mut()
+            .zip(seeds.par_iter())
+            .for_each(|(r, &s)| *r = Robot::build(&cfg, s));
         for i in 0..self.robots.len() {
             self.write_fields(i);
         }
         self.steps = 0;
     }
 
-    fn reset_agents(&mut self, mask: &[bool], _seeds: &[u64]) {
+    fn reset_agents(&mut self, mask: &[bool], seeds: &[u64]) {
         let cfg = self.cfg.clone();
         self.robots
             .par_iter_mut()
-            .zip(mask.par_iter())
-            .for_each(|(r, &m)| {
+            .zip(mask.par_iter().zip(seeds.par_iter()))
+            .for_each(|(r, (&m, &s))| {
                 if m {
-                    *r = Robot::build(&cfg);
+                    *r = Robot::build(&cfg, s);
                 }
             });
         for i in 0..self.robots.len() {
@@ -475,6 +810,14 @@ impl BatchEnv for QuadrupedEnv {
             .for_each(|(r, a)| r.step(cfg, a, es));
         for i in 0..self.robots.len() {
             self.write_fields(i);
+            let r = &self.robots[i];
+            if r.ended_now {
+                let t = r.world.bodies[r.torso].translation();
+                let e = &mut self.last_ends[i];
+                e.fallen = r.fallen;
+                e.count += 1;
+                e.pos = [t.x, t.y, t.z];
+            }
         }
         self.steps += 1;
     }
@@ -484,8 +827,9 @@ impl BatchEnv for QuadrupedEnv {
     }
 
     fn observations(&self, out: &mut [f32]) {
+        let d = self.spec.obs_dim;
         for (i, r) in self.robots.iter().enumerate() {
-            r.observe(&self.cfg, &mut out[i * 26..(i + 1) * 26]);
+            r.observe(&self.cfg, &mut out[i * d..(i + 1) * d]);
         }
     }
 
@@ -596,6 +940,174 @@ mod tests {
         }
         assert_eq!(a.state_hash(), b.state_hash());
     }
+
+    #[test]
+    fn options_off_by_default_keep_the_old_robot() {
+        let cfg = QuadrupedConfig::default();
+        assert!(cfg.end_on_fall && cfg.terrain.is_none() && cfg.pushes.is_none());
+        assert!(cfg.imu && cfg.joint_speed_sensors && !cfg.scanner);
+        assert_eq!(cfg.obs_dim(), 26);
+    }
+
+    #[test]
+    fn robot_stands_on_a_plank() {
+        // Robotun ayaklarının altına 5 cm'lik geniş bir tahta: ayaklar tahtaya basar ve temas sayılır
+        let cfg = QuadrupedConfig {
+            terrain: Some(TerrainConfig {
+                start_x: -0.6,
+                spacing: [3.0, 3.0],
+                height: [0.05, 0.05],
+                depth: [1.2, 1.2],
+                length: 0.0,
+            }),
+            ..QuadrupedConfig::default()
+        };
+        let mut env = QuadrupedEnv::new(cfg, 1);
+        env.reset(&[3]);
+        assert_eq!(env.planks(0).len(), 1);
+        for _ in 0..100 {
+            env.step(&[0.0; 8]);
+        }
+        assert!(env.alive()[0]);
+        assert_eq!(env.foot_contacts(0), [true; 4], "dört ayak da tahtada olmalı");
+        let h = env.pose(0)[1];
+        assert!(h > 0.44 && h < 0.48, "gövde tahtanın üstünde: {h}");
+        assert!((ground_height(env.planks(0), 0.0) - 0.05).abs() < 1e-6);
+    }
+
+    #[test]
+    fn planks_follow_the_seed_and_ranges() {
+        let t = TerrainConfig {
+            start_x: 1.0,
+            spacing: [0.8, 1.6],
+            height: [0.02, 0.07],
+            depth: [0.1, 0.3],
+            length: 20.0,
+        };
+        let a = make_planks(&t, 1);
+        assert_eq!(a, make_planks(&t, 1));
+        assert_ne!(a, make_planks(&t, 2));
+        assert!(a.len() > 10);
+        for w in a.windows(2) {
+            assert!(w[1].x - w[0].x >= 0.8 - 1e-4);
+        }
+        assert!(a.iter().all(|p| p.height >= 0.02 && p.height <= 0.07 && p.depth >= 0.1 && p.depth <= 0.3));
+    }
+
+    #[test]
+    fn a_push_moves_a_standing_robot() {
+        let cfg = QuadrupedConfig {
+            pushes: Some(PushConfig {
+                first_s: 0.5,
+                interval: [100.0, 100.0],
+                impulse: [15.0, 15.0],
+                lateral: 0.0,
+            }),
+            ..QuadrupedConfig::default()
+        };
+        let mut env = QuadrupedEnv::new(cfg, 1);
+        env.reset(&[9]);
+        let mut pushed_at = None;
+        for k in 0..100 {
+            env.step(&[0.0; 8]);
+            let f = env.fields();
+            if f.get(f.index("pushed").unwrap())[0] > 0.5 {
+                pushed_at = Some(k);
+            }
+        }
+        assert_eq!(pushed_at, Some(25), "itme 0,5 sn'de (25. adım)");
+        assert_eq!(env.last_push(0).1, 1);
+        assert!(env.progress(0).abs() > 0.05, "itilen robot yerinden oynamalı: {}", env.progress(0));
+    }
+
+    #[test]
+    fn payload_makes_the_robot_heavier() {
+        let mut light = QuadrupedEnv::new(QuadrupedConfig::default(), 1);
+        let mut heavy = QuadrupedEnv::new(
+            QuadrupedConfig {
+                payload_kg: 4.0,
+                ..QuadrupedConfig::default()
+            },
+            1,
+        );
+        for _ in 0..200 {
+            light.step(&[0.0; 8]);
+            heavy.step(&[0.0; 8]);
+        }
+        assert_eq!(heavy.payload(0), 4.0);
+        assert!(heavy.alive()[0]);
+        assert!(heavy.pose(0)[1] < light.pose(0)[1] - 0.002, "yüklü gövde biraz çöker");
+    }
+
+    #[test]
+    fn without_fall_end_the_episode_continues_and_counts_falls() {
+        let cfg = QuadrupedConfig {
+            end_on_fall: false,
+            episode_s: 6.0,
+            ..QuadrupedConfig::default()
+        };
+        let mut env = QuadrupedEnv::new(cfg, 1);
+        let mut fall_events = 0;
+        let mut k = 0u32;
+        while env.alive()[0] {
+            // Bacakları sert ve düzensiz oynat: robot devrilir
+            let a: Vec<f32> = (0..8).map(|j| if (k / 10 + j) % 2 == 0 { 1.0 } else { -1.0 }).collect();
+            env.step(&a);
+            let f = env.fields();
+            fall_events += f.get(f.index("fallen").unwrap())[0] as u32;
+            k += 1;
+        }
+        assert_eq!(env.steps_alive(0), 300, "deneme süre dolana kadar sürmeli");
+        assert!(!env.fallen(0));
+        assert_eq!(fall_events, env.falls(0));
+        let mut term = [false];
+        let mut trunc = [false];
+        env.terminations(&mut term, &mut trunc);
+        assert!(trunc[0] && !term[0]);
+    }
+
+    #[test]
+    fn sensors_can_be_switched_off_and_scanner_adds_inputs() {
+        let mut full = QuadrupedEnv::new(QuadrupedConfig::default(), 1);
+        let cfg = QuadrupedConfig {
+            imu: false,
+            joint_speed_sensors: false,
+            scanner: true,
+            ..QuadrupedConfig::default()
+        };
+        let mut blind = QuadrupedEnv::new(cfg, 1);
+        assert_eq!(blind.spec().obs_dim, 31);
+        let act: Vec<f32> = (0..8).map(|j| 0.3 * (j as f32 - 3.5) / 3.5).collect();
+        for _ in 0..30 {
+            full.step(&act);
+            blind.step(&act);
+        }
+        let mut o1 = vec![0.0; 26];
+        let mut o2 = vec![0.0; 31];
+        full.observations(&mut o1);
+        blind.observations(&mut o2);
+        assert!(o1[1..4].iter().any(|x| x.abs() > 0.1));
+        assert!(o2[1..4].iter().chain(&o2[7..10]).chain(&o2[18..26]).all(|&x| x == 0.0));
+        assert_eq!(&o1[10..18], &o2[10..18], "eklem açıları her zaman görünür");
+        assert!(o2[26..31].iter().all(|&x| x == 0.0), "tahtasız zeminde tarayıcı 0");
+    }
+
+    #[test]
+    fn last_end_and_power_are_reported() {
+        let mut env = QuadrupedEnv::new(QuadrupedConfig::default(), 1);
+        let mut k = 0u32;
+        while env.alive()[0] {
+            let a: Vec<f32> = (0..8).map(|j| if (k / 10 + j) % 2 == 0 { 1.0 } else { -1.0 }).collect();
+            env.step(&a);
+            if k == 5 {
+                assert!(env.power(0) > 1.0, "motorlar çalışırken güç: {}", env.power(0));
+            }
+            k += 1;
+        }
+        let e = env.last_end(0);
+        assert_eq!(e.count, 1);
+        assert_eq!(e.fallen, env.fallen(0));
+        env.reset_agents(&[true], &[1]);
+        assert_eq!(env.last_end(0).count, 1, "yeni deneme başlasa da son bitiş kalır");
+    }
 }
-
-

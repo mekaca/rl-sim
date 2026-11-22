@@ -4,6 +4,7 @@
 
 pub mod exam;
 pub mod level;
+pub mod robot;
 pub mod trainer;
 pub mod ucak;
 pub mod ucus;
@@ -19,6 +20,11 @@ pub use ucus::{
 pub use ucak::{
     compile_plane_reward, fly_plane, grade_plane, Flight, list_plane_levels, load_plane_reward, plane_exam, PlaneEval, PlaneExamReport,
     PlaneLevel, PlaneLevelDef, PlaneRound, PlaneSetup, PlaneTrainer, PLANE_FORMAT,
+};
+
+pub use robot::{
+    compile_robot_reward, grade_robot, list_robot_levels, load_robot_reward, robot_exam, walk_robot, RobotEval, RobotExamReport,
+    RobotLevel, RobotLevelDef, RobotRound, RobotSetup, RobotTrainer, Walk, ROBOT_FORMAT,
 };
 
 use nnsim_dsl::RewardProgram;

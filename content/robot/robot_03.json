@@ -1,0 +1,139 @@
+{
+  "format": "nnsim.robot/0.1",
+  "id": "robot_03",
+  "number": 3,
+  "title": "Küçük Beyin",
+  "concept": "Beyin büyüklüğü: sekiz eklemi birlikte yönetmek",
+  "story": "Robotun beyni çok küçük: tek katmanda 8 nöron. Sekiz eklemi aynı anda ve uyum içinde oynatması gerekiyor.",
+  "new_feature": null,
+  "episode_s": 20,
+  "look": "cayir_sabah",
+  "limits": {
+    "rounds": 200,
+    "max_neurons": 128,
+    "max_robots": 64
+  },
+  "garage": {
+    "brain": {
+      "layers": 1,
+      "neurons": 8
+    },
+    "robots": 64,
+    "learning": "yavas",
+    "exploration": "cok",
+    "horizon": "uzun",
+    "end_on_fall": true,
+    "terrain_training": false,
+    "push_training": false,
+    "payload_training": false,
+    "scanner": false,
+    "imu": true,
+    "joint_speed": true,
+    "motors": "guclu",
+    "reward": "robot_yuru.py",
+    "params": {}
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "robots": 64,
+    "learning": "yavas",
+    "exploration": "cok",
+    "horizon": "uzun",
+    "end_on_fall": true,
+    "terrain_training": false,
+    "push_training": false,
+    "payload_training": false,
+    "scanner": false,
+    "imu": true,
+    "joint_speed": true,
+    "motors": "guclu",
+    "reward": "robot_yuru.py",
+    "params": {}
+  },
+  "goals": {
+    "texts": [
+      "20 sn düşmeden dur",
+      "4 m yürü",
+      "8 m yürü"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "distance",
+          "op": ">=",
+          "value": 4
+        }
+      ],
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "distance",
+          "op": ">=",
+          "value": 8
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "still",
+      "text": "Robot yürümeyi öğrenemedi: 8 nöronluk beyin sekiz eklemi uyum içinde oynatmaya yetmiyor. Garajda beyni büyüt (ör. 2 katman × 64 nöron)."
+    },
+    {
+      "when": "short",
+      "text": "Robot birkaç adımdan öteye gidemiyor: beyin küçük. Garajda nöron ve katman sayısını artır."
+    },
+    {
+      "when": "fallen",
+      "text": "Robot düştü: dengesini koruyamadı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "slow",
+      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir."
+    },
+    {
+      "when": "third",
+      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir."
+    },
+    {
+      "when": "drift",
+      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "robot_yuru.py",
+      "title": "Yürü",
+      "text": "İleri gittiği her metre puan, ayakta kalmak da biraz puan; yana kayma ve düşme cezalı."
+    }
+  ],
+  "prediction": {
+    "question": "8 nöronluk beyin, 8 eklemli robota yürümeyi öğrenebilir mi?",
+    "options": [
+      "Evet, kolayca",
+      "Hayır, beyin yetmez",
+      "Ancak çok yavaş"
+    ],
+    "answer": 1,
+    "explain": "Yürüyüş, 26 sensör girdisini sekiz motorun zamanlamasına çeviren karmaşık bir eşlemedir. Çok küçük bir beyin bu eşlemeyi temsil edemez; ne kadar eğitirsen eğit yürüyemez."
+  }
+}

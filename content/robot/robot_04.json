@@ -1,0 +1,175 @@
+{
+  "format": "nnsim.robot/0.1",
+  "id": "robot_04",
+  "number": 4,
+  "title": "Robotun Duyuları",
+  "concept": "Robotun duyuları: hangi bilgi olmadan yürünmez?",
+  "story": "Bu robotta ne denge sensörü (IMU) var ne de eklemlerinin ne hızla döndüğünü ölçen sensörler: yalnızca eklemlerinin açısını ve gövdesinin yüksekliğini biliyor. Yürümeyi öğrenebilir mi?",
+  "new_feature": {
+    "title": "Sensörler",
+    "text": "Denge sensörü (IMU): gövdenin yerçekimine göre duruşu ve dönüş hızı. Eklem hızı sensörleri: her eklemin ne hızla döndüğü. Eklem açıları ve gövde yüksekliği her zaman açık. Gerçek robotlar da IMU olmadan ayakta duramaz."
+  },
+  "episode_s": 20,
+  "look": "cayir_sabah",
+  "limits": {
+    "rounds": 200,
+    "max_neurons": 128,
+    "max_robots": 64,
+    "sensor_option": true
+  },
+  "garage": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "robots": 64,
+    "learning": "yavas",
+    "exploration": "cok",
+    "horizon": "uzun",
+    "end_on_fall": true,
+    "terrain_training": false,
+    "push_training": false,
+    "payload_training": false,
+    "scanner": false,
+    "imu": false,
+    "joint_speed": false,
+    "motors": "guclu",
+    "reward": "robot_yuru.py",
+    "params": {}
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "robots": 64,
+    "learning": "yavas",
+    "exploration": "cok",
+    "horizon": "uzun",
+    "end_on_fall": true,
+    "terrain_training": false,
+    "push_training": false,
+    "payload_training": false,
+    "scanner": false,
+    "imu": true,
+    "joint_speed": true,
+    "motors": "guclu",
+    "reward": "robot_yuru.py",
+    "params": {}
+  },
+  "goals": {
+    "texts": [
+      "20 sn düşmeden dur",
+      "4 m yürü",
+      "8 m yürü"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "distance",
+          "op": ">=",
+          "value": 4
+        }
+      ],
+      [
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "distance",
+          "op": ">=",
+          "value": 8
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "still",
+      "imu": false,
+      "joint_speed": false,
+      "text": "Robot yürümeyi öğrenemedi: ne gövdesinin eğimini (IMU) ne de bacaklarının ne hızla döndüğünü biliyor. Yürümek, düşmeyi sürekli düzeltmektir; bunu hissetmeden yapamaz. Garajda denge sensörünü ve eklem hızı sensörlerini aç."
+    },
+    {
+      "when": "short",
+      "imu": false,
+      "joint_speed": false,
+      "text": "Robot birkaç adımda kalıyor: sensörleri kapalı. Garajda denge sensörünü (IMU) ve eklem hızı sensörlerini aç."
+    },
+    {
+      "when": "still",
+      "imu": true,
+      "joint_speed": false,
+      "text": "Denge sensörü açık ama eklem hızı sensörleri kapalı: beyin bacaklarının ne hızla döndüğünü bilmeden adımlarını zamanlayamıyor. Eklem hızı sensörlerini de aç."
+    },
+    {
+      "when": "short",
+      "imu": true,
+      "joint_speed": false,
+      "text": "Robot birkaç adımda kalıyor: eklem hızı sensörleri kapalı. Onları da aç."
+    },
+    {
+      "when": "still",
+      "imu": false,
+      "joint_speed": true,
+      "text": "Eklem hızları var ama denge sensörü yok: gövdesinin nereye yattığını bilmeden dengesini kuramıyor. Denge sensörünü (IMU) de aç."
+    },
+    {
+      "when": "short",
+      "imu": false,
+      "joint_speed": true,
+      "text": "Robot birkaç adımda kalıyor: denge sensörü kapalı. IMU'yu da aç."
+    },
+    {
+      "when": "still",
+      "text": "Robot yürümeyi öğrenemedi. Sensörler açıksa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "fallen",
+      "text": "Robot düştü: dengesini koruyamadı. Kurulum doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "slow",
+      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir."
+    },
+    {
+      "when": "third",
+      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir."
+    },
+    {
+      "when": "drift",
+      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "robot_yuru.py",
+      "title": "Yürü",
+      "text": "İleri gittiği her metre puan, ayakta kalmak da biraz puan; yana kayma ve düşme cezalı."
+    }
+  ],
+  "prediction": {
+    "question": "Robot yalnızca eklemlerinin açısını biliyorsa yürümeyi öğrenebilir mi?",
+    "options": [
+      "Evet, açılar yeter",
+      "Hayır, dengesini ve adımını kuramaz",
+      "Yalnızca yavaş yürür"
+    ],
+    "answer": 1,
+    "explain": "Yürümek düşmeyi sürekli düzeltmektir: beyin gövdenin nereye yattığını (denge sensörü) ve bacakların ne hızla döndüğünü (eklem hızları) bilmeli. Hangi bilginin gerekli olduğunu seçmek, sensör tasarımının ta kendisi."
+  }
+}

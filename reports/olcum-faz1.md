@@ -756,3 +756,28 @@ cd core
 cargo run --release -p nnsim-bench -- pilot --level hepsi --setup garage --seeds 8
 cargo run --release -p nnsim-bench -- pilot --level hepsi --setup solution --seeds 8
 ```
+
+## Robot Laboratuvarı kalibrasyonu (21 Kasım 2026)
+
+Altı robot seviyesi, PPO (64 robot × 128 adım = bir tur; tur 2,56 sn'lik deneme), 200 tur. `nnsim-bench robot --level robot_0N --setup garage|solution --seeds 8`; her tohum bütçenin tamamını eğitir, oyuncunun ödülüne göre en iyi deneme yürüyüşünü yapan beyin sınava girer. Ayrıntı ve öğrenilenler: [robot tasarımı](../docs/robot-tasarimi.md).
+
+| Seviye | Kavram | Başlangıç kurulumu | Çözüm |
+|---|---|---|---|
+| 1 İlk Adımlar | Ödül davranışı belirler | 8 × ★ | 7 × ★★★, 1 × ★★ |
+| 2 Düşmek Serbest | Erken bitirme | 1 × ★★★, 7 × ★ | 7 × ★★★, 1 × ★★ |
+| 3 Küçük Beyin | Beyin büyüklüğü | 8 × ★ | 7 × ★★★, 1 × ★★ |
+| 4 Robotun Duyuları | Sensörler | 8 × ★ | 7 × ★★★, 1 × ★★ |
+| 5 Motor Gücü | Donanım (motor gücü) | 1 × ★★★, 1 × ★★, 6 × ★ | 7 × ★★★, 1 × ★★ |
+| 6 Mezuniyet Koşusu | Hepsi bir arada | 8 × ★ | 7 × ★★★, 1 × ★★ |
+
+Tek eğitimin süresi (çözüm kurulumu, 200 tur, bir tohum; oyundaki Hızlı ileriye yakın): 1. seviye 96 sn, 6. seviye 80 sn. İzleme kipinde (1× = gerçek zaman) bir tur 2,56 sn: 200 tur 8,5 dk. Ham çıktılar: `reports/olcum/robot_lab/`.
+
+Kalibrasyonda değişenler (ayrıntı tasarım belgesinin 4b bölümünde): robot seviyelerinde keşif "çok" (σ 1) ve öğrenme "yavaş" (3e-4) (akademinin varsayılanlarıyla 150 turda 4 tohumun 1'i yürüyordu); bütçe 150'den 200 tura (8 tohumda ★★★ 6'dan 7'ye); en iyi beyin oyuncunun ödülüyle seçiliyor; dördüncü seviyede iki sensör birden kapalı (yalnızca IMU kapalıyken 8 tohumun 4'ü yine yürüyordu). Ayrışmayan dersler: enerji cezası (robot tembelleşiyor), 5 cm'lik tahtalar (düz zeminde eğitilen de geçiyor), itmeler (itmeyle eğitmek öğrenmeyi bozuyor), kısa ufuk (yalnızca yavaşlatıyor).
+
+Robot ortamına sensör kapatma, motor gücü, tahtalar, itmeler, yük, yükseklik tarayıcısı ve motor gücü alanı eklendi; hepsi kapalıyken robot özeti değişmedi (`fizik`: `527d1f3642d6e7c1`). İtmeler ilk sürümde çok gövdeli eklem zincirinde hiç uygulanmıyordu; testler yakaladı, itme artık bir denetim adımı süren kuvvet.
+
+```bash
+cd core
+cargo run --release -p nnsim-bench -- robot --level hepsi --setup garage --seeds 8
+cargo run --release -p nnsim-bench -- robot --level hepsi --setup solution --seeds 8
+```
