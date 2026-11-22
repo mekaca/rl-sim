@@ -725,3 +725,34 @@ cargo run --release -p nnsim-bench -- ucus --level hepsi --setup solution --seed
 **Sürüş Akademisi'nin botu yeni görünümle:** sekiz seviyenin hepsi bir ipucuyla ★★★ (sonuçlar öncekiyle aynı: eğitim belirli), hata yok; kare hızı ortancası 98 (Yüksek).
 
 **Windows (GitHub Actions, 20 Kasım 2026):** Gerçekçi ortam ve Uçuş Akademisi'yle birlikte: eklenti derlendi, iki duman testi geçti (Sürüş 6. seviye 3 nesil, Uçuş 3. seviye 3 tur), 98 çekirdek testi geçti (1 atlandı), üç determinizm özeti Mac'tekiyle aynı; iş 11 dakika.
+
+## Uçak Akademisi kalibrasyonu (21 Kasım 2026)
+
+Altı uçak seviyesi, PPO (64 uçak × 128 adım = bir tur; tur 5,12 sn'lik uçuş). `nnsim-bench pilot --level ucak_0N --setup garage|solution --seeds 8`; her tohum bütçenin tamamını eğitir, en iyi deneme uçuşunu yapan beyin sınava girer. Ayrıntı ve öğrenilenler: [uçak tasarımı](../docs/ucak-tasarimi.md).
+
+| Seviye | Kavram | Başlangıç kurulumu | Çözüm |
+|---|---|---|---|
+| 1 İlk Kalkış | Ödül açığı (taksi) | 1 × ★★★, 2 × ★, 5 × 0 ★ | 8 × ★★★ |
+| 2 Korkak Pilot | Ceza dozu | 5 × ★, 3 × 0 ★ | 6 × ★★★, 1 × ★★, 1 × ★ |
+| 3 Üçgen Rota | Müfredat | 2 × ★★★, 6 × ★ | 8 × ★★★ |
+| 4 Tepe ve Vadi | Baskın yardımcı terim | 2 × ★, 6 × 0 ★ | 7 × ★★★, 1 × ★ |
+| 5 İlk İniş | Hızı ödüllendirmek | 1 × ★★, 3 × ★, 4 × 0 ★ | 7 × ★★★, 1 × ★★ |
+| 6 Zor Yaklaşma | Eğitimde çeşitlilik | 1 × ★, 7 × 0 ★ | 7 × ★★★, 1 × ★★ |
+
+Tek eğitimin süresi (çözüm kurulumu, bütçenin tamamı, bir tohum; oyundaki Hızlı ileriye yakın): 1. seviye 13 sn, 2. seviye 14 sn, 3. seviye 30 sn, 4. seviye 42 sn, 5. seviye 30 sn, 6. seviye 36 sn. İzleme kipinde (1× = gerçek zaman) bir tur 5,12 sn sürer: 100 turluk seviye 8,5 dk, 200 turluk 17 dk. Ham çıktılar: `reports/olcum/ucak_akademi/`.
+
+Kalibrasyonda değişenler (ayrıntı tasarım belgesinin 4b bölümünde): ilk kalkışta rota noktası 80 m'ye ve yarıçap 40 m'ye (taksi yapan uçak kürenin dibine zıplıyordu), ilk yıldız "pistin bitiminden önce havalan" oldu; deneme uçuşları sınav gibi baştan başlıyor (müfredat açıkken en iyi beyin yanlış seçiliyordu); "Rotayı izle" ödülü noktanın yüksekliğine gitmeyi ödüllendiriyor; korkak pilot dersi müfredatsız ve kaza cezası 50 ile; inişe fren, radar altimetre ve ILS göstergeleri, 45 m'lik pist, yaklaşma hızı cezası. Keşif gürültüsü ve yan rüzgâr dersleri ayrışmadı (bkz. tasarım belgesi).
+
+Uçak fiziğine rüzgâr ve fren eklendi; rüzgâr sıfır ve fren kapalıyken sonuç bit düzeyinde aynı, uçak özeti değişmedi (`ucak`: `6a6e86b4e14d6cf9`). Çekirdek testleri: 110 geçti, 1 atlandı (12 yeni: uçak fiziği 3, uçak ortamı 7, uçak akademisi 2).
+
+**Oyuncu botuyla** (başsız, arayüzden, çözüm kurulumu ilk eğitimde, yani tohum 1; Hızlı ileride seviye başına 20–49 sn): 1. seviye ★★★ (noktaya 42,0 sn'de), 2. seviye ★★★ (47,0 sn), 3. seviye ★★★ (üçgen 70,7 sn), 4. seviye ★ (üçüncü noktayı kaçırdı), 5. seviye ★★ (yumuşak indi ama nişan noktasını 251 m geçti), 6. seviye ★★★ (eksenin 1,2 m yanında). 4. ve 5. seviyenin sonucu ölçüm aracının tohum 1 sonucuyla aynı: iki seviyede de 8 tohumun tek başarısızı tohum 1. Oyunda her eğitim deneme numarasıyla başladığı için (1, 2, 3…) çözüme genellikle ikinci eğitimde geçilir; ipuçları başarısız eğitimden sonra yeniden eğitmeyi öneriyor.
+
+**Kare hızı** (Yüksek, 1600×900, 64 uçak): dikey eşitlemeyle ekranın 120 Hz sınırında (118–121); dikey eşitleme kapalıyken takip kamerası rotada 209–266, inişte 214–243, genel bakış 225–260, kule 201–250, pilot gözü 191–263.
+
+**Duman testleri** (başsız, 3 tur ya da nesil, çözüm kurulumu): Sürüş 6., Uçuş 3. ve Uçak 2. seviye geçiyor, günlükte hata satırı yok. Windows CI'ye Uçak Akademisi'nin duman testi eklendi.
+
+```bash
+cd core
+cargo run --release -p nnsim-bench -- pilot --level hepsi --setup garage --seeds 8
+cargo run --release -p nnsim-bench -- pilot --level hepsi --setup solution --seeds 8
+```

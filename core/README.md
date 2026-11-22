@@ -7,14 +7,15 @@ Simülasyon, ödül, sinir ağı ve eğitim burada çalışır; görüntü ve ar
 | Paket | İçerik |
 |---|---|
 | `nnsim-core` | Toplu ortam arayüzü (`BatchEnv`), alan tablosu, ödül arayüzü, deterministik matematik, rastgele sayı üreteci, durum özeti |
-| `nnsim-physics` | Fizik modülleri: araba v0, drone v0, pervaneli uçak v0; ortak 3B vektör ve dördey |
-| `nnsim-envs` | Araba, ters sarkaç, drone, pervaneli uçak ve dört bacaklı robot (Rapier) ortamları; pist, parkur ve rota yükleyicileri (`../content/tracks`, `courses`, `routes`); yerleşik ödüller |
+| `nnsim-physics` | Fizik modülleri: araba v0, drone v0 (rüzgârlı), pervaneli uçak v0 (rüzgâr ve tekerlek freni); ortak 3B vektör ve dördey |
+| `nnsim-envs` | Araba, ters sarkaç, drone, pervaneli uçak (kalkış ve rota ya da iniş) ve dört bacaklı robot (Rapier) ortamları; pist, parkur ve rota yükleyicileri (`../content/tracks`, `courses`, `routes`); yerleşik ödüller |
+| `nnsim-academy` | Akademiler: Sürüş (evrim, `../content/levels`), Uçuş (drone, PPO, `../content/ucus`) ve Uçak (pervaneli uçak, PPO, `../content/ucak`) seviyeleri, garaj kurulumu, eğitim, sınav, yıldızlar ve ipuçları |
 | `nnsim-nn` | Tam bağlantılı sinir ağı: ileri geçiş, geri yayılım, Adam |
 | `nnsim-algos` | Genetik algoritma, PPO, paralel ve deterministik değerlendirme |
 | `nnsim-dsl` | Ödül dili: Python'un katı alt kümesi, `param()` kaydırıcıları, terimler, toplu yorumlayıcı |
 | `nnsim-bench` | Ölçüm aracı: eğitim süresi, hız, determinizm, nesil hayaletleri, istismar deneyleri, robot ve uçak fiziği, CPU–GPU karşılaştırması |
 | `nnsim-gpu` | GPU denemesi (wgpu): tam bağlantılı ağın ileri ve geri geçişi ve Adam adımı |
-| `nnsim-godot` | Godot kabuğu için eklenti (`NnsimSession`: araba; `NnsimArena`: drone, robot, uçak); bkz. [../shell/README.md](../shell/README.md) |
+| `nnsim-godot` | Godot kabuğu için eklenti (`NnsimAcademy`: Sürüş Akademisi; `NnsimHangar`: Uçuş Akademisi; `NnsimAirfield`: Uçak Akademisi; eski prototip için `NnsimSession` ve `NnsimArena`); bkz. [../shell/README.md](../shell/README.md) |
 
 ## Komutlar
 
@@ -32,7 +33,13 @@ cargo run --release -p nnsim-bench -- fizik
 cargo run --release -p nnsim-bench -- ucak
 cargo run --release -p nnsim-bench -- gpu
 cargo run --release -p nnsim-bench -- hash --track circuit_01
+cargo run --release -p nnsim-bench -- akademi --level akademi_06 --setup solution
+cargo run --release -p nnsim-bench -- ucus --level ucus_03 --setup solution --seeds 4
+cargo run --release -p nnsim-bench -- pilot --level ucak_05 --setup garage --seeds 8
+cargo run --release -p nnsim-bench -- pilot --level ucak_05 --setup solution --seeds 1 --trace 1
 ```
+
+`akademi`, `ucus` ve `pilot` komutları akademi seviyelerini ölçer: her tohumda başlangıç (`--setup garage`) ya da çözüm (`--setup solution`) kurulumuyla bütçenin tamamı kadar eğitir, en iyi beyni sınava sokar, yıldızları ve ipucunu yazar. `pilot` (Uçak Akademisi) kurulumu komut satırından değiştirmeye izin verir (`--reward`, `--learning`, `--explore`, `--curriculum 0.5`, `--variety 1`, `--wind 1`, `--planes`, `--neurons`, `--layers`, `--param K=V,…`, `--rounds`); `--every N` her N turda deneme uçuşunu, `--trace 1` sınav uçuşunun saniye saniye dökümünü yazar; tohumlar paralel eğitilir.
 
 Ödül programları `../content/rewards/*.py`, görevler `../content/challenges/*.json`, pistler `../content/tracks/*.json`, drone parkurları `../content/courses/*.json`, uçak rotaları `../content/routes/*.json` altında. `ppo` komutunda `--param AD=değer` ödülün kaydırıcılarını değiştirir.
 

@@ -1,0 +1,449 @@
+{
+  "aciklama": "Godot koordinatı: +X ileri (ön), +Y yukarı, +Z sağ; metre. Orijin ayak izinin ortasında, zeminde (y = 0); yalnızca rüzgâr tulumlarının orijini direğin tepesindeki dönme ekseni. Üretici: tools/blender/ucak_varliklari.py",
+  "hangar": {
+    "dosya": "havaalani_hangar.glb",
+    "sinir_kutusu": {
+      "min": [
+        -12.42,
+        0.0,
+        -15.9
+      ],
+      "max": [
+        12.65,
+        9.08,
+        19.292
+      ]
+    },
+    "ucgen": 2203,
+    "malzemeler": [
+      "hangar_duvar",
+      "ic_karanlik",
+      "hangar_cati",
+      "metal",
+      "beton",
+      "hangar_kapi",
+      "cam",
+      "lamba",
+      "cephe",
+      "koyu",
+      "yazi"
+    ],
+    "boyut": [
+      25.07,
+      9.08,
+      35.192
+    ],
+    "on_yon": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "govde": [
+      24.0,
+      9.0,
+      30.0
+    ],
+    "sacak_yuksekligi": 6.5,
+    "kapi_acikligi": {
+      "genislik": 26.0,
+      "yukseklik": 5.5,
+      "on_yuz_x": 12.0,
+      "z_araligi": [
+        -13.0,
+        13.0
+      ],
+      "acik_kisim_z": [
+        -6.2,
+        6.2
+      ],
+      "not": "üç raylı altı sürgülü kanat, ortada 12.4 m açık; içerisi karanlık (ic_karanlik), tavanda altı ışıyan lamba (lamba)"
+    },
+    "servis_kapisi": [
+      5.1,
+      0.0,
+      -15.0
+    ],
+    "ofis_eki": {
+      "min": [
+        -3.0,
+        0.0,
+        15.0
+      ],
+      "max": [
+        6.0,
+        3.5,
+        19.0
+      ]
+    },
+    "notlar": "duvar ve çatı oluklu sac (normal haritası, oluk adımı 0.20 m); kemerli çatı"
+  },
+  "kule": {
+    "dosya": "havaalani_kule.glb",
+    "sinir_kutusu": {
+      "min": [
+        -4.55,
+        0.0,
+        -3.55
+      ],
+      "max": [
+        5.9,
+        15.62,
+        3.55
+      ]
+    },
+    "ucgen": 1796,
+    "malzemeler": [
+      "cephe",
+      "koyu",
+      "beton",
+      "metal",
+      "cam",
+      "kule_cam",
+      "isik_doner"
+    ],
+    "boyut": [
+      10.45,
+      15.62,
+      7.1
+    ],
+    "yukseklik": 14.02,
+    "kabin_zemin_y": 11.0,
+    "kabin_ust_y": 12.9,
+    "doner_isik_merkezi": [
+      -1.2,
+      13.77,
+      0.0
+    ],
+    "notlar": "kabin camı 'kule_cam' yarı saydam (içinde konsol ve tavan); 'isik_doner' çatıdaki döner işaret feneri (yeşil–beyaz; oyun döndürüp yakıp söndürebilir)"
+  },
+  "ruzgar_tulumu": {
+    "direk": {
+      "dosya": "havaalani_ruzgar_direk.glb",
+      "sinir_kutusu": {
+        "min": [
+          -0.45,
+          0.0,
+          -0.45
+        ],
+        "max": [
+          0.45,
+          6.15,
+          0.45
+        ]
+      },
+      "ucgen": 326,
+      "malzemeler": [
+        "beton",
+        "metal",
+        "direk",
+        "direk_kirmizi"
+      ],
+      "boyut": [
+        0.9,
+        6.15,
+        0.9
+      ]
+    },
+    "dolu": {
+      "dosya": "havaalani_ruzgar_tulumu_dolu.glb",
+      "sinir_kutusu": {
+        "min": [
+          -0.055,
+          -0.4313,
+          -0.4304
+        ],
+        "max": [
+          3.5093,
+          0.4304,
+          0.4304
+        ]
+      },
+      "ucgen": 864,
+      "malzemeler": [
+        "metal",
+        "tulum"
+      ],
+      "boyut": [
+        3.564,
+        0.862,
+        0.861
+      ]
+    },
+    "bos": {
+      "dosya": "havaalani_ruzgar_tulumu_bos.glb",
+      "sinir_kutusu": {
+        "min": [
+          -0.055,
+          -2.5544,
+          -0.4304
+        ],
+        "max": [
+          1.0308,
+          0.4304,
+          0.4304
+        ]
+      },
+      "ucgen": 928,
+      "malzemeler": [
+        "metal",
+        "tulum"
+      ],
+      "boyut": [
+        1.086,
+        2.985,
+        0.861
+      ]
+    },
+    "pivot_yuksekligi": 6.0,
+    "pivot_konumu_direkte": [
+      0.0,
+      6.0,
+      0.0
+    ],
+    "tulum_boyu": 3.0,
+    "agiz_merkezi": [
+      0.5,
+      0.0,
+      0.0
+    ],
+    "agiz_capi": 0.84,
+    "kullanim": "tulum dosyasını direğin pivot noktasına koyun, Y ekseni çevresinde rüzgârın ESTİĞİ yöne (rüzgâr vektörünün yatay yönüne) çevirin: tulum yerelde +X'e uzanır. Dönen kovan, kollar ve ağız çemberi tulum dosyalarındadır; direkteki yatak simetriktir. Rüzgâr zayıfsa 'bos' (sarkık), güçlüyse 'dolu' (yatay); ara durumlar için iki dosya arasında geçiş yapılabilir."
+  },
+  "pist_lambasi": {
+    "dosya": "havaalani_pist_lambasi.glb",
+    "sinir_kutusu": {
+      "min": [
+        -0.055,
+        0.0,
+        -0.0523
+      ],
+      "max": [
+        0.055,
+        0.36,
+        0.0523
+      ]
+    },
+    "ucgen": 264,
+    "malzemeler": [
+      "metal",
+      "lamba_govde",
+      "isik"
+    ],
+    "boyut": [
+      0.11,
+      0.36,
+      0.105
+    ],
+    "isik_merkezi": [
+      0.0,
+      0.33,
+      0.0
+    ],
+    "notlar": "'isik' ışıyan cam kubbe; oyun beyaz/yeşil/kırmızı boyar"
+  },
+  "papi": {
+    "dosya": "havaalani_papi.glb",
+    "sinir_kutusu": {
+      "min": [
+        -0.48,
+        0.0,
+        -0.28
+      ],
+      "max": [
+        0.51,
+        0.942,
+        0.28
+      ]
+    },
+    "ucgen": 808,
+    "malzemeler": [
+      "papi_kasa",
+      "metal",
+      "koyu",
+      "papi_lens"
+    ],
+    "boyut": [
+      0.99,
+      0.942,
+      0.56
+    ],
+    "lens_konumlari": [
+      [
+        0.42,
+        0.65,
+        -0.135
+      ],
+      [
+        0.42,
+        0.65,
+        0.135
+      ]
+    ],
+    "lens_yaricap": 0.095,
+    "bakis_yonu": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "notlar": "'papi_lens' ışıyan; oyun kırmızı/beyaz yapar"
+  },
+  "tabela_pist": {
+    "dosya": "havaalani_tabela_pist.glb",
+    "sinir_kutusu": {
+      "min": [
+        -0.087,
+        0.0,
+        -0.95
+      ],
+      "max": [
+        0.087,
+        1.05,
+        0.95
+      ]
+    },
+    "ucgen": 232,
+    "malzemeler": [
+      "tabela_kasa",
+      "tabela_pist_zemin",
+      "tabela_pist_yazi",
+      "metal"
+    ],
+    "boyut": [
+      0.174,
+      1.05,
+      1.9
+    ],
+    "panel": {
+      "boyut": [
+        0.16,
+        0.75,
+        1.9
+      ],
+      "panel_alt_y": 0.3,
+      "metin": "09-27"
+    },
+    "notlar": "kırmızı zemin, beyaz 09-27 yazısı; iki yüzde de yazı (±X)"
+  },
+  "tabela_yol": {
+    "dosya": "havaalani_tabela_yol.glb",
+    "sinir_kutusu": {
+      "min": [
+        -0.087,
+        0.0,
+        -0.475
+      ],
+      "max": [
+        0.087,
+        1.05,
+        0.475
+      ]
+    },
+    "ucgen": 162,
+    "malzemeler": [
+      "tabela_kasa",
+      "tabela_yol_zemin",
+      "tabela_yol_yazi",
+      "metal"
+    ],
+    "boyut": [
+      0.174,
+      1.05,
+      0.95
+    ],
+    "panel": {
+      "boyut": [
+        0.16,
+        0.75,
+        0.95
+      ],
+      "panel_alt_y": 0.3,
+      "metin": "A"
+    },
+    "notlar": "konum tabelası: siyah zemin, sarı A harfi ve sarı çerçeve; iki yüzde de (±X)"
+  },
+  "cit": {
+    "dosya": "havaalani_cit.glb",
+    "sinir_kutusu": {
+      "min": [
+        -5.12,
+        -0.05,
+        -0.4322
+      ],
+      "max": [
+        5.0,
+        2.4322,
+        0.12
+      ]
+    },
+    "ucgen": 314,
+    "malzemeler": [
+      "cit_direk",
+      "cit_ag"
+    ],
+    "boyut": [
+      10.12,
+      2.482,
+      0.552
+    ],
+    "boy": 10.0,
+    "yukseklik": 2.0,
+    "dikenli_tel_ust_y": 2.42,
+    "direk_x": [
+      -5.0,
+      0.0
+    ],
+    "doku_tekrari_m": 0.12,
+    "notlar": "X boyunca; parçalar 10 m aralıkla dizilir (direkler −5 ve 0'da, +5'teki direk bir sonraki parçanındır; dizinin son ucuna ayrıca direk gerekirse parçanın −5 direği kullanılabilir). Örgü tel 'cit_ag' alfa MASK (eşik 0,5), iki yüzlü; dikenli tel kolları −Z (Godot) yönüne eğiktir: bu yan dış taraf kabul edilmiştir"
+  },
+  "yakit_kamyonu": {
+    "dosya": "havaalani_yakit_kamyonu.glb",
+    "sinir_kutusu": {
+      "min": [
+        -3.38,
+        0.0,
+        -1.51
+      ],
+      "max": [
+        3.58,
+        3.4929,
+        1.51
+      ]
+    },
+    "ucgen": 7802,
+    "malzemeler": [
+      "koyu",
+      "kamyon_boya",
+      "cam",
+      "far",
+      "stop",
+      "metal",
+      "tank",
+      "kamyon_yazi",
+      "lastik"
+    ],
+    "boyut": [
+      6.96,
+      3.493,
+      3.02
+    ],
+    "on_yon": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "notlar": "AVGAS 100LL dolum kamyonu; 'far' ve 'stop' ışıyan (güç 1)"
+  },
+  "ucgen": {
+    "havaalani_hangar.glb": 2203,
+    "havaalani_kule.glb": 1796,
+    "havaalani_ruzgar_direk.glb": 326,
+    "havaalani_ruzgar_tulumu_dolu.glb": 864,
+    "havaalani_ruzgar_tulumu_bos.glb": 928,
+    "havaalani_pist_lambasi.glb": 264,
+    "havaalani_papi.glb": 808,
+    "havaalani_tabela_pist.glb": 232,
+    "havaalani_tabela_yol.glb": 162,
+    "havaalani_cit.glb": 314,
+    "havaalani_yakit_kamyonu.glb": 7802
+  }
+}

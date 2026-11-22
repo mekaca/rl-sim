@@ -1,6 +1,12 @@
-# NN-SIM: Sürüş ve Uçuş Akademisi
+# NN-SIM: Sürüş, Uçuş ve Uçak Akademisi
 
-Oyuncunun kendi yapay zekâ sürücüsünü tasarlayıp eğittiği bir oyun. Oyuncu arabanın sensörlerini (LIDAR ışınları, kamera), beynini (sinir ağı), ödül kodunu ve eğitim ayarlarını seçer; yüzlerce araba aynı anda dener ve evrimle öğrenir. Sürüş Akademisi'nin sekiz seviyesi boş pistten yaya geçidine, yağmurlu gece sürüşüne ve şehir turuna kadar gidiyor (evrimle öğrenme). Uçuş Akademisi'nin altı seviyesinde yarış drone'ları pekiştirmeli öğrenmeyle (PPO) havada asılı kalmayı, kapılardan geçmeyi, rüzgârda ve pili idareli kullanarak uçmayı öğreniyor. Görünüm gerçekçi: Poly Haven'ın CC0 ağaçları, binaları ve gökyüzleri, seviyeye göre saat ve hava; grafik kalitesi Ayarlar ekranından seçilir.
+Oyuncunun kendi yapay zekâ sürücüsünü ve pilotunu tasarlayıp eğittiği bir oyun. Oyuncu aracın sensörlerini, beynini (sinir ağı), ödül kodunu ve eğitim ayarlarını seçer; araçlar aynı anda dener ve öğrenir. Üç akademi var:
+
+- **Sürüş Akademisi** (evrimle öğrenme): sekiz seviye; boş pistten yaya geçidine, yağmurlu gece sürüşüne ve şehir turuna. Arabalar pisti bilmez, LIDAR ışınları ve kamerayla görür.
+- **Uçuş Akademisi** (pekiştirmeli öğrenme, PPO): altı seviye; yarış drone'ları havada asılı kalmayı, kapılardan geçmeyi, rüzgârda ve pili idareli kullanarak uçmayı öğrenir.
+- **Uçak Akademisi** (PPO): altı seviye; pervaneli eğitim uçağı pistten kalkmayı, rota uçmayı ve süzülüş yolundan piste inmeyi öğrenir. Dersleri ödül tasarımının tuzakları (taksi yapan, korkak, durmadan tırmanan, acele eden uçak), müfredat ve eğitimde çeşitlilik.
+
+Görünüm gerçekçi: Poly Haven'ın CC0 ağaçları, binaları ve gökyüzleri, Blender'da üretilen araba, drone, uçak ve havaalanı modelleri, seviyeye göre saat ve hava; grafik kalitesi Ayarlar ekranından seçilir.
 
 - **Çekirdek (Rust, `core/`):** simülasyon, fizik, sinir ağı, genetik algoritma, PPO, ödül dili.
 - **Kabuk (Godot 4.7, `shell/`):** arayüz ve 3B görüntü; çekirdeği bir GDExtension olarak yükler.
@@ -11,12 +17,12 @@ Oyuncunun kendi yapay zekâ sürücüsünü tasarlayıp eğittiği bir oyun. Oyu
 |---|---|
 | `core/` | Rust çalışma alanı (10 paket). Ayrıntı: [core/README.md](core/README.md) |
 | `shell/` | Godot projesi: akademi ekranları (`academy/`), eski prototip kabuğu, modeller, dokular ve gökyüzü (`assets/`). Ayrıntı: [shell/README.md](shell/README.md) |
-| `content/` | Sürüş seviyeleri (`levels/`), uçuş seviyeleri (`ucus/`), pistler ve parkurlar, görevler, ödül programları (`rewards/*.py`) |
-| `docs/` | [Oyun planı](docs/oyun-plani.md), [yarış tasarımı](docs/yaris-tasarimi.md), [uçuş tasarımı](docs/ucus-tasarimi.md), [teknik tasarım](docs/teknik-tasarim.md), [prototip brifi](docs/prototip-brifi.md) |
+| `content/` | Sürüş seviyeleri (`levels/`), uçuş seviyeleri (`ucus/`), uçak seviyeleri (`ucak/`), pistler, parkurlar ve uçak rotaları, görevler, ödül programları (`rewards/*.py`) |
+| `docs/` | [Oyun planı](docs/oyun-plani.md), [yarış tasarımı](docs/yaris-tasarimi.md), [uçuş tasarımı](docs/ucus-tasarimi.md), [uçak tasarımı](docs/ucak-tasarimi.md), [teknik tasarım](docs/teknik-tasarim.md), [prototip brifi](docs/prototip-brifi.md) |
 | `reports/` | Ölçümler ([olcum-faz1.md](reports/olcum-faz1.md)) ve ekran görüntüleri |
 | `research_notes/` | Benzer oyunlar, pazar ve teknik araştırma notları |
 | `python/` | İlk Python denemeleri (cartpole, PPO, MuJoCo ile dört bacaklı robot) |
-| `tools/blender/` | Araba, drone, bitki, bina ve sokak modellerini üreten Blender betikleri |
+| `tools/blender/` | Araba, drone, uçak, havaalanı, bitki, bina ve sokak modellerini üreten Blender betikleri |
 
 ## Gerekenler
 

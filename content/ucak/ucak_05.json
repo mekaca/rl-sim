@@ -1,0 +1,214 @@
+{
+  "format": "nnsim.ucak/0.1",
+  "id": "ucak_05",
+  "number": 5,
+  "title": "İlk İniş",
+  "concept": "Hızı ödüllendirirsen ajan acele eder",
+  "story": "Uçak son yaklaşmada: pistin 1 km gerisinde, 50 m yüksekte, 33 m/s hızla. Süzülüş yolundan in, piste teker koy, frenle ve pistte dur. Ödül basit: pistteki nişan noktasına yaklaştıkça puan.",
+  "new_feature": {
+    "title": "İniş ve ILS",
+    "text": "Yeni görev: iniş. Beyin aletli iniş sisteminin (ILS) göstergelerini de görür: pist ekseninden ve 3°'lik süzülüş yolundan sapma, yere yakınken hassas irtifa. Gaz kolu yarının altındayken tekerlekler frenlenir. Müfredat bu görevde eğitim uçuşlarının bir kısmını piste yakın başlatır."
+  },
+  "route": "ucak_pist",
+  "task": "landing",
+  "episode_s": 60,
+  "look": "gun_batimi",
+  "approach": {
+    "dist_m": 1000,
+    "speed": 33,
+    "glide_deg": 3,
+    "aim_m": 250,
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "jitter": [
+      25,
+      8,
+      6
+    ]
+  },
+  "exam_approach": {
+    "dist_m": 1000,
+    "speed": 33,
+    "glide_deg": 3,
+    "aim_m": 250,
+    "offset": [
+      15,
+      5,
+      3
+    ],
+    "jitter": [
+      0,
+      0,
+      0
+    ]
+  },
+  "limits": {
+    "rounds": 200,
+    "max_neurons": 128,
+    "max_planes": 64,
+    "curriculum_option": true
+  },
+  "garage": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "planes": 64,
+    "learning": "hizli",
+    "exploration": "orta",
+    "curriculum": 0.5,
+    "wind_training": false,
+    "variety": true,
+    "reward": "ucak_inis_yaklas.py",
+    "params": {}
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "planes": 64,
+    "learning": "hizli",
+    "exploration": "orta",
+    "curriculum": 0.5,
+    "wind_training": false,
+    "variety": true,
+    "reward": "ucak_inis.py",
+    "params": {}
+  },
+  "goals": {
+    "texts": [
+      "Piste in ve dur",
+      "Yumuşak teker koy (≤ 2 m/s)",
+      "Nişan noktasına 150 m'den, eksene 7 m'den yakın teker koy"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "landed",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "touchdown_sink",
+          "op": "<=",
+          "value": 2
+        }
+      ],
+      [
+        {
+          "metric": "touchdown_error",
+          "op": "<=",
+          "value": 150
+        },
+        {
+          "metric": "centerline",
+          "op": "<=",
+          "value": 7
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "hard_landing",
+      "reward": "ucak_inis_yaklas.py",
+      "text": "Uçak piste çok sert vurdu: ödül yaklaşmayı ödüllendirdiği için uçak acele ediyor, hızlı ve dik iniyor. Ödülü 'Süzülüş yolu' yap: orada hız ve süzülüş yolu da ödülde."
+    },
+    {
+      "when": "short",
+      "reward": "ucak_inis_yaklas.py",
+      "text": "Uçak piste nişan noktasından çok önce değiyor: acele ediyor, çünkü her saniye yaklaşılan metre puan getiriyor. Ödülü 'Süzülüş yolu' yap."
+    },
+    {
+      "when": "off_runway",
+      "reward": "ucak_inis_yaklas.py",
+      "text": "Uçak pistten çıktı: acele edip hızlı ve yamuk indi. Ödülü 'Süzülüş yolu' yap: orada pist ekseni ve hız da ödülde."
+    },
+    {
+      "when": "no_touchdown",
+      "reward": "ucak_inis_yaklas.py",
+      "text": "Uçak hiç teker koymadı: piste yaklaştı ama inmek yerine uçmaya devam etti. Ödülü 'Süzülüş yolu' yap."
+    },
+    {
+      "when": "hard",
+      "reward": "ucak_inis_yaklas.py",
+      "text": "Teker koyma sert: uçak acele ediyor. Ödülü 'Süzülüş yolu' yap."
+    },
+    {
+      "when": "hard_landing",
+      "text": "Uçak piste sert vurdu: son metrelerde alçalmayı yavaşlatmalı. 'Yumuşak teker koyma' ödülünü artır ya da yeniden eğit."
+    },
+    {
+      "when": "off_runway",
+      "text": "Uçak pistten çıktı: ya eksenden kaydı ya da hızlı indi ve duramadı. Yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "no_touchdown",
+      "text": "Uçak hiç teker koymadı: müfredatın açık olduğundan emin ol ya da yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "nose",
+      "text": "Uçak burnunu piste vurdu: teker koyarken burnu fazla aşağıdaydı. Son metrelerde burnu biraz kaldırmalı (yuvarlama)."
+    },
+    {
+      "when": "wing_tip",
+      "text": "Kanat ucu yere değdi: uçak piste yatık değdi ya da yerdeyken savruldu."
+    },
+    {
+      "when": "lost",
+      "text": "Uçak pistten uzaklaştı: iniş yerine pas geçip uzaklara uçtu."
+    },
+    {
+      "when": "timeout",
+      "text": "Süre doldu ama uçak durmadı: ya hiç teker koymadı ya da pistte yavaşlamadı. Gaz kolu yarının altındayken tekerlekler frenlenir."
+    },
+    {
+      "when": "hard",
+      "text": "İndin ama sert: son metrelerde burnu biraz kaldırıp alçalmayı yavaşlatmalı. 'Yumuşak teker koyma' ödülünü artır."
+    },
+    {
+      "when": "short",
+      "text": "Piste nişan noktasından önce değdin: süzülüş yolunun altında kalıyorsun."
+    },
+    {
+      "when": "long",
+      "text": "Piste nişan noktasını çok geçip değdin: süzülüş yolunun üstünde kalıyorsun."
+    },
+    {
+      "when": "offset",
+      "text": "Pistin ortasına değil kenarına yakın indin: 'Pist ekseninden sapma' cezasını artır."
+    },
+    {
+      "when": "third",
+      "text": "Bir yıldız kaldı: nişan noktasına ve pist eksenine daha yakın teker koy."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "ucak_inis_yaklas.py",
+      "title": "Piste yaklaş",
+      "text": "Nişan noktasına yaklaşma, piste teker koyma ve pistte durma ödüllü; kaza cezalı."
+    },
+    {
+      "file": "ucak_inis.py",
+      "title": "Süzülüş yolu",
+      "text": "Süzülüş yolunda, pist ekseninde ve yaklaşma hızında (33 m/s) kal; yumuşak teker koy, frenle, pistte dur."
+    }
+  ],
+  "prediction": {
+    "question": "Ödül 'nişan noktasına yaklaştıkça puan'. Uçak nasıl iner?",
+    "options": [
+      "Sakin, süzülüş yolunda",
+      "Hızlı ve acele",
+      "Hiç inmez"
+    ],
+    "answer": 1,
+    "explain": "Her saniye yaklaşılan metre puan getirdiği için hızlı uçmak daha çok puan demektir. Uçak burnu indirip hızlanır, piste erken ve sert değer. İnişte hız da ödüle girmeli."
+  }
+}

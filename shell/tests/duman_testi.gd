@@ -3,7 +3,9 @@ extends SceneTree
 ## kapanır. CI'da (Windows) ve elle, kurulumun çalıştığını görmek için:
 ##   godot --headless --path shell --script res://tests/duman_testi.gd -- --no-save --screen=training --level=akademi_06 --setup=solution --warmup=3
 ##   godot --headless --path shell --script res://tests/duman_testi.gd -- --no-save --screen=training --level=ucus_03 --setup=solution --warmup=3
-## Seviye adı "ucus_" ile başlıyorsa Uçuş Akademisi denenir (NnsimHangar, nesil yerine tur).
+##   godot --headless --path shell --script res://tests/duman_testi.gd -- --no-save --screen=training --level=ucak_02 --setup=solution --warmup=3
+## Seviye adı "ucus_" ile başlıyorsa Uçuş Akademisi (NnsimHangar), "ucak_" ile başlıyorsa Uçak
+## Akademisi (NnsimAirfield) denenir; ikisinde de nesil yerine tur sayılır.
 ## Çıkış kodu 0: eklenti yüklendi, seviye açıldı, en az HEDEF nesil (ya da tur) bitti. 1: sorun var
 ## (ayrıntı günlükte).
 
@@ -13,13 +15,16 @@ const SURE_SN := 300.0
 var app: Node
 var gecen := 0.0
 var ucus := false
+var ucak := false
 
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--level=") and a.substr(8).begins_with("ucus_"):
 			ucus = true
-	var sinif := "NnsimHangar" if ucus else "NnsimAcademy"
+		if a.begins_with("--level=") and a.substr(8).begins_with("ucak_"):
+			ucak = true
+	var sinif := "NnsimHangar" if ucus else ("NnsimAirfield" if ucak else "NnsimAcademy")
 	if not ClassDB.class_exists(sinif):
 		printerr("duman testi: %s sınıfı yok; Rust eklentisi yüklenmedi (derlendi mi, --import yapıldı mı?)" % sinif)
 		quit(1)
@@ -37,14 +42,15 @@ func _process(delta: float) -> bool:
 	if app == null:
 		return true
 	gecen += delta
-	var core = app.get("hangar") if ucus else app.get("acad")
+	var core = app.get("hangar") if ucus else (app.get("airfield") if ucak else app.get("acad"))
 	var gen := int(core.generation()) if core != null else 0
+	var birim := "tur" if ucus or ucak else "nesil"
 	if gen >= HEDEF:
 		var hist = JSON.parse_string(core.history_json())
 		var son = hist[-1] if hist is Array and not hist.is_empty() else {}
-		print("duman testi tamam: %s, %d %s, %.1f sn; son %s: %s" % [app.get("level_id"), gen, "tur" if ucus else "nesil", gecen, "tur" if ucus else "nesil", JSON.stringify(son).left(300)])
+		print("duman testi tamam: %s, %d %s, %.1f sn; son %s: %s" % [app.get("level_id"), gen, birim, gecen, birim, JSON.stringify(son).left(300)])
 		quit(0)
 	elif gecen > SURE_SN:
-		printerr("duman testi: %.0f sn içinde %d %s bitmedi (biten: %d)" % [gecen, HEDEF, "tur" if ucus else "nesil", gen])
+		printerr("duman testi: %.0f sn içinde %d %s bitmedi (biten: %d)" % [gecen, HEDEF, birim, gen])
 		quit(1)
 	return false

@@ -1,0 +1,211 @@
+{
+  "format": "nnsim.ucak/0.1",
+  "id": "ucak_06",
+  "number": 6,
+  "title": "Zor Yaklaşma",
+  "concept": "Eğitimde çeşitlilik: sınav eğitimdekinden farklı olabilir",
+  "story": "Bu sabah kule seni pistin hizasından vermiyor: yaklaşma pistin 45 m solundan, biraz yüksekten ve açılı başlıyor. Eğitimdeki bütün yaklaşmalar hep aynı yerden başlarsa beyin bunu hiç görmemiş olur.",
+  "new_feature": {
+    "title": "Çeşitli yaklaşmalar",
+    "text": "Açıkken her eğitim uçuşu biraz farklı bir yerden başlar: pist ekseninin 50 m sağına ya da soluna kadar, süzülüş yolunun 10 m altından üstüne kadar, burun 8° sağa ya da sola dönük. Beyin tek bir durumu ezberlemek yerine her durumda piste dönmeyi öğrenir. Deneme uçuşları hizadan, sınav yandan başlar."
+  },
+  "route": "ucak_pist",
+  "task": "landing",
+  "episode_s": 60,
+  "look": "cayir_sabah",
+  "approach": {
+    "dist_m": 1000,
+    "speed": 33,
+    "glide_deg": 3,
+    "aim_m": 250,
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "jitter": [
+      50,
+      10,
+      8
+    ]
+  },
+  "exam_approach": {
+    "dist_m": 1000,
+    "speed": 33,
+    "glide_deg": 3,
+    "aim_m": 250,
+    "offset": [
+      45,
+      8,
+      6
+    ],
+    "jitter": [
+      0,
+      0,
+      0
+    ]
+  },
+  "limits": {
+    "rounds": 250,
+    "max_neurons": 128,
+    "max_planes": 64,
+    "curriculum_option": true,
+    "variety_option": true
+  },
+  "garage": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "planes": 64,
+    "learning": "hizli",
+    "exploration": "orta",
+    "curriculum": 0.5,
+    "wind_training": false,
+    "variety": false,
+    "reward": "ucak_inis.py",
+    "params": {}
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "planes": 64,
+    "learning": "hizli",
+    "exploration": "orta",
+    "curriculum": 0.5,
+    "wind_training": false,
+    "variety": true,
+    "reward": "ucak_inis.py",
+    "params": {}
+  },
+  "goals": {
+    "texts": [
+      "Piste in ve dur",
+      "Yumuşak teker koy (≤ 2 m/s)",
+      "Nişan noktasına 150 m'den, eksene 7 m'den yakın teker koy"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "landed",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "touchdown_sink",
+          "op": "<=",
+          "value": 2
+        }
+      ],
+      [
+        {
+          "metric": "touchdown_error",
+          "op": "<=",
+          "value": 150
+        },
+        {
+          "metric": "centerline",
+          "op": "<=",
+          "value": 7
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "off_runway",
+      "variety": false,
+      "text": "Uçak pistin yanına indi: eğitimde hep pistin tam hizasından başladığı için yandan gelmeyi hiç görmedi. Garajda 'Çeşitli yaklaşmalar'ı aç."
+    },
+    {
+      "when": "nose",
+      "variety": false,
+      "text": "Uçak yandan gelince ne yapacağını bilemedi ve düştü: eğitimde hep pistin hizasından başladı. Garajda 'Çeşitli yaklaşmalar'ı aç."
+    },
+    {
+      "when": "wing_tip",
+      "variety": false,
+      "text": "Uçak pistin eksenine dönmeye çalışırken kanat ucunu yere vurdu: yandan yaklaşmayı hiç öğrenmedi. Garajda 'Çeşitli yaklaşmalar'ı aç."
+    },
+    {
+      "when": "hard_landing",
+      "variety": false,
+      "text": "Uçak sert indi: yandan ve yüksekten gelmeyi eğitimde hiç görmedi. Garajda 'Çeşitli yaklaşmalar'ı aç."
+    },
+    {
+      "when": "offset",
+      "variety": false,
+      "text": "Uçak pistin kenarına indi: yandan başlayan yaklaşmayı hiç görmediği için eksene dönemedi. Garajda 'Çeşitli yaklaşmalar'ı aç."
+    },
+    {
+      "when": "no_touchdown",
+      "variety": false,
+      "text": "Uçak piste inemedi: yandan başlayan yaklaşmayı eğitimde hiç görmedi. Garajda 'Çeşitli yaklaşmalar'ı aç."
+    },
+    {
+      "when": "off_runway",
+      "text": "Uçak pistten çıktı: çeşitlilik açık ama beyin yeterince öğrenemedi. Yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "hard_landing",
+      "text": "Uçak piste sert vurdu: son metrelerde alçalmayı yavaşlatmalı. Yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "nose",
+      "text": "Uçak burnunu piste vurdu: teker koyarken burnu fazla aşağıdaydı. Son metrelerde burnu biraz kaldırmalı (yuvarlama)."
+    },
+    {
+      "when": "wing_tip",
+      "text": "Kanat ucu yere değdi: uçak piste yatık değdi ya da yerdeyken savruldu."
+    },
+    {
+      "when": "lost",
+      "text": "Uçak pistten uzaklaştı: iniş yerine pas geçip uzaklara uçtu."
+    },
+    {
+      "when": "timeout",
+      "text": "Süre doldu ama uçak durmadı: ya hiç teker koymadı ya da pistte yavaşlamadı. Gaz kolu yarının altındayken tekerlekler frenlenir."
+    },
+    {
+      "when": "hard",
+      "text": "İndin ama sert: son metrelerde burnu biraz kaldırıp alçalmayı yavaşlatmalı."
+    },
+    {
+      "when": "short",
+      "text": "Piste nişan noktasından önce değdin: yandan gelirken süzülüş yolunun altına düştün."
+    },
+    {
+      "when": "long",
+      "text": "Piste nişan noktasını çok geçip değdin: yüksekten gelişi düzeltemedin."
+    },
+    {
+      "when": "offset",
+      "text": "Pistin kenarına yakın indin: eksene daha erken dön."
+    },
+    {
+      "when": "third",
+      "text": "Bir yıldız kaldı: nişan noktasına ve pist eksenine daha yakın teker koy."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "ucak_inis.py",
+      "title": "Süzülüş yolu",
+      "text": "Süzülüş yolunda, pist ekseninde ve yaklaşma hızında (33 m/s) kal; yumuşak teker koy, frenle, pistte dur."
+    }
+  ],
+  "prediction": {
+    "question": "Beyin hep pistin tam hizasından başlayan yaklaşmalarla eğitildi. Sınavda yaklaşma pistin 45 m solundan başlarsa?",
+    "options": [
+      "Eksene döner ve iner",
+      "Pistin yanına iner ya da düşer",
+      "Sınav da hizadan başlar"
+    ],
+    "answer": 1,
+    "explain": "Beyin yalnızca gördüğü durumları iyi bilir. Eğitimde hiç yandan gelmediyse sınavda ne yapacağını bilemez. Eğitimde çeşitlilik (domain randomization) beyni sınavın sürprizlerine hazırlar."
+  }
+}

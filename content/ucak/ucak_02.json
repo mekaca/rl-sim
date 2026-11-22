@@ -1,0 +1,141 @@
+{
+  "format": "nnsim.ucak/0.1",
+  "id": "ucak_02",
+  "number": 2,
+  "title": "Korkak Pilot",
+  "concept": "Ceza dozu: büyük ceza denemeyi öldürür",
+  "story": "Kule bu sefer kazaya en ağır cezayı yazdı: düşen uçak 50 puan kaybediyor. Güvenli uçan bir pilot mu yetişir, yoksa uçmaya hiç cesaret edemeyen biri mi? Rota noktası pistin ilerisinde, biraz sağda.",
+  "new_feature": null,
+  "route": "ucak_koy",
+  "task": "route",
+  "episode_s": 60,
+  "finish_waypoints": 1,
+  "look": "kir_ogle",
+  "limits": {
+    "rounds": 100,
+    "max_neurons": 128,
+    "max_planes": 64
+  },
+  "garage": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "planes": 64,
+    "learning": "orta",
+    "exploration": "orta",
+    "curriculum": 0.0,
+    "wind_training": false,
+    "variety": true,
+    "reward": "ucak_kalk.py",
+    "params": {
+      "KAZA": 50.0
+    }
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "planes": 64,
+    "learning": "orta",
+    "exploration": "orta",
+    "curriculum": 0.0,
+    "wind_training": false,
+    "variety": true,
+    "reward": "ucak_kalk.py",
+    "params": {
+      "KAZA": 2.0
+    }
+  },
+  "goals": {
+    "texts": [
+      "Pistin bitiminden önce havalan, düşme",
+      "Rota noktasına var",
+      "Noktaya 50 sn'den kısa sürede var"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "liftoff_on_runway",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "survived",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "finished",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "finish_time",
+          "op": "<=",
+          "value": 50
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "taxi",
+      "text": "Uçak kalkmaktan korkuyor: eğitimin başında havalanmayı deneyen uçakların çoğu düştü ve her düşüş çok puan götürdü. Beyin 'yerde kalmak en güvenlisi' sonucuna vardı. Kaza cezasını küçült (2 gibi): ceza dursun ama denemeyi öldürmesin."
+    },
+    {
+      "when": "coward",
+      "text": "Uçak yerinden kıpırdamıyor: denediği her şey ağır cezayla bitiyor. Kaza cezasını küçült."
+    },
+    {
+      "when": "nose",
+      "text": "Uçak burnunu yere vurdu: kalkıştan sonra ya da dönüşte fazla alçaldı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar."
+    },
+    {
+      "when": "wing_tip",
+      "text": "Kanat ucu yere değdi: uçak alçakta fazla yattı. Beyin uçmayı tam öğrenemedi; yeniden eğit, her eğitim farklı başlar."
+    },
+    {
+      "when": "hard_landing",
+      "text": "Uçak havalandıktan sonra yere sert çarptı: tırmanmayı sürdüremedi."
+    },
+    {
+      "when": "lost",
+      "text": "Uçak rotadan uzaklaştı: noktayı kaçırıp başka yöne uçtu."
+    },
+    {
+      "when": "few_waypoints",
+      "text": "Uçak noktaya varamadı: büyük kaza cezası uçmayı öğrenmeyi yavaşlatıyor. Kaza cezasını küçült."
+    },
+    {
+      "when": "slow",
+      "text": "Noktaya vardın ama yavaş: uçak geç kalkıyor. Kaza cezası küçükse yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "third",
+      "text": "Bir yıldız kaldı: daha erken kalk ve noktaya kestirmeden dön."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "ucak_kalk.py",
+      "title": "Kalk ve uç",
+      "text": "Yerde yaklaşmanın yalnızca küçük bir payı sayılır; havada kalmak ve nokta yukarıdayken tırmanmak ödüllü."
+    }
+  ],
+  "prediction": {
+    "question": "Kaza cezası 50. Uçaklar ne öğrenir?",
+    "options": [
+      "Çok dikkatli ve iyi uçmayı",
+      "Kalkmaktan kaçınmayı",
+      "Daha hızlı uçmayı"
+    ],
+    "answer": 1,
+    "explain": "Öğrenmenin başında her deneme kötüdür, uçakların çoğu düşer. Ceza büyükse beyin denemenin kendisinden kaçar: hiç kalkmayan uçak hiç düşmez. Ceza yol göstermeli, korkutmamalı."
+  }
+}

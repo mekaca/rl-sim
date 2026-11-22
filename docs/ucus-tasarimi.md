@@ -80,4 +80,4 @@ Her satır dört tohum; eğitim süresi bütçenin tamamı, Hızlı ileri kipind
 
 - Mesafe sensörünün dersi yok (Bölüm 4b).
 - Orman seviyesinde çayırın bitki örtüsü yüzünden takip ve FPV kamerasında zaman zaman bir saniyelik kare düşüşü (Ultra'da 45–60).
-- Uçak (pervaneli) henüz akademide değil; Hangar'ın ikinci aracı olarak sıradaki.
+- Hangar'ın ikinci aracı, pervaneli uçak, artık kendi akademisinde: [Uçak Akademisi](ucak-tasarimi.md) (21 Kasım 2026).

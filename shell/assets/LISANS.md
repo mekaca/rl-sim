@@ -90,3 +90,10 @@ Sokak lambası, yedek ağaç, yedek yaya ve yedek sedan modelleri bu projede Ble
 sedana döner. Uçuş Akademisi'nin drone'u, pervaneleri, yarış kapıları, kalkış pisti, güvenlik ağı ve
 bayrağı da projede üretilir (`tools/blender/drone_varliklari.py`). Trafik levhaları oyunun içinde
 SVG'den çizilir; yoldaki çatlak, yama, yağ lekesi, rögar ve su birikintisi izleri gürültüden üretilir.
+
+Uçak Akademisi'nin eğitim uçağı (`modeller/ucak_*`: iki ayrıntı düzeyi, kanatçıklar, irtifa ve istikamet
+dümenleri, pervane ve pervane diski) ile havaalanı eşyaları (`modeller/havaalani_*`: hangar, kontrol kulesi,
+rüzgâr tulumu ve direği, pist kenar lambası, PAPI, pist ve yol tabelaları, çit, yakıt kamyonu) da projede
+üretilir (`tools/blender/ucak_varliklari.py`); dokuları (kabin atlası ve kadranlar, oluklu sac, tulum bantları,
+örgü tel) betikte hesaplanır, dış kaynaklı hiçbir dosya kullanılmaz. Uçağın kuyruğundaki "TC-NNS" kodu
+uydurmadır; gerçek tescil, logo ya da marka yoktur.
