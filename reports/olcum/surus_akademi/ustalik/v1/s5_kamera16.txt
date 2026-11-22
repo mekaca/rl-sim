@@ -1,0 +1,18 @@
+NN-SIM akademi — 5 · Yaya Geçidi (garage kurulum: 6 ışın, kamera 16 sütun, beyin 1×12, popülasyon 100, ödül akademi_guvenli.py), 30 nesil, Apple M4 Pro
+  tohum 1: 2 yıldız │ ilk ★ 5. nesil · ilk ★★ 10. nesil · ilk ★★★ 10. nesil │ sınav: tur 44,1 sn · ek sınavlar 0/2 (yayaya çarptı, yayaya çarptı) │ 17,0 sn eğitim │ ipucu: Yeni okul çıkışlarında zorlanıyor: daha fazla ışın ya da biraz daha büyük beyin dene.
+  tohum 2: 3 yıldız │ ilk ★ 4. nesil · ilk ★★ 14. nesil · ilk ★★★ 14. nesil │ sınav: tur 47,1 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 13,5 sn eğitim
+  tohum 3: 0 yıldız │ ilk ★ 6. nesil · ilk ★★ 6. nesil · ilk ★★★ 6. nesil │ sınav: kenara çarptı │ 12,6 sn eğitim │ ipucu: Kenara çarpıyor: birkaç nesil daha eğit.
+  tohum 4: 3 yıldız │ ilk ★ 10. nesil · ilk ★★ 10. nesil · ilk ★★★ 10. nesil │ sınav: tur 49,3 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 15,4 sn eğitim
+  tohum 5: 3 yıldız │ ilk ★ 5. nesil · ilk ★★ 5. nesil · ilk ★★★ 13. nesil │ sınav: tur 46,3 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 16,9 sn eğitim
+  tohum 6: 3 yıldız │ ilk ★ 5. nesil · ilk ★★ 5. nesil · ilk ★★★ 13. nesil │ sınav: tur 48,6 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 15,0 sn eğitim
+  tohum 7: 2 yıldız │ ilk ★ 6. nesil · ilk ★★ 15. nesil · ilk ★★★ 15. nesil │ sınav: tur 41,5 sn · ek sınavlar 1/2 (tur tamamlandı, yayaya çarptı) │ 14,5 sn eğitim │ ipucu: Yeni okul çıkışlarında zorlanıyor: daha fazla ışın ya da biraz daha büyük beyin dene.
+  tohum 8: 3 yıldız │ ilk ★ 3. nesil · ilk ★★ 9. nesil · ilk ★★★ 9. nesil │ sınav: tur 47,8 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 16,6 sn eğitim
+  tohum 9: 3 yıldız │ ilk ★ 3. nesil · ilk ★★ 13. nesil · ilk ★★★ 13. nesil │ sınav: tur 47,3 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 14,1 sn eğitim
+  tohum 10: 3 yıldız │ ilk ★ 1. nesil · ilk ★★ 10. nesil · ilk ★★★ 10. nesil │ sınav: tur 42,2 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 16,2 sn eğitim
+  tohum 11: 3 yıldız │ ilk ★ 5. nesil · ilk ★★ 5. nesil · ilk ★★★ 14. nesil │ sınav: tur 49,2 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 14,2 sn eğitim
+  tohum 12: 3 yıldız │ ilk ★ 7. nesil · ilk ★★ 22. nesil · ilk ★★★ 22. nesil │ sınav: tur 44,5 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 13,1 sn eğitim
+  tohum 13: 3 yıldız │ ilk ★ 6. nesil · ilk ★★ 7. nesil · ilk ★★★ 20. nesil │ sınav: tur 43,2 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 13,2 sn eğitim
+  tohum 14: 3 yıldız │ ilk ★ 9. nesil · ilk ★★ 9. nesil · ilk ★★★ 9. nesil │ sınav: tur 48,4 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 12,8 sn eğitim
+  tohum 15: 0 yıldız │ ilk ★ 19. nesil · ilk ★★ 19. nesil · ilk ★★★ 19. nesil │ sınav: yayaya çarptı │ 9,0 sn eğitim │ ipucu: Araba çocuklara çarptı: onları çok geç görüyor. 10 m'lik LIDAR'la hızla giden araba duramaz. LIDAR menzilini artır (Garaj → Menzil, 30 m gibi).
+  tohum 16: 3 yıldız │ ilk ★ 9. nesil · ilk ★★ 9. nesil · ilk ★★★ 9. nesil │ sınav: tur 50,7 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 12,7 sn eğitim
+özet: 14/16 tohumda en az 1 yıldız, yıldız ortalaması 2,5

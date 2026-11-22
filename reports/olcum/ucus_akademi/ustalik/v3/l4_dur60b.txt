@@ -1,0 +1,11 @@
+ucus_04 · Rüzgârlı Tepe — kurulum solution: ışın 0×10 m, beyin 2×48, 64 drone, öğrenme orta, rüzgârla eğitim açık, ödül ucus_kapi_yaklas.py {"ZAMAN": 1.0}, bütçe 80 tur
+  tohum 9: 3 yıldız │ sınav finished 7,2 sn │ kapı 5 tur 1 (7,2 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 33 │ eğitim 45,1 sn
+  tohum 10: 0 yıldız │ sınav frame 5,2 sn │ kapı 2 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 29 │ eğitim 51,2 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 11: 2 yıldız │ sınav finished 13,8 sn │ kapı 5 tur 1 (13,8 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 47 │ eğitim 50,2 sn │ ipucu (slow): Parkuru bitiriyor ama yavaş: zaman cezasını artır.
+  tohum 12: 3 yıldız │ sınav finished 7,0 sn │ kapı 5 tur 1 (7,0 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 54 │ eğitim 46,2 sn
+  tohum 13: 0 yıldız │ sınav ground 14,5 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 16 │ eğitim 48,3 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 14: 2 yıldız │ sınav finished 12,7 sn │ kapı 5 tur 1 (12,7 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 50 │ eğitim 41,3 sn │ ipucu (slow): Parkuru bitiriyor ama yavaş: zaman cezasını artır.
+  tohum 15: 0 yıldız │ sınav timeout 25,0 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 36 │ eğitim 44,4 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 16: 0 yıldız │ sınav ground 15,8 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 52 │ eğitim 45,4 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+özet: 0★ 4 · 1★ 0 · 2★ 2 · 3★ 2 │ medyan eğitim 45,8 sn
+

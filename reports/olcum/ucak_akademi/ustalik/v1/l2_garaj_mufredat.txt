@@ -1,0 +1,11 @@
+ucak_02 · Sağa Dönüş — kurulum garage: beyin 2×64, 64 uçak, öğrenme orta, keşif orta, müfredat 0,50, rüzgârla eğitim kapalı, çeşitli yaklaşma açık, ödül ucak_kalk.py {"KAZA": 50.0}, bütçe 100 tur
+  tohum 1: 1 yıldız │ sınav timeout 60,0 sn │ kalkış 32,8 sn 18 m │ nokta 0 │ en yüksek 70 m │ yol 1238 m │ teker - │ en iyi tur 10 │ eğitim 155,7 sn │ ipucu (few_waypoints): Uçak noktaya varamadı: büyük kaza cezası uçmayı öğrenmeyi yavaşlatıyor. Kaza cezasını küçült.
+  tohum 2: 1 yıldız │ sınav timeout 60,0 sn │ kalkış 48,6 sn -697 m │ nokta 0 │ en yüksek 84 m │ yol 1318 m │ teker - │ en iyi tur 6 │ eğitim 152,4 sn │ ipucu (few_waypoints): Uçak noktaya varamadı: büyük kaza cezası uçmayı öğrenmeyi yavaşlatıyor. Kaza cezasını küçült.
+  tohum 3: 3 yıldız │ sınav finished 45,6 sn │ kalkış 19,5 sn 366 m │ nokta 1 │ en yüksek 98 m │ yol 1276 m │ teker - │ en iyi tur 74 │ eğitim 155,2 sn
+  tohum 4: 3 yıldız │ sınav finished 46,1 sn │ kalkış 26,9 sn 578 m │ nokta 1 │ en yüksek 73 m │ yol 1246 m │ teker - │ en iyi tur 79 │ eğitim 156,1 sn
+  tohum 5: 1 yıldız │ sınav timeout 60,0 sn │ kalkış 41,0 sn 585 m │ nokta 0 │ en yüksek 52 m │ yol 1729 m │ teker - │ en iyi tur 59 │ eğitim 154,1 sn │ ipucu (few_waypoints): Uçak noktaya varamadı: büyük kaza cezası uçmayı öğrenmeyi yavaşlatıyor. Kaza cezasını küçült.
+  tohum 6: 0 yıldız │ sınav wing_tip 46,4 sn │ kalkış 38,4 sn 764 m │ nokta 0 │ en yüksek 8 m │ yol 1010 m │ teker - │ en iyi tur 25 │ eğitim 154,0 sn │ ipucu (wing_tip): Kanat ucu yere değdi: uçak alçakta fazla yattı. Beyin uçmayı tam öğrenemedi. Kaza cezası büyükse (50 gibi) önce onu küçült; küçükse yeniden eğit: her eğitim farklı başlar.
+  tohum 7: 1 yıldız │ sınav timeout 60,0 sn │ kalkış 39,9 sn -405 m │ nokta 0 │ en yüksek 65 m │ yol 1165 m │ teker - │ en iyi tur 16 │ eğitim 153,9 sn │ ipucu (few_waypoints): Uçak noktaya varamadı: büyük kaza cezası uçmayı öğrenmeyi yavaşlatıyor. Kaza cezasını küçült.
+  tohum 8: 1 yıldız │ sınav timeout 60,0 sn │ kalkış 53,0 sn 514 m │ nokta 0 │ en yüksek 51 m │ yol 755 m │ teker - │ en iyi tur 5 │ eğitim 152,8 sn │ ipucu (few_waypoints): Uçak noktaya varamadı: büyük kaza cezası uçmayı öğrenmeyi yavaşlatıyor. Kaza cezasını küçült.
+özet: 0★ 1 · 1★ 5 · 2★ 0 · 3★ 2 │ medyan eğitim 154,0 sn
+

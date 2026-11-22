@@ -92,6 +92,10 @@ var _first_said := false
 ## Ödül hackleme uyarısı söylendi mi (eğitim başına bir kez)
 var _hack_said := false
 var hack_note: Label
+## Yıldız koşulu "en çok N turda" ise N ve o yıldızın sırası (1–3); yoksa 0 (üst çubukta bütçenin yanında;
+## oyuncu botu da okur)
+var _round_goal := 0
+var _round_goal_star := 0
 var _setup: Dictionary = {}
 var _cost: Dictionary = {}
 var _speed_s := 0.0
@@ -164,6 +168,7 @@ func open(a: Dictionary) -> void:
 	mode = a.get("mode", "train")
 	lab = app.robotlab
 	def = app.level_def(app.level_id)
+	_find_round_goal()
 	var lim: Dictionary = def["limits"]
 	var lj = JSON.parse_string(lab.lab_json(mode == "exam"))
 	layout = lj if lj is Dictionary else {}
@@ -1213,12 +1218,21 @@ func _describe(a: PackedFloat32Array) -> String:
 	return "Şu an: " + ", ".join(parts) + "."
 
 
+## Seviyenin yıldız koşullarında "rounds" (sınava girilene dek eğitilen tur, en çok N): N ve yıldızın sırası
+## (kesif.gd; Uzay Üssü'ndeki gibi)
+func _find_round_goal() -> void:
+	var rg := Kesif.round_goal(def)
+	_round_goal = int(rg[0])
+	_round_goal_star = int(rg[1])
+
+
 func _refresh_top() -> void:
 	if round_label == null:
 		return
 	var g: int = lab.generation()
 	var b: int = lab.budget()
 	round_label.text = "Tur %d / %d" % [mini(g + (0 if lab.training_finished() else 1), b), b]
+	Kesif.round_goal_label(round_label, g, _round_goal, _round_goal_star)
 	if practice or lab.training_finished():
 		time_label.text = "bütçe bitti"
 	elif user_ff:

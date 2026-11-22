@@ -10,7 +10,9 @@ extends RefCounted
 ## - Kademeli ipucu: üç yıldıza ulaşmayan her sınav bir kademe açar: 1 gözlem, 2 soru, 3 çözüm.
 ##   "İpucunun devamını göster" sonraki kademeyi hemen açar.
 ## - Ödül hackleme uyarısı: eğitimde ödül belirgin biçimde artarken hedefin ölçüsü artmıyorsa.
-## - Ustalık histogramı (Uzay Üssü'nde deneme): öteki eğitimlerin sonuçları ve oyuncunun yeri.
+## - Ustalık yıldızları (Uçuş, Uçak, Robot, Uzay): seviyenin `goals.histogram`ı varsa sonuçta öteki
+##   eğitimlerin sonuçlarının histogramı ve oyuncunun yeri; bir yıldız "en çok N turda" ise eğitim
+##   ekranının tur yazısında N; "Ne oldu?"nun sonunda sıradaki yıldızın koşulu.
 
 const UI := preload("res://academy/ui.gd")
 
@@ -380,11 +382,117 @@ static func column(body: Control, ratio: float = 1.0, sep: int = 14) -> VBoxCont
 	return v
 
 
-# ------------------------------------------------------------------ ustalık histogramı
+# ------------------------------------------------------------------ ustalık yıldızları
 
-## Seviyenin `goals.histogram`ı ({metric, label, unit, better: "higher"|"lower", values}) ve sınavın
-## ölçüsü: öteki eğitimlerin dağılımı ve oyuncunun yeri. Veri yoksa null.
-static func histogram_card(hd, ev: Dictionary) -> Control:
+## Seviyenin yıldız koşullarında "rounds" (sınava girilene dek eğitilen tur, en çok N): [N, yıldızın
+## sırası 1–3]; yoksa [0, 0]. Birden çok yıldızda varsa sonuncusu.
+static func round_goal(def: Dictionary) -> Array:
+	var goal := 0
+	var star := 0
+	var stars = def.get("goals", {}).get("stars", [])
+	if not stars is Array:
+		return [0, 0]
+	for k in stars.size():
+		if not stars[k] is Array:
+			continue
+		for cnd in stars[k]:
+			if cnd is Dictionary and String(cnd.get("metric", "")) == "rounds" and String(cnd.get("op", "<=")) in ["<=", "<"]:
+				goal = int(cnd.get("value", 0)) - (1 if String(cnd.get("op", "<=")) == "<" else 0)
+				star = k + 1
+	return [goal, star]
+
+
+## Eğitim ekranının üst çubuğundaki tur yazısı ("Tur 37 / 300") yıldızın tur hedefiyle: " · ★★★ için en
+## çok 100" (`g`, eğitilen tur, hedefi aşınca kırmızı ve "(aşıldı)") ve ipucu. Hedef yoksa dokunmaz.
+static func round_goal_label(l: Label, g: int, goal: int, star: int) -> void:
+	if l == null or goal <= 0:
+		return
+	# Yıldız "en çok N turda": oyuncu o turdan önce de sınava geçebilir
+	l.text += " · %s için en çok %d%s" % ["★".repeat(star), goal, " (aşıldı)" if g > goal else ""]
+	l.add_theme_color_override("font_color", UI.RED if g > goal else UI.TEXT)
+	l.tooltip_text = "%s yıldız için sınava en çok %d turluk eğitimle girmelisin: \"Sınava geç\" her an basılabilir." % ["★".repeat(star), goal]
+
+
+## Bir yıldız koşulunun ölçüsü sınavın raporundan (`ev`) ve kurulumdan (çekirdekteki `metric()`lerin
+## kabuktaki karşılığı; histogramda oyuncunun yeri için). Sınavda olmayan ölçü (ör. bitirmeyen uçuşun
+## bitirme süresi, yere değmeyen roketin değme hızı) null.
+static func metric_value(metric: String, ev: Dictionary, setup: Dictionary = {}):
+	match metric:
+		"rounds":
+			return _number(ev.get("rounds_used", null))
+		"neurons":
+			var br = setup.get("brain", null)
+			return float(int(br.get("layers", 0)) * int(br.get("neurons", 0))) if br is Dictionary else null
+		"drones", "planes", "robots", "rockets", "rays", "curriculum":
+			return _number(setup.get(metric, null))
+		"finish_time":
+			return _number(ev.get("time_s", null)) if String(ev.get("end", "")) == "finished" else null
+		"landing_time":
+			return _number(ev.get("time_s", null)) if String(ev.get("end", "")) == "landed" else null
+		"touchdown_error":
+			var ta = _number(ev.get("touchdown_along", null))
+			var am = _number(ev.get("aim_m", null))
+			return absf(ta - am) if ta != null and am != null else null
+		"centerline":
+			return _number(ev.get("touchdown_offset", null))
+		"liftoff_time":
+			return _number(ev.get("liftoff_s", null))
+		"max_altitude":
+			return _number(ev.get("max_alt", null))
+		"drift":
+			var dr = _number(ev.get("drift", null))
+			return absf(dr) if dr != null else null
+		"energy_per_m":
+			return _number(ev.get("energy_per_m", null)) if float(ev.get("distance", 0.0)) > 0.5 else null
+		"touchdown_speed":
+			var ts = _number(ev.get("touchdown_speed", null))
+			return ts if ts != null and ts >= 0.0 else null
+	# Çoğu ölçü raporda aynı adla; bazıları birimiyle ("hover_inside" → hover_inside_s, "time" → time_s)
+	return _number(ev.get(metric, ev.get(metric + "_used", ev.get(metric + "_s", null))))
+
+
+static func _number(x):
+	if x is float or x is int:
+		return float(x)
+	if x is bool:
+		return 1.0 if x else 0.0
+	return null
+
+
+## "Ne oldu?" özetinin sonundaki satır: sıradaki (ilk tutmayan) yıldızın koşulu. Ustalık yıldızının
+## hedefi "Ustalık: …" diye başlar: "Ustalık yıldızı için: …". Hepsi tuttuysa "".
+static func next_star_line(texts: Array, flags: Array) -> String:
+	for k in mini(3, texts.size()):
+		if k < flags.size() and not bool(flags[k]):
+			var t := String(texts[k]).strip_edges().trim_suffix(".")
+			if t.begins_with("Ustalık:"):
+				return " Ustalık yıldızı için: %s." % _lower_first(t.substr(8).strip_edges())
+			return " Sıradaki yıldızın koşulu: %s." % _lower_first(t)
+	return ""
+
+
+## Türkçe küçük harfle başlat (yalnızca ilk harf: "İniş" → "iniş", "Işık" → "ışık"; "IMU" gibi
+## kısaltmalar bozulmasın diye ilk harf büyük olan iki harfli başlangıçlar olduğu gibi kalır)
+static func _lower_first(s: String) -> String:
+	if s.length() >= 2 and s.substr(1, 1) == s.substr(1, 1).to_upper() and s.substr(1, 1) != s.substr(1, 1).to_lower():
+		return s
+	var f := s.substr(0, 1)
+	if f == "İ":
+		f = "i"
+	elif f == "I":
+		f = "ı"
+	else:
+		f = f.to_lower()
+	return f + s.substr(1)
+
+
+## Seviyenin `goals.histogram`ı ({metric, label, unit, better: "higher"|"lower", values; isteğe bağlı
+## scale, abs}) ve sınavın ölçüsü: öteki eğitimlerin dağılımı ve oyuncunun yeri. Veri yoksa null.
+## Oyuncunun değeri sınavın raporundan (`ev`; "rounds", sınava girilene dek eğitilen tur, raporda
+## rounds_used) ya da kurulumdan (`setup`: "neurons" gibi) okunur (`metric_value`); `abs` doğruysa mutlak
+## değeri alınır (ör. yana kayma eksi olabilir), sonra `scale` ile çarpılır (ör. 0–1 kesir olan
+## battery_left için 100: `values` ve `unit` gösterilen birimde, "%").
+static func histogram_card(hd, ev: Dictionary, setup: Dictionary = {}) -> Control:
 	if not hd is Dictionary:
 		return null
 	var vals: Array = []
@@ -397,9 +505,13 @@ static func histogram_card(hd, ev: Dictionary) -> Control:
 	var unit := String(hd.get("unit", ""))
 	var label := String(hd.get("label", metric))
 	var better := String(hd.get("better", "higher"))
-	# Oyuncunun değeri sınavın ölçülerinden; "rounds" (sınava girilene dek eğitilen tur) raporda rounds_used
-	var mine = ev.get(metric, ev.get(metric + "_used", null))
-	var has_mine: bool = (mine is float or mine is int) and not (metric == "touchdown_speed" and float(mine) < 0.0)
+	var mine = metric_value(metric, ev, setup)
+	if mine != null:
+		if bool(hd.get("abs", false)):
+			mine = absf(float(mine))
+		var scale = hd.get("scale", 1.0)
+		mine = float(mine) * (float(scale) if scale is float or scale is int else 1.0)
+	var has_mine: bool = mine != null
 	var c: Array = UI.card("USTALIK · ÖTEKİ EĞİTİMLER", "Card2", 4)
 	c[1].add_child(UI.para(label, 12, UI.TEXT2))
 	var hg := Histogram.new()

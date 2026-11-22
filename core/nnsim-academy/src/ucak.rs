@@ -445,6 +445,8 @@ pub struct PlaneEval {
     /// Nişan noktası (iniş görevinde; pist başından m)
     pub aim_m: Option<f32>,
     pub score: f32,
+    /// Sınava girilene kadar eğitilen tur (sınavı çağıran yazar; ustalık yıldızı "en çok N turda")
+    pub rounds_used: u32,
     /// Yol (her 5 adımda bir; ortam ekseni x, y, z)
     #[serde(skip)]
     pub path: Vec<[f32; 3]>,
@@ -497,6 +499,9 @@ impl PlaneEval {
             "centerline" => self.touchdown_offset.unwrap_or(999.0),
             "planes" => setup.planes as f32,
             "neurons" => setup.neurons() as f32,
+            "rounds" => self.rounds_used as f32,
+            // Müfredatın payı (havada başlayan eğitim uçuşları, 0–1)
+            "curriculum" => setup.curriculum,
             _ => 0.0,
         }
     }
@@ -826,6 +831,10 @@ pub fn grade_plane(level: &PlaneLevel, setup: &PlaneSetup, eval: PlaneEval, best
     if eval.failed() {
         whens.push(eval.end.clone());
     }
+    // Ustalık ipucu (iki yıldız): inişin ve rotanın genel ipuçlarından ve "yavaş"tan önce gelir
+    if stars == 2 {
+        whens.push("third".into());
+    }
     if level.is_landing() {
         if eval.touchdown_s.is_none() && !eval.failed() {
             whens.push("no_touchdown".into());
@@ -865,9 +874,6 @@ pub fn grade_plane(level: &PlaneLevel, setup: &PlaneSetup, eval: PlaneEval, best
     if (1..3).contains(&stars) {
         whens.push("slow".into());
     }
-    if stars == 2 {
-        whens.push("third".into());
-    }
     let mut hint = None;
     let mut hint_when = String::new();
     let mut hint_observe = None;
@@ -896,8 +902,9 @@ pub fn grade_plane(level: &PlaneLevel, setup: &PlaneSetup, eval: PlaneEval, best
 }
 
 /// Sınav: en iyi beyin sınav rotasında (ya da sınav yaklaşmasında), sınav rüzgârıyla, gürültüsüz uçar
-pub fn plane_exam(level: &PlaneLevel, setup: &PlaneSetup, actor: &Mlp, params: &[f32], best_round: u32) -> PlaneExamReport {
-    let eval = fly_plane(level, setup, actor, params, true, level.def.exam_seed, true);
+pub fn plane_exam(level: &PlaneLevel, setup: &PlaneSetup, actor: &Mlp, params: &[f32], best_round: u32, rounds_used: u32) -> PlaneExamReport {
+    let mut eval = fly_plane(level, setup, actor, params, true, level.def.exam_seed, true);
+    eval.rounds_used = rounds_used;
     grade_plane(level, setup, eval, best_round)
 }
 

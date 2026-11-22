@@ -5,13 +5,18 @@
   "title": "Misafir Robot",
   "concept": "Beyin büyüklüğü: sekiz eklemi birlikte yönetmek",
   "story": "Başka bir ekip kendi köpek robotunu sınamaya getirdi. Yürümek için sekiz eklemini aynı anda ve uyum içinde oynatması gerekiyor. Hedef: 20 saniyede düşmeden 8 metre.",
-  "new_feature": null,
+  "new_feature": {
+    "title": "Sensörler",
+    "text": "Garajda iki sensör açılıp kapatılabilir. Denge sensörü (IMU): gövdenin öne, arkaya, yana ne kadar eğik olduğu ve ne hızla döndüğü (6 giriş). Eklem hızı sensörleri: her eklemin ne hızla döndüğü (8 giriş). Eklem açıları, gövde yüksekliği ve gövde hızı her zaman açık. Kapalı sensörün girişleri hep 0 olur."
+  },
   "episode_s": 20,
   "look": "cayir_sabah",
   "limits": {
     "rounds": 200,
     "max_neurons": 128,
-    "max_robots": 64
+    "max_robots": 64,
+    "fall_option": true,
+    "sensor_option": true
   },
   "garage": {
     "brain": {
@@ -56,8 +61,8 @@
   "goals": {
     "texts": [
       "20 sn düşmeden dur",
-      "4 m yürü",
-      "8 m yürü"
+      "8 m yürü",
+      "Ustalık: aynısını en çok 96 nöronlu bir beyinle yap"
     ],
     "stars": [
       [
@@ -76,7 +81,7 @@
         {
           "metric": "distance",
           "op": ">=",
-          "value": 4
+          "value": 8
         }
       ],
       [
@@ -89,6 +94,11 @@
           "metric": "distance",
           "op": ">=",
           "value": 8
+        },
+        {
+          "metric": "neurons",
+          "op": "<=",
+          "value": 96
         }
       ]
     ]
@@ -113,19 +123,20 @@
     },
     {
       "when": "slow",
-      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir.",
+      "text": "Robot yürüyor ama 8 metreye varamadı. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha iyi bir yürüyüş bulabilir.",
       "observe": "Robot düşmedi ama hedef mesafeye varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
     },
     {
-      "when": "third",
-      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir.",
-      "observe": "Robot düşmeden yürüdü ama son hedefe varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
-    },
-    {
       "when": "drift",
-      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene.",
+      "text": "Robot yürürken yana kayıyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. Yana kayma cezasını büyütmek çoğu zaman işe yaramaz (2'de robotlar yürümeyi bırakıyor): yeniden eğit.",
       "observe": "Robot yürürken yolundan saptı; sonuç ekranında 'Yana kayma' satırına ve üstten haritaya bak.",
       "question": "Bu ödülde yana kaymanın bedeli ne kadar?"
+    },
+    {
+      "when": "third",
+      "text": "Bu iş için 128 nöron gerekmiyor, ama çok küçük bir beyin de yetmiyor. Beyni iki katman, 48 nöron yap ve yeniden eğit.",
+      "observe": "Robot 8 metreyi yürüdü. Garajda beynin büyüklüğüne bak: iki katman, her birinde 64 nöron. 8 nöron yetmemişti; peki bu kadarı gerekli mi?",
+      "question": "Sekiz eklemi birlikte yönetmek için en az ne kadar büyük bir beyin gerekir? 128 nöronun hepsi iş görüyor mu?"
     }
   ],
   "rewards": [

@@ -1,0 +1,11 @@
+ucus_04 · Rüzgârlı Tepe — kurulum solution: ışın 0×10 m, beyin 2×48, 64 drone, öğrenme orta, rüzgârla eğitim açık, ödül ucus_kapi_yaklas.py {"ZAMAN": 1.0}, bütçe 80 tur
+  tohum 17: 0 yıldız │ sınav frame 8,9 sn │ kapı 3 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 21 │ eğitim 54,0 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 18: 2 yıldız │ sınav finished 5,9 sn │ kapı 5 tur 1 (5,9 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 66 │ eğitim 57,6 sn │ ipucu (third): Bütçenin son turları beyne pek bir şey katmıyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 60. turda.
+  tohum 19: 0 yıldız │ sınav timeout 25,0 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 12 │ eğitim 55,2 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 20: 2 yıldız │ sınav finished 12,3 sn │ kapı 5 tur 1 (12,3 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 68 │ eğitim 40,3 sn │ ipucu (third): Bütçenin son turları beyne pek bir şey katmıyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 60. turda.
+  tohum 21: 0 yıldız │ sınav ground 12,7 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 20 │ eğitim 51,3 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 22: 0 yıldız │ sınav ground 10,9 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 60 │ eğitim 64,5 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 23: 0 yıldız │ sınav ground 8,2 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 42 │ eğitim 53,5 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 24: 0 yıldız │ sınav frame 8,5 sn │ kapı 3 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 47 │ eğitim 47,6 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+özet: 0★ 6 · 1★ 0 · 2★ 2 · 3★ 0 │ medyan eğitim 53,8 sn
+

@@ -4,7 +4,7 @@
   "number": 2,
   "title": "İlk Kapılar",
   "concept": "Seyrek ödül ve yol gösteren ödül",
-  "story": "Üç yarış kapısı, düz bir hatta. Drone kalkış pistinden kalkıp kapıların üçünden de sırayla geçmeli. Hedef: parkuru 8 saniyenin altında bitirmek.",
+  "story": "Üç yarış kapısı, düz bir hatta. Drone kalkış pistinden kalkıp kapıların üçünden de sırayla geçmeli. Hedef: üç kapıdan da geçip parkuru bitirmek.",
   "new_feature": {
     "title": "Hedef pusulası",
     "text": "Drone sıradaki kapının ve ondan sonrakinin yerini bilir (pusula). Kapıyı görmez; yalnızca yönünü ve uzaklığını bilir. Kapıdan geçmek, kapının düzlemini çerçeveye değmeden, doğru yönde kesmektir."
@@ -48,7 +48,7 @@
     "texts": [
       "En az 1 kapıdan geç",
       "Üç kapının hepsinden geç",
-      "Parkuru 8 sn'den kısa bitir"
+      "Ustalık: parkuru 3 sn'den kısa bitir"
     ],
     "stars": [
       [
@@ -69,10 +69,30 @@
         {
           "metric": "finish_time",
           "op": "<=",
-          "value": 8
+          "value": 3
         }
       ]
-    ]
+    ],
+    "histogram": {
+      "metric": "finish_time",
+      "label": "Başka eğitimlerde parkuru bitirme süresi",
+      "unit": "sn",
+      "better": "lower",
+      "values": [
+        6.5,
+        3.1,
+        4.2,
+        1.9,
+        2.6,
+        6.3,
+        3.4,
+        2.0,
+        4.2,
+        1.9,
+        2.9,
+        6.6
+      ]
+    }
   },
   "hints": [
     {
@@ -87,10 +107,10 @@
       "observe": "Drone kapının çerçevesine değdi. Sınav uçuşunu izle: kapıya hangi açıyla ve ne hızla giriyor?"
     },
     {
-      "when": "slow",
-      "text": "Parkuru bitiriyor ama yavaş: ödüle zaman cezası ekle (ZAMAN kaydırıcısı).",
-      "observe": "Drone üç kapıdan da geçti ama 8 saniyeden uzun sürdü. Eğitimde 'Ödül · Bu deneme' panelini izle: acele eden drone daha çok puan alıyor mu?",
-      "question": "Bu ödülde yavaş uçmanın bir bedeli var mı?"
+      "when": "third",
+      "text": "Ödülde zaman yok: drone için hızlı ya da yavaş bitirmek aynı. 'Geçen her saniyenin cezası' kaydırıcısını artır (ör. 2) ve yeniden eğit.",
+      "observe": "Drone üç kapıdan da geçti ama acele etmedi. Eğitimde 'Ödül · Bu deneme' paneline bak: drone kapılar arasında oyalanınca puanı azalıyor mu?",
+      "question": "Bu ödülde parkuru 2 saniyede bitirmekle 8 saniyede bitirmek arasında bir fark var mı?"
     }
   ],
   "rewards": [

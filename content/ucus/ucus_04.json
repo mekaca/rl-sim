@@ -4,7 +4,7 @@
   "number": 4,
   "title": "Rüzgârlı Tepe",
   "concept": "Çeşitlilikle eğitmek (dayanıklılık)",
-  "story": "Tepedeki parkurda sınav günü sert, esintili bir rüzgâr var. Drone kapılardan geçip parkuru rüzgârda bitirmeli. Hedef: 12 saniyenin altında.",
+  "story": "Tepedeki parkurda sınav günü sert, esintili bir rüzgâr var. Drone kapılardan geçip parkuru rüzgârda bitirmeli. Hedef: rüzgârda 16 saniyenin altında.",
   "new_feature": {
     "title": "Eğitimde rüzgâr",
     "text": "Garajdaki yeni anahtar. Açıkken drone eğitim uçuşlarında da seviyenin rüzgârıyla uçar; kapalıyken eğitim sakin havada olur. Rüzgârlı eğitim daha zordur, öğrenmek daha uzun sürebilir."
@@ -71,7 +71,7 @@
     "texts": [
       "Rüzgârda parkuru bitir",
       "16 sn'den kısa",
-      "12 sn'den kısa"
+      "Ustalık: aynısını en çok 60 turluk eğitimle yap"
     ],
     "stars": [
       [
@@ -92,10 +92,38 @@
         {
           "metric": "finish_time",
           "op": "<=",
-          "value": 12
+          "value": 16
+        },
+        {
+          "metric": "rounds",
+          "op": "<=",
+          "value": 60
         }
       ]
-    ]
+    ],
+    "histogram": {
+      "metric": "rounds",
+      "label": "Başka eğitimlerde en iyi beynin bulunduğu tur",
+      "unit": "tur",
+      "better": "lower",
+      "values": [
+        39,
+        75,
+        67,
+        44,
+        64,
+        68,
+        70,
+        80,
+        70,
+        77,
+        50,
+        79,
+        77,
+        68,
+        80
+      ]
+    }
   },
   "hints": [
     {
@@ -134,10 +162,10 @@
       "question": "Esintiye karşı uçmayı öğrenmek, sakin havada uçmayı öğrenmekten neden daha uzun sürer?"
     },
     {
-      "when": "slow",
-      "text": "Parkuru bitiriyor ama yavaş: zaman cezasını artır.",
-      "observe": "Drone parkuru rüzgârda bitirdi ama hedef süreden uzun. Sınav uçuşunu izle: nerede yavaşlıyor?",
-      "question": "Bu ödülde geçen her saniyenin bedeli ne kadar?"
+      "when": "third",
+      "text": "Bütçenin son turları beyne pek bir şey katmıyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 60. turda.",
+      "observe": "Drone rüzgârda parkuru bitirdi. Eğitim ekranındaki deneme uçuşları grafiğine bak: son turlarda puan hâlâ yükseliyor muydu, yoksa yerinde mi sayıyordu?",
+      "question": "Rüzgârlı eğitimde beyin kaçıncı turda yeterince öğrenmişti? Sonraki turlar sınavı değiştirdi mi?"
     }
   ],
   "rewards": [

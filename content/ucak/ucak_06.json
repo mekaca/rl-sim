@@ -5,10 +5,7 @@
   "title": "Zor Yaklaşma",
   "concept": "Eğitimde çeşitlilik: sınav eğitimdekinden farklı olabilir",
   "story": "Bu sabah kule seni pistin hizasından vermiyor: sınavda yaklaşma pistin 45 m solundan, süzülüş yolunun 8 m üstünden ve burnu pist yönünden 6° sapmış başlıyor. Piste dön, yumuşak teker koy ve pistte dur.",
-  "new_feature": {
-    "title": "Çeşitli yaklaşmalar",
-    "text": "Garajdaki yeni anahtar. Açıkken her eğitim uçuşu biraz farklı bir yerden başlar: pist ekseninin 50 m sağına ya da soluna kadar, süzülüş yolunun 10 m altından üstüne kadar, burun 8° sağa ya da sola dönük. Kapalıyken bütün eğitim uçuşları süzülüş yolunun tam üstünden, pistle hizalı başlar. Deneme uçuşları her zaman hizadan başlar."
-  },
+  "new_feature": null,
   "route": "ucak_pist",
   "task": "landing",
   "episode_s": 60,
@@ -50,7 +47,8 @@
     "max_neurons": 128,
     "max_planes": 64,
     "curriculum_option": true,
-    "variety_option": true
+    "variety_option": true,
+    "exploration_option": true
   },
   "garage": {
     "brain": {
@@ -84,7 +82,7 @@
     "texts": [
       "Piste in ve dur",
       "Yumuşak teker koy (≤ 2 m/s)",
-      "Nişan noktasına 150 m'den, eksene 7 m'den yakın teker koy"
+      "Ustalık: nişan noktasına 30 m'den yakın teker koy"
     ],
     "stars": [
       [
@@ -103,9 +101,14 @@
       ],
       [
         {
+          "metric": "touchdown_sink",
+          "op": "<=",
+          "value": 2
+        },
+        {
           "metric": "touchdown_error",
           "op": "<=",
-          "value": 150
+          "value": 30
         },
         {
           "metric": "centerline",
@@ -113,7 +116,23 @@
           "value": 7
         }
       ]
-    ]
+    ],
+    "histogram": {
+      "metric": "touchdown_error",
+      "label": "Başka eğitimlerde teker koyma noktasının nişan noktasına uzaklığı",
+      "unit": "m",
+      "better": "lower",
+      "values": [
+        53,
+        211,
+        36,
+        94,
+        36,
+        66,
+        9,
+        99
+      ]
+    }
   },
   "hints": [
     {
@@ -196,23 +215,24 @@
     },
     {
       "when": "short",
-      "text": "Piste nişan noktasından önce değdin: yandan gelirken süzülüş yolunun altına düştün.",
+      "text": "Piste nişan noktasından önce değdin: süzülüş yolunun altında kalıyorsun. 'Süzülüş yolundan sapma (10 m, saniyede)' kaydırıcısını artır (ör. 2).",
       "observe": "Uçak piste nişan noktasından önce değdi; yandan profilde süzülüş yolunun neresinde kaldığına bak."
     },
     {
       "when": "long",
-      "text": "Piste nişan noktasını çok geçip değdin: yüksekten gelişi düzeltemedin.",
+      "text": "Piste nişan noktasını çok geçip değdin: süzülüş yolunun üstünde kalıyorsun. 'Süzülüş yolundan sapma (10 m, saniyede)' kaydırıcısını artır (ör. 2).",
       "observe": "Uçak piste nişan noktasını çok geçip değdi; yandan profilde süzülüş yolunun neresinde kaldığına bak."
     },
     {
       "when": "offset",
-      "text": "Pistin kenarına yakın indin: eksene daha erken dön.",
+      "text": "Pistin ortasına değil kenarına yakın indin: ödül eksenden birkaç metre sapmayı pek cezalandırmıyor. 'Pist ekseninden sapma (10 m, saniyede)' kaydırıcısını artır (ör. 2).",
       "observe": "Uçak pistin kenarına yakın teker koydu; sonuç ekranında 'Eksenden' satırına bak."
     },
     {
       "when": "third",
-      "text": "Bir yıldız kaldı: nişan noktasına ve pist eksenine daha yakın teker koy.",
-      "observe": "Uçak yumuşak indi ama nişan noktasına ya da eksene yeterince yakın değil; sonuç ekranında 'Nişan noktası' ve 'Eksenden' satırlarına bak."
+      "text": "Süzülüş yolu cezası küçük: uçak yolun biraz üstünden ya da altından gelip nişan noktasını kaçırıyor. 'Süzülüş yolundan sapma (10 m, saniyede)' kaydırıcısını artır (ör. 2) ve yeniden eğit.",
+      "observe": "Uçak zor yaklaşmadan piste döndü ve yumuşak indi. Sonuç ekranında teker koyma noktasına bak: nişan noktasından kaç metre önce ya da sonra değdi?",
+      "question": "Uçak süzülüş yolunu ne kadar sıkı izliyor? Ödülde süzülüş yolundan sapmanın bedeli ne kadar?"
     }
   ],
   "rewards": [

@@ -1,0 +1,11 @@
+ucus_04 · Rüzgârlı Tepe — kurulum solution: ışın 0×10 m, beyin 2×48, 64 drone, öğrenme orta, rüzgârla eğitim açık, ödül ucus_kapi_yaklas.py {"ZAMAN": 1.0}, bütçe 80 tur
+  tohum 9: 2 yıldız │ sınav finished 4,9 sn │ kapı 5 tur 1 (4,9 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 70 │ eğitim 54,1 sn │ ipucu (third): Bütçenin son turları beyne pek bir şey katmıyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 60. turda.
+  tohum 10: 0 yıldız │ sınav frame 5,2 sn │ kapı 2 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 29 │ eğitim 59,1 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 11: 2 yıldız │ sınav finished 13,8 sn │ kapı 5 tur 1 (13,8 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 47 │ eğitim 53,9 sn │ ipucu (third): Bütçenin son turları beyne pek bir şey katmıyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 60. turda.
+  tohum 12: 2 yıldız │ sınav finished 6,8 sn │ kapı 5 tur 1 (6,8 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 70 │ eğitim 40,6 sn │ ipucu (third): Bütçenin son turları beyne pek bir şey katmıyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 60. turda.
+  tohum 13: 0 yıldız │ sınav ground 14,5 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 16 │ eğitim 51,5 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 14: 2 yıldız │ sınav finished 12,7 sn │ kapı 5 tur 1 (12,7 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 50 │ eğitim 63,5 sn │ ipucu (third): Bütçenin son turları beyne pek bir şey katmıyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 60. turda.
+  tohum 15: 0 yıldız │ sınav timeout 25,0 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 36 │ eğitim 53,6 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 16: 0 yıldız │ sınav ground 15,8 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 52 │ eğitim 47,1 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+özet: 0★ 4 · 1★ 0 · 2★ 4 · 3★ 0 │ medyan eğitim 53,7 sn
+

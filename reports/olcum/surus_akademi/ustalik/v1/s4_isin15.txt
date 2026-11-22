@@ -1,0 +1,18 @@
+NN-SIM akademi — 4 · Yol Çalışması (garage kurulum: 15 ışın, kamera yok, beyin 1×8, popülasyon 100, ödül akademi_ilerleme.py), 30 nesil, Apple M4 Pro
+  tohum 1: 3 yıldız │ ilk ★ 7. nesil · ilk ★★ 14. nesil · ilk ★★★ 14. nesil │ sınav: tur 31,8 sn · ek sınavlar 3/3 (tur tamamlandı, tur tamamlandı, tur tamamlandı) │ 10,3 sn eğitim
+  tohum 2: 1 yıldız │ ilk ★ 6. nesil · ilk ★★ - · ilk ★★★ - │ sınav: tur 36,9 sn │ 8,7 sn eğitim │ ipucu: Araba engelleri geç gördüğü için temkinli ve yavaş: daha çok LIDAR ışını ver, engeli uzaktan görsün.
+  tohum 3: 2 yıldız │ ilk ★ 6. nesil · ilk ★★ 14. nesil · ilk ★★★ 18. nesil │ sınav: tur 32,2 sn · ek sınavlar 2/3 (tur tamamlandı, tur tamamlandı, engele çarptı) │ 10,8 sn eğitim │ ipucu: Hiç görmediği dizilişlerde zorlanıyor: daha çok ışın ve biraz daha büyük bir beyin dene.
+  tohum 4: 3 yıldız │ ilk ★ 4. nesil · ilk ★★ 5. nesil · ilk ★★★ 5. nesil │ sınav: tur 31,6 sn · ek sınavlar 3/3 (tur tamamlandı, tur tamamlandı, tur tamamlandı) │ 10,2 sn eğitim
+  tohum 5: 3 yıldız │ ilk ★ 3. nesil · ilk ★★ 12. nesil · ilk ★★★ 12. nesil │ sınav: tur 32,1 sn · ek sınavlar 3/3 (tur tamamlandı, tur tamamlandı, tur tamamlandı) │ 10,5 sn eğitim
+  tohum 6: 3 yıldız │ ilk ★ 8. nesil · ilk ★★ 12. nesil · ilk ★★★ 15. nesil │ sınav: tur 31,8 sn · ek sınavlar 3/3 (tur tamamlandı, tur tamamlandı, tur tamamlandı) │ 8,9 sn eğitim
+  tohum 7: 3 yıldız │ ilk ★ 12. nesil · ilk ★★ 15. nesil · ilk ★★★ 20. nesil │ sınav: tur 31,9 sn · ek sınavlar 3/3 (tur tamamlandı, tur tamamlandı, tur tamamlandı) │ 10,0 sn eğitim
+  tohum 8: 1 yıldız │ ilk ★ 9. nesil · ilk ★★ - · ilk ★★★ - │ sınav: tur 37,3 sn │ 8,3 sn eğitim │ ipucu: Araba engelleri geç gördüğü için temkinli ve yavaş: daha çok LIDAR ışını ver, engeli uzaktan görsün.
+  tohum 9: 3 yıldız │ ilk ★ 14. nesil · ilk ★★ 22. nesil · ilk ★★★ 29. nesil │ sınav: tur 32,0 sn · ek sınavlar 3/3 (tur tamamlandı, tur tamamlandı, tur tamamlandı) │ 9,9 sn eğitim
+  tohum 10: 3 yıldız │ ilk ★ 6. nesil · ilk ★★ 22. nesil · ilk ★★★ 22. nesil │ sınav: tur 34,0 sn · ek sınavlar 3/3 (tur tamamlandı, tur tamamlandı, tur tamamlandı) │ 9,7 sn eğitim
+  tohum 11: 2 yıldız │ ilk ★ 7. nesil · ilk ★★ 18. nesil · ilk ★★★ 18. nesil │ sınav: tur 33,2 sn · ek sınavlar 2/3 (tur tamamlandı, tur tamamlandı, kenara çarptı) │ 9,6 sn eğitim │ ipucu: Hiç görmediği dizilişlerde zorlanıyor: daha çok ışın ve biraz daha büyük bir beyin dene.
+  tohum 12: 3 yıldız │ ilk ★ 6. nesil · ilk ★★ 9. nesil · ilk ★★★ 9. nesil │ sınav: tur 31,6 sn · ek sınavlar 3/3 (tur tamamlandı, tur tamamlandı, tur tamamlandı) │ 9,1 sn eğitim
+  tohum 13: 3 yıldız │ ilk ★ 8. nesil · ilk ★★ 17. nesil · ilk ★★★ 23. nesil │ sınav: tur 31,5 sn · ek sınavlar 3/3 (tur tamamlandı, tur tamamlandı, tur tamamlandı) │ 8,2 sn eğitim
+  tohum 14: 3 yıldız │ ilk ★ 5. nesil · ilk ★★ 18. nesil · ilk ★★★ 19. nesil │ sınav: tur 32,3 sn · ek sınavlar 3/3 (tur tamamlandı, tur tamamlandı, tur tamamlandı) │ 11,2 sn eğitim
+  tohum 15: 3 yıldız │ ilk ★ 7. nesil · ilk ★★ 21. nesil · ilk ★★★ 21. nesil │ sınav: tur 31,1 sn · ek sınavlar 3/3 (tur tamamlandı, tur tamamlandı, tur tamamlandı) │ 13,0 sn eğitim
+  tohum 16: 1 yıldız │ ilk ★ 5. nesil · ilk ★★ 12. nesil · ilk ★★★ - │ sınav: tur 35,5 sn │ 12,7 sn eğitim │ ipucu: Araba engelleri geç gördüğü için temkinli ve yavaş: daha çok LIDAR ışını ver, engeli uzaktan görsün.
+özet: 16/16 tohumda en az 1 yıldız, yıldız ortalaması 2,5

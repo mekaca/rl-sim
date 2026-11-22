@@ -1,0 +1,11 @@
+ucak_03 · Üçgen Rota — kurulum solution: beyin 2×64, 64 uçak, öğrenme hizli, keşif orta, müfredat 0,50, rüzgârla eğitim kapalı, çeşitli yaklaşma açık, ödül ucak_izle.py {}, bütçe 200 tur
+  tohum 1: 3 yıldız │ sınav finished 70,7 sn │ kalkış 14,1 sn 260 m │ nokta 3 │ en yüksek 140 m │ yol 1778 m │ teker - │ en iyi tur 174 │ eğitim 514,8 sn
+  tohum 2: 3 yıldız │ sınav finished 77,4 sn │ kalkış 14,2 sn 263 m │ nokta 3 │ en yüksek 163 m │ yol 1833 m │ teker - │ en iyi tur 171 │ eğitim 290,2 sn
+  tohum 3: 3 yıldız │ sınav finished 71,8 sn │ kalkış 14,9 sn 292 m │ nokta 3 │ en yüksek 151 m │ yol 1800 m │ teker - │ en iyi tur 186 │ eğitim 292,7 sn
+  tohum 4: 3 yıldız │ sınav finished 78,1 sn │ kalkış 16,2 sn 286 m │ nokta 3 │ en yüksek 141 m │ yol 1772 m │ teker - │ en iyi tur 80 │ eğitim 294,2 sn
+  tohum 5: 3 yıldız │ sınav finished 71,4 sn │ kalkış 15,8 sn 318 m │ nokta 3 │ en yüksek 134 m │ yol 1770 m │ teker - │ en iyi tur 197 │ eğitim 293,6 sn
+  tohum 6: 3 yıldız │ sınav finished 76,0 sn │ kalkış 12,9 sn 199 m │ nokta 3 │ en yüksek 150 m │ yol 1840 m │ teker - │ en iyi tur 183 │ eğitim 293,8 sn
+  tohum 7: 3 yıldız │ sınav finished 70,7 sn │ kalkış 14,1 sn 264 m │ nokta 3 │ en yüksek 147 m │ yol 1796 m │ teker - │ en iyi tur 199 │ eğitim 293,8 sn
+  tohum 8: 3 yıldız │ sınav finished 71,7 sn │ kalkış 13,4 sn 237 m │ nokta 3 │ en yüksek 131 m │ yol 1793 m │ teker - │ en iyi tur 152 │ eğitim 293,8 sn
+özet: 0★ 0 · 1★ 0 · 2★ 0 · 3★ 8 │ medyan eğitim 293,8 sn
+

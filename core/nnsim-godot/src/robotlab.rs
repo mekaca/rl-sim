@@ -707,6 +707,7 @@ impl NnsimRobotLab {
         let setup = self.trained_setup.clone().or_else(|| self.setup.clone()).unwrap_or_else(|| lvl.def.garage.clone());
         let mut eval = track.finish(&s.env, nnsim_academy::RobotEval::default());
         eval.path = s.path.clone();
+        eval.rounds_used = self.history.len() as u32;
         let rep = grade_robot(&lvl, &setup, eval, s.best_round);
         let text = report_json(&rep);
         self.report = Some(rep);

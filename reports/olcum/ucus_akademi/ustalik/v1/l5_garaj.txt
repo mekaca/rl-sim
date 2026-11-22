@@ -1,0 +1,11 @@
+ucus_05 · Orman Slalomu — kurulum garage: ışın 0×10 m, beyin 2×48, 16 drone, öğrenme orta, rüzgârla eğitim kapalı, ödül ucus_kapi_yaklas.py {}, bütçe 100 tur
+  tohum 1: 0 yıldız │ sınav frame 8,4 sn │ kapı 2 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 55 │ eğitim 7,7 sn │ ipucu (frame): Kapı çerçevesine çarptı: daha çok deneyim gerek. Drone sayısını artır (64); zaten 64 ise yeniden eğit.
+  tohum 2: 0 yıldız │ sınav ground 12,1 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 72 │ eğitim 7,7 sn │ ipucu (ground): Drone düştü: daha çok deneyim gerek. Drone sayısını artır (64); zaten 64 ise yeniden eğit.
+  tohum 3: 0 yıldız │ sınav timeout 30,0 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 61 │ eğitim 7,8 sn │ ipucu (few_gates): Az drone, az deneyim: bu bütçede beyin parkuru öğrenemedi. Drone sayısını artır (64); zaten 64 ise yeniden eğit.
+  tohum 4: 0 yıldız │ sınav ground 18,7 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 82 │ eğitim 7,6 sn │ ipucu (ground): Drone düştü: daha çok deneyim gerek. Drone sayısını artır (64); zaten 64 ise yeniden eğit.
+  tohum 5: 0 yıldız │ sınav ground 15,8 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 34 │ eğitim 7,8 sn │ ipucu (ground): Drone düştü: daha çok deneyim gerek. Drone sayısını artır (64); zaten 64 ise yeniden eğit.
+  tohum 6: 0 yıldız │ sınav ground 7,6 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 96 │ eğitim 7,6 sn │ ipucu (ground): Drone düştü: daha çok deneyim gerek. Drone sayısını artır (64); zaten 64 ise yeniden eğit.
+  tohum 7: 0 yıldız │ sınav ground 15,8 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 59 │ eğitim 7,8 sn │ ipucu (ground): Drone düştü: daha çok deneyim gerek. Drone sayısını artır (64); zaten 64 ise yeniden eğit.
+  tohum 8: 0 yıldız │ sınav ground 18,7 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 42 │ eğitim 7,8 sn │ ipucu (ground): Drone düştü: daha çok deneyim gerek. Drone sayısını artır (64); zaten 64 ise yeniden eğit.
+özet: 0★ 8 · 1★ 0 · 2★ 0 · 3★ 0 │ medyan eğitim 7,8 sn
+

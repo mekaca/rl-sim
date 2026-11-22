@@ -22,22 +22,44 @@ Dersler robota özgü: ödülün davranışı belirlemesi, denemenin ne zaman bi
 
 | # | Seviye | Kavram | Başlangıç kurulumu | Çözüm | Yıldızlar | Bütçe |
 |---|---|---|---|---|---|---|
-| 1 | İlk Adımlar | Ödül davranışı belirler | "Ayakta dur" ödülü: robot olduğu yerde dikilir | ödülü "Yürü" yap | 20 sn düşmeden dur · 4 m · 8 m | 200 tur |
-| 2 | İkinci Adımlar | Deneme ne zaman biter? Erken bitirme de ödül tasarımıdır | düşen robotun denemesi bitmiyor, yerde de puan topluyor: yürümeyi öğrenemez | "Düşünce denemeyi bitir"i aç | aynı | 200 tur |
-| 3 | Misafir Robot | Beyin büyüklüğü | 1 katman × 8 nöron | 2 × 64 | aynı | 200 tur |
-| 4 | Ucuz Robot | Hangi bilgi olmadan yürünmez? | denge sensörü (IMU) ve eklem hızı sensörleri kapalı | ikisini de aç | aynı | 200 tur |
-| 5 | Kısık Bütçe | Donanım da önemli | zayıf motorlar (8 Nm) | güçlü motorlar | aynı | 200 tur |
-| 6 | Mezuniyet Koşusu | Her şey bir arada | beş hata birden (yanlış ödül, düşmek serbest, 8 nöronlu beyin, sensörler kapalı, zayıf motorlar) | hepsini düzelt | 20 sn düşmeden · 5 m · 10 m | 200 tur |
+| 1 | İlk Adımlar | Ödül davranışı belirler | "Ayakta dur" ödülü: robot olduğu yerde dikilir | ödülü "Yürü" yap | 20 sn düşmeden dur · 8 m · ustalık: 20 saniyede 20 m | 200 tur |
+| 2 | İkinci Adımlar | Deneme ne zaman biter? Erken bitirme de ödül tasarımıdır | düşen robotun denemesi bitmiyor, yerde de puan topluyor: yürümeyi öğrenemez | "Düşünce denemeyi bitir"i aç | dur · 8 m · ustalık: en çok 150 turluk eğitim | 200 tur |
+| 3 | Misafir Robot | Beyin büyüklüğü | 1 katman × 8 nöron | 2 × 64 | dur · 8 m · ustalık: en çok 96 nöronlu beyin | 200 tur |
+| 4 | Ucuz Robot | Hangi bilgi olmadan yürünmez? | denge sensörü (IMU) ve eklem hızı sensörleri kapalı | ikisini de aç | dur · 8 m · ustalık: yalnızca bir sensör | 200 tur |
+| 5 | Kısık Bütçe | Donanım da önemli | zayıf motorlar (8 Nm) | güçlü ya da orta motorlar | dur · 8 m · ustalık: en çok orta güçte motor | 200 tur |
+| 6 | Mezuniyet Koşusu | Her şey bir arada | beş hata birden (yanlış ödül, düşmek serbest, 8 nöronlu beyin, sensörler kapalı, zayıf motorlar) | hepsini düzelt | 20 sn düşmeden · 10 m · ustalık: orta motorla 15 m | 200 tur |
 
 Bütün seviyelerde keşif "çok" (σ 1) ve öğrenme "yavaş" (3e-4) gelir: robot bu ayarlarla güvenilir öğreniyor (Bölüm 4b). Seviyeler `content/robot/robot_0N.json`, ödüller `content/rewards/robot_ayakta.py` ve `robot_yuru.py`.
 
 **Sınav:** en iyi beyin 20 saniye gürültüsüz yürür; sınavda düşmek denemeyi her zaman bitirir. Yıldız ölçüleri: `survived`, `distance`, `mean_height`, `energy_per_m`, `speed`, `drift`. İpucu bitiş nedenine ve duruma ("still", "short", "crawl", "fallen", "drift", "slow", "third") ve kuruluma (ödül, deneme kuralı, IMU, motor) göre seçilir.
+
+## 3b. Keşfettiren akış ve ustalık yıldızları (22 Kasım 2026)
+
+[Öğrenme denetiminin](ogrenme-denetimi.md) ikinci adımı, [Uzay Üssü'nün pilotundan](uzay-tasarimi.md) sonra:
+
+- **Birikimli garaj.** Seçenekler bir seviye önce açılıyor ve sonra garajda kalıyor: "Düşünce denemeyi bitir" 1. seviyede (kart robotla birlikte anlatıyor), sensörler 3. seviyede, motorlar 4. seviyede. Böylece 2., 4. ve 5. seviyede yeni açılan tek seçenek artık cevap değil; 3. seviyede sensörler, 4. seviyede motorlar yanıltıcı seçenek. Başlangıç ve çözüm kurulumları değişmedi.
+- **Yıldızlar:** ★ 20 sn düşmeden dur, ★★ hikâyedeki hedef (8 m; mezuniyette 10 m), ★★★ ustalık. 1–5. seviyelerin çözüm kurulumu aynı (2 × 64 beyin, "Yürü", düşünce biter, iki sensör, güçlü motor), bu yüzden düz çözüm hepsinde aynı yürür: 8 eğitimin 7'si 8 m'yi geçiyor (6,5–31,7 m).
+
+| Seviye | Ustalık (★★★) | Düz çözüm | Ustalık ayarıyla ★★★ |
+|---|---|---|---|
+| 1 İlk Adımlar | 20 saniyede 20 m | 2/8 | "İleri yürüme" 2: 8/8 (22–40 m) |
+| 2 İkinci Adımlar | aynısını en çok 150 turluk eğitimle | 0/8 (200 tur) | 150. turda "Sınava geç": 6/8 (170: 7/8) |
+| 3 Misafir Robot | aynısını en çok 96 nöronlu beyinle | 0/8 (128) | 2 × 48: 7/8 (2 × 32: 3/8; 1 × 64: 1/8; 1 × 32 ve 2 × 16: 1/8) |
+| 4 Ucuz Robot | aynısını yalnızca bir sensörle | 0/8 | denge sensörü kapalı: 8/16 (eklem hızı kapalı: 1/8; denge kapalı + "İleri yürüme" 2: 4/8) |
+| 5 Kısık Bütçe | aynısını en çok orta güçte (15 Nm) motorla | 0/8 (25 Nm) | orta motor: 6/8 |
+| 6 Mezuniyet Koşusu | orta motorla 15 m | 0/8 | orta motor + "İleri yürüme" 2: 6/8 (yalnızca orta motor: 5/8) |
+
+  Sonuç ekranı 1., 2. ve 6. seviyede ustalık ölçüsünün düz çözümle yapılan eğitimlerdeki dağılımını gösteriyor. Ustalık ipucu ("third") düşme ve sürünme ipuçlarından sonra, enerji, yana kayma ve "yavaş" ipuçlarından önce geliyor.
+
+  Denenip alınmayanlar: "Yana kayma cezası"nı büyütmek (1,5'te robotların yarısı yürüyemiyor, 2'de hiçbiri yürümüyor: büyük ceza davranışı öldürüyor; yana kayma ipucu artık bunu önermiyor), küçük beyinler (bkz. 3. seviye). Erken sınav yalnızca 2. seviyede: robotların en iyi beyni çoğunlukla 150. turdan sonra bulunuyor (8'in 6'sında 159–187. tur), daha erken sınav denenmedi.
 
 ## 4. Kalibrasyon
 
 Ölçüm aracı: `nnsim-bench robot --level robot_0N --setup garage|solution --seeds 8`.
 
 ### 4a. Sonuçlar (Apple M4 Pro, 8 tohum)
+
+İlk kalibrasyon (21 Kasım 2026, eski yıldızlarla: ★★ 4 m, ★★★ 8 m; ustalık kalibrasyonu Bölüm 3b'de).
 
 | Seviye | Kavram | Başlangıç kurulumu | Çözüm |
 |---|---|---|---|

@@ -114,7 +114,7 @@ func open(args: Dictionary) -> void:
 	# Ustalık: öteki eğitimlerin sonuçları (seviyenin goals.histogram'ı varsa) ve oyuncunun yeri; görev
 	# yapıldıysa (en az bir yıldız)
 	if stars >= 1:
-		var hc := Kesif.histogram_card(def.get("goals", {}).get("histogram", null), ev)
+		var hc := Kesif.histogram_card(def.get("goals", {}).get("histogram", null), ev, su)
 		if hc != null:
 			sv.add_child(hc)
 	sv.add_child(UI.spacer())
@@ -289,10 +289,9 @@ static func what_happened(ev: Dictionary, flags: Array, def: Dictionary, _cost: 
 	if ap != null and String(ap) != "":
 		out += " Aynı beyin %s: %s." % [UzayCharts.planet_loc(String(ap)), also_text(ev)]
 	if end == "landed":
-		for k in 3:
-			if k < flags.size() and not bool(flags[k]):
-				return out + " Sıradaki yıldızın koşulu: %s." % String(texts[k]).to_lower()
-		return out + " Üç yıldız! Beyin bunu gürültüsüz, tek denemede yapabiliyor."
+		# Sıradaki yıldızın koşulu (ustalık yıldızında "Ustalık yıldızı için: …"; kesif.gd)
+		var nxt := Kesif.next_star_line(texts, flags)
+		return out + (nxt if nxt != "" else " Üç yıldız! Beyin bunu gürültüsüz, tek denemede yapabiliyor.")
 	return out + " Eğitimdeki deneme inişlerinden öğrendiği, sınavda yetmedi."
 
 

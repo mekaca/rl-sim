@@ -4,7 +4,7 @@
   "number": 5,
   "title": "Orman Slalomu",
   "concept": "Deneyim miktarı: paralel drone sayısı",
-  "story": "Kapılar bir çam ormanının içindeki açıklıkta zikzak çiziyor; yolundan sapan drone ağaçlara çarpar. Hedef: parkuru 10 saniyenin altında bitirmek. Bütçe 100 tur.",
+  "story": "Kapılar bir çam ormanının içindeki açıklıkta zikzak çiziyor; yolundan sapan drone ağaçlara çarpar. Hedef: parkuru 14 saniyenin altında bitirmek. Bütçe 100 tur.",
   "new_feature": {
     "title": "Ağaçlar",
     "text": "Kapılar bir çam ormanının açıklığında; aralarında 14 ağaç var ve ağaca değen drone düşer. Drone ağaçları görmez, yalnızca pusulanın gösterdiği kapıyı bilir. Kapıdan kapıya giden yol ağaçların arasından geçen dar bir zikzak."
@@ -12,13 +12,22 @@
   "course": "ucus_orman",
   "episode_s": 30,
   "finish_laps": 1,
+  "wind": {
+    "mean": [
+      1.0,
+      -0.6
+    ],
+    "gust": 1.4,
+    "period_s": 4.0
+  },
   "look": "cayir_sabah",
   "limits": {
     "rounds": 100,
     "sensor_points": 0,
     "max_neurons": 128,
     "max_rays": 0,
-    "max_drones": 64
+    "max_drones": 64,
+    "wind_option": true
   },
   "garage": {
     "rays": 0,
@@ -48,7 +57,7 @@
     "texts": [
       "Parkuru bitir",
       "14 sn'den kısa",
-      "10 sn'den kısa"
+      "Ustalık: parkuru 5,5 sn'den kısa bitir"
     ],
     "stars": [
       [
@@ -69,10 +78,32 @@
         {
           "metric": "finish_time",
           "op": "<=",
-          "value": 10
+          "value": 5.5
         }
       ]
-    ]
+    ],
+    "histogram": {
+      "metric": "finish_time",
+      "label": "Başka eğitimlerde parkuru bitirme süresi",
+      "unit": "sn",
+      "better": "lower",
+      "values": [
+        6.9,
+        8.6,
+        11.7,
+        6.0,
+        6.9,
+        7.4,
+        7.4,
+        6.8,
+        5.6,
+        5.9,
+        6.4,
+        6.3,
+        5.9,
+        9.0
+      ]
+    }
   },
   "hints": [
     {
@@ -100,10 +131,16 @@
       "question": "Beyin her turda ne kadar deneyimden öğreniyor? O deneyimi bu kurulumda kaç drone topluyor?"
     },
     {
+      "when": "third",
+      "text": "Beyin bütçenin sonunda hâlâ öğreniyordu: daha hızlı öğrenirse ormanda da hızlanır. Öğrenme hızını 'Hızlı' yap ve yeniden eğit.",
+      "observe": "Drone ormanı geçti ama temkinli uçtu. Eğitim ekranındaki deneme uçuşları grafiğine bak: bütçe biterken puan hâlâ yükseliyor muydu?",
+      "question": "Beyin bu bütçede ne kadar hızlı öğreniyor? Halka Turu'nda öğrenme hızı neyi değiştirmişti?"
+    },
+    {
       "when": "slow",
-      "text": "Parkuru bitiriyor ama yavaş: ödüle zaman cezası ekle (ZAMAN).",
-      "observe": "Drone parkuru bitirdi ama hedef süreden uzun. Sınav uçuşunu izle: kapılar arasında nerede yavaşlıyor?",
-      "question": "Bu ödülde acele etmenin bir karşılığı var mı?"
+      "text": "Parkuru bitiriyor ama yavaş: yeniden eğit; drone sayısı 64 değilse 64 yap.",
+      "observe": "Drone parkuru bitirdi ama 14 saniyeden uzun sürdü. Sınav uçuşunu izle: ağaçların arasında nerede duraksıyor?",
+      "question": "Beyin ormanı ne kadar deneyimle öğrendi? Her turda kaç drone uçuyordu?"
     }
   ],
   "rewards": [

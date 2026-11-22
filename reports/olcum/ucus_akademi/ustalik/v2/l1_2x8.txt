@@ -1,0 +1,11 @@
+ucus_01 · Havada Kal — kurulum solution: ışın 0×10 m, beyin 2×8, 64 drone, öğrenme orta, rüzgârla eğitim kapalı, ödül ucus_hedef.py {}, bütçe 40 tur
+  tohum 1: 1 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 0.0 sn sapma 0,78 │ en iyi tur 33 │ eğitim 11,1 sn │ ipucu (drift): Drone havada kalıyor ama hedefte değil. 'Havada kal' ödülü yalnızca havada kalmayı ölçer: ödülü 'Hedefte asılı kal' yap. Ödül zaten buysa beyni büyüt (2 katman) ya da yeniden eğit.
+  tohum 2: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.3 sn sapma 0,26 │ en iyi tur 40 │ eğitim 11,8 sn
+  tohum 3: 1 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 0.7 sn sapma 0,78 │ en iyi tur 31 │ eğitim 12,0 sn │ ipucu (drift): Drone havada kalıyor ama hedefte değil. 'Havada kal' ödülü yalnızca havada kalmayı ölçer: ödülü 'Hedefte asılı kal' yap. Ödül zaten buysa beyni büyüt (2 katman) ya da yeniden eğit.
+  tohum 4: 2 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.5 sn sapma 0,37 │ en iyi tur 37 │ eğitim 12,3 sn │ ipucu (drift): Drone havada kalıyor ama hedefte değil. 'Havada kal' ödülü yalnızca havada kalmayı ölçer: ödülü 'Hedefte asılı kal' yap. Ödül zaten buysa beyni büyüt (2 katman) ya da yeniden eğit.
+  tohum 5: 2 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.4 sn sapma 0,48 │ en iyi tur 38 │ eğitim 12,6 sn │ ipucu (drift): Drone havada kalıyor ama hedefte değil. 'Havada kal' ödülü yalnızca havada kalmayı ölçer: ödülü 'Hedefte asılı kal' yap. Ödül zaten buysa beyni büyüt (2 katman) ya da yeniden eğit.
+  tohum 6: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.4 sn sapma 0,19 │ en iyi tur 32 │ eğitim 12,5 sn
+  tohum 7: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.3 sn sapma 0,22 │ en iyi tur 33 │ eğitim 10,0 sn
+  tohum 8: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.2 sn sapma 0,33 │ en iyi tur 33 │ eğitim 10,3 sn
+özet: 0★ 0 · 1★ 2 · 2★ 2 · 3★ 4 │ medyan eğitim 11,9 sn
+

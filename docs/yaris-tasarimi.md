@@ -214,6 +214,35 @@ Kalibrasyonda öğrenilenler:
 - **4. seviyede hazır kurulum zamanla güçlenmişti:** 5 ışınla eğitimlerin yarısında ★★ alıyordu (tur 33–35 sn); ders yalnızca üçüncü yıldızda görünüyordu. LIDAR açı dilimleriyle engeller ışınların arasından kaçmadığı için 5 ışın yetiyordu. 4 ışınla (tam önüne bakan ışın yok) hazır kurulum yeniden temkinli ve yavaş: ★ alıyor, ★★ alamıyor. Denenenler (12 tohum): 3 ışın her zaman ★ ama turlar 42–70 sn (gereğinden zayıf); 4 nöron, 15 m menzil ve 90° görüş karışık sonuç verdi (0, ★ ve ★★ bir arada).
 - Tepkili yaya 5, 6 ve 7. seviyelerde de denendi. 6 ve 7'de çözümü de geçilmez yaptı (4 tohumun 1'i, 3 tohumun 1'i); 5'te kamerasız çözüm hiç geçemedi (yayayı kaldırımdaki duvardan ayıramıyor, bu 6. seviyenin dersi). Bu seviyelerde hazır kurulum zaten tutarlı biçimde kalıyordu; tepkili yaya yalnızca 8. seviyede.
 
+## 8b. Keşif akışı ve birikimli garaj (22 Kasım 2026)
+
+[Öğrenme denetiminden](ogrenme-denetimi.md) sonra: ilk eğitim hazır kurulumla, ipuçları üç kademeli, metinler cevabı söylemiyor (bütün akademilerde). Sürüş Akademisi'nin üçüncü yıldızları zaten ustalık türündeydi (en çok 8 ya da 12 nesil, en çok 5 ışın, hiç görmediği dünyalar, iki kat gürültü); değişmediler. Değişen:
+
+- **Kamera 5. seviyede açılıyor** (önce 6. seviyede yeni açılan tek seçenekti ve dersin cevabıydı). 5. seviyenin kartı çocukları ve kamerayı birlikte tanıtıyor; 6. seviyenin kartı artık kaldırımda bekleyen çocukları anlatıyor. 5. seviyede kamera ikinci bir doğru yol: ışınları 6'ya indirip 16 sütunluk kamera eklemek de "zamanında görmek" demek. Kamerayı kullanan oyuncu için 5. seviyede ayrı bir yaya ipucu var; LIDAR'la ★★ alan oyuncunun ustalık ipucu kamerayı öneriyor.
+- **Yeniden ölçüm** (16 tohum, bütçenin tamamı):
+
+| Seviye | Kurulum | Sonuç |
+|---|---|---|
+| 1–3 | örnek çözüm | 16'da 16 ★★ (2. seviyede 15 ★★, 1 ★); ★★★ için erken sınav ya da en çok 5 ışın gerekiyor |
+| 4 Yol Çalışması | hazır kurulum | 13 × ★, 3 × 0 ★ |
+| | yalnızca ışını 15'e çıkarmak | 11 × ★★★, 2 × ★★, 3 × ★ |
+| | örnek çözüm | 11 × ★★★, 2 × ★★, 1 × ★, 2 × 0 ★ |
+| 5 Yaya Geçidi | hazır kurulum | 1 × ★, 15 × 0 ★ |
+| | menzil 30 m (örnek çözüm) | 6 × ★★★, 4 × ★★, 6 × 0 ★ |
+| | 6 ışın + 16 sütunluk kamera (menzil 10 m) | 12 × ★★★, 2 × ★★, 2 × 0 ★ |
+| | 4 ışın + 24 sütunluk kamera | 8 × ★★★, 2 × ★★, 1 × ★, 5 × 0 ★ |
+| | 6 ışın + 16 sütunluk kamera + menzil 30 m | 16 × ★★★ |
+| 6 Okul Caddesi | hazır kurulum | 16 × 0 ★ |
+| | yalnızca kamera (popülasyon 100) | 5 × ★★★, 2 × ★★, 9 × 0 ★ |
+| | örnek çözüm (kamera + popülasyon 200) | 10 × ★★★, 4 × ★★, 2 × 0 ★ |
+| 7 Gece Sürüşü | hazır kurulum | 3 × ★★★, 3 × ★★, 10 × 0 ★ |
+| | örnek çözüm | 10 × ★★★, 2 × ★★, 1 × ★, 3 × 0 ★ |
+| 8 Şehir Turu | hazır kurulum | 2 × ★★★, 4 × ★★, 10 × 0 ★ |
+| | örnek çözüm | 8 × ★★★, 7 × ★★, 1 × 0 ★ |
+
+  Ham çıktılar: `reports/olcum/surus_akademi/ustalik/`.
+- **Bilinen:** 4–8. seviyelerde hatayı düzelten kurulum üçüncü yıldızı da çoğu zaman alıyor (16'da 8–11); bu seviyelerin ustalığı hiç görmediği dünyalarda da sürmek, bunu düz çözüm de çoğunlukla başarıyor. 5. seviyede menzil tek başına güvenilir değil (16'da 10 ★ ve üstü); kamera ile menzil birlikte 16'da 16.
+
 ## 9. Bilinen eksikler ve sıradakiler
 
 - **6. seviyede doğru kurulumla da yaklaşık 8 eğitimden biri kalıyor** (24'te 3): Araba frenlemek yerine kaçmayı öğreniyor. Kameralı araba için ipucu ayrı ("popülasyonu büyüt, yeniden eğit"), ama oyuncu bazen ikinci kez eğitmek zorunda kalabilir.

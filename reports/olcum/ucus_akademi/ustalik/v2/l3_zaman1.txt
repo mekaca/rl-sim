@@ -1,0 +1,11 @@
+ucus_03 · Halka Turu — kurulum solution: ışın 0×10 m, beyin 2×32, 64 drone, öğrenme hizli, rüzgârla eğitim kapalı, ödül ucus_kapi_yaklas.py {"ZAMAN": 1.0}, bütçe 60 tur
+  tohum 1: 3 yıldız │ sınav finished 5,6 sn │ kapı 8 tur 1 (5,6 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 42 │ eğitim 26,4 sn
+  tohum 2: 3 yıldız │ sınav finished 6,1 sn │ kapı 8 tur 1 (6,1 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 60 │ eğitim 26,9 sn
+  tohum 3: 3 yıldız │ sınav finished 6,4 sn │ kapı 8 tur 1 (6,4 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 59 │ eğitim 25,3 sn
+  tohum 4: 2 yıldız │ sınav finished 7,1 sn │ kapı 8 tur 1 (7,1 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 60 │ eğitim 22,5 sn │ ipucu (slow): Tur yavaş: daha hızlı öğrenme ya da ödüle zaman cezası (ZAMAN) dene.
+  tohum 5: 0 yıldız │ sınav frame 3,9 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 52 │ eğitim 26,4 sn │ ipucu (frame): Drone kapının çerçevesine çarpıyor: beyin henüz yeterince öğrenemedi. Öğrenme hızını artır ('Orta' ya da 'Hızlı'); zaten 'Hızlı' ise yeniden eğit.
+  tohum 6: 2 yıldız │ sınav finished 7,0 sn │ kapı 8 tur 1 (7,0 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 59 │ eğitim 18,8 sn │ ipucu (slow): Tur yavaş: daha hızlı öğrenme ya da ödüle zaman cezası (ZAMAN) dene.
+  tohum 7: 3 yıldız │ sınav finished 5,7 sn │ kapı 8 tur 1 (5,7 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 60 │ eğitim 26,6 sn
+  tohum 8: 3 yıldız │ sınav finished 5,9 sn │ kapı 8 tur 1 (5,9 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 59 │ eğitim 35,6 sn
+özet: 0★ 1 · 1★ 0 · 2★ 2 · 3★ 5 │ medyan eğitim 26,4 sn
+

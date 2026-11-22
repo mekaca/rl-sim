@@ -113,14 +113,17 @@ func open(_args: Dictionary) -> void:
 		wind_btn.custom_minimum_size.y = 40
 		sc.add_child(wind_btn)
 		sc.add_child(UI.para("Açıksa uçak eğitimde de seviyenin rüzgârıyla uçar.", 13, UI.MUTED))
-	# Eğitimde uçağın göstergeleri böyle görünecek: başlangıçta
-	sc.add_child(HSeparator.new())
-	sc.add_child(UI.label("Uçağın göstergeleri (başlangıçta)", 14, UI.TEXT2))
-	var demo := UcakCharts.Pfd.new()
-	demo.custom_minimum_size = Vector2(300, 200)
-	demo.landing = landing
-	demo.values = _start_values()
-	sc.add_child(demo)
+	# Eğitimde uçağın göstergeleri böyle görünecek: başlangıçta. İniş seviyesinde "Çeşitli yaklaşmalar" ya
+	# da "Eğitimde rüzgâr" da varsa sütun taşmasın diye önizleme yok (göstergeleri ILS kartı anlatıyor;
+	# canlısı eğitim ekranında)
+	if not (landing and (variety_btn != null or wind_btn != null)):
+		sc.add_child(HSeparator.new())
+		sc.add_child(UI.label("Uçağın göstergeleri (başlangıçta)", 14, UI.TEXT2))
+		var demo := UcakCharts.Pfd.new()
+		demo.custom_minimum_size = Vector2(300, 200)
+		demo.landing = landing
+		demo.values = _start_values()
+		sc.add_child(demo)
 
 	# ---------------------------------------------------------------- beyin ve öğrenme
 	var bcol := _column(body, "BEYİN VE ÖĞRENME")
@@ -128,6 +131,11 @@ func open(_args: Dictionary) -> void:
 	brain_view.show_bars = false
 	brain_view.custom_minimum_size = Vector2(240, 170)
 	bcol.add_child(brain_view)
+	# Keşif düğmeleri de sütundaysa sütun taşmasın: beyin şeması kısalır (BrainView._ready boyunu ezdiği
+	# için ağaca girdikten sonra), öğrenme yönteminin başlığı düğmelerle aynı satırda
+	var tight := bool(lim.get("exploration_option", false))
+	if tight:
+		brain_view.custom_minimum_size = Vector2(240, 96)
 	inputs_label = UI.para("", 13)
 	bcol.add_child(inputs_label)
 	var brain: Dictionary = setup["brain"]
@@ -139,8 +147,11 @@ func open(_args: Dictionary) -> void:
 		_set_brain.bind("neurons"))
 	neuron_slider = nr[1]
 	bcol.add_child(nr[0])
-	bcol.add_child(UI.label("Öğrenme yöntemi", 14, UI.TEXT2))
 	var mrow := UI.hbox(6)
+	if tight:
+		mrow.add_child(UI.label("Öğrenme yöntemi", 14, UI.TEXT2))
+	else:
+		bcol.add_child(UI.label("Öğrenme yöntemi", 14, UI.TEXT2))
 	var ga := UI.button("Evrim", "Toggle")
 	ga.disabled = true
 	ga.tooltip_text = "Sürüş Akademisi'nde"

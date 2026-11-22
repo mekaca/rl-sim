@@ -4,7 +4,7 @@
   "number": 6,
   "title": "Pil Yarışı",
   "concept": "Verimlilik: hız ile enerji dengesi",
-  "story": "Gün batımı. Altı kapılı halkada iki tur atılacak ve pil küçük. Hedef: iki turu bitirmek ve pilin en az %15'ini saklamak.",
+  "story": "Gün batımı. Altı kapılı halkada iki tur atılacak ve pil küçük. Hedef: pil bitmeden iki turu tamamlamak.",
   "new_feature": {
     "title": "Pil",
     "text": "İtki enerji harcar: güç itkiyle, hava direnci yüzünden de hızın küpüyle artar. Havada asılı kalmak bile güç ister. Pil bitince motorlar durur. Pilin ne kadarının kaldığı 'Drone'un gözü'nde görünür."
@@ -13,13 +13,22 @@
   "episode_s": 60,
   "finish_laps": 2,
   "battery_j": 3400,
+  "wind": {
+    "mean": [
+      1.0,
+      -0.6
+    ],
+    "gust": 1.4,
+    "period_s": 4.0
+  },
   "look": "gun_batimi",
   "limits": {
     "rounds": 70,
     "sensor_points": 0,
     "max_neurons": 96,
     "max_rays": 0,
-    "max_drones": 64
+    "max_drones": 64,
+    "wind_option": true
   },
   "garage": {
     "rays": 0,
@@ -55,7 +64,7 @@
     "texts": [
       "1 tur",
       "Pil bitmeden 2 tur",
-      "2 tur ve pilin %15'i kalsın"
+      "Ustalık: 2 tur ve pilin %35'i kalsın"
     ],
     "stars": [
       [
@@ -81,10 +90,34 @@
         {
           "metric": "battery_left",
           "op": ">=",
-          "value": 0.15
+          "value": 0.35
         }
       ]
-    ]
+    ],
+    "histogram": {
+      "metric": "battery_left",
+      "scale": 100,
+      "label": "Başka eğitimlerde iki turdan sonra kalan pil",
+      "unit": "%",
+      "better": "higher",
+      "values": [
+        17,
+        27,
+        21,
+        25,
+        21,
+        29,
+        37,
+        30,
+        34,
+        26,
+        28,
+        36,
+        24,
+        35,
+        34
+      ]
+    }
   },
   "hints": [
     {
@@ -101,9 +134,9 @@
     },
     {
       "when": "third",
-      "text": "Üç yıldız için pil yedeği gerek: öğrenme hızını 'Hızlı' yap ve enerji cezasını biraz artır (0,010).",
-      "observe": "Drone iki turu bitirdi ama pilin %15'inden azı kaldı. Eğitimde 'Drone'un gözü'nde pil ve hız göstergelerini izle: drone kapılar arasında ne hızla uçuyor?",
-      "question": "Enerjinin cezası biraz büyüse drone hızından ne kadar vazgeçer? Pil için en verimli hız hangisi?"
+      "text": "Enerji cezası küçük kaldı: drone hız için pili harcıyor. 'Harcanan enerji (J başına)' kaydırıcısını artır (ör. 0,03) ve yeniden eğit.",
+      "observe": "Drone iki turu bitirdi ama pilin çoğunu harcadı. 'Ödül · Bu deneme' panelinde enerji cezasının puandaki payına bak: drone'un kararlarını değiştirecek kadar büyük mü?",
+      "question": "Pili tutumlu kullanmak drone'a ödülde ne kazandırıyor? Hız ile enerji arasındaki dengeyi ödülün hangi ayarı belirliyor?"
     }
   ],
   "rewards": [

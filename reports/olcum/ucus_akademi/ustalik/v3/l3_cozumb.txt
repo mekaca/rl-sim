@@ -1,0 +1,11 @@
+ucus_03 · Halka Turu — kurulum solution: ışın 0×10 m, beyin 2×32, 64 drone, öğrenme hizli, rüzgârla eğitim kapalı, ödül ucus_kapi_yaklas.py {}, bütçe 60 tur
+  tohum 9: 2 yıldız │ sınav finished 7,8 sn │ kapı 8 tur 1 (7,8 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 60 │ eğitim 33,2 sn │ ipucu (slow): Tur yavaş: daha hızlı öğrenme ya da ödüle zaman cezası (ZAMAN) dene.
+  tohum 10: 3 yıldız │ sınav finished 5,5 sn │ kapı 8 tur 1 (5,5 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 54 │ eğitim 39,3 sn
+  tohum 11: 3 yıldız │ sınav finished 7,0 sn │ kapı 8 tur 1 (7,0 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 59 │ eğitim 36,3 sn
+  tohum 12: 3 yıldız │ sınav finished 6,3 sn │ kapı 8 tur 1 (6,3 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 50 │ eğitim 35,7 sn
+  tohum 13: 2 yıldız │ sınav finished 7,6 sn │ kapı 8 tur 1 (7,6 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 60 │ eğitim 31,7 sn │ ipucu (slow): Tur yavaş: daha hızlı öğrenme ya da ödüle zaman cezası (ZAMAN) dene.
+  tohum 14: 3 yıldız │ sınav finished 6,3 sn │ kapı 8 tur 1 (6,3 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 58 │ eğitim 32,1 sn
+  tohum 15: 3 yıldız │ sınav finished 6,8 sn │ kapı 8 tur 1 (6,8 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 54 │ eğitim 34,6 sn
+  tohum 16: 2 yıldız │ sınav finished 8,9 sn │ kapı 8 tur 1 (8,9 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 60 │ eğitim 42,7 sn │ ipucu (slow): Tur yavaş: daha hızlı öğrenme ya da ödüle zaman cezası (ZAMAN) dene.
+özet: 0★ 0 · 1★ 0 · 2★ 3 · 3★ 5 │ medyan eğitim 35,1 sn
+

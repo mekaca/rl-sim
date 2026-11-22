@@ -1,0 +1,11 @@
+ucus_01 · Havada Kal — kurulum solution: ışın 0×10 m, beyin 2×32, 64 drone, öğrenme orta, rüzgârla eğitim kapalı, ödül ucus_hedef.py {}, bütçe 40 tur
+  tohum 1: 2 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 12.7 sn sapma 0,52 │ en iyi tur 15 │ eğitim 3,3 sn │ ipucu (drift): Drone havada kalıyor ama hedefte değil. 'Havada kal' ödülü yalnızca havada kalmayı ölçer: ödülü 'Hedefte asılı kal' yap. Ödül zaten buysa beyni büyüt (2 katman) ya da yeniden eğit.
+  tohum 2: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.1 sn sapma 0,15 │ en iyi tur 18 │ eğitim 3,4 sn
+  tohum 3: 2 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.1 sn sapma 0,44 │ en iyi tur 20 │ eğitim 3,3 sn │ ipucu (drift): Drone havada kalıyor ama hedefte değil. 'Havada kal' ödülü yalnızca havada kalmayı ölçer: ödülü 'Hedefte asılı kal' yap. Ödül zaten buysa beyni büyüt (2 katman) ya da yeniden eğit.
+  tohum 4: 2 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.2 sn sapma 0,42 │ en iyi tur 20 │ eğitim 3,3 sn │ ipucu (drift): Drone havada kalıyor ama hedefte değil. 'Havada kal' ödülü yalnızca havada kalmayı ölçer: ödülü 'Hedefte asılı kal' yap. Ödül zaten buysa beyni büyüt (2 katman) ya da yeniden eğit.
+  tohum 5: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 13.7 sn sapma 0,20 │ en iyi tur 17 │ eğitim 3,3 sn
+  tohum 6: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 13.9 sn sapma 0,30 │ en iyi tur 20 │ eğitim 3,3 sn
+  tohum 7: 2 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 13.2 sn sapma 0,52 │ en iyi tur 15 │ eğitim 3,3 sn │ ipucu (drift): Drone havada kalıyor ama hedefte değil. 'Havada kal' ödülü yalnızca havada kalmayı ölçer: ödülü 'Hedefte asılı kal' yap. Ödül zaten buysa beyni büyüt (2 katman) ya da yeniden eğit.
+  tohum 8: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 13.9 sn sapma 0,21 │ en iyi tur 17 │ eğitim 3,3 sn
+özet: 0★ 0 · 1★ 0 · 2★ 4 · 3★ 4 │ medyan eğitim 3,3 sn
+

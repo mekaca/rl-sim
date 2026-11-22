@@ -68,16 +68,25 @@ Toplam **yaklaşık 2,5 saat**; brifingdeki cevabı doğrudan uygulayan oyuncu i
 
 Beklenen etki: seviye başına 2 yerine 3–5 eğitim, ustalık için isteğe bağlı tekrarlar; toplam süre yaklaşık iki katı. Asıl fark sürede değil: oyuncu her eğitimden önce bir karar verip sonucunu yorumlayacak.
 
-## 6. Uygulama durumu (21 Kasım 2026)
+## 6. Uygulama durumu (21–22 Kasım 2026)
 
 - **Bütün akademiler:** ipuçlarında üç katman (`observe` gözlem, `question` soru, `text` çözüm; çekirdek raporlarında `hint_observe`, `hint_question`, Sürüş'te `hints_observe`, `hints_question`); arayüzde kavram seviye geçilince açılıyor, tahminin açıklaması ilk sınavdan sonra geliyor, ilk eğitim hazır kurulumla yapılıyor, ipucu deneme sayısına göre kademeleniyor, anlatıcı nedeni değil davranışı söylüyor ve "ödül artıyor ama hedef ilerlemiyor" uyarısı veriyor. Dört akademinin metinleri hatayı söylemeyecek biçimde yeniden yazıldı.
 - **Uzay Üssü (pilot):** birikimli garaj, ustalık yıldızları, sonuç ekranında dağılım, 5. seviyede ikinci sınav ([uzay tasarımı 3b](uzay-tasarimi.md)).
+- **22 Kasım 2026, öteki akademiler (adım 2):**
+  - **Birikimli garaj:** seçenekler açıldıkları seviyeden sonra garajda kalıyor. Seçeneği açıldığı seviyede cevabı veren yedi seviyede seçenek bir seviye öne alındı ya da bir yanıltıcı seçenekle birlikte açılıyor:
+    - Sürüş: kamera 5. seviyede.
+    - Uçuş: eğitimde rüzgâr 3. seviyeden.
+    - Uçak: müfredat keşifle birlikte 3. seviyede; çeşitli yaklaşmalar 5. seviyede.
+    - Robot: "Düşünce bitir" 1. seviyede, sensörler 3. seviyede, motorlar 4. seviyede.
+  - **Ustalık yıldızları:** Uçuş, Uçak ve Robot'un on sekiz seviyesinde üçüncü yıldız düşünerek bir şeyi değiştirmeyi istiyor. Hedefler şunlar: en çok N tur, en küçük yeten beyin, ödülün bir kaydırıcısıyla bir ölçüyü iyileştirmek, ucuz donanım. Ustalık ayarıyla 8'de 6–8; tek istisna Uçuş'un gürültülü 4. seviyesi (24'te 11). Sonuç ekranında dağılım var; çekirdekte ustalık ipucu ("third") genel ipuçlarından önce geliyor.
+  - **Sürüş:** üçüncü yıldızlar zaten ustalık türündeydi, değişmedi.
+  - Ayrıntılar akademilerin tasarım belgelerinde: [Uçuş 3b](ucus-tasarimi.md), [Uçak 3b](ucak-tasarimi.md), [Robot 3b](robot-tasarimi.md), [Sürüş 8b](yaris-tasarimi.md).
 
 ## 7. Önerilen sıra
 
 | Adım | İş | Kapsam |
 |---|---|---|
-| 1 | Öneri 1 ve 3 bütün akademilerde (metinler, ipucu katmanları, anlatıcı); öneri 2 | İçerik ve küçük kod; 1–2 oturum |
-| 2 | Öneri 4 ve 5, önce Uzay Üssü'nde (eğitim hızlı, kalibrasyonu yeni), sonra öteki akademiler | Seviye tasarımı ve kalibrasyon; her akademi için yarım oturum |
+| 1 | Öneri 1 ve 3 bütün akademilerde (metinler, ipucu katmanları, anlatıcı); öneri 2 | İçerik ve küçük kod; 1–2 oturum (yapıldı, 21 Kasım) |
+| 2 | Öneri 4 ve 5, önce Uzay Üssü'nde (eğitim hızlı, kalibrasyonu yeni), sonra öteki akademiler | Seviye tasarımı ve kalibrasyon; her akademi için yarım oturum (yapıldı, 21–22 Kasım) |
 | 3 | Öneri 6 (düzenlenebilir ödül, satır değiştirme seviyeleri, "Ödülü sen yaz") | Arayüz ve içerik; 1–2 oturum |
 | 4 | Öneri 7 (meydan okumalar), sonra video stüdyosu ve lig | Ayrı iş |

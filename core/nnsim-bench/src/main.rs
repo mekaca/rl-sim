@@ -2304,6 +2304,7 @@ fn cmd_robot(args: &Args) -> Result<(), String> {
     let seeds: u64 = args.get("seeds", 3)?;
     let first: u64 = args.get("first-seed", 1)?;
     let every: u32 = args.get("every", 0)?;
+    let stop_at: Option<u32> = args.get_opt("stop-at")?;
     let serial = args.get_str("serial").is_some();
     let ent: Option<f32> = args.get_opt("ent")?;
     let lr: Option<f32> = args.get_opt("lr")?;
@@ -2406,7 +2407,7 @@ fn cmd_robot(args: &Args) -> Result<(), String> {
                 }
             });
             let mut log = String::new();
-            while !t.finished() {
+            while !t.finished() && stop_at.is_none_or(|n| t.rounds_done() < n) {
                 t.train_round();
                 let r = t.rounds.last().unwrap();
                 if every > 0 && r.round % every == 0 {
@@ -2428,7 +2429,7 @@ fn cmd_robot(args: &Args) -> Result<(), String> {
             }
             let train_s = t0.elapsed().as_secs_f64();
             let best_round = t.best.as_ref().map_or(0, |b| b.1);
-            let rep = robot_exam(&lvl, &setup, &t.ppo.actor, t.exam_params(), best_round);
+            let rep = robot_exam(&lvl, &setup, &t.ppo.actor, t.exam_params(), best_round, t.rounds_done());
             let e = &rep.eval;
             log.push_str(&format!(
                 "  tohum {seed}: {} yıldız │ sınav {} {} sn │ yol {} m │ gövde {} m (en düşük {}) │ {} J/m │ hız {} m/s │ yana {} m │ tahta {} │ itme {} │ yük {} kg │ en iyi tur {} │ eğitim {} sn{}",
@@ -2869,6 +2870,7 @@ fn cmd_pilot(args: &Args) -> Result<(), String> {
     let seeds: u64 = args.get("seeds", 3)?;
     let first: u64 = args.get("first-seed", 1)?;
     let every: u32 = args.get("every", 0)?;
+    let stop_at: Option<u32> = args.get_opt("stop-at")?;
     let serial = args.get_str("serial").is_some();
     let ent: Option<f32> = args.get_opt("ent")?;
     let gamma: Option<f32> = args.get_opt("gamma")?;
@@ -2957,7 +2959,7 @@ fn cmd_pilot(args: &Args) -> Result<(), String> {
                 }
             });
             let mut log = String::new();
-            while !t.finished() {
+            while !t.finished() && stop_at.is_none_or(|n| t.rounds_done() < n) {
                 t.train_round();
                 let r = t.rounds.last().unwrap();
                 if every > 0 && r.round % every == 0 {
@@ -2984,7 +2986,7 @@ fn cmd_pilot(args: &Args) -> Result<(), String> {
             }
             let train_s = t0.elapsed().as_secs_f64();
             let best_round = t.best.as_ref().map_or(0, |b| b.1);
-            let rep = plane_exam(&lvl, &setup, &t.ppo.actor, t.exam_params(), best_round);
+            let rep = plane_exam(&lvl, &setup, &t.ppo.actor, t.exam_params(), best_round, t.rounds_done());
             if trace {
                 log.push_str(&trace_plane(&lvl, &setup, &t.ppo.actor, t.exam_params()));
             }
@@ -3052,6 +3054,7 @@ fn cmd_flight(args: &Args) -> Result<(), String> {
     let which = args.get_str("setup").unwrap_or("solution").to_string();
     let seeds: u64 = args.get("seeds", 3)?;
     let first: u64 = args.get("first-seed", 1)?;
+    let stop_at: Option<u32> = args.get_opt("stop-at")?;
     for id in ids {
         let base = FlightLevel::load(&content, &id)?;
         let mut def = base.def.clone();
@@ -3120,13 +3123,13 @@ fn cmd_flight(args: &Args) -> Result<(), String> {
             let seed = first + s;
             let t0 = Instant::now();
             let mut t = FlightTrainer::new(lvl.clone(), setup.clone(), prog.clone(), seed);
-            while !t.finished() {
+            while !t.finished() && stop_at.is_none_or(|n| t.rounds_done() < n) {
                 t.train_round();
             }
             let train_s = t0.elapsed().as_secs_f64();
             times.push(train_s);
             let best_round = t.best.as_ref().map_or(0, |b| b.1);
-            let rep = flight_exam(&lvl, &setup, &t.ppo.actor, t.exam_params(), best_round);
+            let rep = flight_exam(&lvl, &setup, &t.ppo.actor, t.exam_params(), best_round, t.rounds_done());
             let e = &rep.eval;
             hist[rep.stars as usize] += 1;
             println!(

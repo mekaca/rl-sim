@@ -4,7 +4,7 @@
   "number": 4,
   "title": "Tepe ve Vadi",
   "concept": "Yardımcı ödül asıl hedefin önüne geçerse",
-  "story": "Rota önce tepeye tırmanıyor, sonra vadiye iniyor: üç rota noktası, her biri başka yükseklikte. Hazır ödül 'Tırman ve uç'. Hedef: rotayı 100 saniyenin altında bitirmek.",
+  "story": "Rota önce tepeye tırmanıyor, sonra vadiye iniyor: üç rota noktası, her biri başka yükseklikte. Hazır ödül 'Tırman ve uç'. Hedef: rotayı bitirmek.",
   "new_feature": null,
   "route": "ucak_tepe",
   "task": "route",
@@ -15,7 +15,8 @@
     "rounds": 200,
     "max_neurons": 128,
     "max_planes": 64,
-    "curriculum_option": true
+    "curriculum_option": true,
+    "exploration_option": true
   },
   "garage": {
     "brain": {
@@ -49,7 +50,7 @@
     "texts": [
       "İki rota noktasına var",
       "Rotayı bitir",
-      "Rotayı 100 sn'den kısa sürede bitir"
+      "Ustalık: aynısını en çok 120 turluk eğitimle yap"
     ],
     "stars": [
       [
@@ -68,12 +69,33 @@
       ],
       [
         {
-          "metric": "finish_time",
+          "metric": "finished",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "rounds",
           "op": "<=",
-          "value": 100
+          "value": 120
         }
       ]
-    ]
+    ],
+    "histogram": {
+      "metric": "rounds",
+      "label": "Başka eğitimlerde en iyi beynin bulunduğu tur",
+      "unit": "tur",
+      "better": "lower",
+      "values": [
+        61,
+        200,
+        116,
+        180,
+        188,
+        200,
+        124,
+        177
+      ]
+    }
   },
   "hints": [
     {
@@ -123,8 +145,9 @@
     },
     {
       "when": "third",
-      "text": "Bir yıldız kaldı: dönüşleri daha erken başlatmak gerekiyor.",
-      "observe": "Uçak rotayı bitirdi ama 100 saniyeden uzun sürdü; üstten haritada dönüşlerin ne kadar geniş olduğuna bak."
+      "text": "Doğru ödülle uçak rotayı bütçenin yarısından biraz fazlasında öğreniyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 120. turda.",
+      "observe": "Uçak tepeyi ve vadiyi geçip rotayı bitirdi. Eğitim ekranındaki deneme uçuşları grafiğine bak: puan kaçıncı turdan sonra artık yükselmedi?",
+      "question": "Grafik düzleştikten sonraki turlar beyne bir şey kattı mı? Bütçenin hepsini harcamak gerekiyor muydu?"
     }
   ],
   "rewards": [

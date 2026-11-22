@@ -1,0 +1,18 @@
+NN-SIM akademi — 6 · Okul Caddesi (solution kurulum: 11 ışın, kamera 24 sütun, beyin 1×12, popülasyon 200, ödül akademi_guvenli.py), 30 nesil, Apple M4 Pro
+  tohum 1: 3 yıldız │ ilk ★ 10. nesil · ilk ★★ 10. nesil · ilk ★★★ 10. nesil │ sınav: tur 52,9 sn · ek sınavlar 1/1 (tur tamamlandı) │ 40,6 sn eğitim
+  tohum 2: 2 yıldız │ ilk ★ 20. nesil · ilk ★★ 20. nesil · ilk ★★★ 20. nesil │ sınav: tur 45,3 sn · ek sınavlar 0/1 (yayaya çarptı) │ 39,1 sn eğitim │ ipucu: Yeni okul bölgesinde zorlanıyor: araba bu caddeyi ezberlemiş olabilir. Yeniden eğit.
+  tohum 3: 3 yıldız │ ilk ★ 3. nesil · ilk ★★ 3. nesil · ilk ★★★ 22. nesil │ sınav: tur 53,6 sn · ek sınavlar 1/1 (tur tamamlandı) │ 31,6 sn eğitim
+  tohum 4: 3 yıldız │ ilk ★ 5. nesil · ilk ★★ 5. nesil · ilk ★★★ 25. nesil │ sınav: tur 53,5 sn · ek sınavlar 1/1 (tur tamamlandı) │ 39,4 sn eğitim
+  tohum 5: 3 yıldız │ ilk ★ 18. nesil · ilk ★★ 23. nesil · ilk ★★★ 23. nesil │ sınav: tur 57,3 sn · ek sınavlar 1/1 (tur tamamlandı) │ 22,8 sn eğitim
+  tohum 6: 2 yıldız │ ilk ★ 12. nesil · ilk ★★ 12. nesil · ilk ★★★ - │ sınav: tur 48,3 sn · ek sınavlar 0/1 (yayaya çarptı) │ 25,4 sn eğitim │ ipucu: Yeni okul bölgesinde zorlanıyor: araba bu caddeyi ezberlemiş olabilir. Yeniden eğit.
+  tohum 7: 3 yıldız │ ilk ★ 9. nesil · ilk ★★ 9. nesil · ilk ★★★ 9. nesil │ sınav: tur 45,1 sn · ek sınavlar 1/1 (tur tamamlandı) │ 41,7 sn eğitim
+  tohum 8: 3 yıldız │ ilk ★ 3. nesil · ilk ★★ 3. nesil · ilk ★★★ 3. nesil │ sınav: tur 43,7 sn · ek sınavlar 1/1 (tur tamamlandı) │ 40,6 sn eğitim
+  tohum 9: 3 yıldız │ ilk ★ 7. nesil · ilk ★★ 10. nesil · ilk ★★★ 10. nesil │ sınav: tur 42,9 sn · ek sınavlar 1/1 (tur tamamlandı) │ 45,1 sn eğitim
+  tohum 10: 3 yıldız │ ilk ★ 22. nesil · ilk ★★ 22. nesil · ilk ★★★ 22. nesil │ sınav: tur 59,1 sn · ek sınavlar 1/1 (tur tamamlandı) │ 21,3 sn eğitim
+  tohum 11: 3 yıldız │ ilk ★ 8. nesil · ilk ★★ 8. nesil · ilk ★★★ 9. nesil │ sınav: tur 45,4 sn · ek sınavlar 1/1 (tur tamamlandı) │ 46,2 sn eğitim
+  tohum 12: 0 yıldız │ ilk ★ 4. nesil · ilk ★★ 4. nesil · ilk ★★★ - │ sınav: yayaya çarptı │ 40,8 sn eğitim │ ipucu: Kamera çocukları görüyor ama araba onları görünce fren yapmayı öğrenemedi. Popülasyonu büyüt (200): ne kadar çok araba denerse frenlemeyi keşfeden bir arabanın çıkma olasılığı o kadar artar. Sonra yeniden eğit.
+  tohum 13: 3 yıldız │ ilk ★ 6. nesil · ilk ★★ 6. nesil · ilk ★★★ 9. nesil │ sınav: tur 55,5 sn · ek sınavlar 1/1 (tur tamamlandı) │ 45,4 sn eğitim
+  tohum 14: 2 yıldız │ ilk ★ 7. nesil · ilk ★★ 7. nesil · ilk ★★★ 9. nesil │ sınav: tur 54,2 sn · ek sınavlar 0/1 (yayaya çarptı) │ 44,7 sn eğitim │ ipucu: Yeni okul bölgesinde zorlanıyor: araba bu caddeyi ezberlemiş olabilir. Yeniden eğit.
+  tohum 15: 0 yıldız │ ilk ★ 15. nesil · ilk ★★ 15. nesil · ilk ★★★ 15. nesil │ sınav: yayaya çarptı │ 43,1 sn eğitim │ ipucu: Kamera çocukları görüyor ama araba onları görünce fren yapmayı öğrenemedi. Popülasyonu büyüt (200): ne kadar çok araba denerse frenlemeyi keşfeden bir arabanın çıkma olasılığı o kadar artar. Sonra yeniden eğit.
+  tohum 16: 2 yıldız │ ilk ★ 4. nesil · ilk ★★ 4. nesil · ilk ★★★ 15. nesil │ sınav: tur 54,3 sn · ek sınavlar 0/1 (kenara çarptı) │ 40,7 sn eğitim │ ipucu: Yeni okul bölgesinde zorlanıyor: araba bu caddeyi ezberlemiş olabilir. Yeniden eğit.
+özet: 14/16 tohumda en az 1 yıldız, yıldız ortalaması 2,4

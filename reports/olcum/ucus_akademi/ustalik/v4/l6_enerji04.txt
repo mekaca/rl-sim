@@ -1,0 +1,19 @@
+ucus_06 · Pil Yarışı — kurulum solution: ışın 0×10 m, beyin 2×48, 64 drone, öğrenme hizli, rüzgârla eğitim kapalı, ödül ucus_verimli.py {"ENERJI": 0.04}, bütçe 70 tur
+  tohum 1: 3 yıldız │ sınav finished 27,6 sn │ kapı 12 tur 2 (13,5 sn) │ pil %44 │ asılı 0.0 sn sapma - │ en iyi tur 27 │ eğitim 80,0 sn
+  tohum 2: 3 yıldız │ sınav finished 31,4 sn │ kapı 12 tur 2 (15,7 sn) │ pil %41 │ asılı 0.0 sn sapma - │ en iyi tur 29 │ eğitim 79,5 sn
+  tohum 3: 3 yıldız │ sınav finished 34,4 sn │ kapı 12 tur 2 (17,2 sn) │ pil %39 │ asılı 0.0 sn sapma - │ en iyi tur 35 │ eğitim 75,8 sn
+  tohum 4: 3 yıldız │ sınav finished 30,3 sn │ kapı 12 tur 2 (15,1 sn) │ pil %39 │ asılı 0.0 sn sapma - │ en iyi tur 61 │ eğitim 73,4 sn
+  tohum 5: 2 yıldız │ sınav finished 20,5 sn │ kapı 12 tur 2 (10,4 sn) │ pil %26 │ asılı 0.0 sn sapma - │ en iyi tur 67 │ eğitim 72,8 sn │ ipucu (third): Enerji cezası küçük kaldı: drone hız için pili harcıyor. 'Harcanan enerji (J başına)' kaydırıcısını artır (ör. 0,02) ve yeniden eğit.
+  tohum 6: 3 yıldız │ sınav finished 22,7 sn │ kapı 12 tur 2 (11,7 sn) │ pil %32 │ asılı 0.0 sn sapma - │ en iyi tur 70 │ eğitim 66,2 sn
+  tohum 7: 2 yıldız │ sınav finished 19,2 sn │ kapı 12 tur 2 (9,6 sn) │ pil %29 │ asılı 0.0 sn sapma - │ en iyi tur 69 │ eğitim 64,0 sn │ ipucu (third): Enerji cezası küçük kaldı: drone hız için pili harcıyor. 'Harcanan enerji (J başına)' kaydırıcısını artır (ör. 0,02) ve yeniden eğit.
+  tohum 8: 3 yıldız │ sınav finished 35,4 sn │ kapı 12 tur 2 (17,3 sn) │ pil %34 │ asılı 0.0 sn sapma - │ en iyi tur 66 │ eğitim 62,4 sn
+  tohum 9: 3 yıldız │ sınav finished 31,1 sn │ kapı 12 tur 2 (15,4 sn) │ pil %41 │ asılı 0.0 sn sapma - │ en iyi tur 62 │ eğitim 57,7 sn
+  tohum 10: 3 yıldız │ sınav finished 27,4 sn │ kapı 12 tur 2 (13,5 sn) │ pil %34 │ asılı 0.0 sn sapma - │ en iyi tur 68 │ eğitim 62,8 sn
+  tohum 11: 3 yıldız │ sınav finished 27,4 sn │ kapı 12 tur 2 (13,5 sn) │ pil %37 │ asılı 0.0 sn sapma - │ en iyi tur 64 │ eğitim 63,9 sn
+  tohum 12: 1 yıldız │ sınav timeout 60,0 sn │ kapı 6 tur 1 (51,7 sn) │ pil %3 │ asılı 0.0 sn sapma - │ en iyi tur 35 │ eğitim 62,6 sn
+  tohum 13: 0 yıldız │ sınav frame 38,2 sn │ kapı 5 tur 0 │ pil %43 │ asılı 0.0 sn sapma - │ en iyi tur 42 │ eğitim 66,3 sn │ ipucu (few_gates): Drone turu bitiremiyor: öğrenme hızını 'Hızlı' yap ya da yeniden eğit.
+  tohum 14: 3 yıldız │ sınav finished 25,7 sn │ kapı 12 tur 2 (12,9 sn) │ pil %33 │ asılı 0.0 sn sapma - │ en iyi tur 70 │ eğitim 64,8 sn
+  tohum 15: 3 yıldız │ sınav finished 37,5 sn │ kapı 12 tur 2 (18,2 sn) │ pil %35 │ asılı 0.0 sn sapma - │ en iyi tur 70 │ eğitim 62,1 sn
+  tohum 16: 3 yıldız │ sınav finished 35,0 sn │ kapı 12 tur 2 (17,1 sn) │ pil %35 │ asılı 0.0 sn sapma - │ en iyi tur 56 │ eğitim 64,5 sn
+özet: 0★ 1 · 1★ 1 · 2★ 2 · 3★ 12 │ medyan eğitim 64,6 sn
+

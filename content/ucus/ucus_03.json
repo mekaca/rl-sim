@@ -4,7 +4,7 @@
   "number": 3,
   "title": "Halka Turu",
   "concept": "Öğrenme hızı (hiperparametre)",
-  "story": "Sekiz kapılı bir halka: drone kalkış pistinden kalkıp kapıların hepsinden sırayla geçmeli ve turu kapatmalı. Hedef: turu 7 saniyenin altında bitirmek. Bütçe 60 tur.",
+  "story": "Sekiz kapılı bir halka: drone kalkış pistinden kalkıp kapıların hepsinden sırayla geçmeli ve turu kapatmalı. Hedef: turu 9 saniyenin altında bitirmek. Bütçe 60 tur.",
   "new_feature": {
     "title": "Dar kapılar ve tur",
     "text": "Halkanın kapıları öncekilerden dar: açıklık 2 m (önceki parkurlarda 2,5 m). Sekiz kapının hepsinden sırayla geçen drone turu tamamlar; yıldızlar tur süresine bakar."
@@ -12,13 +12,22 @@
   "course": "ucus_halka",
   "episode_s": 30,
   "finish_laps": 1,
+  "wind": {
+    "mean": [
+      1.0,
+      -0.6
+    ],
+    "gust": 1.4,
+    "period_s": 4.0
+  },
   "look": "tepe_ogle",
   "limits": {
     "rounds": 60,
     "sensor_points": 0,
     "max_neurons": 96,
     "max_rays": 0,
-    "max_drones": 64
+    "max_drones": 64,
+    "wind_option": true
   },
   "garage": {
     "rays": 0,
@@ -50,7 +59,7 @@
     "texts": [
       "Turu bitir",
       "Tur 9 sn'den kısa",
-      "Tur 7 sn'den kısa"
+      "Ustalık: aynısını en çok 45 turluk eğitimle yap"
     ],
     "stars": [
       [
@@ -71,10 +80,39 @@
         {
           "metric": "lap_time",
           "op": "<=",
-          "value": 7
+          "value": 9
+        },
+        {
+          "metric": "rounds",
+          "op": "<=",
+          "value": 45
         }
       ]
-    ]
+    ],
+    "histogram": {
+      "metric": "rounds",
+      "label": "Başka eğitimlerde en iyi beynin bulunduğu tur",
+      "unit": "tur",
+      "better": "lower",
+      "values": [
+        58,
+        59,
+        60,
+        55,
+        60,
+        59,
+        53,
+        55,
+        60,
+        54,
+        59,
+        50,
+        60,
+        58,
+        54,
+        60
+      ]
+    }
   },
   "hints": [
     {
@@ -100,6 +138,12 @@
       "text": "Tur yavaş: daha hızlı öğrenme ya da ödüle zaman cezası (ZAMAN) dene.",
       "observe": "Drone turu bitirdi ama hedef süreden uzun. Sınav uçuşunu izle: kapılar arasında nerede yavaşlıyor?",
       "question": "Bu ödülde acele etmenin bir karşılığı var mı? Beyin bu bütçede daha iyisini bulacak kadar hızlı öğrendi mi?"
+    },
+    {
+      "when": "third",
+      "text": "Hızlı öğrenen beyin bütçenin hepsini istemez. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 45. turda.",
+      "observe": "Drone turu 9 saniyenin altında bitirdi. Eğitim ekranındaki deneme uçuşları grafiğine bak: puan kaçıncı turdan sonra artık yükselmedi?",
+      "question": "Grafik düzleştikten sonraki turlar beyne bir şey kattı mı? Bütçenin hepsini harcamak gerekiyor muydu?"
     }
   ],
   "rewards": [

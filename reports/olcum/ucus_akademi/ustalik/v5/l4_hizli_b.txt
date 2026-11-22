@@ -1,0 +1,11 @@
+ucus_04 · Rüzgârlı Tepe — kurulum solution: ışın 0×10 m, beyin 2×48, 64 drone, öğrenme hizli, rüzgârla eğitim açık, ödül ucus_kapi_yaklas.py {"ZAMAN": 1.0}, bütçe 80 tur
+  tohum 9: 2 yıldız │ sınav finished 4,5 sn │ kapı 5 tur 1 (4,5 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 77 │ eğitim 69,8 sn │ ipucu (third): Bütçenin son turları beyne pek bir şey katmıyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 60. turda.
+  tohum 10: 2 yıldız │ sınav finished 5,7 sn │ kapı 5 tur 1 (5,7 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 77 │ eğitim 75,5 sn │ ipucu (third): Bütçenin son turları beyne pek bir şey katmıyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 60. turda.
+  tohum 11: 0 yıldız │ sınav timeout 25,0 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 57 │ eğitim 74,2 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 12: 0 yıldız │ sınav ground 8,5 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 73 │ eğitim 70,7 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 13: 2 yıldız │ sınav finished 4,5 sn │ kapı 5 tur 1 (4,5 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 77 │ eğitim 73,0 sn │ ipucu (third): Bütçenin son turları beyne pek bir şey katmıyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 60. turda.
+  tohum 14: 2 yıldız │ sınav finished 5,4 sn │ kapı 5 tur 1 (5,4 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 76 │ eğitim 71,7 sn │ ipucu (third): Bütçenin son turları beyne pek bir şey katmıyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 60. turda.
+  tohum 15: 2 yıldız │ sınav finished 4,4 sn │ kapı 5 tur 1 (4,4 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 78 │ eğitim 76,1 sn │ ipucu (third): Bütçenin son turları beyne pek bir şey katmıyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 60. turda.
+  tohum 16: 2 yıldız │ sınav finished 6,5 sn │ kapı 5 tur 1 (6,5 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 77 │ eğitim 68,3 sn │ ipucu (third): Bütçenin son turları beyne pek bir şey katmıyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 60. turda.
+özet: 0★ 2 · 1★ 0 · 2★ 6 · 3★ 0 │ medyan eğitim 72,3 sn
+

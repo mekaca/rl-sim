@@ -7,14 +7,15 @@
   "story": "Laboratuvarın ilk robotu: 8 kg'lık, dört bacaklı bir köpek robot. Başlangıç çizgisinde duruyor; ne ayakta durmayı ne yürümeyi biliyor. Hedef: 20 saniyede düşmeden 8 metre yürümek. Hazır ödül kartı 'Ayakta dur'.",
   "new_feature": {
     "title": "Dört bacaklı robot",
-    "text": "Her bacağında kalça ve diz olmak üzere 8 eklemli bir robot. Beyin her eklemin hedef açısını seçer, eklemlerdeki motorlar o açıya döner. Bacaklar yalnızca ileri geri sallanır, robot dönemez. Tek beyin, aynı anda yürüyen 64 robotun deneyiminden pekiştirmeli öğrenmeyle (PPO) öğrenir; bir tur, her robotun 2,5 saniyelik denemesidir."
+    "text": "Her bacağında kalça ve diz olmak üzere 8 eklemli bir robot. Beyin her eklemin hedef açısını seçer, eklemlerdeki motorlar o açıya döner. Bacaklar yalnızca ileri geri sallanır, robot dönemez. Tek beyin, aynı anda yürüyen 64 robotun deneyiminden pekiştirmeli öğrenmeyle (PPO) öğrenir; bir tur, her robotun 2,5 saniyelik denemesidir. Garajdaki 'Düşünce denemeyi bitir' anahtarı eğitimde denemenin ne zaman biteceğini seçer: açıkken devrilen ya da gövdesi yere değen robot başlangıç çizgisinden yeniden başlar, kapalıyken yerde devam eder ve deneme 20 saniye dolunca biter. Sınavda düşen robotun denemesi her zaman biter."
   },
   "episode_s": 20,
   "look": "cayir_sabah",
   "limits": {
     "rounds": 200,
     "max_neurons": 128,
-    "max_robots": 64
+    "max_robots": 64,
+    "fall_option": true
   },
   "garage": {
     "brain": {
@@ -59,8 +60,8 @@
   "goals": {
     "texts": [
       "20 sn düşmeden dur",
-      "4 m yürü",
-      "8 m yürü"
+      "8 m yürü",
+      "Ustalık: 20 saniyede 20 m yürü"
     ],
     "stars": [
       [
@@ -79,7 +80,7 @@
         {
           "metric": "distance",
           "op": ">=",
-          "value": 4
+          "value": 8
         }
       ],
       [
@@ -91,10 +92,26 @@
         {
           "metric": "distance",
           "op": ">=",
-          "value": 8
+          "value": 20
         }
       ]
-    ]
+    ],
+    "histogram": {
+      "metric": "distance",
+      "label": "Başka eğitimlerde 20 saniyede yürünen yol",
+      "unit": "m",
+      "better": "higher",
+      "values": [
+        10.9,
+        19.1,
+        19.8,
+        31.7,
+        6.5,
+        13.8,
+        24.3,
+        15.4
+      ]
+    }
   },
   "hints": [
     {
@@ -123,19 +140,20 @@
     },
     {
       "when": "slow",
-      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir.",
+      "text": "Robot yürüyor ama 8 metreye varamadı. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha iyi bir yürüyüş bulabilir.",
       "observe": "Robot düşmedi ama hedef mesafeye varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
     },
     {
-      "when": "third",
-      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir.",
-      "observe": "Robot düşmeden yürüdü ama son hedefe varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
-    },
-    {
       "when": "drift",
-      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene.",
+      "text": "Robot yürürken yana kayıyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. Yana kayma cezasını büyütmek çoğu zaman işe yaramaz (2'de robotlar yürümeyi bırakıyor): yeniden eğit.",
       "observe": "Robot yürürken yolundan saptı; sonuç ekranında 'Yana kayma' satırına ve üstten haritaya bak.",
       "question": "Bu ödülde yana kaymanın bedeli ne kadar?"
+    },
+    {
+      "when": "third",
+      "text": "Ödülde ayakta kalmanın payı büyük, ilerlemenin payı küçük: robot acele etmiyor. 'İleri yürüme (metre başına)' kaydırıcısını artır (ör. 2) ve yeniden eğit.",
+      "observe": "Robot 8 metreyi geçti. Sınav yürüyüşünü izle: adımları kısa ve temkinli mi? Eğitimde 'Ödül · Bu deneme' panelinde ileri yürüme terimi puanın ne kadarı?",
+      "question": "Bu ödülde hızlı yürümek robota ne kazandırıyor? Ayakta kalmak mı daha çok puan getiriyor, ilerlemek mi?"
     }
   ],
   "rewards": [

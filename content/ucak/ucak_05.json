@@ -6,8 +6,8 @@
   "concept": "Hızı ödüllendirirsen ajan acele eder",
   "story": "Uçak son yaklaşmada: pistin 1 km gerisinde, yaklaşık 50 m yüksekte, 33 m/s hızla. Süzülüş yolundan in, piste yumuşak teker koy, frenle ve pistte dur. Hazır ödül kartı 'Piste yaklaş'.",
   "new_feature": {
-    "title": "İniş ve ILS",
-    "text": "Yeni görev: iniş. Beyin aletli iniş sisteminin (ILS) göstergelerini de görür: pist ekseninden ve 3°'lik süzülüş yolundan sapma, yere yakınken hassas irtifa. Gaz kolu yarının altındayken tekerlekler frenlenir. Müfredat bu görevde eğitim uçuşlarının bir kısmını piste yakın başlatır."
+    "title": "İniş, ILS ve çeşitli yaklaşmalar",
+    "text": "Yeni görev: iniş. Beyin aletli iniş sisteminin (ILS) göstergelerini de görür: pist ekseninden ve 3°'lik süzülüş yolundan sapma, yere yakınken hassas irtifa. Gaz kolu yarının altındayken tekerlekler frenlenir. Müfredat bu görevde eğitim uçuşlarının bir kısmını piste yakın başlatır. Garajdaki 'Çeşitli yaklaşmalar' anahtarı açıkken her eğitim uçuşu biraz farklı bir yerden başlar: pist ekseninin 50 m sağına ya da soluna kadar, süzülüş yolunun 10 m altından üstüne kadar, burun 8° sağa ya da sola dönük. Kapalıyken bütün eğitim uçuşları süzülüş yolunun tam üstünden, pistle hizalı başlar. Deneme uçuşları her zaman hizadan başlar."
   },
   "route": "ucak_pist",
   "task": "landing",
@@ -49,7 +49,9 @@
     "rounds": 200,
     "max_neurons": 128,
     "max_planes": 64,
-    "curriculum_option": true
+    "curriculum_option": true,
+    "exploration_option": true,
+    "variety_option": true
   },
   "garage": {
     "brain": {
@@ -83,7 +85,7 @@
     "texts": [
       "Piste in ve dur",
       "Yumuşak teker koy (≤ 2 m/s)",
-      "Nişan noktasına 150 m'den, eksene 7 m'den yakın teker koy"
+      "Ustalık: nişan noktasının 150 m yakınında, eksene 2 m'den yakın teker koy"
     ],
     "stars": [
       [
@@ -102,6 +104,11 @@
       ],
       [
         {
+          "metric": "touchdown_sink",
+          "op": "<=",
+          "value": 2
+        },
+        {
           "metric": "touchdown_error",
           "op": "<=",
           "value": 150
@@ -109,10 +116,26 @@
         {
           "metric": "centerline",
           "op": "<=",
-          "value": 7
+          "value": 2
         }
       ]
-    ]
+    ],
+    "histogram": {
+      "metric": "centerline",
+      "label": "Başka eğitimlerde tekerlerin pist ekseninden uzaklığı",
+      "unit": "m",
+      "better": "lower",
+      "values": [
+        7.0,
+        6.2,
+        2.3,
+        6.0,
+        3.7,
+        0.5,
+        5.3,
+        2.5
+      ]
+    }
   },
   "hints": [
     {
@@ -193,24 +216,25 @@
     },
     {
       "when": "short",
-      "text": "Piste nişan noktasından önce değdin: süzülüş yolunun altında kalıyorsun.",
+      "text": "Piste nişan noktasından önce değdin: süzülüş yolunun altında kalıyorsun. 'Süzülüş yolundan sapma (10 m, saniyede)' kaydırıcısını artır (ör. 2).",
       "observe": "Uçak piste nişan noktasından önce değdi; yandan profilde süzülüş yolunun neresinde kaldığına bak."
     },
     {
       "when": "long",
-      "text": "Piste nişan noktasını çok geçip değdin: süzülüş yolunun üstünde kalıyorsun.",
+      "text": "Piste nişan noktasını çok geçip değdin: süzülüş yolunun üstünde kalıyorsun. 'Süzülüş yolundan sapma (10 m, saniyede)' kaydırıcısını artır (ör. 2).",
       "observe": "Uçak piste nişan noktasını çok geçip değdi; yandan profilde süzülüş yolunun neresinde kaldığına bak."
     },
     {
       "when": "offset",
-      "text": "Pistin ortasına değil kenarına yakın indin: 'Pist ekseninden sapma' cezasını artır.",
+      "text": "Pistin ortasına değil kenarına yakın indin: ödül eksenden birkaç metre sapmayı pek cezalandırmıyor. 'Pist ekseninden sapma (10 m, saniyede)' kaydırıcısını artır (ör. 2).",
       "observe": "Uçak pistin kenarına yakın teker koydu; sonuç ekranında 'Eksenden' satırına bak.",
       "question": "Bu ödülde pist ekseninden birkaç metre sapmanın bedeli ne kadar?"
     },
     {
       "when": "third",
-      "text": "Bir yıldız kaldı: nişan noktasına ve pist eksenine daha yakın teker koy.",
-      "observe": "Uçak yumuşak indi ama nişan noktasına ya da eksene yeterince yakın değil; sonuç ekranında 'Nişan noktası' ve 'Eksenden' satırlarına bak."
+      "text": "Eksen cezası küçük: uçak birkaç metre yana inmeyi umursamıyor. 'Pist ekseninden sapma (10 m, saniyede)' kaydırıcısını artır (ör. 2) ve yeniden eğit.",
+      "observe": "Uçak yumuşak indi. Sonuç ekranında eksenden sapmaya bak: tekerler pistin ortasından kaç metre yana değdi? Eğitimde 'Ödül · Bu deneme' panelinde eksen teriminin payı ne kadar?",
+      "question": "Bu ödül, eksenin 1 metre yanına inmekle 5 metre yanına inmeyi ne kadar ayırıyor?"
     }
   ],
   "rewards": [

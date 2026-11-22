@@ -4,7 +4,7 @@
   "number": 1,
   "title": "Havada Kal",
   "concept": "Ödül davranışı belirler",
-  "story": "Drone'un ilk dersi: kalkış pistinin üstündeki hedefte, havada asılı kalmak. Sürüş Akademisi'nde evrimle eğittin; burada yeni bir yöntem var: tek bir beyin, aynı anda uçan altmış dört drone'un deneyiminden öğreniyor (pekiştirmeli öğrenme). Hedef: 15 saniye boyunca hedefin tam ortasında, sakin durmak.",
+  "story": "Drone'un ilk dersi: kalkış pistinin üstündeki hedefte, havada asılı kalmak. Sürüş Akademisi'nde evrimle eğittin; burada yeni bir yöntem var: tek bir beyin, aynı anda uçan altmış dört drone'un deneyiminden öğreniyor (pekiştirmeli öğrenme). Hedef: 15 saniye boyunca hedefin içinde, sakin durmak.",
   "new_feature": {
     "title": "Pekiştirmeli öğrenme (PPO)",
     "text": "Her turda her drone 2,5 saniye uçar; sonra beyin, toplam ödülü artıran hareketleri güçlendirir. Evrimdeki gibi en iyiler seçilmez: tek bir beyin bütün drone'ların deneyiminden öğrenir. Ekrandaki 'Tur' bir güncellemedir."
@@ -23,8 +23,8 @@
     "rays": 0,
     "ray_range_m": 10,
     "brain": {
-      "layers": 1,
-      "neurons": 16
+      "layers": 2,
+      "neurons": 32
     },
     "drones": 64,
     "learning": "orta",
@@ -47,7 +47,7 @@
     "texts": [
       "15 saniye düşmeden uç",
       "Hedefin içinde en az 8 sn kal",
-      "Hedeften ortalama sapma 0,35 m'den az"
+      "Ustalık: aynısını en çok 16 nöronlu bir beyinle yap"
     ],
     "stars": [
       [
@@ -66,9 +66,14 @@
       ],
       [
         {
-          "metric": "hover_err",
+          "metric": "hover_inside",
+          "op": ">=",
+          "value": 8
+        },
+        {
+          "metric": "neurons",
           "op": "<=",
-          "value": 0.35
+          "value": 16
         }
       ]
     ]
@@ -76,20 +81,20 @@
   "hints": [
     {
       "when": "ground",
-      "text": "Drone düştü: beyin henüz itkiyi dengelemeyi bilmiyor. Daha çok tur ya da daha büyük bir beyin dene.",
+      "text": "Drone düştü: beyin itkiyi dengelemeyi öğrenemedi. Yeniden eğit; beyni çok küçülttüysen biraz büyüt (ör. tek katman, 16 nöron).",
       "observe": "Drone sınavda yere düştü. Eğitimde 'Drone'un gözü'ndeki yükseklik göstergesine ve deneme uçuşları grafiğine bak: turlar ilerledikçe drone'lar havada daha uzun kalıyor muydu?"
     },
     {
       "when": "drift",
-      "text": "Drone havada kalıyor ama hedefte değil. 'Havada kal' ödülü yalnızca havada kalmayı ölçer: ödülü 'Hedefte asılı kal' yap. Ödül zaten buysa beyni büyüt (2 katman) ya da yeniden eğit.",
+      "text": "Drone havada kalıyor ama hedefte değil. 'Havada kal' ödülü yalnızca havada kalmayı ölçer: ödülü 'Hedefte asılı kal' yap. Ödül zaten buysa yeniden eğit.",
       "observe": "Drone düşmeden uçtu ama hedefte yeterince kalamadı. Sonuç ekranında hedefin içinde geçen süreye bak; eğitimde 'Ödül · Bu deneme' panelini izle: drone hedefe yaklaşınca puanı değişiyor mu?",
       "question": "Hedefin tam içinde duran drone ile birkaç metre ötede duran drone bu ödülden ne kadar farklı puan alıyor?"
     },
     {
       "when": "third",
-      "text": "Üç yıldız için daha sakin bir duruş gerek: beyni büyüt (2 katman) ya da 'fazla dönme cezası'nı artır.",
-      "observe": "Drone hedefin içinde kaldı ama ortalama sapma 0,35 m'den büyük. Sınav uçuşunu izle: hedefin çevresinde ne kadar sallanıyor?",
-      "question": "Hedefin içinde titreyip duran bir drone bu ödülde ne kaybediyor?"
+      "text": "Asılı kalmak basit bir iş: küçük bir beyin de öğrenir, üstelik daha çabuk eğitilir. Beyni tek katman, 16 nöron yap ve yeniden eğit.",
+      "observe": "Drone hedefin içinde asılı kaldı. Garajda beynin büyüklüğüne bak: iki katman, her birinde 32 nöron. Drone her an yalnızca dört motorun gücünü seçiyor.",
+      "question": "Yerinde asılı kalmak bu kadar büyük bir beyin ister mi? Daha küçük bir beyin de öğrenebilir mi?"
     }
   ],
   "rewards": [

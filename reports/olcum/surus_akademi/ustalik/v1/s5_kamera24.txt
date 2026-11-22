@@ -1,0 +1,18 @@
+NN-SIM akademi — 5 · Yaya Geçidi (garage kurulum: 4 ışın, kamera 24 sütun, beyin 1×12, popülasyon 100, ödül akademi_guvenli.py), 30 nesil, Apple M4 Pro
+  tohum 1: 3 yıldız │ ilk ★ 5. nesil · ilk ★★ 13. nesil · ilk ★★★ 13. nesil │ sınav: tur 45,5 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 19,2 sn eğitim
+  tohum 2: 3 yıldız │ ilk ★ 4. nesil · ilk ★★ 4. nesil · ilk ★★★ 5. nesil │ sınav: tur 46,3 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 19,6 sn eğitim
+  tohum 3: 2 yıldız │ ilk ★ 3. nesil · ilk ★★ 15. nesil · ilk ★★★ 15. nesil │ sınav: tur 42,1 sn · ek sınavlar 0/2 (kenara çarptı, takıldı (ilerlemedi)) │ 13,1 sn eğitim │ ipucu: Yeni okul çıkışlarında zorlanıyor: daha fazla ışın ya da biraz daha büyük beyin dene.
+  tohum 4: 0 yıldız │ ilk ★ 5. nesil · ilk ★★ 7. nesil · ilk ★★★ 7. nesil │ sınav: yayaya çarptı │ 17,8 sn eğitim │ ipucu: Araba çocuklara çarptı: onları çok geç görüyor. 10 m'lik LIDAR'la hızla giden araba duramaz. LIDAR menzilini artır (Garaj → Menzil, 30 m gibi).
+  tohum 5: 3 yıldız │ ilk ★ 6. nesil · ilk ★★ 6. nesil · ilk ★★★ 20. nesil │ sınav: tur 50,5 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 15,3 sn eğitim
+  tohum 6: 2 yıldız │ ilk ★ 7. nesil · ilk ★★ 19. nesil · ilk ★★★ 19. nesil │ sınav: tur 42,2 sn · ek sınavlar 1/2 (yayaya çarptı, tur tamamlandı) │ 15,8 sn eğitim │ ipucu: Yeni okul çıkışlarında zorlanıyor: daha fazla ışın ya da biraz daha büyük beyin dene.
+  tohum 7: 0 yıldız │ ilk ★ 7. nesil · ilk ★★ 7. nesil · ilk ★★★ - │ sınav: yayaya çarptı │ 6,5 sn eğitim │ ipucu: Araba çocuklara çarptı: onları çok geç görüyor. 10 m'lik LIDAR'la hızla giden araba duramaz. LIDAR menzilini artır (Garaj → Menzil, 30 m gibi).
+  tohum 8: 3 yıldız │ ilk ★ 3. nesil · ilk ★★ 4. nesil · ilk ★★★ 18. nesil │ sınav: tur 53,1 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 16,9 sn eğitim
+  tohum 9: 3 yıldız │ ilk ★ 7. nesil · ilk ★★ 7. nesil · ilk ★★★ 18. nesil │ sınav: tur 49,8 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 13,6 sn eğitim
+  tohum 10: 0 yıldız │ ilk ★ 4. nesil · ilk ★★ 8. nesil · ilk ★★★ - │ sınav: yayaya çarptı │ 15,0 sn eğitim │ ipucu: Araba çocuklara çarptı: onları çok geç görüyor. 10 m'lik LIDAR'la hızla giden araba duramaz. LIDAR menzilini artır (Garaj → Menzil, 30 m gibi).
+  tohum 11: 3 yıldız │ ilk ★ 5. nesil · ilk ★★ 21. nesil · ilk ★★★ 21. nesil │ sınav: tur 50,7 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 16,0 sn eğitim
+  tohum 12: 3 yıldız │ ilk ★ 5. nesil · ilk ★★ 22. nesil · ilk ★★★ 22. nesil │ sınav: tur 53,3 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 17,1 sn eğitim
+  tohum 13: 0 yıldız │ ilk ★ 3. nesil · ilk ★★ 13. nesil · ilk ★★★ 13. nesil │ sınav: yayaya çarptı │ 15,7 sn eğitim │ ipucu: Araba çocuklara çarptı: onları çok geç görüyor. 10 m'lik LIDAR'la hızla giden araba duramaz. LIDAR menzilini artır (Garaj → Menzil, 30 m gibi).
+  tohum 14: 1 yıldız │ ilk ★ 12. nesil · ilk ★★ - · ilk ★★★ - │ sınav: tur 55,6 sn │ 12,6 sn eğitim │ ipucu: Tur yavaş: araba her geçitte çok uzun bekliyor ya da çok temkinli. Birkaç nesil daha eğit ya da BEKLEME cezasını artır.
+  tohum 15: 0 yıldız │ ilk ★ 3. nesil · ilk ★★ 3. nesil · ilk ★★★ - │ sınav: yayaya çarptı │ 12,7 sn eğitim │ ipucu: Araba çocuklara çarptı: onları çok geç görüyor. 10 m'lik LIDAR'la hızla giden araba duramaz. LIDAR menzilini artır (Garaj → Menzil, 30 m gibi).
+  tohum 16: 3 yıldız │ ilk ★ 5. nesil · ilk ★★ 19. nesil · ilk ★★★ 19. nesil │ sınav: tur 48,3 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 15,8 sn eğitim
+özet: 11/16 tohumda en az 1 yıldız, yıldız ortalaması 1,8

@@ -86,6 +86,10 @@ var _best_score := -INF
 ## Ödül hackleme uyarısı söylendi mi (eğitim başına bir kez)
 var _hack_said := false
 var hack_note: Label
+## Yıldız koşulu "en çok N turda" ise N ve o yıldızın sırası (1–3); yoksa 0 (üst çubukta bütçenin yanında;
+## oyuncu botu da okur)
+var _round_goal := 0
+var _round_goal_star := 0
 var _fps_t := 0.0
 var _reward_file := ""
 var _observe_t := 0.0
@@ -154,6 +158,7 @@ func open(a: Dictionary) -> void:
 	mode = a.get("mode", "train")
 	airfield = app.airfield
 	def = app.level_def(app.level_id)
+	_find_round_goal()
 	var lim: Dictionary = def["limits"]
 	route = JSON.parse_string(airfield.route_json(mode == "exam"))
 	landing = route.get("landing", null) is Dictionary
@@ -1257,12 +1262,21 @@ func _describe(act: PackedFloat32Array, iv: Dictionary) -> String:
 	return "Şu an: " + ", ".join(parts) + "."
 
 
+## Seviyenin yıldız koşullarında "rounds" (sınava girilene dek eğitilen tur, en çok N): N ve yıldızın sırası
+## (kesif.gd; Uzay Üssü'ndeki gibi)
+func _find_round_goal() -> void:
+	var rg := Kesif.round_goal(def)
+	_round_goal = int(rg[0])
+	_round_goal_star = int(rg[1])
+
+
 func _refresh_top() -> void:
 	if round_label == null:
 		return
 	var g: int = airfield.generation()
 	var b: int = airfield.budget()
 	round_label.text = "Tur %d / %d" % [mini(g + (0 if airfield.training_finished() else 1), b), b]
+	Kesif.round_goal_label(round_label, g, _round_goal, _round_goal_star)
 	if practice or airfield.training_finished():
 		time_label.text = "bütçe bitti"
 	elif updating:

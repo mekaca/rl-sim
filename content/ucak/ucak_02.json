@@ -4,7 +4,7 @@
   "number": 2,
   "title": "Sağa Dönüş",
   "concept": "Ceza dozu: büyük ceza denemeyi öldürür",
-  "story": "Rota noktası bu kez pistin ilerisinde, biraz sağda ve 80 m yükseklikte: pistten havalan, sağa dön ve noktaya var. Hedef: noktaya 50 saniyenin altında varmak.",
+  "story": "Rota noktası bu kez pistin ilerisinde, biraz sağda ve 80 m yükseklikte: pistten havalan, sağa dön ve noktaya var. Hedef: noktaya varmak.",
   "new_feature": null,
   "route": "ucak_koy",
   "task": "route",
@@ -52,7 +52,7 @@
     "texts": [
       "Pistin bitiminden önce havalan, düşme",
       "Rota noktasına var",
-      "Noktaya 50 sn'den kısa sürede var"
+      "Ustalık: aynısını en çok 32 nöronlu bir beyinle yap"
     ],
     "stars": [
       [
@@ -76,9 +76,14 @@
       ],
       [
         {
-          "metric": "finish_time",
+          "metric": "finished",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "neurons",
           "op": "<=",
-          "value": 50
+          "value": 32
         }
       ]
     ]
@@ -127,14 +132,15 @@
     },
     {
       "when": "slow",
-      "text": "Noktaya vardın ama yavaş: uçak geç kalkıyor. Kaza cezası küçükse yeniden eğit: her eğitim farklı başlar.",
+      "text": "Noktaya vardın ama geç: uçak pistte uzun koşuyor. Kaza cezası büyükse küçült; küçükse yeniden eğit: her eğitim farklı başlar.",
       "observe": "Uçak noktaya vardı ama 50 saniyeden uzun sürdü. Sonuç ekranında 'Kalkış' satırına bak: pistin kaçıncı metresinde havalandı?",
       "question": "Uçak pistte neden bu kadar uzun koşuyor: kalkmak ona hâlâ riskli mi görünüyor?"
     },
     {
       "when": "third",
-      "text": "Bir yıldız kaldı: daha erken kalk ve noktaya kestirmeden dön.",
-      "observe": "Uçak noktaya vardı ama 50 saniyeden uzun sürdü; kalkış anına ve dönüşün genişliğine bak."
+      "text": "Kalkıp sağa dönmek için 128 nöron gerekmez. Beyni tek katman, 32 nöron yap ve yeniden eğit.",
+      "observe": "Uçak noktaya vardı. Garajda beynin büyüklüğüne bak: iki katman, her birinde 64 nöron. Uçak her an yalnızca dört kumandayı seçiyor.",
+      "question": "Pistten kalkıp sağa dönmek bu kadar büyük bir beyin ister mi? Daha küçük bir beyin de öğrenebilir mi?"
     }
   ],
   "rewards": [

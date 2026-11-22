@@ -5,7 +5,9 @@ extends Control
 ## bütçe, eğitimdeki deneme yürüyüşleri ve öğrenilen kavram. Uçak Akademisi'nin sonuç ekranıyla aynı
 ## düzen.
 ## Önce keşif (kesif.gd): ipucu kademeli (gözlem, soru, çözüm; "İpucunun devamını göster"), seviyenin ilk
-## sınavından sonra "Tahminin" kartı, kavram yalnızca geçen sınavda ("Öğrendiğin kavram").
+## sınavından sonra "Tahminin" kartı, kavram yalnızca geçen sınavda ("Öğrendiğin kavram"). Ustalık
+## yıldızları: seviyenin `goals.histogram`ı varsa öteki eğitimlerin sonuçlarının histogramı ve oyuncunun
+## yeri (Uzay Üssü'ndeki gibi); "Ne oldu?"nun sonunda sıradaki yıldızın koşulu.
 
 const UI := preload("res://academy/ui.gd")
 const RobotCharts := preload("res://academy/robot_charts.gd")
@@ -29,6 +31,9 @@ func open(args: Dictionary) -> void:
 	var flags: Array = res.get("star_ok", [false, false, false])
 	var lj = JSON.parse_string(lab.lab_json(true))
 	var layout: Dictionary = lj if lj is Dictionary else {}
+	var su = JSON.parse_string(lab.setup_json())
+	if not su is Dictionary:
+		su = {}
 
 	var root := UI.vbox(14)
 	var m := UI.margin(root, 28, 18, 28, 20)
@@ -89,6 +94,12 @@ func open(args: Dictionary) -> void:
 		v.custom_minimum_size.x = 150
 		stats.add_child(v)
 	sv.add_child(stats)
+	# Ustalık: öteki eğitimlerin sonuçları (seviyenin goals.histogram'ı varsa) ve oyuncunun yeri; görev
+	# yapıldıysa (en az bir yıldız)
+	if stars >= 1:
+		var hc := Kesif.histogram_card(def.get("goals", {}).get("histogram", null), ev, su)
+		if hc != null:
+			sv.add_child(hc)
 	sv.add_child(UI.spacer())
 	sv.add_child(UI.button("Yürüyüşü izle", "", _watch))
 	split.add_child(sv)
@@ -121,15 +132,13 @@ func open(args: Dictionary) -> void:
 		row.add_child(UI.chip("tamam" if ok else "olmadı", UI.GREEN if ok else UI.RED, Color("12301F") if ok else Color("3A1616")))
 		g[1].add_child(row)
 	right.add_child(g[0])
-	var su = JSON.parse_string(lab.setup_json())
-	if not su is Dictionary:
-		su = {}
 	var learn := {"yavas": "yavaş", "orta": "orta", "hizli": "hızlı"}
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 12)
 	var br: Dictionary = su.get("brain", {})
-	for item in [["Kullanılan tur", "%d / %d" % [int(lab.generation()), int(lab.budget())]],
+	var used := int(ev.get("rounds_used", lab.generation()))
+	for item in [["Kullanılan tur", "%d / %d" % [used, int(lab.budget())]],
 			["En iyi deneme", "%d. tur" % int(res.get("best_round", 0))],
 			["Kurulum", "%d robot · %d × %d · %s" % [int(su.get("robots", 0)), int(br.get("layers", 0)), int(br.get("neurons", 0)), learn.get(String(su.get("learning", "")), "?")]]]:
 		var c: Array = UI.card("", "Card2", 2)
@@ -242,10 +251,9 @@ static func what_happened(ev: Dictionary, flags: Array, def: Dictionary) -> Stri
 	if absf(float(ev.get("drift", 0.0))) > 2.0:
 		out += " Yürürken %s m yana kaydı." % UI.num(absf(float(ev["drift"])), 1)
 	if end != "fallen":
-		for k in 3:
-			if k < flags.size() and not bool(flags[k]):
-				return out + " Sıradaki yıldızın koşulu: %s." % String(texts[k]).to_lower()
-		return out + " Üç yıldız! Beyin bunu gürültüsüz, tek denemede yapabiliyor."
+		# Sıradaki yıldızın koşulu (ustalık yıldızında "Ustalık yıldızı için: …"; kesif.gd)
+		var nxt := Kesif.next_star_line(texts, flags)
+		return out + (nxt if nxt != "" else " Üç yıldız! Beyin bunu gürültüsüz, tek denemede yapabiliyor.")
 	return out + " Eğitimdeki deneme yürüyüşlerinden öğrendiği, sınavda yetmedi."
 
 

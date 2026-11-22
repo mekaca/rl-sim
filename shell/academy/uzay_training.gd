@@ -1454,19 +1454,11 @@ func _describe(a: PackedFloat32Array, iv: Dictionary) -> String:
 
 
 ## Seviyenin yıldız koşullarında "rounds" (sınava girilene dek eğitilen tur, en çok N): N ve yıldızın sırası
+## (kesif.gd; oyuncu botu `_round_goal`ı okur)
 func _find_round_goal() -> void:
-	_round_goal = 0
-	_round_goal_star = 0
-	var stars = def.get("goals", {}).get("stars", [])
-	if not stars is Array:
-		return
-	for k in stars.size():
-		if not stars[k] is Array:
-			continue
-		for cnd in stars[k]:
-			if cnd is Dictionary and String(cnd.get("metric", "")) == "rounds" and String(cnd.get("op", "<=")) in ["<=", "<"]:
-				_round_goal = int(cnd.get("value", 0)) - (1 if String(cnd.get("op", "<=")) == "<" else 0)
-				_round_goal_star = k + 1
+	var rg := Kesif.round_goal(def)
+	_round_goal = int(rg[0])
+	_round_goal_star = int(rg[1])
 
 
 func _refresh_top() -> void:
@@ -1475,11 +1467,7 @@ func _refresh_top() -> void:
 	var g: int = lab.generation()
 	var b: int = lab.budget()
 	round_label.text = "Tur %d / %d" % [mini(g + (0 if lab.training_finished() else 1), b), b]
-	if _round_goal > 0:
-		# Yıldız "en çok N turda": oyuncu o turdan önce de sınava geçebilir
-		round_label.text += " · %s için en çok %d%s" % ["★".repeat(_round_goal_star), _round_goal, " (aşıldı)" if g > _round_goal else ""]
-		round_label.add_theme_color_override("font_color", UI.RED if g > _round_goal else UI.TEXT)
-		round_label.tooltip_text = "%s yıldız için sınava en çok %d turluk eğitimle girmelisin: \"Sınava geç\" her an basılabilir." % ["★".repeat(_round_goal_star), _round_goal]
+	Kesif.round_goal_label(round_label, g, _round_goal, _round_goal_star)
 	if practice or lab.training_finished():
 		time_label.text = "bütçe bitti"
 	elif user_ff:

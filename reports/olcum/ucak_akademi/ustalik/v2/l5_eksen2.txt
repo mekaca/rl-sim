@@ -1,0 +1,11 @@
+ucak_05 · İlk İniş — kurulum solution: beyin 2×64, 64 uçak, öğrenme hizli, keşif orta, müfredat 0,50, rüzgârla eğitim kapalı, çeşitli yaklaşma açık, ödül ucak_inis.py {"EKSEN": 2.0}, bütçe 200 tur
+  tohum 1: 3 yıldız │ sınav landed 41,5 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1204 m │ teker 0,91 m/s, 242 m, eksen 0,9 m, durdu 453 m │ en iyi tur 72 │ eğitim 116,3 sn
+  tohum 2: 3 yıldız │ sınav landed 38,4 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1166 m │ teker 1,15 m/s, 276 m, eksen 1,9 m, durdu 416 m │ en iyi tur 173 │ eğitim 249,0 sn
+  tohum 3: 2 yıldız │ sınav landed 46,1 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1462 m │ teker 0,49 m/s, 553 m, eksen 12,0 m, durdu 712 m │ en iyi tur 132 │ eğitim 115,0 sn │ ipucu (long): Piste nişan noktasını çok geçip değdin: süzülüş yolunun üstünde kalıyorsun.
+  tohum 4: 3 yıldız │ sınav landed 37,4 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1110 m │ teker 1,70 m/s, 241 m, eksen 1,1 m, durdu 360 m │ en iyi tur 186 │ eğitim 113,8 sn
+  tohum 5: 3 yıldız │ sınav landed 42,7 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1266 m │ teker 0,18 m/s, 316 m, eksen 1,0 m, durdu 516 m │ en iyi tur 104 │ eğitim 114,5 sn
+  tohum 6: 0 yıldız │ sınav wing_tip 47,8 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1766 m │ teker - │ en iyi tur 48 │ eğitim 247,9 sn │ ipucu (wing_tip): Kanat ucu yere değdi: uçak piste yatık değdi ya da yerdeyken savruldu.
+  tohum 7: 3 yıldız │ sınav landed 42,8 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1256 m │ teker 0,62 m/s, 350 m, eksen 0,8 m, durdu 506 m │ en iyi tur 108 │ eğitim 109,3 sn
+  tohum 8: 3 yıldız │ sınav landed 38,6 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1135 m │ teker 0,16 m/s, 222 m, eksen 0,5 m, durdu 385 m │ en iyi tur 181 │ eğitim 109,5 sn
+özet: 0★ 1 · 1★ 0 · 2★ 1 · 3★ 6 │ medyan eğitim 114,8 sn
+
