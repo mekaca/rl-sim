@@ -158,6 +158,10 @@ func open(_args: Dictionary) -> void:
 	net = RobotCharts.NetSketch.new()
 	net.custom_minimum_size = Vector2(260, 200)
 	bcol.add_child(net)
+	if bool(lim.get("sensor_option", false)):
+		# Sensör seçeneği varsa girişlerin yazısı uzar ("kapalı: hep 0"): şema biraz kısalır, sütun taşmasın
+		# (NetSketch._ready boyunu ezdiği için ağaca girdikten sonra)
+		net.custom_minimum_size = Vector2(260, 166)
 	inputs_label = UI.para("", 13)
 	bcol.add_child(inputs_label)
 	var brain: Dictionary = setup["brain"]

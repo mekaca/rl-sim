@@ -62,8 +62,8 @@
   "goals": {
     "texts": [
       "20 sn düşmeden dur",
-      "5 m yürü",
-      "10 m yürü"
+      "10 m yürü",
+      "Ustalık: orta güçte (15 Nm) motorlarla 15 m yürü"
     ],
     "stars": [
       [
@@ -82,7 +82,7 @@
         {
           "metric": "distance",
           "op": ">=",
-          "value": 5
+          "value": 10
         }
       ],
       [
@@ -94,10 +94,31 @@
         {
           "metric": "distance",
           "op": ">=",
-          "value": 10
+          "value": 15
+        },
+        {
+          "metric": "torque",
+          "op": "<=",
+          "value": 15
         }
       ]
-    ]
+    ],
+    "histogram": {
+      "metric": "distance",
+      "label": "Başka eğitimlerde (güçlü motorla) 20 saniyede yürünen yol",
+      "unit": "m",
+      "better": "higher",
+      "values": [
+        10.9,
+        19.1,
+        19.8,
+        31.7,
+        6.5,
+        13.8,
+        24.3,
+        15.4
+      ]
+    }
   },
   "hints": [
     {
@@ -147,19 +168,20 @@
     },
     {
       "when": "slow",
-      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir.",
+      "text": "Robot yürüyor ama 10 metreye varamadı. Kurulumdaki hataları denetle; hepsi düzeldiyse yeniden eğit: her eğitim farklı başlar.",
       "observe": "Robot düşmedi ama hedef mesafeye varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
     },
     {
-      "when": "third",
-      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir.",
-      "observe": "Robot düşmeden yürüdü ama son hedefe varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
-    },
-    {
       "when": "drift",
-      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene.",
+      "text": "Robot yürürken yana kayıyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. Yana kayma cezasını büyütmek çoğu zaman işe yaramaz (2'de robotlar yürümeyi bırakıyor): yeniden eğit.",
       "observe": "Robot yürürken yolundan saptı; sonuç ekranında 'Yana kayma' satırına ve üstten haritaya bak.",
       "question": "Bu ödülde yana kaymanın bedeli ne kadar?"
+    },
+    {
+      "when": "third",
+      "text": "Ucuz motorla da yürünür; hızı ödül getirir. Motorları 'Orta' yap ve 'İleri yürüme (metre başına)' kaydırıcısını artır (ör. 2); sonra yeniden eğit.",
+      "observe": "Robot mezuniyet yolunu yürüdü. Garajda motorlara ve ödülün kaydırıcılarına bak: Kısık Bütçe'de motorlar hakkında ne öğrendin, İlk Adımlar'da robotu ne hızlandırmıştı?",
+      "question": "Daha ucuz motorlarla aynı yolu daha hızlı yürümek için neleri birlikte değiştirmelisin?"
     }
   ],
   "rewards": [

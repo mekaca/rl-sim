@@ -1,0 +1,18 @@
+NN-SIM akademi — 7 · Gece Sürüşü (solution kurulum: 11 ışın, kamera 24 sütun, beyin 2×12, popülasyon 100, ödül akademi_guvenli.py), 30 nesil, Apple M4 Pro
+  tohum 1: 3 yıldız │ ilk ★ 19. nesil · ilk ★★ 21. nesil · ilk ★★★ 21. nesil │ sınav: tur 76,9 sn · ek sınavlar 1/1 (tur tamamlandı) │ 22,7 sn eğitim
+  tohum 2: 3 yıldız │ ilk ★ 9. nesil · ilk ★★ 9. nesil · ilk ★★★ 9. nesil │ sınav: tur 68,2 sn · ek sınavlar 1/1 (tur tamamlandı) │ 20,4 sn eğitim
+  tohum 3: 0 yıldız │ ilk ★ - · ilk ★★ - · ilk ★★★ - │ sınav: süre doldu │ 16,5 sn eğitim │ ipucu: Süre doldu: araba çok yavaş. Hız sınırını biraz yükselt.
+  tohum 4: 3 yıldız │ ilk ★ 18. nesil · ilk ★★ 24. nesil · ilk ★★★ 24. nesil │ sınav: tur 67,1 sn · ek sınavlar 1/1 (tur tamamlandı) │ 22,4 sn eğitim
+  tohum 5: 1 yıldız │ ilk ★ 14. nesil · ilk ★★ 14. nesil · ilk ★★★ - │ sınav: tur 91,9 sn │ 19,6 sn eğitim │ ipucu: Tur yavaş: hız sınırını biraz yükselt.
+  tohum 6: 3 yıldız │ ilk ★ 18. nesil · ilk ★★ 20. nesil · ilk ★★★ 20. nesil │ sınav: tur 65,9 sn · ek sınavlar 1/1 (tur tamamlandı) │ 20,4 sn eğitim
+  tohum 7: 2 yıldız │ ilk ★ 6. nesil · ilk ★★ 6. nesil · ilk ★★★ 6. nesil │ sınav: tur 57,2 sn · ek sınavlar 0/1 (yayaya çarptı) │ 24,1 sn eğitim │ ipucu: Gürültü iki katına çıkınca zorlanıyor: daha fazla ışın (her nesneyi birden çok ışın görür) ya da daha büyük beyin dene.
+  tohum 8: 3 yıldız │ ilk ★ 19. nesil · ilk ★★ 21. nesil · ilk ★★★ 21. nesil │ sınav: tur 79,4 sn · ek sınavlar 1/1 (tur tamamlandı) │ 19,0 sn eğitim
+  tohum 9: 0 yıldız │ ilk ★ - · ilk ★★ - · ilk ★★★ - │ sınav: yayaya çarptı │ 15,9 sn eğitim │ ipucu: Araba fırlayan bir çocuğa çarptı: gece kamera bekleyen çocuğu ancak 15 m'de görüyor ve araba o mesafede duramayacak kadar hızlı. Hız sınırı koy (HIZ_SINIRI ≈ 9 m/s, ASIM ≈ 2).
+  tohum 10: 3 yıldız │ ilk ★ 6. nesil · ilk ★★ 6. nesil · ilk ★★★ 25. nesil │ sınav: tur 70,1 sn · ek sınavlar 1/1 (tur tamamlandı) │ 17,8 sn eğitim
+  tohum 11: 3 yıldız │ ilk ★ 22. nesil · ilk ★★ 24. nesil · ilk ★★★ 24. nesil │ sınav: tur 76,0 sn · ek sınavlar 1/1 (tur tamamlandı) │ 16,9 sn eğitim
+  tohum 12: 2 yıldız │ ilk ★ 11. nesil · ilk ★★ 11. nesil · ilk ★★★ 11. nesil │ sınav: tur 67,8 sn · ek sınavlar 0/1 (yayaya çarptı) │ 17,8 sn eğitim │ ipucu: Gürültü iki katına çıkınca zorlanıyor: daha fazla ışın (her nesneyi birden çok ışın görür) ya da daha büyük beyin dene.
+  tohum 13: 0 yıldız │ ilk ★ 12. nesil · ilk ★★ 12. nesil · ilk ★★★ - │ sınav: takıldı (ilerlemedi) │ 16,4 sn eğitim │ ipucu: Araba geçitte bekleyip kalkmadı: BEKLEME cezasını artır ya da hız sınırını biraz yükselt.
+  tohum 14: 3 yıldız │ ilk ★ 13. nesil · ilk ★★ 13. nesil · ilk ★★★ 13. nesil │ sınav: tur 80,2 sn · ek sınavlar 1/1 (tur tamamlandı) │ 17,9 sn eğitim
+  tohum 15: 3 yıldız │ ilk ★ 25. nesil · ilk ★★ 25. nesil · ilk ★★★ 25. nesil │ sınav: tur 74,9 sn · ek sınavlar 1/1 (tur tamamlandı) │ 15,5 sn eğitim
+  tohum 16: 3 yıldız │ ilk ★ 11. nesil · ilk ★★ 11. nesil · ilk ★★★ 11. nesil │ sınav: tur 83,6 sn · ek sınavlar 1/1 (tur tamamlandı) │ 18,1 sn eğitim
+özet: 13/16 tohumda en az 1 yıldız, yıldız ortalaması 2,2

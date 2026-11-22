@@ -1,0 +1,11 @@
+ucus_06 · Pil Yarışı — kurulum solution: ışın 0×10 m, beyin 2×48, 64 drone, öğrenme hizli, rüzgârla eğitim kapalı, ödül ucus_verimli.py {"ENERJI": 0.02}, bütçe 70 tur
+  tohum 9: 3 yıldız │ sınav finished 28,6 sn │ kapı 12 tur 2 (14,0 sn) │ pil %28 │ asılı 0.0 sn sapma - │ en iyi tur 64 │ eğitim 48,1 sn
+  tohum 10: 3 yıldız │ sınav finished 25,6 sn │ kapı 12 tur 2 (12,7 sn) │ pil %27 │ asılı 0.0 sn sapma - │ en iyi tur 44 │ eğitim 51,9 sn
+  tohum 11: 3 yıldız │ sınav finished 26,0 sn │ kapı 12 tur 2 (12,8 sn) │ pil %38 │ asılı 0.0 sn sapma - │ en iyi tur 21 │ eğitim 50,4 sn
+  tohum 12: 3 yıldız │ sınav finished 25,7 sn │ kapı 12 tur 2 (12,8 sn) │ pil %28 │ asılı 0.0 sn sapma - │ en iyi tur 29 │ eğitim 44,9 sn
+  tohum 13: 3 yıldız │ sınav finished 27,1 sn │ kapı 12 tur 2 (13,6 sn) │ pil %37 │ asılı 0.0 sn sapma - │ en iyi tur 61 │ eğitim 47,5 sn
+  tohum 14: 3 yıldız │ sınav finished 21,3 sn │ kapı 12 tur 2 (10,7 sn) │ pil %22 │ asılı 0.0 sn sapma - │ en iyi tur 63 │ eğitim 57,7 sn
+  tohum 15: 3 yıldız │ sınav finished 30,6 sn │ kapı 12 tur 2 (15,0 sn) │ pil %36 │ asılı 0.0 sn sapma - │ en iyi tur 67 │ eğitim 54,7 sn
+  tohum 16: 3 yıldız │ sınav finished 25,7 sn │ kapı 12 tur 2 (12,8 sn) │ pil %31 │ asılı 0.0 sn sapma - │ en iyi tur 55 │ eğitim 59,0 sn
+özet: 0★ 0 · 1★ 0 · 2★ 0 · 3★ 8 │ medyan eğitim 51,2 sn
+

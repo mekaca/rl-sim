@@ -1,0 +1,11 @@
+ucus_01 · Havada Kal — kurulum solution: ışın 0×10 m, beyin 2×32, 64 drone, öğrenme orta, rüzgârla eğitim kapalı, ödül ucus_hedef.py {"SAKINLIK": 0.1}, bütçe 40 tur
+  tohum 1: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.5 sn sapma 0,24 │ en iyi tur 40 │ eğitim 6,6 sn
+  tohum 2: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.5 sn sapma 0,21 │ en iyi tur 40 │ eğitim 6,6 sn
+  tohum 3: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.5 sn sapma 0,18 │ en iyi tur 39 │ eğitim 6,6 sn
+  tohum 4: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.6 sn sapma 0,17 │ en iyi tur 38 │ eğitim 6,5 sn
+  tohum 5: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.4 sn sapma 0,16 │ en iyi tur 38 │ eğitim 6,5 sn
+  tohum 6: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.6 sn sapma 0,13 │ en iyi tur 35 │ eğitim 7,0 sn
+  tohum 7: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.5 sn sapma 0,21 │ en iyi tur 38 │ eğitim 7,3 sn
+  tohum 8: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.6 sn sapma 0,10 │ en iyi tur 37 │ eğitim 7,5 sn
+özet: 0★ 0 · 1★ 0 · 2★ 0 · 3★ 8 │ medyan eğitim 6,6 sn
+

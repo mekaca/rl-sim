@@ -1,0 +1,11 @@
+ucak_06 · Zor Yaklaşma — kurulum solution: beyin 2×64, 64 uçak, öğrenme hizli, keşif orta, müfredat 0,50, rüzgârla eğitim kapalı, çeşitli yaklaşma açık, ödül ucak_inis.py {"EKSEN": 2.0}, bütçe 250 tur
+  tohum 1: 2 yıldız │ sınav landed 42,4 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1298 m │ teker 0,41 m/s, 385 m, eksen 7,5 m, durdu 547 m │ en iyi tur 164 │ eğitim 243,8 sn │ ipucu (offset): Pistin kenarına yakın indin: eksene daha erken dön.
+  tohum 2: 3 yıldız │ sınav landed 41,0 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1228 m │ teker 0,37 m/s, 347 m, eksen 2,5 m, durdu 478 m │ en iyi tur 240 │ eğitim 266,0 sn
+  tohum 3: 3 yıldız │ sınav landed 37,0 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1102 m │ teker 0,50 m/s, 179 m, eksen 0,3 m, durdu 351 m │ en iyi tur 203 │ eğitim 264,5 sn
+  tohum 4: 3 yıldız │ sınav landed 40,4 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1192 m │ teker 0,50 m/s, 269 m, eksen 2,4 m, durdu 441 m │ en iyi tur 133 │ eğitim 261,5 sn
+  tohum 5: 0 yıldız │ sınav wing_tip 5,8 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 184 m │ teker - │ en iyi tur 210 │ eğitim 244,2 sn │ ipucu (wing_tip): Kanat ucu yere değdi: uçak piste yatık değdi ya da yerdeyken savruldu.
+  tohum 6: 0 yıldız │ sınav wing_tip 7,0 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 218 m │ teker - │ en iyi tur 177 │ eğitim 454,8 sn │ ipucu (wing_tip): Kanat ucu yere değdi: uçak piste yatık değdi ya da yerdeyken savruldu.
+  tohum 7: 3 yıldız │ sınav landed 36,8 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1109 m │ teker 0,72 m/s, 193 m, eksen 0,1 m, durdu 358 m │ en iyi tur 207 │ eğitim 246,5 sn
+  tohum 8: 0 yıldız │ sınav wing_tip 5,1 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 163 m │ teker - │ en iyi tur 160 │ eğitim 242,4 sn │ ipucu (wing_tip): Kanat ucu yere değdi: uçak piste yatık değdi ya da yerdeyken savruldu.
+özet: 0★ 3 · 1★ 0 · 2★ 1 · 3★ 4 │ medyan eğitim 254,0 sn
+

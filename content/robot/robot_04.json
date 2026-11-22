@@ -6,8 +6,8 @@
   "concept": "Robotun duyuları: hangi bilgi olmadan yürünmez?",
   "story": "Laboratuvara yeni bir köpek robot geldi: aynı gövde, aynı bacaklar, daha ucuz bir parça listesi. Hedef: 20 saniyede düşmeden 8 metre.",
   "new_feature": {
-    "title": "Sensörler",
-    "text": "Garajda iki sensör açılıp kapatılabilir. Denge sensörü (IMU): gövdenin öne, arkaya, yana ne kadar eğik olduğu ve ne hızla döndüğü (6 giriş). Eklem hızı sensörleri: her eklemin ne hızla döndüğü (8 giriş). Eklem açıları, gövde yüksekliği ve gövde hızı her zaman açık. Kapalı sensörün girişleri hep 0 olur."
+    "title": "Motorlar",
+    "text": "Garajda eklem motorları seçilir: zayıf (en çok 8 Nm), orta (15 Nm) ya da güçlü (25 Nm). Tork, motorun eklemi ne kadar kuvvetle döndürebildiğidir: 8 kg'lık gövdeyi taşımak da, bir bacağı hızla öne savurmak da tork ister."
   },
   "episode_s": 20,
   "look": "cayir_sabah",
@@ -15,7 +15,9 @@
     "rounds": 200,
     "max_neurons": 128,
     "max_robots": 64,
-    "sensor_option": true
+    "fall_option": true,
+    "sensor_option": true,
+    "motor_option": true
   },
   "garage": {
     "brain": {
@@ -60,8 +62,8 @@
   "goals": {
     "texts": [
       "20 sn düşmeden dur",
-      "4 m yürü",
-      "8 m yürü"
+      "8 m yürü",
+      "Ustalık: aynısını yalnızca bir sensörle yap"
     ],
     "stars": [
       [
@@ -80,7 +82,7 @@
         {
           "metric": "distance",
           "op": ">=",
-          "value": 4
+          "value": 8
         }
       ],
       [
@@ -93,6 +95,11 @@
           "metric": "distance",
           "op": ">=",
           "value": 8
+        },
+        {
+          "metric": "sensors",
+          "op": "<=",
+          "value": 1
         }
       ]
     ]
@@ -134,7 +141,7 @@
       "when": "still",
       "imu": false,
       "joint_speed": true,
-      "text": "Eklem hızları var ama denge sensörü yok: gövdesinin nereye yattığını bilmeden dengesini kuramıyor. Denge sensörünü (IMU) de aç.",
+      "text": "Eklem hızları var ama denge sensörü yok: robot bu sefer gövdesinin nereye yattığını bilmeden dengesini kuramadı. Denge sensörü olmadan bazen yürüyebilir, bazen yürüyemez: yeniden eğit ya da denge sensörünü (IMU) aç.",
       "observe": "Eklem hızları açık, ama robot yine neredeyse hiç ilerlemedi. Garajdaki beyin şemasına bak: hangi girdiler hâlâ soluk?",
       "question": "Bu beyin gövdesinin öne mi arkaya mı yattığını biliyor mu? Bilmeden dengesini nasıl kursun?"
     },
@@ -142,7 +149,7 @@
       "when": "short",
       "imu": false,
       "joint_speed": true,
-      "text": "Robot birkaç adımda kalıyor: denge sensörü kapalı. IMU'yu da aç.",
+      "text": "Robot birkaç adımda kalıyor: denge sensörü kapalı. Yeniden eğit ya da IMU'yu aç.",
       "observe": "Eklem hızları açık, ama robot yine 4 metreye varamadı. Garajdaki beyin şemasına bak: hangi girdiler hâlâ soluk?",
       "question": "Bu beyin gövdesinin öne mi arkaya mı yattığını biliyor mu? Bilmeden dengesini nasıl kursun?"
     },
@@ -158,19 +165,20 @@
     },
     {
       "when": "slow",
-      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir.",
+      "text": "Robot yürüyor ama 8 metreye varamadı. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha iyi bir yürüyüş bulabilir.",
       "observe": "Robot düşmedi ama hedef mesafeye varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
     },
     {
-      "when": "third",
-      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir.",
-      "observe": "Robot düşmeden yürüdü ama son hedefe varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
-    },
-    {
       "when": "drift",
-      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene.",
+      "text": "Robot yürürken yana kayıyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. Yana kayma cezasını büyütmek çoğu zaman işe yaramaz (2'de robotlar yürümeyi bırakıyor): yeniden eğit.",
       "observe": "Robot yürürken yolundan saptı; sonuç ekranında 'Yana kayma' satırına ve üstten haritaya bak.",
       "question": "Bu ödülde yana kaymanın bedeli ne kadar?"
+    },
+    {
+      "when": "third",
+      "text": "Eklem hızı sensörleri olmadan robot yürüyemiyor, ama denge sensörü olmadan çoğu zaman yürüyebiliyor. Denge sensörünü kapat ve yeniden eğit; olmazsa bir kez daha dene.",
+      "observe": "Robot iki sensörle 8 metreyi yürüdü. Garajda sensörlere bak: denge sensörü (IMU) ve eklem hızı sensörleri. Robot yürürken hangisinin bilgisi olmadan yapamaz?",
+      "question": "Ucuz bir robotta hangi sensörden vazgeçilebilir? Eklemlerin ne hızla döndüğünü bilmeden mi yürüyemez, gövdesinin eğimini bilmeden mi?"
     }
   ],
   "rewards": [

@@ -51,7 +51,7 @@
     "texts": [
       "Pistin bitiminden önce havalan, düşme",
       "Rota noktasına var",
-      "Noktaya 50 sn'den kısa sürede var"
+      "Ustalık: aynısını en çok 50 turluk eğitimle yap"
     ],
     "stars": [
       [
@@ -75,12 +75,33 @@
       ],
       [
         {
-          "metric": "finish_time",
+          "metric": "finished",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "rounds",
           "op": "<=",
           "value": 50
         }
       ]
-    ]
+    ],
+    "histogram": {
+      "metric": "rounds",
+      "label": "Başka eğitimlerde en iyi beynin bulunduğu tur",
+      "unit": "tur",
+      "better": "lower",
+      "values": [
+        65,
+        65,
+        75,
+        38,
+        41,
+        36,
+        43,
+        44
+      ]
+    }
   },
   "hints": [
     {
@@ -135,14 +156,10 @@
       "observe": "Uçak rota noktasına varamadı; yandan profilde noktanın ne kadar altından ya da yanından geçtiğine bak."
     },
     {
-      "when": "slow",
-      "text": "Noktaya vardın ama yavaş: uçak pistte uzun koşup geç kalkıyor ya da geniş bir kavis çiziyor. Yeniden eğit: her eğitim farklı başlar.",
-      "observe": "Uçak noktaya vardı ama 50 saniyeden uzun sürdü. Sonuç ekranında kalkış anına ve üstten haritadaki kavise bak."
-    },
-    {
       "when": "third",
-      "text": "Bir yıldız kaldı: daha erken kalk ve noktaya dümdüz tırman.",
-      "observe": "Uçak noktaya vardı ama 50 saniyeden uzun sürdü; kalkış anına ve tırmanışın dikliğine bak."
+      "text": "Uçak noktaya varmayı bütçenin yarısında öğreniyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 50. turda.",
+      "observe": "Uçak pistten kalkıp noktaya vardı. Eğitim ekranındaki deneme uçuşları grafiğine bak: puan kaçıncı turdan sonra artık yükselmedi?",
+      "question": "Grafik düzleştikten sonraki turlar beyne bir şey kattı mı? Bütçenin hepsini harcamak gerekiyor muydu?"
     }
   ],
   "rewards": [

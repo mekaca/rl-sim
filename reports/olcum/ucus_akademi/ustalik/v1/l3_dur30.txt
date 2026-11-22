@@ -1,0 +1,11 @@
+ucus_03 · Halka Turu — kurulum solution: ışın 0×10 m, beyin 2×32, 64 drone, öğrenme hizli, rüzgârla eğitim kapalı, ödül ucus_kapi_yaklas.py {}, bütçe 60 tur
+  tohum 1: 1 yıldız │ sınav finished 9,5 sn │ kapı 8 tur 1 (9,5 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 27 │ eğitim 6,1 sn │ ipucu (slow): Tur yavaş: daha hızlı öğrenme ya da ödüle zaman cezası (ZAMAN) dene.
+  tohum 2: 2 yıldız │ sınav finished 7,1 sn │ kapı 8 tur 1 (7,1 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 26 │ eğitim 9,0 sn │ ipucu (slow): Tur yavaş: daha hızlı öğrenme ya da ödüle zaman cezası (ZAMAN) dene.
+  tohum 3: 1 yıldız │ sınav finished 11,2 sn │ kapı 8 tur 1 (11,2 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 30 │ eğitim 8,9 sn │ ipucu (slow): Tur yavaş: daha hızlı öğrenme ya da ödüle zaman cezası (ZAMAN) dene.
+  tohum 4: 1 yıldız │ sınav finished 10,1 sn │ kapı 8 tur 1 (10,1 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 23 │ eğitim 9,0 sn │ ipucu (slow): Tur yavaş: daha hızlı öğrenme ya da ödüle zaman cezası (ZAMAN) dene.
+  tohum 5: 0 yıldız │ sınav ground 4,6 sn │ kapı 3 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 17 │ eğitim 8,7 sn │ ipucu (ground): Drone düştü: beyin yavaş öğreniyor. Öğrenme hızını artır.
+  tohum 6: 2 yıldız │ sınav finished 7,8 sn │ kapı 8 tur 1 (7,8 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 14 │ eğitim 8,9 sn │ ipucu (slow): Tur yavaş: daha hızlı öğrenme ya da ödüle zaman cezası (ZAMAN) dene.
+  tohum 7: 1 yıldız │ sınav finished 29,5 sn │ kapı 8 tur 1 (29,5 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 29 │ eğitim 8,7 sn │ ipucu (slow): Tur yavaş: daha hızlı öğrenme ya da ödüle zaman cezası (ZAMAN) dene.
+  tohum 8: 0 yıldız │ sınav ground 12,2 sn │ kapı 3 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 15 │ eğitim 8,6 sn │ ipucu (ground): Drone düştü: beyin yavaş öğreniyor. Öğrenme hızını artır.
+özet: 0★ 2 · 1★ 4 · 2★ 2 · 3★ 0 │ medyan eğitim 8,8 sn
+

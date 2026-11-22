@@ -3,7 +3,9 @@ extends Control
 ## "Ne oldu?" ve ipucu, hedefler, kullanılan bütçe ve öğrenilen kavram. Sürüş Akademisi'nin sonuç
 ## ekranıyla aynı düzen.
 ## Önce keşif (kesif.gd): ipucu kademeli (gözlem, soru, çözüm; "İpucunun devamını göster"), seviyenin ilk
-## sınavından sonra "Tahminin" kartı, kavram yalnızca geçen sınavda ("Öğrendiğin kavram").
+## sınavından sonra "Tahminin" kartı, kavram yalnızca geçen sınavda ("Öğrendiğin kavram"). Ustalık
+## yıldızları: seviyenin `goals.histogram`ı varsa öteki eğitimlerin sonuçlarının histogramı ve oyuncunun
+## yeri (Uzay Üssü'ndeki gibi); "Ne oldu?"nun sonunda sıradaki yıldızın koşulu.
 
 const UI := preload("res://academy/ui.gd")
 const UcusCharts := preload("res://academy/ucus_charts.gd")
@@ -27,6 +29,9 @@ func open(args: Dictionary) -> void:
 	var flags: Array = res.get("star_ok", [false, false, false])
 	var course: Dictionary = JSON.parse_string(hangar.course_json(true))
 	var hover: bool = course.get("gates", []).is_empty()
+	var su = JSON.parse_string(hangar.setup_json())
+	if not su is Dictionary:
+		su = {}
 
 	var root := UI.vbox(14)
 	var m := UI.margin(root, 28, 18, 28, 20)
@@ -83,6 +88,13 @@ func open(args: Dictionary) -> void:
 		stats.add_child(UI.label(row[0], 14, UI.MUTED))
 		stats.add_child(UI.label(row[1], 15, UI.TEXT, true))
 	sv.add_child(stats)
+	# Ustalık: öteki eğitimlerin sonuçları (seviyenin goals.histogram'ı varsa) ve oyuncunun yeri; görev
+	# yapıldıysa (en az bir yıldız)
+	if stars >= 1:
+		var hc := Kesif.histogram_card(def.get("goals", {}).get("histogram", null), ev, su)
+		if hc != null:
+			sv.custom_minimum_size.x = 270
+			sv.add_child(hc)
 	sv.add_child(UI.spacer())
 	sv.add_child(UI.button("Uçuşu izle", "", _watch))
 	split.add_child(sv)
@@ -115,14 +127,12 @@ func open(args: Dictionary) -> void:
 		row.add_child(UI.chip("tamam" if ok else "olmadı", UI.GREEN if ok else UI.RED, Color("12301F") if ok else Color("3A1616")))
 		g[1].add_child(row)
 	right.add_child(g[0])
-	var su = JSON.parse_string(hangar.setup_json())
-	if not su is Dictionary:
-		su = {}
 	var learn := {"yavas": "yavaş", "orta": "orta", "hizli": "hızlı"}
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 12)
-	for item in [["Kullanılan tur", "%d / %d" % [int(hangar.generation()), int(hangar.budget())]],
+	var used := int(ev.get("rounds_used", hangar.generation()))
+	for item in [["Kullanılan tur", "%d / %d" % [used, int(hangar.budget())]],
 			["En iyi deneme", "%d. tur" % int(res.get("best_round", 0))],
 			["Kurulum", "%d drone · %s" % [int(su.get("drones", 0)), learn.get(String(su.get("learning", "")), "?")]]]:
 		var c: Array = UI.card("", "Card2", 2)
@@ -166,6 +176,19 @@ func open(args: Dictionary) -> void:
 		nb.custom_minimum_size.x = 260
 		bottom.add_child(nb)
 	root.add_child(bottom)
+	if app.opts.has("sonuc-goruntusu"):
+		_result_shot(String(app.opts["sonuc-goruntusu"]))
+
+
+## --sonuc-goruntusu=/dosya.png: sonuç ekranının görüntüsünü alıp kapanır (geliştirme kısayolu)
+func _result_shot(file: String) -> void:
+	await get_tree().create_timer(1.5).timeout
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	if img != null:
+		img.save_png(file)
+		print("ekran görüntüsü: ", file)
+	get_tree().quit()
 
 
 func _stats(ev: Dictionary, course: Dictionary, def: Dictionary) -> Array:
@@ -207,13 +230,14 @@ func _what_happened(ev: Dictionary, flags: Array, def: Dictionary, course: Dicti
 			out += " Hedefin içine hiç girmedi."
 		if flags.size() > 2 and bool(flags[0]) and bool(flags[1]) and bool(flags[2]):
 			out += " Üç yıldız: hedefin tam ortasında, sakin."
+		elif not UcusCharts.crashed(end):
+			out += Kesif.next_star_line(texts, flags)
 		return out
 	if end == "finished":
 		var out := "Drone parkuru %s sn'de bitirdi." % UI.num(t)
-		for k in 3:
-			if k < flags.size() and not bool(flags[k]):
-				return out + " Sıradaki yıldızın koşulu: %s." % String(texts[k]).to_lower()
-		return out + " Üç yıldız! Beyin bu parkuru gürültüsüz, tek denemede uçabiliyor."
+		# Sıradaki yıldızın koşulu (ustalık yıldızında "Ustalık yıldızı için: …"; kesif.gd)
+		var nxt := Kesif.next_star_line(texts, flags)
+		return out + (nxt if nxt != "" else " Üç yıldız! Beyin bu parkuru gürültüsüz, tek denemede uçabiliyor.")
 	var why := {
 		"frame": "kapının çerçevesine değdi",
 		"obstacle": "bir ağaca çarptı",
@@ -223,7 +247,11 @@ func _what_happened(ev: Dictionary, flags: Array, def: Dictionary, course: Dicti
 		"timeout": "süre doldu",
 	}
 	var head := "Drone hiçbir kapıdan geçemeden" if gates == 0 else "Drone %d kapıdan geçti, sonra" % gates
-	return "%s %s (%s sn). Eğitimdeki deneme uçuşlarından öğrendiği, sınavda yetmedi." % [head, why.get(end, UcusCharts.end_text(end)), UI.num(t)]
+	var out := "%s %s (%s sn)." % [head, why.get(end, UcusCharts.end_text(end)), UI.num(t)]
+	# Bitirmeden de yıldız aldıysa (ör. "1 tur", "en az 1 kapıdan geç") sıradaki yıldızın koşulu
+	if flags.size() > 0 and bool(flags[0]):
+		return out + Kesif.next_star_line(texts, flags)
+	return out + " Eğitimdeki deneme uçuşlarından öğrendiği, sınavda yetmedi."
 
 
 func _watch() -> void:

@@ -1,0 +1,11 @@
+ucak_05 · İlk İniş — kurulum solution: beyin 2×64, 64 uçak, öğrenme hizli, keşif orta, müfredat 0,50, rüzgârla eğitim kapalı, çeşitli yaklaşma kapalı, ödül ucak_inis.py {}, bütçe 200 tur
+  tohum 1: 2 yıldız │ sınav landed 41,8 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1297 m │ teker 0,35 m/s, 406 m, eksen 1,9 m, durdu 547 m │ en iyi tur 121 │ eğitim 139,4 sn │ ipucu (long): Piste nişan noktasını çok geçip değdin: süzülüş yolunun üstünde kalıyorsun.
+  tohum 2: 3 yıldız │ sınav landed 38,0 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1144 m │ teker 0,33 m/s, 225 m, eksen 1,1 m, durdu 394 m │ en iyi tur 188 │ eğitim 134,5 sn
+  tohum 3: 3 yıldız │ sınav landed 41,7 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1279 m │ teker 0,34 m/s, 364 m, eksen 4,4 m, durdu 529 m │ en iyi tur 93 │ eğitim 134,2 sn
+  tohum 4: 2 yıldız │ sınav landed 44,2 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1371 m │ teker 1,61 m/s, 520 m, eksen 0,3 m, durdu 621 m │ en iyi tur 124 │ eğitim 132,9 sn │ ipucu (long): Piste nişan noktasını çok geçip değdin: süzülüş yolunun üstünde kalıyorsun.
+  tohum 5: 3 yıldız │ sınav landed 42,8 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1317 m │ teker 0,50 m/s, 382 m, eksen 5,2 m, durdu 567 m │ en iyi tur 120 │ eğitim 137,3 sn │ ipucu (offset): Pistin ortasına değil kenarına yakın indin: 'Pist ekseninden sapma' cezasını artır.
+  tohum 6: 3 yıldız │ sınav landed 39,8 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1189 m │ teker 0,31 m/s, 275 m, eksen 0,3 m, durdu 439 m │ en iyi tur 191 │ eğitim 253,0 sn
+  tohum 7: 2 yıldız │ sınav landed 43,0 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1273 m │ teker 0,79 m/s, 419 m, eksen 3,0 m, durdu 523 m │ en iyi tur 139 │ eğitim 135,9 sn │ ipucu (long): Piste nişan noktasını çok geçip değdin: süzülüş yolunun üstünde kalıyorsun.
+  tohum 8: 3 yıldız │ sınav landed 39,0 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1160 m │ teker 1,24 m/s, 250 m, eksen 1,3 m, durdu 409 m │ en iyi tur 108 │ eğitim 140,1 sn
+özet: 0★ 0 · 1★ 0 · 2★ 3 · 3★ 5 │ medyan eğitim 136,6 sn
+

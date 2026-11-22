@@ -1,0 +1,18 @@
+NN-SIM akademi — 8 · Şehir Turu (solution kurulum: 11 ışın, kamera 24 sütun, beyin 2×16, popülasyon 200, ödül akademi_guvenli.py), 40 nesil, Apple M4 Pro
+  tohum 1: 3 yıldız │ ilk ★ 12. nesil · ilk ★★ 12. nesil · ilk ★★★ 12. nesil │ sınav: tur 65,9 sn · ek sınavlar 1/1 (tur tamamlandı) │ 57,0 sn eğitim
+  tohum 2: 2 yıldız │ ilk ★ 11. nesil · ilk ★★ 11. nesil · ilk ★★★ 11. nesil │ sınav: tur 51,2 sn · ek sınavlar 0/1 (kenara çarptı) │ 50,4 sn eğitim │ ipucu: Yeni şehirde zorlanıyor: bu pisti ezberlemiş olabilir. Daha büyük popülasyon ya da daha çok nesil dene.
+  tohum 3: 3 yıldız │ ilk ★ 8. nesil · ilk ★★ 8. nesil · ilk ★★★ 14. nesil │ sınav: tur 80,4 sn · ek sınavlar 1/1 (tur tamamlandı) │ 54,5 sn eğitim
+  tohum 4: 3 yıldız │ ilk ★ 14. nesil · ilk ★★ 14. nesil · ilk ★★★ 14. nesil │ sınav: tur 63,5 sn · ek sınavlar 1/1 (tur tamamlandı) │ 52,4 sn eğitim
+  tohum 5: 3 yıldız │ ilk ★ 6. nesil · ilk ★★ 18. nesil · ilk ★★★ 18. nesil │ sınav: tur 64,1 sn · ek sınavlar 1/1 (tur tamamlandı) │ 45,2 sn eğitim
+  tohum 6: 2 yıldız │ ilk ★ 14. nesil · ilk ★★ 14. nesil · ilk ★★★ 19. nesil │ sınav: tur 79,1 sn · ek sınavlar 0/1 (kenara çarptı) │ 51,8 sn eğitim │ ipucu: Yeni şehirde zorlanıyor: bu pisti ezberlemiş olabilir. Daha büyük popülasyon ya da daha çok nesil dene.
+  tohum 7: 2 yıldız │ ilk ★ 8. nesil · ilk ★★ 8. nesil · ilk ★★★ - │ sınav: tur 67,0 sn · ek sınavlar 0/1 (kenara çarptı) │ 54,0 sn eğitim │ ipucu: Yeni şehirde zorlanıyor: bu pisti ezberlemiş olabilir. Daha büyük popülasyon ya da daha çok nesil dene.
+  tohum 8: 2 yıldız │ ilk ★ 12. nesil · ilk ★★ 13. nesil · ilk ★★★ - │ sınav: tur 73,3 sn · ek sınavlar 0/1 (kenara çarptı) │ 53,7 sn eğitim │ ipucu: Yeni şehirde zorlanıyor: bu pisti ezberlemiş olabilir. Daha büyük popülasyon ya da daha çok nesil dene.
+  tohum 9: 3 yıldız │ ilk ★ 18. nesil · ilk ★★ 18. nesil · ilk ★★★ 18. nesil │ sınav: tur 69,9 sn · ek sınavlar 1/1 (tur tamamlandı) │ 52,1 sn eğitim
+  tohum 10: 3 yıldız │ ilk ★ 9. nesil · ilk ★★ 12. nesil · ilk ★★★ 20. nesil │ sınav: tur 60,9 sn · ek sınavlar 1/1 (tur tamamlandı) │ 61,2 sn eğitim
+  tohum 11: 0 yıldız │ ilk ★ 10. nesil · ilk ★★ - · ilk ★★★ - │ sınav: engele çarptı │ 80,9 sn eğitim │ ipucu: Park etmiş araca ya da bariyere çarpıyor: kamera ve LIDAR'ı birlikte kullanan daha büyük bir beyin dene.
+  tohum 12: 2 yıldız │ ilk ★ 4. nesil · ilk ★★ 4. nesil · ilk ★★★ 14. nesil │ sınav: tur 81,5 sn · ek sınavlar 0/1 (kenara çarptı) │ 69,1 sn eğitim │ ipucu: Yeni şehirde zorlanıyor: bu pisti ezberlemiş olabilir. Daha büyük popülasyon ya da daha çok nesil dene.
+  tohum 13: 3 yıldız │ ilk ★ 24. nesil · ilk ★★ 24. nesil · ilk ★★★ 24. nesil │ sınav: tur 60,2 sn · ek sınavlar 1/1 (tur tamamlandı) │ 62,2 sn eğitim
+  tohum 14: 2 yıldız │ ilk ★ 7. nesil · ilk ★★ 9. nesil · ilk ★★★ 12. nesil │ sınav: tur 77,3 sn · ek sınavlar 0/1 (kenara çarptı) │ 56,5 sn eğitim │ ipucu: Yeni şehirde zorlanıyor: bu pisti ezberlemiş olabilir. Daha büyük popülasyon ya da daha çok nesil dene.
+  tohum 15: 2 yıldız │ ilk ★ 5. nesil · ilk ★★ 5. nesil · ilk ★★★ - │ sınav: tur 78,4 sn · ek sınavlar 0/1 (kenara çarptı) │ 56,0 sn eğitim │ ipucu: Yeni şehirde zorlanıyor: bu pisti ezberlemiş olabilir. Daha büyük popülasyon ya da daha çok nesil dene.
+  tohum 16: 3 yıldız │ ilk ★ 9. nesil · ilk ★★ 9. nesil · ilk ★★★ 9. nesil │ sınav: tur 75,8 sn · ek sınavlar 1/1 (tur tamamlandı) │ 49,2 sn eğitim
+özet: 15/16 tohumda en az 1 yıldız, yıldız ortalaması 2,4

@@ -25,7 +25,7 @@ extends Control
 ##     çalışır: bot önce hazır kurulumu eğitir)   --screenshot=/yol/resim.png   --shot-delay=4   --size=1280x720
 ##   --content=/klasör (seviyeleri başka bir içerik klasöründen okur; kalibrasyon ve deneme için)
 ##   --no-save (oyuncunun ilerlemesini okumaz ve yazmaz: denetim ve ekran görüntüsü koşuları için)
-##   --bot=akademi_06|hepsi|hepsi-hazir|ucus_03|ucus-hepsi|ucak_03|ucak-hepsi|ucak-hepsi-hazir|
+##   --bot=akademi_06|hepsi|hepsi-hazir|ucus_03|ucus-hepsi|ucus-hepsi-hazir|ucak_03|ucak-hepsi|ucak-hepsi-hazir|
 ##         robot_03|robot-hepsi|robot-hepsi-hazir|uzay_03|uzay-hepsi|uzay-hepsi-hazir
 ##     --bot-shots=/klasör (oyuncu botu düğmelere basarak, ipuçlarına uyarak oynar; bot.gd)
 

@@ -6,8 +6,8 @@
   "concept": "Fren mesafesi: yayayı zamanında görmek",
   "story": "Okul çıkışı. Caddede iki yaya geçidi var; araba yaklaşınca çocuklar gruplar hâlinde yola çıkıyor. Yalnızca dokunmak sayılır: yakından geçmek serbest, değmek değil. Hedef: çocuklara değmeden, 55 saniyenin altında bir tur.",
   "new_feature": {
-    "title": "Yola çıkan çocuklar",
-    "text": "Araba geçide yaklaşınca 3–4 çocuk peş peşe yola çıkar; adım attıkları an arabanın hızına göre ayarlanır. Bir nesildeki bütün arabalar aynı okul çıkışını görür. Çocuğa değen arabanın denemesi biter."
+    "title": "Yola çıkan çocuklar ve kamera",
+    "text": "Araba geçide yaklaşınca 3–4 çocuk peş peşe yola çıkar; adım attıkları an arabanın hızına göre ayarlanır. Bir nesildeki bütün arabalar aynı okul çıkışını görür. Çocuğa değen arabanın denemesi biter. Garaja artık kamera da eklenebilir: düşük çözünürlüklü bir görüntü (16, 24 ya da 32 sütun), 70° görüş, 25 m menzil. Görüntü işleme her pikselin ne olduğunu söyler: yol, kenar, engel, yaya. Beyne en yakın 3 nesnenin uzaklığı, yönü ve türü gider: 12 yeni girdi. Sensör puanından 3, 4 ya da 5 yer."
   },
   "track": "akademi_cadde",
   "episode_s": 90,
@@ -61,6 +61,8 @@
     "sensor_points": 6,
     "max_neurons": 24,
     "max_rays": 12,
+    "camera": true,
+    "camera_range_m": 25,
     "worlds_per_generation": 3,
     "max_population": 200
   },
@@ -114,9 +116,17 @@
   "hints": [
     {
       "when": "pedestrian",
+      "camera": false,
       "text": "Araba çocuklara çarptı: onları çok geç görüyor. 10 m'lik LIDAR'la hızla giden araba duramaz. LIDAR menzilini artır (Garaj → Menzil, 30 m gibi).",
       "observe": "Araba bir geçitte yola çıkan çocuklara çarptı. Sürüşü izle: araba fren yaptı mı? Eğitimde 'Arabanın gözü' panelinde çocukların LIDAR'da ilk kaç metrede göründüğüne bak.",
       "question": "50 km/sa ile giden bir araba frene bastıktan sonra kaç metrede durur? Araban çocukları kaç metreden görüyor?"
+    },
+    {
+      "when": "pedestrian",
+      "camera": true,
+      "text": "Kamera çocukları görüyor ama araba yine de geç kalıyor. LIDAR menzilini de artır (Garaj → Menzil, 30 m gibi) ya da popülasyonu büyüt (200) ve yeniden eğit.",
+      "observe": "Araba çocuklara çarptı. Sınav sürüşünü izle: kamera çocukları kaç metreden gösteriyor, araba ne zaman fren yapmaya başlıyor?",
+      "question": "Araba çocukları gördüğü anda durabilecek kadar yavaş mı gidiyor? Görmek ile zamanında görmek aynı şey mi?"
     },
     {
       "when": "stuck",
@@ -143,7 +153,15 @@
     },
     {
       "when": "third",
-      "text": "Yeni okul çıkışlarında zorlanıyor: daha fazla ışın ya da biraz daha büyük beyin dene.",
+      "camera": false,
+      "text": "Yeni okul çıkışlarında çocuklara çarpıyor: LIDAR çocuğu ancak bir engel gibi görür. Kamera ekle (ışın sayısını 6'ya indirip 16 sütunluk bir kamera) ve yeniden eğit.",
+      "observe": "Araba sınav caddesinde turu bitirdi ama hiç görmediği okul çıkışlarında zorlandı. Ek sınavların sonucuna bak: araba çocukları ne zaman fark ediyor?",
+      "question": "LIDAR yola çıkan bir çocuğu bir engelden ayırabiliyor mu? Çocuğu çocuk olarak tanıyan bir sensör arabanın işini nasıl değiştirirdi?"
+    },
+    {
+      "when": "third",
+      "camera": true,
+      "text": "Yeni okul çıkışlarında zorlanıyor: araba bu caddeyi ezberlemiş olabilir. LIDAR menzili kısaysa artır ya da popülasyonu büyüt (200) ve yeniden eğit.",
       "observe": "Eğitim caddesinde tur kazasız ve hızlı, ama hiç görmediği okul çıkışlarının en az birinde kaldı; sonuç ekranında o sürüşe bak.",
       "question": "Çocuklar başka zamanda ve başka sayıda çıkınca araban neye göre fren yapıyor: gördüğüne mi, ezberlediğine mi?"
     }

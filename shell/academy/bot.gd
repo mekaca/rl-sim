@@ -8,8 +8,9 @@ extends Node
 ##   --bot=hepsi-hazir   her seviyenin yalnızca hazır kurulumunu dener
 ##   --bot=tam           her seviyede önce "Ajan ol" ile kendisi sürer (LIDAR'a bakan basit bir
 ##                       refleks: açık yana direksiyon, önü daralınca fren), sonra ipuçlarıyla eğitir
-##   --bot=ucus_03       Uçuş Akademisi'nin o seviyesini ipuçlarına uyarak oynar
+##   --bot=ucus_03       Uçuş Akademisi'nin o seviyesini seviyenin çözüm kurulumuyla ve ipucuyla oynar
 ##   --bot=ucus-hepsi    Uçuş Akademisi'nin bütün seviyelerini sırayla oynar ve özet yazar
+##   --bot=ucus-hepsi-hazir  aynısı, seviyenin başlangıç (garaj) kurulumuyla
 ##   --bot=ucak_03       Uçak Akademisi'nin o seviyesini seviyenin çözüm kurulumuyla oynar
 ##   --bot=ucak-hepsi    Uçak Akademisi'nin bütün seviyelerini çözüm kurulumuyla oynar ve özet yazar
 ##   --bot=ucak-hepsi-hazir  aynısı, seviyenin başlangıç (garaj) kurulumuyla
@@ -34,26 +35,24 @@ extends Node
 ## kademesi ("→" ile başlayan satır) görünene dek basar ve ona uyar. Özette seviye başına sınav sayısı
 ## ve her sınavın yıldızı yazılır.
 ##
-## Uçuş Akademisi'nde: haritada "Uçuş Akademisi"ni seç, seviye, brifing ve tahmin, garaj, seviyenin
-## hazır kurulumuyla eğitim (önce birkaç saniye gerçek zamanlı, sonra bütçe bitene dek Hızlı ileri),
-## sınav (birkaç saniye izler, sonra "Sonucu göster"), sonuç. Üç yıldız alana dek (en çok 4 eğitim)
-## ipucuna uyar: ödül kartı, öğrenme hızı, eğitimde rüzgâr, paralel drone sayısı, beyin, zaman ya da
-## enerji cezası, fazla dönme cezası ya da yalnızca yeniden eğit.
-##
-## Uçak Akademisi'nde: haritada "Uçak Akademisi"ni seç, seviye, brifing ve tahmin, hazır kurulumla ilk
-## eğitim ve sınav (garaj kilitli), ipucunun çözüm kademesini aç; sonra garajda seviyenin çözüm
-## kurulumunu bir oyuncu gibi kur (ödül kartı, müfredat, çeşitli yaklaşmalar, öğrenme hızı,
-## keşif, uçak sayısı, beyin, ödülün kaydırıcıları), eğit (önce birkaç saniye gerçek zamanlı, sonra
-## bütçe bitene dek Hızlı ileri), sınav (birkaç saniye izler, sonra "Sonucu göster"), sonucu ve sınav
-## ölçülerini yaz.
-##
-## Robot Laboratuvarı'nda: haritada "Robot Laboratuvarı"nı seç, seviye, brifing ve tahmin, hazır
-## kurulumla ilk eğitim ve sınav (garaj kilitli), ipucunun çözüm kademesini aç; sonra garajda seviyenin
-## çözüm kurulumunu bir oyuncu gibi kur (ödül kartı, beyin, paralel robot, öğrenme hızı;
-## seviye izin veriyorsa "Düşünce denemeyi bitir", denge sensörü ve eklem hızı sensörleri, motorlar;
-## ödülün kaydırıcıları), eğit (önce birkaç saniye gerçek zamanlı, sonra bütçe bitene dek Hızlı
-## ileri), sınav (birkaç saniye izler, sonra "Sonucu göster"), sonucu ve sınav ölçülerini (yol, hız,
-## gövde yüksekliği, enerji, yana kayma, düşüş) yaz.
+## Uçuş Akademisi, Uçak Akademisi ve Robot Laboratuvarı Uzay Üssü gibi oynanır: haritada akademiyi
+## seç, seviye, brifing ve tahmin, hazır kurulumla ilk eğitim ve sınav (garaj kilitli); üç yıldız yoksa
+## ipucunun çözüm kademesini aç, garajda seviyenin çözüm kurulumunu bir oyuncu gibi kur (Uçuş: ödül
+## kartı, beyin, paralel drone, öğrenme hızı, "Eğitimde rüzgâr", ödülün kaydırıcıları; Uçak: ödül kartı,
+## beyin, paralel uçak, öğrenme hızı, keşif, müfredat, "Çeşitli yaklaşmalar", ödülün kaydırıcıları;
+## Robot: ödül kartı, beyin, paralel robot, öğrenme hızı, seviye izin veriyorsa "Düşünce denemeyi
+## bitir", denge sensörü ve eklem hızı sensörleri, motorlar, ödülün kaydırıcıları) ve yeniden eğit;
+## hâlâ üç yıldız yoksa yeni ipucunun çözüm satırına uy (ustalık ipuçlarının kalıpları: ödülün
+## kaydırıcıları, beyin, seçenek düğmeleri, aç/kapat, paralel sayı, müfredat; "Sınava geç" diyen
+## ipucunda garaj değişmez; follow_mastery_hint; Uçuş'ta kalıp yoksa eski ipucu dili) ve bir kez daha
+## dene. Eğitim: önce birkaç saniye gerçek zamanlı, sonra bütçe bitene dek Hızlı ileri; hazır kurulum
+## ve çözüm bütün bütçeyle eğitilir, bir yıldızın "en çok N tur" hedefi yalnızca ipucu "Sınava geç"
+## diyorsa ya da ★★'dan sonraki ustalık ipucunda gözetilir: Hızlı ileri N'yi aşacaksa kalan turlar canlı
+## ve en hızlı hızda eğitilir, N. turda eğitim duraklatılır ve sınava geçilir. ★★ sınavında ustalık
+## ipucu yerine başka bir ipucu gelirse yazar. Sınav (birkaç saniye izler, sonra "Sonucu göster"),
+## sonuç; her sınavın yıldızını ve ölçülerini (Uçuş: parkur ya da
+## hedefte geçen süre, kapı, pil; Uçak: kalkış, nokta, teker koyma; Robot: yol, hız, gövde yüksekliği,
+## enerji, yana kayma, düşüş; hepsinde eğitilen tur) yaz.
 ##
 ## Uzay Üssü'nde: haritada "Uzay Üssü"nü seç, seviye, brifing ve tahmin, hazır kurulumla ilk eğitim ve
 ## sınav (garaj kilitli), ipucunun çözüm kademesini aç; sonra garajda seviyenin çözüm kurulumunu bir
@@ -62,6 +61,8 @@ extends Node
 ## kaydırıcıları), eğit (önce birkaç saniye gerçek zamanlı, sonra bütçe bitene dek Hızlı ileri),
 ## sınav (birkaç saniye izler, sonra "Sonucu göster"), sonucu ve sınav ölçülerini (bitiş, değme hızı,
 ## iniş alanına uzaklık, kalan yakıt, yere değiş, havada asılı süre) yaz.
+
+const Kesif := preload("res://academy/kesif.gd")
 
 var app
 var level_id := ""
@@ -325,7 +326,7 @@ func _run() -> void:
 			for l in app.robot_levels:
 				if int(l["def"]["number"]) < from_level:
 					continue
-				var line: String = await _play_robot(String(l["def"]["id"]), "r%d_" % int(l["def"]["number"]), level_id == "robot-hepsi")
+				var line: String = await _play_air("robot", String(l["def"]["id"]), "r%d_" % int(l["def"]["number"]), level_id == "robot-hepsi")
 				summary.append(line)
 				await click("Akademiye dön")
 				await wait(1.0)
@@ -335,17 +336,17 @@ func _run() -> void:
 			for l in app.plane_levels:
 				if int(l["def"]["number"]) < from_level:
 					continue
-				var line: String = await _play_plane(String(l["def"]["id"]), "k%d_" % int(l["def"]["number"]), level_id == "ucak-hepsi")
+				var line: String = await _play_air("ucak", String(l["def"]["id"]), "k%d_" % int(l["def"]["number"]), level_id == "ucak-hepsi")
 				summary.append(line)
 				await click("Akademiye dön")
 				await wait(1.0)
 			say("ÖZET:\n      " + "\n      ".join(summary))
-		"ucus-hepsi":
+		"ucus-hepsi", "ucus-hepsi-hazir":
 			var summary := []
 			for l in app.flight_levels:
 				if int(l["def"]["number"]) < from_level:
 					continue
-				var line: String = await _play_flight(String(l["def"]["id"]), "u%d_" % int(l["def"]["number"]))
+				var line: String = await _play_air("ucus", String(l["def"]["id"]), "u%d_" % int(l["def"]["number"]), level_id == "ucus-hepsi")
 				summary.append(line)
 				await click("Akademiye dön")
 				await wait(1.0)
@@ -368,11 +369,11 @@ func _run() -> void:
 			if level_id.begins_with("uzay_"):
 				one = await _play_space(level_id, "", true)
 			elif level_id.begins_with("robot_"):
-				one = await _play_robot(level_id, "", true)
+				one = await _play_air("robot", level_id, "", true)
 			elif level_id.begins_with("ucak_"):
-				one = await _play_plane(level_id, "", true)
+				one = await _play_air("ucak", level_id, "", true)
 			elif level_id.begins_with("ucus_"):
-				one = await _play_flight(level_id, "")
+				one = await _play_air("ucus", level_id, "", true)
 			else:
 				one = await _play_level(level_id, "")
 			say("ÖZET:\n      " + one)
@@ -691,17 +692,57 @@ func follow_hint(hint: String, d: Dictionary) -> bool:
 	return did
 
 
-# ------------------------------------------------------------------ Uçuş Akademisi
+# ------------------------------------------------------------------ Uçuş, Uçak, Robot: ortak akış
 
-## Haritada Uçuş Akademisi'ni aç, seviyeyi seç, brifing ve tahmin, garaja git
-func _open_flight(id: String, tag: String) -> bool:
-	if String(app.academy) != "ucus":
-		await pick_academy("ucus")
+## Uçuş Akademisi ("ucus"), Uçak Akademisi ("ucak") ve Robot Laboratuvarı ("robot") Uzay Üssü gibi
+## oynanır: hazır kurulumla ilk eğitim ve sınav (garaj kilitli); üç yıldız yoksa ipucunun çözüm
+## kademesini aç, garajda seviyenin çözüm kurulumunu kur ve yeniden eğit; hâlâ üç yıldız yoksa yeni
+## ipucunun çözüm satırını uygula (follow_mastery_hint) ve bir kez daha dene. Hazır kurulum ve çözüm
+## bütün bütçeyle eğitilir; bir yıldız "en çok N turda" ise N yalnızca ustalık denemesinde gözetilir
+## (rounds_train).
+
+## Ustalık ipuçlarındaki seçenek düğmeleri: ipucundaki söz, garajın düğme listesi ([değer, düğme]),
+## kurulumdaki ad
+const HINT_CHOICES := [
+	["öğrenme hızını", "learn_buttons", "learning"],
+	["keşfi", "expl_buttons", "exploration"],
+	["motorları", "motor_buttons", "motors"],
+	["ufku", "hor_buttons", "horizon"],
+]
+## Tırnaksız anılan açılıp kapanan seçenekler: ipucundaki söz, düğmenin yazısının başı
+const HINT_TOGGLES := [
+	["denge sensörünü", "Denge sensörü"],
+	["eklem hızı sensörlerini", "Eklem hızı sensörleri"],
+	["yükseklik tarayıcısını", "Yükseklik tarayıcısı"],
+]
+## "paralel … sayısını N yap": ipucundaki ad → kaydırıcının başlığı
+const HINT_COUNTS := {"drone": "Paralel drone", "uçak": "Paralel uçak", "robot": "Paralel robot"}
+const HINT_LAYERS := {"tek": 1, "bir": 1, "iki": 2, "üç": 3, "1": 1, "2": 2, "3": 3}
+
+
+## Akademinin çekirdeği
+func _air_core(kind: String):
+	match kind:
+		"ucus":
+			return app.hangar
+		"ucak":
+			return app.airfield
+		"robot":
+			return app.robotlab
+	return null
+
+
+## Haritada akademiyi aç, seviyeyi seç, brifing ve tahmin, garaja git
+func _open_air(kind: String, id: String, tag: String) -> bool:
+	if String(app.academy) != kind:
+		await pick_academy(kind)
 		await wait(0.8)
 	if not await _select_on_map(id):
 		return false
 	await shot(tag + "harita_secili")
-	await click("Brifinge geç")
+	if not await click("Brifinge geç"):
+		dump("harita")
+		return false
 	await wait(1.0)
 	await shot(tag + "brifing")
 	var d: Dictionary = app.level_def(id)
@@ -717,38 +758,81 @@ func _open_flight(id: String, tag: String) -> bool:
 	return true
 
 
-## Hızlı ileri: tur bütçesi bitene dek
-func flight_train() -> void:
-	var h = app.hangar
+## Eğitim ekranının Hızlı ileri'sinin kaç tur eğittiği (ekranın FF_ROUNDS sabiti)
+func _ff_rounds() -> int:
+	var sc = screen()
+	if sc != null and sc.get_script() != null:
+		var consts: Dictionary = sc.get_script().get_script_constant_map()
+		if consts.has("FF_ROUNDS"):
+			return int(consts["FF_ROUNDS"])
+	return 5
+
+
+## Hızlı ileri: tur bütçesi bitene dek. `use_goal` doğruysa ve bir yıldız "en çok N turda" ise (eğitim
+## ekranının `_round_goal`ı) Hızlı ileri N'yi aşacaksa kalan turları canlı ve en hızlı hızda eğitir, N'ye
+## varınca duraklatır: sınava tam N turla girer (oyuncunun N. turda "Sınava geç"e basması gibi). Oyuncu
+## gibi: önce bütün bütçeyle ★★, tur hedefi ancak ustalık denemesinde.
+func rounds_train(core, use_goal: bool = true) -> void:
+	var shown := int(screen().get("_round_goal")) if screen().get("_round_goal") != null else 0
+	var goal := shown if use_goal else 0
+	var ff := _ff_rounds()
 	var guard := 0
-	while guard < 80:
+	while guard < 400:
 		guard += 1
-		while h.ff_running() and bool(screen().get("user_ff")):
+		while core.ff_running() and bool(screen().get("user_ff")):
 			await wait(0.2)
 		await frames(3)
-		if h.generation() >= h.budget():
+		var g: int = core.generation()
+		if g >= core.budget() or (goal > 0 and g >= goal):
+			break
+		if goal > 0 and g + ff > goal:
+			await _live_until(core, goal)
 			break
 		if not await click("Hızlı ileri"):
 			await wait(0.5)
-	say("eğitim bitti: %d / %d tur" % [h.generation(), h.budget()])
+	if goal > 0 and core.generation() < core.budget():
+		# Sınava geçene dek canlı eğitim tur saymasın
+		await click("Duraklat")
+	var note := ""
+	if goal > 0:
+		note = " (hedef en çok %d)" % goal
+	elif shown > 0:
+		note = " (★★★'ın en çok %d tur hedefi bu eğitimde gözetilmedi: bütün bütçe)" % shown
+	say("eğitim bitti: %d / %d tur%s" % [core.generation(), core.budget(), note])
 
 
-## Eğit, sına, sonucu oku. Dönüş: bu sınavın yıldızı (_last'ta ayrıntı)
-func flight_attempt(tag: String) -> int:
-	_last = {"stars": -1, "end": "başlamadı", "lap": null}
+## Canlı eğitimi eğitim ekranının en hızlı hızında sürdürür; tur sayısı `goal`a varınca hemen duraklatır
+## (sonraki tur bitmeden)
+func _live_until(core, goal: int) -> void:
+	var sb = screen().get("speed_buttons")
+	if sb is Array and not (sb as Array).is_empty():
+		await click_button(sb[-1])
+	var t0 := Time.get_ticks_msec()
+	while core.generation() < goal and core.generation() < core.budget() and Time.get_ticks_msec() - t0 < 900000:
+		await frames(1)
+	await click("Duraklat")
+
+
+## Eğit, sına, sonucu oku. `use_goal`: yıldızın "en çok N tur" hedefi gözetilsin mi (ustalık denemesi).
+## Dönüş: bu sınavın yıldızı (_last'ta ayrıntı)
+func air_attempt(kind: String, tag: String, use_goal: bool = false) -> int:
+	var core = _air_core(kind)
+	_last = {"stars": -1, "end": "başlamadı"}
+	var t0 := Time.get_ticks_msec()
 	if not await click("Eğitime başla"):
 		dump("garaj")
 		return -1
 	await wait(4.5)
 	await shot(tag + "_egitim_canli")
-	await flight_train()
+	await rounds_train(core, use_goal)
+	var train_s := (Time.get_ticks_msec() - t0) / 1000.0
 	await wait(2.5)
 	await shot(tag + "_egitim_bitti")
 	if not await click("Sınava geç"):
 		return -1
 	await wait(5.0)
 	await shot(tag + "_sinav")
-	# Sınav uçuşu erken biterse oyun sonuç ekranına kendisi geçer
+	# Sınav erken biterse oyun sonuç ekranına kendisi geçer
 	if screen().get("res") == null:
 		if not await click("Sonucu göster"):
 			return -1
@@ -758,58 +842,366 @@ func flight_attempt(tag: String) -> int:
 	var res = screen().get("res")
 	if res is Dictionary:
 		var ev: Dictionary = res.get("eval", {})
-		_last = {"stars": int(res.get("stars", 0)), "end": String(ev.get("end", "?")), "lap": ev.get("time_s", null) if String(ev.get("end", "")) == "finished" else null,
-			"time": float(ev.get("time_s", 0.0)), "gates": int(ev.get("gates", 0)), "hover": float(ev.get("hover_inside_s", 0.0))}
-	say("%s: %d yıldız (%s)" % [tag, int(_last["stars"]), _flight_text()])
+		_last = {"stars": int(res.get("stars", 0)), "end": String(ev.get("end", "?")), "eval": ev,
+			"hint": res.get("hint", null), "hint_when": String(res.get("hint_when", "")),
+			"best": int(res.get("best_round", 0)), "train_s": train_s}
+	say("%s: %d yıldız (%s)" % [tag, int(_last["stars"]), _air_text(kind)])
+	# İki yıldızda ustalık ipucu ("third") beklenir; başka bir ipucu gelirse yazılır
+	if int(_last["stars"]) == 2 and _last.get("hint", null) != null and String(_last["hint_when"]) != "third":
+		say("UYARI: ★★ sınavında ustalık ipucu değil, '%s' ipucu geldi" % String(_last["hint_when"]))
 	return int(_last["stars"])
 
 
-func _flight_text() -> String:
-	var end := String(_last.get("end", "?"))
-	if end == "finished":
-		return "%d ★, parkur %.1f sn" % [int(_last.get("stars", 0)), float(_last.get("time", 0.0))]
-	if _last.has("hover") and float(_last.get("hover", 0.0)) > 0.0:
-		return "%d ★, %s, hedefte %.1f sn" % [int(_last.get("stars", 0)), end, float(_last["hover"])]
-	return "%d ★, %s, %d kapı, %.1f sn" % [int(_last.get("stars", 0)), end, int(_last.get("gates", 0)), float(_last.get("time", 0.0))]
+## Sınavın ölçüleri (akademiye göre)
+func _air_text(kind: String) -> String:
+	match kind:
+		"ucus":
+			return _flight_text()
+		"ucak":
+			return _plane_text()
+	return _robot_text()
 
 
-## Uçuş seviyesini ipuçlarına uyarak oyna. Dönüş: özet satırı
-func _play_flight(id: String, tag: String) -> String:
-	if not await _open_flight(id, tag):
+## Ölçülerin sonu: eğitilen tur, en iyi deneme, eğitimin süresi, ipucu
+func _air_tail() -> String:
+	var ev: Dictionary = _last.get("eval", {})
+	var out := ""
+	if ev.has("rounds_used"):
+		out += ", %d tur eğitim" % int(ev["rounds_used"])
+	out += ", en iyi deneme %d. tur, eğitim %.0f sn" % [int(_last.get("best", 0)), float(_last.get("train_s", 0.0))]
+	if _last.get("hint", null) != null:
+		var when := String(_last.get("hint_when", ""))
+		out += " │ ipucu%s: %s" % [" [%s]" % when if when != "" else "", String(_last["hint"])]
+	return out
+
+
+## Garajda seviyenin çözüm kurulumunu kurar (akademiye göre)
+func _set_air_solution(kind: String, d: Dictionary) -> void:
+	match kind:
+		"ucus":
+			await _set_flight_solution(d)
+		"ucak":
+			await _set_plane_solution(d)
+		_:
+			await _set_robot_solution(d)
+
+
+## Seviyeyi oyna: önce hazır kurulumla eğitim ve sınav (ilk eğitimde garaj kilitli). `use_solution`
+## doğruysa: ipucunun çözüm kademesini açar, garajda seviyenin çözüm kurulumunu kurar, yeniden eğitir;
+## hâlâ üç yıldız yoksa yeni ipucunun çözüm satırını uygular (ustalık ipucu: ödülün kaydırıcıları,
+## beyin, seçenekler, "en çok N turda" için erken sınav) ve bir kez daha dener. Hazır kurulum ve çözüm
+## bütün bütçeyle eğitilir (oyuncu önce ★★'ı alır); yıldızın "en çok N tur" hedefi yalnızca ipucu
+## "Sınava geç" diyorsa ya da ★★'dan sonra gelen ustalık ipucunda gözetilir. Dönüş: özet satırı
+## (kaçıncı sınavda kaç yıldız)
+func _play_air(kind: String, id: String, tag: String, use_solution: bool) -> String:
+	if not await _open_air(kind, id, tag):
 		return "%s: açılamadı" % id
 	var d: Dictionary = app.level_def(id)
-	var steps := []
-	var first: int = await flight_attempt(tag + "1_hazir")
-	var best: int = maxi(first, 0)
-	var stars_list: Array = [first]
-	steps.append("hazır kurulum: " + _flight_text())
-	var tries := 1
-	while best < 3 and tries < 4:
-		await reveal_hint("%s%d" % [tag, tries])
+	_changes = []
+	var stars_list: Array = [await air_attempt(kind, tag + "hazir", false)]
+	var texts: Array = ["1. sınav (hazır kurulum): " + _air_text(kind)]
+	while use_solution and int(stars_list.max()) < 3 and stars_list.size() < 3 and int(stars_list[-1]) >= 0:
+		await reveal_hint(tag + "%d" % stars_list.size())
 		var hint := current_hint()
 		say("ipucu: " + hint)
-		_changes = []
-		if not await follow_flight_hint(hint, d):
-			steps.append("ipucundan yapılacak bir şey çıkmadı („%s”)" % hint)
+		if not await click("Garaja dön ve dene"):
 			break
-		tries += 1
-		var s: int = await flight_attempt("%s%d_ipucu" % [tag, tries])
-		best = maxi(best, s)
-		stars_list.append(s)
-		steps.append("„%s” → %s → %s" % [hint, ", ".join(_changes) if _changes.size() > 0 else "değişiklik yok, yeniden eğit", _flight_text()])
-	var line := "%d · %s: en iyi %d ★, %d sınav (%s)\n        %s" % [int(d["number"]), d["title"], best, tries, _stars_text(stars_list), "\n        ".join(steps)]
+		await wait(1.0)
+		var before := _changes.size()
+		var what := ""
+		var use_goal := false
+		if stars_list.size() == 1:
+			await _set_air_solution(kind, d)
+			what = "çözüm kurulumu"
+		else:
+			var did: bool = await follow_mastery_hint(hint, d)
+			if kind == "ucus" and _changes.size() == before:
+				# Ustalık kalıbıyla garajda bir şey değişmediyse Uçuş'un eski ipucu dili ("drone sayısını
+				# artır (64)" gibi)
+				var old: bool = await follow_flight_hint(hint, d)
+				did = did or old
+			if not did:
+				say("UYARI: ipucundan garajda yapılacak bir şey çıkmadı (ayrıştırılamadı ya da kurulum zaten öyle): " + hint)
+			# Tur hedefi: ipucu "Sınava geç" diyorsa ya da ★★'dan sonraki ustalık ipucunda
+			use_goal = hint.to_lower().contains("sınava geç") or (int(stars_list.max()) >= 2 and String(_last.get("hint_when", "")) == "third")
+			var goal := int(Kesif.round_goal(d)[0])
+			var parts: Array = _changes.slice(before)
+			if use_goal and goal > 0:
+				parts.append("en çok %d turla sınava geç" % goal)
+				if _changes.size() == before:
+					parts.push_front("aynı kurulum")
+			what = ", ".join(parts) if not parts.is_empty() else "aynı kurulumla yeniden eğit"
+		await shot(tag + "garaj_%d" % (stars_list.size() + 1))
+		stars_list.append(await air_attempt(kind, tag + "sinav%d" % (stars_list.size() + 1), use_goal))
+		texts.append("%d. sınav („%s” → %s): %s" % [stars_list.size(), hint, what, _air_text(kind)])
+	var line := "%d · %s (%s): %d sınav, en iyi %d ★ (%s)\n        %s%s" % [int(d["number"]), d["title"], "çözüm" if use_solution else "başlangıç kurulumu",
+		stars_list.size(), maxi(int(stars_list.max()), 0), _stars_text(stars_list), "\n        ".join(texts), ("\n        garajda: " + ", ".join(_changes)) if _changes.size() > 0 else ""]
 	say("BİTTİ: " + line)
 	return line
 
 
-## Uçuş garajında ipucunun söylediğini yapar (bir oyuncunun yapacağı gibi). Dönüş: bir şey yapıldı mı?
+## `pattern`i (küçük harfle yazılmış düzenli ifade) ipucunun küçük harfli hâlinde arar; grupları ipucunun
+## kendisinden alır (tırnak içindeki etiketler büyük-küçük harfiyle). Dönüş: her eşleşmenin grupları
+func _hint_find(hint: String, pattern: String) -> Array:
+	var rx := RegEx.new()
+	if rx.compile(pattern) != OK:
+		say("DÜZENLİ İFADE HATALI: " + pattern)
+		return []
+	var out: Array = []
+	for m in rx.search_all(hint.to_lower()):
+		var groups: Array = []
+		for i in range(1, m.get_group_count() + 1):
+			var st := m.get_start(i)
+			groups.append(hint.substr(st, m.get_end(i) - st) if st >= 0 else "")
+		out.append(groups)
+	return out
+
+
+## Yazısı `label` ile başlayan açılıp kapanan düğmeyi istenen duruma getirir. Dönüş: basıldı mı
+func _set_toggle(label: String, want: bool) -> bool:
+	var key := label.strip_edges().to_lower()
+	for n in nodes():
+		if n is Button and (n as Button).toggle_mode and n.is_visible_in_tree() and String(n.text).strip_edges().to_lower().begins_with(key):
+			if (n as Button).button_pressed == want:
+				return false
+			if await click_button(n):
+				_changes.append("%s %s" % [label, "açık" if want else "kapalı"])
+				return true
+			return false
+	say("DÜĞME YOK: " + label)
+	return false
+
+
+## Başlığı verilen kaydırıcı (slider()); yoksa başlığı bununla başlayan ("Yana kayma" → "Yana kayma cezası")
+func _slider_like(title: String) -> HSlider:
+	var s := slider(title)
+	if s != null:
+		return s
+	var key := title.strip_edges().to_lower()
+	for n in nodes():
+		if n is Label and n.is_visible_in_tree() and String(n.text).to_lower().begins_with(key):
+			for c in n.get_parent().get_parent().get_children():
+				if c is HSlider:
+					return c
+	return null
+
+
+func _num_short(x: float) -> String:
+	return ("%.4f" % x).rstrip("0").rstrip(".").replace(".", ",")
+
+
+## Uçuş, Uçak ve Robot garajında ipucunun çözüm satırının söylediğini yapar (bir oyuncunun yapacağı
+## gibi). Ustalık ipuçlarının kalıpları (etiketler tek tırnakta, garajda göründüğü gibi):
+##   ödül kartı: "ödülü '<kart>' yap"
+##   kaydırıcı: "'<etiket>' kaydırıcısını artır (ör. N)", "… azalt (ör. N)", "'<etiket>' cezasını büyüt
+##     (ör. N)" (N'de ondalık virgül olabilir: "0,02"; sayı yoksa artır/büyüt yarısı kadar artırır,
+##     azalt/küçült yarıya indirir)
+##   beyin: "beyni tek katman, N nöron yap", "beyni iki katman, N nöron yap"
+##   seçenek düğmeleri: "öğrenme hızını 'Hızlı' yap", "keşfi 'Çok' yap", "motorları 'Orta' yap",
+##     "ufku 'Uzun' yap"
+##   aç/kapat: "'Eğitimde rüzgâr'ı aç", "'Çeşitli yaklaşmalar'ı aç", "'Düşünce denemeyi bitir'i aç",
+##     "denge sensörünü aç", "eklem hızı sensörlerini aç" (ve "kapat")
+##   sayı: "paralel drone sayısını N yap" (uçak, robot)
+##   müfredat: "müfredatı %N yap" (eski dil: "müfredatı aç" → %50)
+##   "Sınava geç" diyen ipucu için garajda bir şey yapılmaz: bot eğitimde yıldızın tur hedefini aşmadan
+##   sınava girer (rounds_train); "yeniden eğit" diyen ipucu aynı kurulumla yeniden eğitir.
+## Garaj açık olmalı. Dönüş: bir şey yapıldı mı (ya da ipucu yalnızca erken sınavı ya da yeniden eğitmeyi
+## mi söylüyor)
+func follow_mastery_hint(hint: String, d: Dictionary) -> bool:
+	var g = screen()
+	if hint == "" or g == null or g.get("setup") == null:
+		return false
+	var did := false
+	var h := hint.to_lower()
+	# Ödül kartı: "ödülü 'Yürü' yap" (önce: kaydırıcılar kartın ödülünün)
+	for c in d.get("rewards", []):
+		if hint.contains("'%s' yap" % String(c["title"])) and String(g.get("setup")["reward"]) != String(c["file"]):
+			for pair in g.get("reward_cards"):
+				if String(pair[0]) == String(c["file"]) and await click_button(pair[1]):
+					_changes.append("ödül: " + String(c["title"]))
+					did = true
+	# Beyin: önce katman (nöron kaydırıcısının sınırı katman sayısına bağlı), sonra nöron
+	var layers := 0
+	var neurons := 0
+	var bm := _hint_find(hint, "(tek|bir|iki|üç|[1-3]) katman(?:lı)?(?:, ?| × | x | )([0-9]+) nöron(?![a-zçğıöşü])")
+	if not bm.is_empty():
+		layers = int(HINT_LAYERS.get(String(bm[0][0]).to_lower(), 0))
+		neurons = int(bm[0][1])
+	else:
+		var lm := _hint_find(hint, "(tek|iki|üç) katman(?![a-zçğıöşü])")
+		if not lm.is_empty():
+			layers = int(HINT_LAYERS.get(String(lm[0][0]).to_lower(), 0))
+		var nm := _hint_find(hint, "([0-9]+) nöron(?![a-zçğıöşü])")
+		if not nm.is_empty():
+			neurons = int(nm[0][0])
+	if layers > 0 and await drag_slider("Gizli katman", float(layers)):
+		_changes.append("%d katman" % layers)
+		did = true
+	if neurons > 0 and await drag_slider("Katmandaki nöron", float(neurons)):
+		_changes.append("%d nöron" % neurons)
+		did = true
+	# Seçenek düğmeleri: "öğrenme hızını 'Hızlı' yap" (düğmenin yazısı tırnaktakiyle başlar: "Orta · 15 Nm")
+	for item in HINT_CHOICES:
+		for m in _hint_find(hint, String(item[0]) + " '([^']+)' yap"):
+			var want := String(m[0]).strip_edges().to_lower()
+			var pairs = g.get(String(item[1]))
+			if not pairs is Array or (pairs as Array).is_empty():
+				say("SEÇENEK YOK: %s '%s'" % [item[0], m[0]])
+				continue
+			for pair in pairs:
+				if String((pair[1] as Button).text).strip_edges().to_lower().begins_with(want):
+					var before := _changes.size()
+					await _press_choice(g, String(item[1]), String(item[2]), String(pair[0]))
+					did = did or _changes.size() > before
+					break
+	# Açılıp kapanan seçenekler: "'Eğitimde rüzgâr'ı aç", "'Düşünce denemeyi bitir'i kapat"
+	for m in _hint_find(hint, "'([^']+)'(?:[ıiuü]|y[ıiuü]|n[ıiuü])? (aç|kapat)(?![a-zçğıöşü])"):
+		var okq: bool = await _set_toggle(String(m[0]), String(m[1]).to_lower() == "aç")
+		did = did or okq
+	# Tırnaksız: "denge sensörünü aç", "denge sensörünü (IMU) ve eklem hızı sensörlerini aç"
+	for item in HINT_TOGGLES:
+		for m in _hint_find(hint, String(item[0]) + "(?: \\([^)]*\\))?(?: ve [^.;,]*?)? (aç|kapat)(?![a-zçğıöşü])"):
+			var okt: bool = await _set_toggle(String(item[1]), String(m[0]).to_lower() == "aç")
+			did = did or okt
+	# Paralel sayı: "paralel robot sayısını 32 yap"
+	for m in _hint_find(hint, "paralel (drone|uçak|robot) sayısını ([0-9]+) yap"):
+		var title := String(HINT_COUNTS.get(String(m[0]).to_lower(), ""))
+		if title != "" and await drag_slider(title, float(m[1])):
+			_changes.append("%s %s" % [title.to_lower(), m[1]])
+			did = true
+	# Müfredat: "müfredatı %50 yap"; eski dil "müfredatı aç"
+	var cm := _hint_find(hint, "müfredatı %([0-9]+) yap")
+	if not cm.is_empty():
+		if await drag_slider("Müfredat", float(cm[0][0])):
+			_changes.append("müfredat %%%s" % cm[0][0])
+			did = true
+	elif h.contains("müfredatı aç") and slider("Müfredat") != null and slider("Müfredat").value < 1.0:
+		if await drag_slider("Müfredat", 50.0):
+			_changes.append("müfredat %50")
+			did = true
+	# Ödülün kaydırıcıları (ödül kartı değiştiyse yeni kartın kaydırıcıları): "'Yumuşak değme' kaydırıcısını
+	# artır (ör. 100)", "'Harcanan enerji' cezasını büyüt (ör. 0,02)"
+	for m in _hint_find(hint, "'([^']+)' (kaydırıcısını|cezasını) (artır|azalt|büyüt|küçült)[^(.;]*(?:\\((?:ör\\.? ?)?(-?[0-9]+(?:[.,][0-9]+)?)\\))?"):
+		var title := String(m[0])
+		var s := _slider_like(title)
+		if s == null:
+			say("KAYDIRICI YOK: " + title)
+			continue
+		var val := s.value
+		if String(m[3]) != "":
+			val = float(String(m[3]).replace(",", "."))
+		elif String(m[2]).to_lower() in ["artır", "büyüt"]:
+			val = s.value * 1.5 if s.value > 0.0 else s.min_value + (s.max_value - s.min_value) * 0.25
+		else:
+			val = s.value * 0.5
+		val = clampf(val, s.min_value, s.max_value)
+		if not is_equal_approx(s.value, val):
+			say("kaydırıcı: %s %s → %s" % [title, s.value, val])
+			s.value = val
+			await frames(3)
+			_changes.append("%s %s" % [title, _num_short(val)])
+			did = true
+	if not did and (h.contains("sınava geç") or h.contains("yeniden eğit") or h.contains("her eğitim farklı")):
+		did = true
+	await wait(0.4)
+	return did
+
+
+# ------------------------------------------------------------------ Uçuş Akademisi
+
+## Garajda seviyenin çözüm kurulumunu oyuncu gibi kurar: ödül kartı, beyin, paralel drone, öğrenme hızı,
+## seviyede seçenek varsa "Eğitimde rüzgâr" ve mesafe sensörü, ödülün kaydırıcıları. Kurulum yine de
+## farklı kalırsa (düğme bulunamadıysa) doğrudan yazar ve bunu söyler.
+func _set_flight_solution(d: Dictionary) -> void:
+	var g = screen()
+	var sol: Dictionary = d["solution"]
+	var lim: Dictionary = d["limits"]
+	var su: Dictionary = g.get("setup")
+	if String(su["reward"]) != String(sol["reward"]):
+		for pair in g.get("reward_cards"):
+			if String(pair[0]) == String(sol["reward"]):
+				if await click_button(pair[1]):
+					_changes.append("ödül: " + String(sol["reward"]))
+	if await drag_slider("Gizli katman", float(sol["brain"]["layers"])):
+		_changes.append("%d katman" % int(sol["brain"]["layers"]))
+	if await drag_slider("Katmandaki nöron", float(sol["brain"]["neurons"])):
+		_changes.append("%d nöron" % int(sol["brain"]["neurons"]))
+	if await drag_slider("Paralel drone", float(sol.get("drones", 64))):
+		_changes.append("%d drone" % int(sol.get("drones", 64)))
+	await _press_choice(g, "learn_buttons", "learning", String(sol.get("learning", "orta")))
+	await _press_toggle(g, "wind_btn", "wind_training", bool(sol.get("wind_training", false)), false)
+	if int(lim.get("max_rays", 0)) > 0:
+		if await drag_slider("Işın sayısı", float(sol.get("rays", 0))):
+			_changes.append("%d ışın" % int(sol.get("rays", 0)))
+		if await drag_slider("Menzil", float(sol.get("ray_range_m", 10))):
+			_changes.append("menzil %d m" % int(sol.get("ray_range_m", 10)))
+	# Ödülün kaydırıcıları: başlıkları ödül dosyasının param etiketleri
+	var params = JSON.parse_string(app.hangar.reward_params_json(String(sol["reward"])))
+	var want: Dictionary = sol.get("params", {}) if sol.get("params", {}) is Dictionary else {}
+	if params is Array:
+		for p in params:
+			var name := String(p["name"])
+			var title := String(p["label"]) if String(p["label"]) != "" else name
+			var val := float(want.get(name, p["default"]))
+			if await drag_slider(title, val):
+				_changes.append("%s %s" % [name, _num_short(val)])
+	await wait(0.4)
+	var now: Dictionary = JSON.parse_string(app.flight_setup_json(g.get("setup")))
+	var goal: Dictionary = JSON.parse_string(app.flight_setup_json(sol))
+	if not _same_flight_setup(now, goal, d):
+		say("UYARI: garajdaki kurulum çözümle aynı değil, doğrudan yazılıyor:\n      şimdi %s\n      çözüm %s" % [JSON.stringify(now), JSON.stringify(goal)])
+		g.set("setup", sol.duplicate(true))
+		g.call("_changed")
+
+
+## Çözümle aynı mı (seviyenin göstermediği seçenekler sayılmaz)
+func _same_flight_setup(a: Dictionary, b: Dictionary, d: Dictionary) -> bool:
+	var lim: Dictionary = d.get("limits", {})
+	var keys := ["reward", "learning", "drones"]
+	if bool(lim.get("wind_option", false)):
+		keys.append("wind_training")
+	if int(lim.get("max_rays", 0)) > 0:
+		keys.append_array(["rays", "ray_range_m"])
+	for k in keys:
+		if str(a.get(k)) != str(b.get(k)):
+			return false
+	if int(a["brain"]["layers"]) != int(b["brain"]["layers"]) or int(a["brain"]["neurons"]) != int(b["brain"]["neurons"]):
+		return false
+	var pa: Dictionary = a.get("params", {})
+	var pb: Dictionary = b.get("params", {})
+	for k in pb:
+		if absf(float(pa.get(k, -1e9)) - float(pb[k])) > 1e-3:
+			return false
+	return true
+
+
+## Sınavın ölçüleri: parkuru bitirdiyse süresi (ve tur süresi), asılı kalmada hedefte geçen süre ve
+## sapma, yoksa bitiş nedeni ve geçilen kapı
+func _flight_text() -> String:
+	var ev: Dictionary = _last.get("eval", {})
+	var end := String(_last.get("end", "?"))
+	var st := int(_last.get("stars", 0))
+	var out := ""
+	if end == "finished":
+		out = "%d ★, parkur %.1f sn" % [st, float(ev.get("time_s", 0.0))]
+		if ev.get("lap_time", null) != null:
+			out += " (tur %.1f sn)" % float(ev["lap_time"])
+	elif float(ev.get("hover_inside_s", 0.0)) > 0.0:
+		out = "%d ★, %s, hedefte %.1f sn, sapma %s m" % [st, end, float(ev["hover_inside_s"]), _fmt(ev.get("hover_err", null), "%.2f")]
+	else:
+		out = "%d ★, %s, %d kapı, %.1f sn" % [st, end, int(ev.get("gates", 0)), float(ev.get("time_s", 0.0))]
+	if float(ev.get("battery_left", 1.0)) < 0.999:
+		out += ", pil %%%d" % int(round(float(ev["battery_left"]) * 100.0))
+	return out + _air_tail()
+
+
+## Uçuş'un eski ipucu dili (ustalık kalıbı olmayan ipuçları; garaj açık olmalı): ödül kartı, öğrenme
+## hızı, eğitimde rüzgâr, paralel drone sayısı, beyin, zaman ya da enerji cezası, fazla dönme cezası ya
+## da yalnızca yeniden eğit. Dönüş: bir şey yapıldı mı?
 func follow_flight_hint(hint: String, d: Dictionary) -> bool:
 	var h := hint.to_lower()
 	if h == "":
 		return false
-	if not await click("Garaja dön ve dene"):
-		return false
-	await wait(1.0)
 	var lim: Dictionary = d["limits"]
 	var g = screen()
 	var su: Dictionary = g.get("setup")
@@ -834,14 +1226,14 @@ func follow_flight_hint(hint: String, d: Dictionary) -> bool:
 	if h.contains("öğrenme hız") or h.contains("hızlı'yı") or h.contains("daha hızlı öğrenme"):
 		var want := "hizli" if (h.contains("hızlı") or lr == "orta") else "orta"
 		if want != lr:
-			if await click("Hızlı" if want == "hizli" else "Orta"):
-				_changes.append("öğrenme hızı: " + ("hızlı" if want == "hizli" else "orta"))
-				did = true
+			var before := _changes.size()
+			await _press_choice(g, "learn_buttons", "learning", want)
+			did = did or _changes.size() > before
 	# Eğitimde rüzgâr
 	if h.contains("eğitimde rüzgâr") and not bool(su.get("wind_training", false)):
-		if await click("Eğitimde rüzgâr"):
-			_changes.append("eğitimde rüzgâr açık")
-			did = true
+		var before := _changes.size()
+		await _press_toggle(g, "wind_btn", "wind_training", true, false)
+		did = did or _changes.size() > before
 	# Paralel drone sayısı: ipucunda sayı varsa o, yoksa en çok
 	if h.contains("drone sayısı"):
 		var want_n := int(lim.get("max_drones", 64))
@@ -905,34 +1297,10 @@ func follow_flight_hint(hint: String, d: Dictionary) -> bool:
 
 # ------------------------------------------------------------------ Uçak Akademisi
 
-## Haritada Uçak Akademisi'ni aç, seviyeyi seç, brifing ve tahmin, garaja git
-func _open_plane(id: String, tag: String) -> bool:
-	if String(app.academy) != "ucak":
-		await pick_academy("ucak")
-		await wait(0.8)
-	if not await _select_on_map(id):
-		return false
-	await shot(tag + "harita_secili")
-	if not await click("Brifinge geç"):
-		dump("harita")
-		return false
-	await wait(1.0)
-	await shot(tag + "brifing")
-	var d: Dictionary = app.level_def(id)
-	var pred = d.get("prediction", null)
-	if pred is Dictionary:
-		var answer: String = pred["options"][int(pred["answer"])]
-		await click(answer.substr(0, 20))
-		await wait(0.6)
-		await shot(tag + "brifing_tahmin")
-	await click("Garaja git")
-	await wait(1.0)
-	await shot(tag + "garaj")
-	return true
-
-
-## Garajda seviyenin çözüm kurulumunu oyuncu gibi kurar: kartlar, düğmeler, kaydırıcılar. Kurulum yine
-## de farklı kalırsa (düğme bulunamadıysa) doğrudan yazar ve bunu söyler.
+## Garajda seviyenin çözüm kurulumunu oyuncu gibi kurar: ödül kartı, beyin, paralel uçak, öğrenme hızı,
+## seviye izin veriyorsa keşif, müfredat, "Çeşitli yaklaşmalar", "Eğitimde rüzgâr", ödülün kaydırıcıları.
+## Seçenek düğmelerine garajın kendi listelerinden basar (öğrenme hızının da keşfin de "Orta"sı var).
+## Kurulum yine de farklı kalırsa (düğme bulunamadıysa) doğrudan yazar ve bunu söyler.
 func _set_plane_solution(d: Dictionary) -> void:
 	var g = screen()
 	var sol: Dictionary = d["solution"]
@@ -942,29 +1310,19 @@ func _set_plane_solution(d: Dictionary) -> void:
 			if String(pair[0]) == String(sol["reward"]):
 				if await click_button(pair[1]):
 					_changes.append("ödül: " + String(sol["reward"]))
-	await drag_slider("Gizli katman", float(sol["brain"]["layers"]))
-	await drag_slider("Katmandaki nöron", float(sol["brain"]["neurons"]))
-	await drag_slider("Paralel uçak", float(sol.get("planes", 64)))
-	var names := {"yavas": "Yavaş", "orta": "Orta", "hizli": "Hızlı"}
-	su = g.get("setup")
-	if String(su.get("learning", "")) != String(sol.get("learning", "orta")):
-		if await click(names.get(String(sol.get("learning", "orta")), "Orta")):
-			_changes.append("öğrenme hızı " + String(sol.get("learning", "orta")))
-	su = g.get("setup")
-	if String(su.get("exploration", "orta")) != String(sol.get("exploration", "orta")):
-		if await click({"az": "Az", "orta": "Orta", "cok": "Çok"}.get(String(sol.get("exploration", "orta")), "Orta")):
-			_changes.append("keşif " + String(sol.get("exploration", "orta")))
+	if await drag_slider("Gizli katman", float(sol["brain"]["layers"])):
+		_changes.append("%d katman" % int(sol["brain"]["layers"]))
+	if await drag_slider("Katmandaki nöron", float(sol["brain"]["neurons"])):
+		_changes.append("%d nöron" % int(sol["brain"]["neurons"]))
+	if await drag_slider("Paralel uçak", float(sol.get("planes", 64))):
+		_changes.append("%d uçak" % int(sol.get("planes", 64)))
+	await _press_choice(g, "learn_buttons", "learning", String(sol.get("learning", "orta")))
+	await _press_choice(g, "expl_buttons", "exploration", String(sol.get("exploration", "orta")))
 	if slider("Müfredat") != null:
 		if await drag_slider("Müfredat", roundf(float(sol.get("curriculum", 0.0)) * 100.0)):
 			_changes.append("müfredat %%%d" % int(roundf(float(sol.get("curriculum", 0.0)) * 100.0)))
-	su = g.get("setup")
-	if bool(su.get("variety", true)) != bool(sol.get("variety", true)) and find_button("Çeşitli yaklaşmalar") != null:
-		if await click("Çeşitli yaklaşmalar"):
-			_changes.append("çeşitli yaklaşmalar " + ("açık" if bool(sol.get("variety", true)) else "kapalı"))
-	su = g.get("setup")
-	if bool(su.get("wind_training", false)) != bool(sol.get("wind_training", false)) and find_button("Eğitimde rüzgâr") != null:
-		if await click("Eğitimde rüzgâr"):
-			_changes.append("eğitimde rüzgâr")
+	await _press_toggle(g, "variety_btn", "variety", bool(sol.get("variety", true)), true)
+	await _press_toggle(g, "wind_btn", "wind_training", bool(sol.get("wind_training", false)), false)
 	# Ödülün kaydırıcıları: başlıkları ödül dosyasının param etiketleri
 	var params = JSON.parse_string(app.airfield.reward_params_json(String(sol["reward"])))
 	var want: Dictionary = sol.get("params", {}) if sol.get("params", {}) is Dictionary else {}
@@ -1000,54 +1358,6 @@ func _same_setup(a: Dictionary, b: Dictionary) -> bool:
 	return true
 
 
-## Hızlı ileri: tur bütçesi bitene dek
-func plane_train() -> void:
-	var h = app.airfield
-	var guard := 0
-	while guard < 120:
-		guard += 1
-		while h.ff_running() and bool(screen().get("user_ff")):
-			await wait(0.2)
-		await frames(3)
-		if h.generation() >= h.budget():
-			break
-		if not await click("Hızlı ileri"):
-			await wait(0.5)
-	say("eğitim bitti: %d / %d tur" % [h.generation(), h.budget()])
-
-
-## Eğit, sına, sonucu oku. Dönüş: bu sınavın yıldızı (_last'ta ayrıntı)
-func plane_attempt(tag: String) -> int:
-	_last = {"stars": -1, "end": "başlamadı"}
-	var t0 := Time.get_ticks_msec()
-	if not await click("Eğitime başla"):
-		dump("garaj")
-		return -1
-	await wait(4.5)
-	await shot(tag + "_egitim_canli")
-	await plane_train()
-	var train_s := (Time.get_ticks_msec() - t0) / 1000.0
-	await wait(2.5)
-	await shot(tag + "_egitim_bitti")
-	if not await click("Sınava geç"):
-		return -1
-	await wait(5.0)
-	await shot(tag + "_sinav")
-	if screen().get("res") == null:
-		if not await click("Sonucu göster"):
-			return -1
-		await wait(1.5)
-	await shot(tag + "_sonuc")
-	dump(tag + " sonuç")
-	var res = screen().get("res")
-	if res is Dictionary:
-		var ev: Dictionary = res.get("eval", {})
-		_last = {"stars": int(res.get("stars", 0)), "end": String(ev.get("end", "?")), "eval": ev,
-			"hint": res.get("hint", null), "best": int(res.get("best_round", 0)), "train_s": train_s}
-	say("%s: %d yıldız (%s)" % [tag, int(_last["stars"]), _plane_text()])
-	return int(_last["stars"])
-
-
 ## Sınavın görevine göre ölçüleri
 func _plane_text() -> String:
 	var ev: Dictionary = _last.get("eval", {})
@@ -1062,72 +1372,14 @@ func _plane_text() -> String:
 	else:
 		out += ", kalkış %s sn / pistin %s. m'si, %d nokta, en yüksek %s m" % [_fmt(ev.get("liftoff_s", null), "%.1f"),
 			_fmt(ev.get("liftoff_along", null), "%.0f"), int(ev.get("waypoints", 0)), _fmt(ev.get("max_alt", null), "%.0f")]
-	out += ", en iyi deneme %d. tur, eğitim %.0f sn" % [int(_last.get("best", 0)), float(_last.get("train_s", 0.0))]
-	if _last.get("hint", null) != null:
-		out += " │ ipucu: " + String(_last["hint"])
-	return out
+	return out + _air_tail()
 
 
 func _fmt(x, f: String) -> String:
 	return f % float(x) if x != null else "-"
 
 
-## Uçak seviyesini oyna: önce hazır kurulumla eğitim ve sınav (ilk eğitimde garaj kilitli). `use_solution`
-## doğruysa ve üç yıldız yoksa ipucunun çözüm kademesini açar, garajda seviyenin çözüm kurulumunu kurar
-## ve yeniden eğitir (en çok iki kez). Dönüş: özet satırı
-func _play_plane(id: String, tag: String, use_solution: bool) -> String:
-	if not await _open_plane(id, tag):
-		return "%s: açılamadı" % id
-	var d: Dictionary = app.level_def(id)
-	_changes = []
-	var stars_list: Array = [await plane_attempt(tag + "hazir")]
-	var texts: Array = ["hazır kurulum: " + _plane_text()]
-	while use_solution and int(stars_list.max()) < 3 and stars_list.size() < 3 and int(stars_list[-1]) >= 0:
-		await reveal_hint(tag + "%d" % stars_list.size())
-		var hint := current_hint()
-		say("ipucu: " + hint)
-		if not await click("Garaja dön ve dene"):
-			break
-		await wait(1.0)
-		var first_fix := stars_list.size() == 1
-		if first_fix:
-			await _set_plane_solution(d)
-			await shot(tag + "garaj_cozum")
-		stars_list.append(await plane_attempt(tag + "cozum%d" % stars_list.size()))
-		texts.append(("„%s” → çözüm kurulumu: " % hint if first_fix else "aynı kurulumla yeniden eğit: ") + _plane_text())
-	var line := "%d · %s (%s): %d sınav (%s)\n        %s%s" % [int(d["number"]), d["title"], "çözüm" if use_solution else "başlangıç kurulumu",
-		stars_list.size(), _stars_text(stars_list), "\n        ".join(texts), ("\n        garajda: " + ", ".join(_changes)) if _changes.size() > 0 else ""]
-	say("BİTTİ: " + line)
-	return line
-
-
 # ------------------------------------------------------------------ Robot Laboratuvarı
-
-## Haritada Robot Laboratuvarı'nı aç, seviyeyi seç, brifing ve tahmin, garaja git
-func _open_robot(id: String, tag: String) -> bool:
-	if String(app.academy) != "robot":
-		await pick_academy("robot")
-		await wait(0.8)
-	if not await _select_on_map(id):
-		return false
-	await shot(tag + "harita_secili")
-	if not await click("Brifinge geç"):
-		dump("harita")
-		return false
-	await wait(1.0)
-	await shot(tag + "brifing")
-	var d: Dictionary = app.level_def(id)
-	var pred = d.get("prediction", null)
-	if pred is Dictionary:
-		var answer: String = pred["options"][int(pred["answer"])]
-		await click(answer.substr(0, 20))
-		await wait(0.6)
-		await shot(tag + "brifing_tahmin")
-	await click("Garaja git")
-	await wait(1.0)
-	await shot(tag + "garaj")
-	return true
-
 
 ## Garajın kendi seçenek düğmelerinden (ör. öğrenme hızı, motorlar) istenen değerinkine basar
 func _press_choice(g, field: String, key: String, value: String) -> void:
@@ -1213,54 +1465,6 @@ func _same_robot_setup(a: Dictionary, b: Dictionary) -> bool:
 	return true
 
 
-## Hızlı ileri: tur bütçesi bitene dek
-func robot_train() -> void:
-	var h = app.robotlab
-	var guard := 0
-	while guard < 120:
-		guard += 1
-		while h.ff_running() and bool(screen().get("user_ff")):
-			await wait(0.2)
-		await frames(3)
-		if h.generation() >= h.budget():
-			break
-		if not await click("Hızlı ileri"):
-			await wait(0.5)
-	say("eğitim bitti: %d / %d tur" % [h.generation(), h.budget()])
-
-
-## Eğit, sına, sonucu oku. Dönüş: bu sınavın yıldızı (_last'ta ayrıntı)
-func robot_attempt(tag: String) -> int:
-	_last = {"stars": -1, "end": "başlamadı"}
-	var t0 := Time.get_ticks_msec()
-	if not await click("Eğitime başla"):
-		dump("garaj")
-		return -1
-	await wait(4.5)
-	await shot(tag + "_egitim_canli")
-	await robot_train()
-	var train_s := (Time.get_ticks_msec() - t0) / 1000.0
-	await wait(2.5)
-	await shot(tag + "_egitim_bitti")
-	if not await click("Sınava geç"):
-		return -1
-	await wait(5.0)
-	await shot(tag + "_sinav")
-	if screen().get("res") == null:
-		if not await click("Sonucu göster"):
-			return -1
-		await wait(1.5)
-	await shot(tag + "_sonuc")
-	dump(tag + " sonuç")
-	var res = screen().get("res")
-	if res is Dictionary:
-		var ev: Dictionary = res.get("eval", {})
-		_last = {"stars": int(res.get("stars", 0)), "end": String(ev.get("end", "?")), "eval": ev,
-			"hint": res.get("hint", null), "best": int(res.get("best_round", 0)), "train_s": train_s}
-	say("%s: %d yıldız (%s)" % [tag, int(_last["stars"]), _robot_text()])
-	return int(_last["stars"])
-
-
 ## Sınav ölçüleri
 func _robot_text() -> String:
 	var ev: Dictionary = _last.get("eval", {})
@@ -1269,39 +1473,7 @@ func _robot_text() -> String:
 		int(_last.get("stars", 0)), String(_last.get("end", "?")), float(ev.get("time_s", 0.0)), dist,
 		float(ev.get("speed", 0.0)), float(ev.get("mean_height", 0.0)), float(ev.get("min_height", 0.0)),
 		("%.0f" % float(ev.get("energy_per_m", 0.0))) if dist > 0.5 else "-", float(ev.get("drift", 0.0)), int(ev.get("falls", 0))]
-	out += ", en iyi deneme %d. tur, eğitim %.0f sn" % [int(_last.get("best", 0)), float(_last.get("train_s", 0.0))]
-	if _last.get("hint", null) != null:
-		out += " │ ipucu: " + String(_last["hint"])
-	return out
-
-
-## Robot seviyesini oyna: önce hazır kurulumla eğitim ve sınav (ilk eğitimde garaj kilitli). `use_solution`
-## doğruysa ve üç yıldız yoksa ipucunun çözüm kademesini açar, garajda seviyenin çözüm kurulumunu kurar
-## ve yeniden eğitir (en çok iki kez). Dönüş: özet satırı
-func _play_robot(id: String, tag: String, use_solution: bool) -> String:
-	if not await _open_robot(id, tag):
-		return "%s: açılamadı" % id
-	var d: Dictionary = app.level_def(id)
-	_changes = []
-	var stars_list: Array = [await robot_attempt(tag + "hazir")]
-	var texts: Array = ["hazır kurulum: " + _robot_text()]
-	while use_solution and int(stars_list.max()) < 3 and stars_list.size() < 3 and int(stars_list[-1]) >= 0:
-		await reveal_hint(tag + "%d" % stars_list.size())
-		var hint := current_hint()
-		say("ipucu: " + hint)
-		if not await click("Garaja dön ve dene"):
-			break
-		await wait(1.0)
-		var first_fix := stars_list.size() == 1
-		if first_fix:
-			await _set_robot_solution(d)
-			await shot(tag + "garaj_cozum")
-		stars_list.append(await robot_attempt(tag + "cozum%d" % stars_list.size()))
-		texts.append(("„%s” → çözüm kurulumu: " % hint if first_fix else "aynı kurulumla yeniden eğit: ") + _robot_text())
-	var line := "%d · %s (%s): %d sınav (%s)\n        %s%s" % [int(d["number"]), d["title"], "çözüm" if use_solution else "başlangıç kurulumu",
-		stars_list.size(), _stars_text(stars_list), "\n        ".join(texts), ("\n        garajda: " + ", ".join(_changes)) if _changes.size() > 0 else ""]
-	say("BİTTİ: " + line)
-	return line
+	return out + _air_tail()
 
 
 # ------------------------------------------------------------------ Uzay Üssü

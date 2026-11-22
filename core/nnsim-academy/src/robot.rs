@@ -456,6 +456,8 @@ pub struct RobotEval {
     /// Deneme yürüyüşünde oyuncunun ödülüyle toplanan puan (en iyi beyni bu seçer)
     pub reward_sum: f32,
     pub score: f32,
+    /// Sınava girilene kadar eğitilen tur (sınavı çağıran yazar; ustalık yıldızı "en çok N turda")
+    pub rounds_used: u32,
     /// Gövdenin yolu (her 5 adımda bir; fizik ekseni x ileri, y yukarı, z yan)
     #[serde(skip)]
     pub path: Vec<[f32; 3]>,
@@ -490,6 +492,10 @@ impl RobotEval {
             "time" => self.time_s,
             "robots" => setup.robots as f32,
             "neurons" => setup.neurons() as f32,
+            "rounds" => self.rounds_used as f32,
+            // Kurulumun donanımı: motor torku (Nm) ve açık sensör sayısı (denge, eklem hızı)
+            "torque" => setup.max_torque(),
+            "sensors" => (setup.imu as u32 + setup.joint_speed as u32) as f32,
             _ => 0.0,
         }
     }
@@ -858,6 +864,11 @@ pub fn grade_robot(level: &RobotLevel, setup: &RobotSetup, eval: RobotEval, best
     if eval.mean_height < 0.3 {
         whens.push("crawl".into());
     }
+    // Ustalık ipucu (iki yıldız): yürüyüşün genel kusurlarından (enerji, yana kayma) ve "yavaş"
+    // ipucundan önce gelir
+    if stars == 2 {
+        whens.push("third".into());
+    }
     if eval.energy_per_m > 60.0 && eval.distance > 0.5 {
         whens.push("energy".into());
     }
@@ -869,9 +880,6 @@ pub fn grade_robot(level: &RobotLevel, setup: &RobotSetup, eval: RobotEval, best
     }
     if (1..3).contains(&stars) {
         whens.push("slow".into());
-    }
-    if stars == 2 {
-        whens.push("third".into());
     }
     let mut hint = None;
     let mut hint_when = String::new();
@@ -901,8 +909,9 @@ pub fn grade_robot(level: &RobotLevel, setup: &RobotSetup, eval: RobotEval, best
 }
 
 /// Sınav: en iyi beyin sınav koşullarında (engel, itme, yük), gürültüsüz yürür
-pub fn robot_exam(level: &RobotLevel, setup: &RobotSetup, actor: &Mlp, params: &[f32], best_round: u32) -> RobotExamReport {
+pub fn robot_exam(level: &RobotLevel, setup: &RobotSetup, actor: &Mlp, params: &[f32], best_round: u32, rounds_used: u32) -> RobotExamReport {
     let mut eval = walk_robot(level, setup, actor, params, Walk::Exam, level.def.exam_seed, true, None);
+    eval.rounds_used = rounds_used;
     eval.score = score(level, setup, &eval);
     grade_robot(level, setup, eval, best_round)
 }

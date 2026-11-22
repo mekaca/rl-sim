@@ -1,0 +1,11 @@
+ucak_01 · İlk Kalkış — kurulum solution: beyin 2×64, 64 uçak, öğrenme orta, keşif orta, müfredat 0,00, rüzgârla eğitim kapalı, çeşitli yaklaşma açık, ödül ucak_kalk.py {"TIRMANMA": 2.0}, bütçe 100 tur
+  tohum 1: 3 yıldız │ sınav finished 40,8 sn │ kalkış 21,2 sn 407 m │ nokta 1 │ en yüksek 68 m │ yol 1067 m │ teker - │ en iyi tur 42 │ eğitim 119,9 sn
+  tohum 2: 3 yıldız │ sınav finished 44,2 sn │ kalkış 15,1 sn 227 m │ nokta 1 │ en yüksek 85 m │ yol 1088 m │ teker - │ en iyi tur 50 │ eğitim 120,8 sn
+  tohum 3: 3 yıldız │ sınav finished 43,4 sn │ kalkış 16,4 sn 277 m │ nokta 1 │ en yüksek 74 m │ yol 1062 m │ teker - │ en iyi tur 51 │ eğitim 120,6 sn
+  tohum 4: 3 yıldız │ sınav finished 48,4 sn │ kalkış 19,4 sn 292 m │ nokta 1 │ en yüksek 75 m │ yol 1089 m │ teker - │ en iyi tur 36 │ eğitim 120,9 sn
+  tohum 5: 3 yıldız │ sınav finished 46,8 sn │ kalkış 17,4 sn 257 m │ nokta 1 │ en yüksek 67 m │ yol 1064 m │ teker - │ en iyi tur 52 │ eğitim 121,0 sn
+  tohum 6: 3 yıldız │ sınav finished 40,9 sn │ kalkış 23,8 sn 508 m │ nokta 1 │ en yüksek 49 m │ yol 1082 m │ teker - │ en iyi tur 32 │ eğitim 122,0 sn
+  tohum 7: 3 yıldız │ sınav finished 44,2 sn │ kalkış 14,5 sn 229 m │ nokta 1 │ en yüksek 58 m │ yol 1096 m │ teker - │ en iyi tur 39 │ eğitim 121,2 sn
+  tohum 8: 3 yıldız │ sınav finished 43,9 sn │ kalkış 20,2 sn 366 m │ nokta 1 │ en yüksek 53 m │ yol 1073 m │ teker - │ en iyi tur 29 │ eğitim 119,3 sn
+özet: 0★ 0 · 1★ 0 · 2★ 0 · 3★ 8 │ medyan eğitim 120,8 sn
+

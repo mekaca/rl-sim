@@ -1,0 +1,18 @@
+NN-SIM akademi — 2 · Virajlar (solution kurulum: 7 ışın, kamera yok, beyin 1×12, popülasyon 100, ödül akademi_ilerleme.py), 25 nesil, Apple M4 Pro
+  tohum 1: 2 yıldız │ ilk ★ 5. nesil · ilk ★★ 20. nesil · ilk ★★★ - │ sınav: tur 22,8 sn │ 1,8 sn eğitim │ ipucu: Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç.
+  tohum 2: 2 yıldız │ ilk ★ 5. nesil · ilk ★★ 21. nesil · ilk ★★★ - │ sınav: tur 23,4 sn │ 2,1 sn eğitim │ ipucu: Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç.
+  tohum 3: 2 yıldız │ ilk ★ 6. nesil · ilk ★★ 22. nesil · ilk ★★★ - │ sınav: tur 23,1 sn │ 1,8 sn eğitim │ ipucu: Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç.
+  tohum 4: 2 yıldız │ ilk ★ 3. nesil · ilk ★★ 18. nesil · ilk ★★★ - │ sınav: tur 23,4 sn │ 2,1 sn eğitim │ ipucu: Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç.
+  tohum 5: 2 yıldız │ ilk ★ 5. nesil · ilk ★★ 22. nesil · ilk ★★★ - │ sınav: tur 24,0 sn │ 1,7 sn eğitim │ ipucu: Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç.
+  tohum 6: 2 yıldız │ ilk ★ 6. nesil · ilk ★★ 23. nesil · ilk ★★★ - │ sınav: tur 23,9 sn │ 2,1 sn eğitim │ ipucu: Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç.
+  tohum 7: 2 yıldız │ ilk ★ 3. nesil · ilk ★★ 20. nesil · ilk ★★★ - │ sınav: tur 24,3 sn │ 1,8 sn eğitim │ ipucu: Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç.
+  tohum 8: 2 yıldız │ ilk ★ 5. nesil · ilk ★★ 21. nesil · ilk ★★★ - │ sınav: tur 23,7 sn │ 1,8 sn eğitim │ ipucu: Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç.
+  tohum 9: 2 yıldız │ ilk ★ 5. nesil · ilk ★★ 22. nesil · ilk ★★★ - │ sınav: tur 23,6 sn │ 2,1 sn eğitim │ ipucu: Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç.
+  tohum 10: 2 yıldız │ ilk ★ 4. nesil · ilk ★★ 25. nesil · ilk ★★★ - │ sınav: tur 25,0 sn │ 1,7 sn eğitim │ ipucu: Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç.
+  tohum 11: 2 yıldız │ ilk ★ 2. nesil · ilk ★★ 13. nesil · ilk ★★★ - │ sınav: tur 22,0 sn │ 2,1 sn eğitim │ ipucu: Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç.
+  tohum 12: 1 yıldız │ ilk ★ 4. nesil · ilk ★★ - · ilk ★★★ - │ sınav: tur 25,8 sn │ 1,6 sn eğitim │ ipucu: Virajı geç gördüğü için düzlükte yavaş gidiyor: LIDAR menzilini artır, virajı uzaktan görsün.
+  tohum 13: 2 yıldız │ ilk ★ 4. nesil · ilk ★★ 21. nesil · ilk ★★★ - │ sınav: tur 23,2 sn │ 1,7 sn eğitim │ ipucu: Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç.
+  tohum 14: 2 yıldız │ ilk ★ 4. nesil · ilk ★★ 22. nesil · ilk ★★★ - │ sınav: tur 24,4 sn │ 1,5 sn eğitim │ ipucu: Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç.
+  tohum 15: 2 yıldız │ ilk ★ 2. nesil · ilk ★★ 16. nesil · ilk ★★★ - │ sınav: tur 23,0 sn │ 1,9 sn eğitim │ ipucu: Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç.
+  tohum 16: 2 yıldız │ ilk ★ 6. nesil · ilk ★★ 21. nesil · ilk ★★★ - │ sınav: tur 24,0 sn │ 1,7 sn eğitim │ ipucu: Üç yıldız için en çok 5 ışın: açıyı ve menzili akıllıca seç.
+özet: 16/16 tohumda en az 1 yıldız, yıldız ortalaması 1,9

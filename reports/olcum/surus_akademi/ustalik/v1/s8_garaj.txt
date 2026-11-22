@@ -1,0 +1,18 @@
+NN-SIM akademi — 8 · Şehir Turu (garage kurulum: 7 ışın, kamera yok, beyin 1×8, popülasyon 100, ödül akademi_guvenli.py), 40 nesil, Apple M4 Pro
+  tohum 1: 0 yıldız │ ilk ★ 9. nesil · ilk ★★ 9. nesil · ilk ★★★ - │ sınav: yayaya çarptı │ 11,2 sn eğitim │ ipucu: Araba önüne çıkan bir yayaya çarptı: kamera yayayı tanır, hız sınırı fren mesafesini kısaltır. İkisini birlikte dene.
+  tohum 2: 2 yıldız │ ilk ★ 11. nesil · ilk ★★ 11. nesil · ilk ★★★ 27. nesil │ sınav: tur 43,2 sn · ek sınavlar 0/1 (yayaya çarptı) │ 13,5 sn eğitim │ ipucu: Yeni şehirde zorlanıyor: bu pisti ezberlemiş olabilir. Daha büyük popülasyon ya da daha çok nesil dene.
+  tohum 3: 0 yıldız │ ilk ★ 5. nesil · ilk ★★ 5. nesil · ilk ★★★ - │ sınav: yayaya çarptı │ 12,0 sn eğitim │ ipucu: Araba önüne çıkan bir yayaya çarptı: kamera yayayı tanır, hız sınırı fren mesafesini kısaltır. İkisini birlikte dene.
+  tohum 4: 0 yıldız │ ilk ★ 26. nesil · ilk ★★ 26. nesil · ilk ★★★ - │ sınav: yayaya çarptı │ 13,6 sn eğitim │ ipucu: Araba önüne çıkan bir yayaya çarptı: kamera yayayı tanır, hız sınırı fren mesafesini kısaltır. İkisini birlikte dene.
+  tohum 5: 0 yıldız │ ilk ★ 14. nesil · ilk ★★ 14. nesil · ilk ★★★ 14. nesil │ sınav: yayaya çarptı │ 12,9 sn eğitim │ ipucu: Araba önüne çıkan bir yayaya çarptı: kamera yayayı tanır, hız sınırı fren mesafesini kısaltır. İkisini birlikte dene.
+  tohum 6: 3 yıldız │ ilk ★ 28. nesil · ilk ★★ 28. nesil · ilk ★★★ 28. nesil │ sınav: tur 46,2 sn · ek sınavlar 1/1 (tur tamamlandı) │ 13,9 sn eğitim
+  tohum 7: 2 yıldız │ ilk ★ 16. nesil · ilk ★★ 16. nesil · ilk ★★★ 16. nesil │ sınav: tur 46,7 sn · ek sınavlar 0/1 (yayaya çarptı) │ 13,8 sn eğitim │ ipucu: Yeni şehirde zorlanıyor: bu pisti ezberlemiş olabilir. Daha büyük popülasyon ya da daha çok nesil dene.
+  tohum 8: 0 yıldız │ ilk ★ 27. nesil · ilk ★★ 27. nesil · ilk ★★★ - │ sınav: kenara çarptı │ 10,4 sn eğitim │ ipucu: Kenara çarpıyor: birkaç nesil daha eğit.
+  tohum 9: 0 yıldız │ ilk ★ 15. nesil · ilk ★★ 15. nesil · ilk ★★★ 15. nesil │ sınav: yayaya çarptı │ 13,2 sn eğitim │ ipucu: Araba önüne çıkan bir yayaya çarptı: kamera yayayı tanır, hız sınırı fren mesafesini kısaltır. İkisini birlikte dene.
+  tohum 10: 0 yıldız │ ilk ★ 10. nesil · ilk ★★ 10. nesil · ilk ★★★ 24. nesil │ sınav: yayaya çarptı │ 12,6 sn eğitim │ ipucu: Araba önüne çıkan bir yayaya çarptı: kamera yayayı tanır, hız sınırı fren mesafesini kısaltır. İkisini birlikte dene.
+  tohum 11: 0 yıldız │ ilk ★ 18. nesil · ilk ★★ 18. nesil · ilk ★★★ - │ sınav: kenara çarptı │ 13,7 sn eğitim │ ipucu: Kenara çarpıyor: birkaç nesil daha eğit.
+  tohum 12: 3 yıldız │ ilk ★ 35. nesil · ilk ★★ 35. nesil · ilk ★★★ 35. nesil │ sınav: tur 43,3 sn · ek sınavlar 1/1 (tur tamamlandı) │ 13,9 sn eğitim
+  tohum 13: 2 yıldız │ ilk ★ 22. nesil · ilk ★★ 22. nesil · ilk ★★★ 22. nesil │ sınav: tur 48,4 sn · ek sınavlar 0/1 (yayaya çarptı) │ 13,2 sn eğitim │ ipucu: Yeni şehirde zorlanıyor: bu pisti ezberlemiş olabilir. Daha büyük popülasyon ya da daha çok nesil dene.
+  tohum 14: 0 yıldız │ ilk ★ 22. nesil · ilk ★★ 22. nesil · ilk ★★★ 22. nesil │ sınav: yayaya çarptı │ 12,2 sn eğitim │ ipucu: Araba önüne çıkan bir yayaya çarptı: kamera yayayı tanır, hız sınırı fren mesafesini kısaltır. İkisini birlikte dene.
+  tohum 15: 2 yıldız │ ilk ★ 6. nesil · ilk ★★ 15. nesil · ilk ★★★ 15. nesil │ sınav: tur 45,7 sn · ek sınavlar 0/1 (yayaya çarptı) │ 15,6 sn eğitim │ ipucu: Yeni şehirde zorlanıyor: bu pisti ezberlemiş olabilir. Daha büyük popülasyon ya da daha çok nesil dene.
+  tohum 16: 0 yıldız │ ilk ★ 14. nesil · ilk ★★ 14. nesil · ilk ★★★ 17. nesil │ sınav: kenara çarptı │ 14,4 sn eğitim │ ipucu: Kenara çarpıyor: birkaç nesil daha eğit.
+özet: 6/16 tohumda en az 1 yıldız, yıldız ortalaması 0,9

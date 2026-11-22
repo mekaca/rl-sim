@@ -1,8 +1,9 @@
 extends Control
 ## Uçuş Akademisi'nin garajı: sensörler (pusula ve uçuş bilgisayarı her zaman açık; seviye izin
 ## veriyorsa mesafe sensörü: ışın sayısı, menzil ve üstten önizleme; seviyede seçenek varsa "Eğitimde
-## rüzgâr"), beyin ve öğrenme (katman, nöron, öğrenme hızı, paralel drone sayısı), ödül (seviyenin
-## ödül kartları, kaydırıcılar, "Kodu göster"). Bütçe göstergeleri canlı.
+## rüzgâr": eğitim uçuşları seviyenin rüzgârlı ve hamleli havasında yapılır; sınav sakin havadaysa bu
+## bir takastır, çözüm değil), beyin ve öğrenme (katman, nöron, öğrenme hızı, paralel drone sayısı),
+## ödül (seviyenin ödül kartları, kaydırıcılar, "Kodu göster"). Bütçe göstergeleri canlı.
 ## İlk eğitim (seviye hiç sınanmadıysa): bütün denetimler kapalı, hazır kurulum eğitilir; garaj ilk
 ## sınavdan sonra açılır (kesif.gd).
 
@@ -16,6 +17,7 @@ const LEARNING := [
 	["orta", "Orta", "Orta büyüklükte adımlar."],
 	["hizli", "Hızlı", "Büyük adımlar: çabuk öğrenir, ama beyin bazen zıplar ve unutur."],
 ]
+const WIND_TEXT := "Açıksa eğitim uçuşları rüzgârlı ve hamleli havada yapılır: beyin savrulmaya alışır, ama daha zor öğrenir."
 
 var app
 var hangar
@@ -44,6 +46,8 @@ func open(_args: Dictionary) -> void:
 	def = app.level_def(app.level_id)
 	setup = JSON.parse_string(hangar.setup_json())
 	var lim: Dictionary = def["limits"]
+	var cj = JSON.parse_string(hangar.course_json(false))
+	var course: Dictionary = cj if cj is Dictionary else {}
 
 	var root := UI.vbox(14)
 	var m := UI.margin(root, 28, 18, 28, 20)
@@ -73,7 +77,7 @@ func open(_args: Dictionary) -> void:
 
 	# ---------------------------------------------------------------- sensörler
 	var sc := _column(body, "SENSÖRLER")
-	var hover: bool = JSON.parse_string(hangar.course_json(false)).get("gates", []).is_empty()
+	var hover: bool = course.get("gates", []).is_empty()
 	sc.add_child(_fixed_sensor("Pusula", UI.GREEN,
 		"Sıradaki hedefin yeri (drone'a göre ileri, sol, yukarı)." if hover else
 		"Sıradaki iki kapının yeri ve sıradakinden hangi yönde geçileceği, drone'a göre (ileri, sol, yukarı)."))
@@ -99,15 +103,21 @@ func open(_args: Dictionary) -> void:
 	sc.add_child(UI.label("Drone'un gözü (kalkışta)", 14, UI.TEXT2))
 	var demo := UcusCharts.DroneEye.new()
 	demo.custom_minimum_size = Vector2(300, 190)
-	_demo_eye(demo, JSON.parse_string(hangar.course_json(false)))
+	_demo_eye(demo, course)
 	sc.add_child(demo)
 	if bool(lim.get("wind_option", false)):
+		# Rüzgâr seçeneği de sütunda: göz biraz kısalır, sütun taşmasın (DroneEye._ready boyunu ezdiği
+		# için ağaca girdikten sonra)
+		demo.custom_minimum_size = Vector2(300, 160)
 		sc.add_child(HSeparator.new())
 		wind_btn = UI.button("Eğitimde rüzgâr", "Toggle", _toggle_wind)
 		wind_btn.toggle_mode = true
 		wind_btn.custom_minimum_size.y = 40
+		wind_btn.tooltip_text = WIND_TEXT
 		sc.add_child(wind_btn)
-		sc.add_child(UI.para("Açıksa drone eğitimde de esintiyle uçar.", 13, UI.MUTED))
+		# Parkurun `wind`i sınavın rüzgârı: sınav sakin havadaysa rüzgârlı eğitim bir takas
+		var exam_wind := bool(course.get("wind", false))
+		sc.add_child(UI.para(WIND_TEXT + (" Sınav da rüzgârlı." if exam_wind else " Sınav sakin havada."), 13, UI.MUTED))
 
 	# ---------------------------------------------------------------- beyin ve öğrenme
 	var bcol := _column(body, "BEYİN VE ÖĞRENME")

@@ -807,3 +807,49 @@ cargo run --release -p nnsim-bench -- uzay --level hepsi --setup garage --seeds 
 cargo run --release -p nnsim-bench -- uzay --level hepsi --setup solution --seeds 8
 cargo run --release -p nnsim-bench -- roket
 ```
+
+## Ustalık yıldızları ve birikimli garaj: Sürüş, Uçuş, Uçak, Robot (22 Kasım 2026)
+
+[Öğrenme denetiminin](../docs/ogrenme-denetimi.md) ikinci adımı. Üçüncü yıldız artık hatayı düzeltmekle değil, düşünerek bir şeyi değiştirmekle geliyor. "Düz çözüm" seviyenin çözüm kurulumuyla bütçenin tamamını eğitmek; "ustalık ayarı" ustalık ipucunun önerdiği değişiklik. Sayılar ★★★ alan eğitimlerin oranı (8–24 tohum). Ayrıntı ve denenip alınmayanlar akademilerin tasarım belgelerinde (Uçuş, Uçak, Robot 3b; Sürüş 8b).
+
+| Akademi · seviye | Ustalık | Düz çözüm | Ustalık ayarıyla |
+|---|---|---|---|
+| Uçuş 1 Havada Kal | en çok 16 nöron | 0/16 | tek katman × 16: 18/24 |
+| Uçuş 2 İlk Kapılar | ≤ 3 sn | 5/16 | zaman cezası 2: 11/16 |
+| Uçuş 3 Halka Turu | en çok 45 tur | 0/16 | 11/16 |
+| Uçuş 4 Rüzgârlı Tepe | en çok 60 tur | 0/24 | 11/24 (düz çözüm de rüzgârda 15/24 bitiriyor) |
+| Uçuş 5 Orman Slalomu | ≤ 5,5 sn | 0/16 | öğrenme hızı "Hızlı": 11/16 |
+| Uçuş 6 Pil Yarışı | 2 tur, pilin ≥ %35'i | 3/16 | enerji cezası 0,03: 10/16 |
+| Uçak 1 İlk Kalkış | en çok 50 tur | 0/8 | 6/8 |
+| Uçak 2 Sağa Dönüş | en çok 32 nöron | 0/8 | tek katman × 32: 7/8 |
+| Uçak 3 Üçgen Rota | en çok %25 müfredat | 0/8 | 7/8 |
+| Uçak 4 Tepe ve Vadi | en çok 120 tur | 0/8 | 7/8 |
+| Uçak 5 İlk İniş | eksene ≤ 2 m (nişana ≤ 150 m) | 1/8 | eksen cezası 2: 6/8 |
+| Uçak 6 Zor Yaklaşma | nişan noktasına ≤ 30 m | 1/8 | süzülüş yolu cezası 2: 7/8 |
+| Robot 1 İlk Adımlar | 20 sn'de 20 m | 2/8 | "İleri yürüme" 2: 8/8 |
+| Robot 2 İkinci Adımlar | en çok 150 tur | 0/8 | 6/8 |
+| Robot 3 Misafir Robot | en çok 96 nöron | 0/8 | 2 × 48: 7/8 |
+| Robot 4 Ucuz Robot | tek sensör | 0/8 | denge sensörü kapalı: 8/16 |
+| Robot 5 Kısık Bütçe | en çok orta motor (15 Nm) | 0/8 | 6/8 |
+| Robot 6 Mezuniyet | orta motorla 15 m | 0/8 | orta motor + "İleri yürüme" 2: 6/8 |
+
+Sürüş Akademisi'nin üçüncü yıldızları zaten ustalık türündeydi; değişen, kameranın 5. seviyede açılması (16 tohum: kamera + 6 ışın 12/16 ★★★, kamera + menzil 30 m 16/16, yalnızca menzil 30 m 6/16; ayrıntı: [yarış tasarımı 8b](../docs/yaris-tasarimi.md)).
+
+Birikimli garajın yanıltıcı seçenekleri doğru kurulumu bozmuyor: Uçuş'ta eğitim rüzgârı 3, 5 ve 6. seviyede açılınca eğitimlerin 8'de 6–8'i yine bitiriyor; Uçak 3. seviyede "Çok" keşif hazır kurulumu kurtarmıyor (0/8), 5. seviyede çeşitliliği kapatmak inişleri uzatıyor; Robot'ta seçenekler yalnızca görünürlükte değişti (hazır ve çözüm kurulumları aynı).
+
+Bulgular:
+- **Uçuş 4. seviyenin dersi bütçeye bağlı:** 80 turda rüzgârla eğitmek fark yaratıyor (başlangıç kurulumu 4/16, çözüm 15/24), 120 turda rüzgârsız eğitilen beyin de 16'da 13 bitiriyor.
+- **Büyük ceza davranışı öldürür, ödülde de:** Robot'ta "Yana kayma cezası" 2'de robotlar yürümeyi bırakıyor; Uçuş 1. seviyede "Hedeften uzaklık" 4'te drone'lar yere iniyor.
+- **Robot büyük beyin istiyor:** 2 × 48'in altındaki beyinler 8'de 1–3 yürüyor.
+
+Oyuncu botu (22 Kasım 2026, `--bot=ucus-hepsi|ucak-hepsi|robot-hepsi --unlock-all`): her seviyede önce hazır kurulumu, sonra çözümü eğitiyor, ★★'da ustalık ipucunun çözüm satırına uyuyor. Oyunda bir eğitimin tohumu o seviyedeki deneme numarası olduğu için (aynı deneme aynı sonucu verir) botun sonuçları ölçüm aracının 1., 2. ve 3. tohumuyla aynı. İpucuna adım adım uyan oyuncu ustalığı 3. denemede yapar: 18 ustalığın 13'ünde 3. deneme tutuyor (Robot'ta 6'nın 5'i, Uçuş'ta 5'i, Uçak'ta 3'ü); tutmayan Uçuş 2, Uçak 1, 2, 5 ve Robot 5'te 4. deneme tutuyor. Uçuş 5'te çözüm kurulumunun 2. denemesi çerçeveye çarpıyor (0 ★), 3. deneme bitiriyor.
+
+Ölçüm aracına eklenenler: `--stop-at N` (N. turda sınav; ustalığın "en çok N tur" yıldızı için) `ucus`, `pilot` ve `robot` komutlarında (sensörler için var olan `--imu 0|1`, `--joint-speed 0|1` kullanıldı). Bir Uçuş eğitimi bu ölçümlerde 4–95 sn, bir Uçak eğitimi 20 sn–6 dk, bir Robot eğitimi (makine yükteyken) 6–25 dk sürdü. Ham çıktılar: `reports/olcum/ucus_akademi/ustalik/`, `ucak_akademi/ustalik/`, `robot_lab/ustalik/`, `surus_akademi/ustalik/` (alt klasörler ölçüm turları).
+
+```bash
+cd core
+cargo run --release -p nnsim-bench -- ucus --level ucus_03 --setup solution --seeds 8 --stop-at 45
+cargo run --release -p nnsim-bench -- pilot --level ucak_06 --setup solution --seeds 8 --param SUZULUS=2
+cargo run --release -p nnsim-bench -- robot --level robot_04 --setup solution --seeds 8 --imu 0
+cargo run --release -p nnsim-bench -- akademi --level akademi_05 --setup garage --seeds 16 --camera 16 --rays 6
+```

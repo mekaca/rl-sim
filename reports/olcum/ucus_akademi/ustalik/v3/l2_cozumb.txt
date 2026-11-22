@@ -1,0 +1,11 @@
+ucus_02 · İlk Kapılar — kurulum solution: ışın 0×10 m, beyin 2×32, 64 drone, öğrenme orta, rüzgârla eğitim kapalı, ödül ucus_kapi_yaklas.py {}, bütçe 60 tur
+  tohum 9: 1 yıldız │ sınav timeout 20,0 sn │ kapı 2 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 59 │ eğitim 33,0 sn │ ipucu (few_gates): Ödül yalnızca kapıdan geçince geliyor: drone kapıyı hiç bulamadığı için neyin iyi olduğunu öğrenemiyor. Ödülü 'Kapıya yaklaş' yap; her yaklaşma küçük bir ipucu olsun. Ödül zaten buysa yeniden eğit.
+  tohum 10: 1 yıldız │ sınav frame 1,8 sn │ kapı 2 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 43 │ eğitim 39,6 sn │ ipucu (frame): Drone kapının çerçevesine çarptı: kapının ortasından geçmeyi öğrenmesi için daha çok tur gerek.
+  tohum 11: 3 yıldız │ sınav finished 3,4 sn │ kapı 3 tur 1 (3,4 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 55 │ eğitim 38,1 sn
+  tohum 12: 3 yıldız │ sınav finished 2,0 sn │ kapı 3 tur 1 (2,0 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 59 │ eğitim 35,5 sn
+  tohum 13: 3 yıldız │ sınav finished 4,2 sn │ kapı 3 tur 1 (4,2 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 39 │ eğitim 32,0 sn
+  tohum 14: 3 yıldız │ sınav finished 1,9 sn │ kapı 3 tur 1 (1,9 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 54 │ eğitim 31,6 sn
+  tohum 15: 3 yıldız │ sınav finished 2,9 sn │ kapı 3 tur 1 (2,9 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 59 │ eğitim 34,2 sn
+  tohum 16: 3 yıldız │ sınav finished 6,6 sn │ kapı 3 tur 1 (6,6 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 47 │ eğitim 43,1 sn
+özet: 0★ 0 · 1★ 2 · 2★ 0 · 3★ 6 │ medyan eğitim 34,8 sn
+

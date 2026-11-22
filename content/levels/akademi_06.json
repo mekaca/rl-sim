@@ -6,8 +6,8 @@
   "concept": "Kamera, görüntü işleme ve sensör birleştirme",
   "story": "Okul çıkışı: caddede üç yaya geçidi. Her geçitte çocuklar kaldırımın kenarında ikişer üçer bekliyor; araba yaklaşınca peş peşe koşarak karşıya geçiyorlar. Hedef: çocuklara değmeden, 70 saniyenin altında bir tur; sınavda hiç görmediği bir okul bölgesinde de.",
   "new_feature": {
-    "title": "Kamera",
-    "text": "Garajda kamera eklenebilir: düşük çözünürlüklü bir görüntü (16, 24 ya da 32 sütun), 70° görüş, 25 m menzil. Görüntü işleme her pikselin ne olduğunu söyler: yol, kenar, engel, yaya. Beyne en yakın 3 nesnenin uzaklığı, yönü ve türü gider: 12 yeni girdi. Sensör puanından 3, 4 ya da 5 yer."
+    "title": "Kaldırımda bekleyen çocuklar",
+    "text": "Bu caddede her geçitte çocuk var. Kaldırımın kenarında ikişer üçer beklerler; araba yaklaşınca peş peşe koşarak karşıya geçerler. Koşmaya başladıkları an arabanın hızına göre ayarlanır. Bir nesildeki bütün arabalar aynı okul bölgesini görür."
   },
   "track": "akademi_cadde",
   "episode_s": 90,

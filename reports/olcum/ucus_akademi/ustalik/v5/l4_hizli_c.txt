@@ -1,0 +1,11 @@
+ucus_04 · Rüzgârlı Tepe — kurulum solution: ışın 0×10 m, beyin 2×48, 64 drone, öğrenme hizli, rüzgârla eğitim açık, ödül ucus_kapi_yaklas.py {"ZAMAN": 1.0}, bütçe 80 tur
+  tohum 17: 2 yıldız │ sınav finished 6,1 sn │ kapı 5 tur 1 (6,1 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 78 │ eğitim 69,8 sn │ ipucu (third): Bütçenin son turları beyne pek bir şey katmıyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 60. turda.
+  tohum 18: 2 yıldız │ sınav finished 4,4 sn │ kapı 5 tur 1 (4,4 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 78 │ eğitim 75,4 sn │ ipucu (third): Bütçenin son turları beyne pek bir şey katmıyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 60. turda.
+  tohum 19: 0 yıldız │ sınav frame 2,4 sn │ kapı 2 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 78 │ eğitim 73,5 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 20: 0 yıldız │ sınav frame 5,8 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 56 │ eğitim 71,1 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 21: 2 yıldız │ sınav finished 5,6 sn │ kapı 5 tur 1 (5,6 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 80 │ eğitim 73,0 sn │ ipucu (third): Bütçenin son turları beyne pek bir şey katmıyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 60. turda.
+  tohum 22: 0 yıldız │ sınav ground 25,0 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 27 │ eğitim 71,7 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 23: 0 yıldız │ sınav frame 3,5 sn │ kapı 3 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 64 │ eğitim 75,4 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 24: 0 yıldız │ sınav timeout 25,0 sn │ kapı 2 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 76 │ eğitim 68,4 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+özet: 0★ 5 · 1★ 0 · 2★ 3 · 3★ 0 │ medyan eğitim 72,3 sn
+

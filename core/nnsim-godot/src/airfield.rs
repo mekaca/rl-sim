@@ -699,7 +699,8 @@ impl NnsimAirfield {
             path: s.path.clone(),
             ..Default::default()
         };
-        let eval = finish_plane_eval(&s.env, &s.track, eval);
+        let mut eval = finish_plane_eval(&s.env, &s.track, eval);
+        eval.rounds_used = self.history.len() as u32;
         let rep = grade_plane(&lvl, &setup, eval, s.best_round);
         let text = report_json(&rep);
         self.report = Some(rep);

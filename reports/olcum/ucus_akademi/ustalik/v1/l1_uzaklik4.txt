@@ -1,0 +1,11 @@
+ucus_01 · Havada Kal — kurulum solution: ışın 0×10 m, beyin 2×32, 64 drone, öğrenme orta, rüzgârla eğitim kapalı, ödül ucus_hedef.py {"UZAKLIK": 4.0}, bütçe 40 tur
+  tohum 1: 0 yıldız │ sınav ground 2,7 sn │ kapı 0 tur 0 │ pil %100 │ asılı 0.0 sn sapma 7,83 │ en iyi tur 6 │ eğitim 6,6 sn │ ipucu (ground): Drone düştü: beyin henüz itkiyi dengelemeyi bilmiyor. Daha çok tur ya da daha büyük bir beyin dene.
+  tohum 2: 0 yıldız │ sınav ground 2,1 sn │ kapı 0 tur 0 │ pil %100 │ asılı 0.0 sn sapma 10,23 │ en iyi tur 6 │ eğitim 6,6 sn │ ipucu (ground): Drone düştü: beyin henüz itkiyi dengelemeyi bilmiyor. Daha çok tur ya da daha büyük bir beyin dene.
+  tohum 3: 0 yıldız │ sınav ground 5,2 sn │ kapı 0 tur 0 │ pil %100 │ asılı 0.0 sn sapma 9,04 │ en iyi tur 6 │ eğitim 6,6 sn │ ipucu (ground): Drone düştü: beyin henüz itkiyi dengelemeyi bilmiyor. Daha çok tur ya da daha büyük bir beyin dene.
+  tohum 4: 0 yıldız │ sınav ground 2,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 0.0 sn sapma 12,75 │ en iyi tur 5 │ eğitim 6,7 sn │ ipucu (ground): Drone düştü: beyin henüz itkiyi dengelemeyi bilmiyor. Daha çok tur ya da daha büyük bir beyin dene.
+  tohum 5: 0 yıldız │ sınav ground 2,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 1.0 sn sapma - │ en iyi tur 40 │ eğitim 6,6 sn │ ipucu (ground): Drone düştü: beyin henüz itkiyi dengelemeyi bilmiyor. Daha çok tur ya da daha büyük bir beyin dene.
+  tohum 6: 0 yıldız │ sınav ground 2,4 sn │ kapı 0 tur 0 │ pil %100 │ asılı 0.0 sn sapma 15,10 │ en iyi tur 3 │ eğitim 7,0 sn │ ipucu (ground): Drone düştü: beyin henüz itkiyi dengelemeyi bilmiyor. Daha çok tur ya da daha büyük bir beyin dene.
+  tohum 7: 0 yıldız │ sınav ground 4,9 sn │ kapı 0 tur 0 │ pil %100 │ asılı 0.0 sn sapma 8,16 │ en iyi tur 5 │ eğitim 7,2 sn │ ipucu (ground): Drone düştü: beyin henüz itkiyi dengelemeyi bilmiyor. Daha çok tur ya da daha büyük bir beyin dene.
+  tohum 8: 0 yıldız │ sınav ground 2,3 sn │ kapı 0 tur 0 │ pil %100 │ asılı 0.0 sn sapma 14,55 │ en iyi tur 3 │ eğitim 7,5 sn │ ipucu (ground): Drone düştü: beyin henüz itkiyi dengelemeyi bilmiyor. Daha çok tur ya da daha büyük bir beyin dene.
+özet: 0★ 8 · 1★ 0 · 2★ 0 · 3★ 0 │ medyan eğitim 6,7 sn
+

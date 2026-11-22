@@ -11,6 +11,9 @@ extends Control
 ## - "exam": en iyi beynin sınav uçuşu (gerçek zamanlı), sonra sonuç ekranı. "replay": aynı uçuşu
 ##   yeniden izlemek (sonuç ekranından).
 ## Her kipte: 3D görünüm, drone'un gözü (uçuş bilgisayarı, pusula, pil, rüzgâr), beynin kararı.
+## Rüzgâr: parkurun `wind`i sınavın rüzgârıdır; eğitimde rüzgâr, seviyenin eğitim rüzgârı varsa
+## (`training_wind`) ve kurulumda "Eğitimde rüzgâr" açıksa esler. Gözdeki rüzgâr göstergesi ve sınavın
+## alt başlığı ("sert rüzgârda") buna göre.
 
 const UI := preload("res://academy/ui.gd")
 const Kesif := preload("res://academy/kesif.gd")
@@ -68,10 +71,17 @@ var _best_score := -INF
 ## Ödül hackleme uyarısı söylendi mi (eğitim başına bir kez)
 var _hack_said := false
 var hack_note: Label
+## Yıldız koşulu "en çok N turda" ise N ve o yıldızın sırası (1–3); yoksa 0 (üst çubukta bütçenin yanında;
+## oyuncu botu da okur)
+var _round_goal := 0
+var _round_goal_star := 0
 var _fps_t := 0.0
 var _gates_total := 0
 var _finish_gates := 0
 var _reward_file := ""
+## Eğitim uçuşları rüzgârlı mı (seviyenin eğitim rüzgârı ve kurulumda "Eğitimde rüzgâr"; bütçe bitince
+## deneme uçuşu da bu havada)
+var _train_wind := false
 
 var view
 var eye
@@ -106,12 +116,16 @@ func open(a: Dictionary) -> void:
 	mode = a.get("mode", "train")
 	hangar = app.hangar
 	def = app.level_def(app.level_id)
+	_find_round_goal()
 	var lim: Dictionary = def["limits"]
 	course = JSON.parse_string(hangar.course_json(mode == "exam"))
 	_gates_total = course.get("gates", []).size()
 	_finish_gates = _gates_total * maxi(int(def.get("finish_laps", 1)), 1)
 	var su = JSON.parse_string(hangar.setup_json())
 	_reward_file = String(su.get("reward", "")) if su is Dictionary else ""
+	_train_wind = bool(course.get("training_wind", false)) and su is Dictionary and (bool(su.get("wind_training", false)) or bool(def.get("always_wind", false)))
+	# Drone'un gözünde rüzgâr: sınavda sınavın rüzgârı; eğitimde o ya da eğitimin rüzgârı
+	var windy := bool(course.get("wind", false)) or (mode == "train" and _train_wind)
 
 	var root := UI.vbox(12)
 	var m := UI.margin(root, 20, 14, 20, 16)
@@ -124,7 +138,7 @@ func open(a: Dictionary) -> void:
 	var tt := UI.vbox(0)
 	var sub := "Hedef: " + String(def["goals"]["texts"][0])
 	if mode == "exam":
-		sub = "Sınav uçuşu: en iyi beyin, gürültüsüz" + (", sert rüzgârda" if bool(course.get("wind", false)) and def.get("exam_wind", null) != null else "")
+		sub = "Sınav uçuşu: en iyi beyin, gürültüsüz" + (", sert rüzgârda" if bool(course.get("wind", false)) else "")
 	tt.add_child(UI.label(String(def["title"]) + ("  ·  Sınav" if mode == "exam" else ""), 22, UI.TEXT, true))
 	tt.add_child(UI.label(sub, 13, UI.MUTED))
 	top.add_child(tt)
@@ -299,8 +313,8 @@ func open(a: Dictionary) -> void:
 	body.add_child(right)
 	var ec: Array = UI.card("DRONE'UN GÖZÜ", "", 6)
 	eye = UcusCharts.DroneEye.new()
-	eye.custom_minimum_size = Vector2(380, 230 if bool(course.get("battery", false)) or bool(course.get("wind", false)) else 210)
-	eye.windy = bool(course.get("wind", false))
+	eye.windy = windy
+	# Boyu DroneEye._ready'de (320 × 210); pil ve rüzgâr satırları bu boyun içinde (sağ sütun pencereye sığsın)
 	ec[1].add_child(eye)
 	right.add_child(ec[0])
 
@@ -673,7 +687,8 @@ func _budget_done() -> void:
 	_start_practice()
 
 
-## Bütçe bitince en iyi beyin eğitim parkurunda deneme uçuşu yapar (sakin hava), tekrar tekrar
+## Bütçe bitince en iyi beyin eğitim parkurunda deneme uçuşu yapar (eğitimin havasında: "Eğitimde
+## rüzgâr" açıksa rüzgârlı, değilse sakin), tekrar tekrar
 func _start_practice() -> void:
 	practice = true
 	updating = false
@@ -857,7 +872,7 @@ func _update_panels() -> void:
 		sel_label.text = "İzlenen: drone %d%s" % [sel + 1, " · öndeki" if sel == _leader(n) else ""]
 		sel_info.text = line + " · %d drone" % n
 	elif practice:
-		sel_label.text = "Deneme uçuşu · en iyi beyin (sakin hava)"
+		sel_label.text = "Deneme uçuşu · en iyi beyin (%s)" % ("rüzgârlı hava" if _train_wind else "sakin hava")
 		sel_info.text = line
 	else:
 		sel_label.text = "Sınav uçuşu" if not args.get("replay", false) else "Sınav uçuşu · tekrar"
@@ -923,12 +938,21 @@ func _describe(act: PackedFloat32Array, thrust: float) -> String:
 	return "Şu an: " + ", ".join(parts) + "."
 
 
+## Seviyenin yıldız koşullarında "rounds" (sınava girilene dek eğitilen tur, en çok N): N ve yıldızın sırası
+## (kesif.gd; Uzay Üssü'ndeki gibi)
+func _find_round_goal() -> void:
+	var rg := Kesif.round_goal(def)
+	_round_goal = int(rg[0])
+	_round_goal_star = int(rg[1])
+
+
 func _refresh_top() -> void:
 	if round_label == null:
 		return
 	var g: int = hangar.generation()
 	var b: int = hangar.budget()
 	round_label.text = "Tur %d / %d" % [mini(g + (0 if hangar.training_finished() else 1), b), b]
+	Kesif.round_goal_label(round_label, g, _round_goal, _round_goal_star)
 	if practice or hangar.training_finished():
 		time_label.text = "bütçe bitti"
 	elif updating:

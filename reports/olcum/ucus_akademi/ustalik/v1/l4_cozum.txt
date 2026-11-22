@@ -1,0 +1,11 @@
+ucus_04 · Rüzgârlı Tepe — kurulum solution: ışın 0×10 m, beyin 2×48, 64 drone, öğrenme orta, rüzgârla eğitim açık, ödül ucus_kapi_yaklas.py {"ZAMAN": 1.0}, bütçe 80 tur
+  tohum 1: 3 yıldız │ sınav finished 6,7 sn │ kapı 5 tur 1 (6,7 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 39 │ eğitim 27,1 sn
+  tohum 2: 3 yıldız │ sınav finished 5,2 sn │ kapı 5 tur 1 (5,2 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 75 │ eğitim 28,0 sn
+  tohum 3: 3 yıldız │ sınav finished 6,7 sn │ kapı 5 tur 1 (6,7 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 67 │ eğitim 30,5 sn
+  tohum 4: 3 yıldız │ sınav finished 5,5 sn │ kapı 5 tur 1 (5,5 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 44 │ eğitim 31,0 sn
+  tohum 5: 0 yıldız │ sınav frame 3,8 sn │ kapı 2 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 68 │ eğitim 35,9 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 6: 3 yıldız │ sınav finished 6,2 sn │ kapı 5 tur 1 (6,2 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 64 │ eğitim 35,8 sn
+  tohum 7: 0 yıldız │ sınav ground 13,3 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 64 │ eğitim 31,7 sn │ ipucu (few_gates): Rüzgârlı eğitim daha zor: daha çok tur ya da daha büyük beyin dene.
+  tohum 8: 3 yıldız │ sınav finished 6,9 sn │ kapı 5 tur 1 (6,9 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 68 │ eğitim 36,3 sn
+özet: 0★ 2 · 1★ 0 · 2★ 0 · 3★ 6 │ medyan eğitim 31,3 sn
+

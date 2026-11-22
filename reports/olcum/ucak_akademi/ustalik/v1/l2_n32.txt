@@ -1,0 +1,11 @@
+ucak_02 · Sağa Dönüş — kurulum solution: beyin 1×32, 64 uçak, öğrenme orta, keşif orta, müfredat 0,00, rüzgârla eğitim kapalı, çeşitli yaklaşma açık, ödül ucak_kalk.py {"KAZA": 2.0}, bütçe 100 tur
+  tohum 1: 3 yıldız │ sınav finished 49,3 sn │ kalkış 24,6 sn 433 m │ nokta 1 │ en yüksek 59 m │ yol 1252 m │ teker - │ en iyi tur 34 │ eğitim 38,4 sn
+  tohum 2: 2 yıldız │ sınav finished 50,8 sn │ kalkış 27,0 sn 534 m │ nokta 1 │ en yüksek 50 m │ yol 1274 m │ teker - │ en iyi tur 57 │ eğitim 39,5 sn │ ipucu (third): Bir yıldız kaldı: daha erken kalk ve noktaya kestirmeden dön.
+  tohum 3: 0 yıldız │ sınav timeout 60,0 sn │ kalkış 42,4 sn 957 m │ nokta 0 │ en yüksek 47 m │ yol 1439 m │ teker 0,43 m/s, 1040 m, eksen 287,3 m │ en iyi tur 14 │ eğitim 37,4 sn │ ipucu (taxi): Uçak kalkmaktan korkuyor: eğitimin başında havalanmayı deneyen uçakların çoğu düştü ve her düşüş çok puan götürdü. Beyin 'yerde kalmak en güvenlisi' sonucuna vardı. Kaza cezasını küçült (2 gibi): ceza dursun ama denemeyi öldürmesin.
+  tohum 4: 3 yıldız │ sınav finished 47,6 sn │ kalkış 22,8 sn 419 m │ nokta 1 │ en yüksek 72 m │ yol 1250 m │ teker - │ en iyi tur 25 │ eğitim 39,2 sn
+  tohum 5: 2 yıldız │ sınav finished 50,7 sn │ kalkış 36,2 sn 767 m │ nokta 1 │ en yüksek 41 m │ yol 1274 m │ teker - │ en iyi tur 10 │ eğitim 39,0 sn │ ipucu (third): Bir yıldız kaldı: daha erken kalk ve noktaya kestirmeden dön.
+  tohum 6: 2 yıldız │ sınav finished 50,7 sn │ kalkış 13,6 sn 221 m │ nokta 1 │ en yüksek 95 m │ yol 1255 m │ teker - │ en iyi tur 99 │ eğitim 39,1 sn │ ipucu (third): Bir yıldız kaldı: daha erken kalk ve noktaya kestirmeden dön.
+  tohum 7: 1 yıldız │ sınav timeout 60,0 sn │ kalkış 35,2 sn 98 m │ nokta 0 │ en yüksek 48 m │ yol 1444 m │ teker - │ en iyi tur 12 │ eğitim 36,1 sn │ ipucu (few_waypoints): Uçak noktaya varamadı: büyük kaza cezası uçmayı öğrenmeyi yavaşlatıyor. Kaza cezasını küçült.
+  tohum 8: 2 yıldız │ sınav finished 52,2 sn │ kalkış 20,3 sn 288 m │ nokta 1 │ en yüksek 113 m │ yol 1270 m │ teker - │ en iyi tur 56 │ eğitim 38,3 sn │ ipucu (third): Bir yıldız kaldı: daha erken kalk ve noktaya kestirmeden dön.
+özet: 0★ 1 · 1★ 1 · 2★ 4 · 3★ 2 │ medyan eğitim 38,7 sn
+

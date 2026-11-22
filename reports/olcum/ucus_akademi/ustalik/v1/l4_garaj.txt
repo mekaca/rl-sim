@@ -1,0 +1,11 @@
+ucus_04 · Rüzgârlı Tepe — kurulum garage: ışın 0×10 m, beyin 2×48, 64 drone, öğrenme orta, rüzgârla eğitim kapalı, ödül ucus_kapi_yaklas.py {"ZAMAN": 1.0}, bütçe 80 tur
+  tohum 1: 0 yıldız │ sınav timeout 25,0 sn │ kapı 2 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 35 │ eğitim 27,3 sn │ ipucu (few_gates): Sınavın rüzgârına hazırlıksız: 'Eğitimde rüzgâr'ı aç.
+  tohum 2: 3 yıldız │ sınav finished 7,7 sn │ kapı 5 tur 1 (7,7 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 73 │ eğitim 27,4 sn
+  tohum 3: 0 yıldız │ sınav ground 12,7 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 16 │ eğitim 29,7 sn │ ipucu (ground): Esinti drone'u yere bastırdı: eğitimde rüzgâr yoktu. 'Eğitimde rüzgâr'ı aç.
+  tohum 4: 3 yıldız │ sınav finished 6,7 sn │ kapı 5 tur 1 (6,7 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 74 │ eğitim 30,9 sn
+  tohum 5: 0 yıldız │ sınav frame 6,9 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 70 │ eğitim 34,5 sn │ ipucu (frame): Rüzgâr drone'u kapının çerçevesine savurdu: eğitimde rüzgâr yoktu. Garajda 'Eğitimde rüzgâr'ı aç.
+  tohum 6: 3 yıldız │ sınav finished 6,5 sn │ kapı 5 tur 1 (6,5 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 79 │ eğitim 36,2 sn
+  tohum 7: 0 yıldız │ sınav frame 3,0 sn │ kapı 2 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 36 │ eğitim 32,4 sn │ ipucu (frame): Rüzgâr drone'u kapının çerçevesine savurdu: eğitimde rüzgâr yoktu. Garajda 'Eğitimde rüzgâr'ı aç.
+  tohum 8: 0 yıldız │ sınav timeout 25,0 sn │ kapı 4 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 69 │ eğitim 35,3 sn │ ipucu (few_gates): Sınavın rüzgârına hazırlıksız: 'Eğitimde rüzgâr'ı aç.
+özet: 0★ 5 · 1★ 0 · 2★ 0 · 3★ 3 │ medyan eğitim 31,7 sn
+

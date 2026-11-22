@@ -1,0 +1,11 @@
+ucak_06 · Zor Yaklaşma — kurulum solution: beyin 2×64, 64 uçak, öğrenme hizli, keşif orta, müfredat 0,50, rüzgârla eğitim kapalı, çeşitli yaklaşma açık, ödül ucak_inis.py {"SUZULUS": 3.0}, bütçe 250 tur
+  tohum 1: 3 yıldız │ sınav landed 37,5 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1107 m │ teker 1,47 m/s, 240 m, eksen 0,1 m, durdu 356 m │ en iyi tur 209 │ eğitim 304,5 sn
+  tohum 2: 3 yıldız │ sınav landed 40,5 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1134 m │ teker 1,57 m/s, 238 m, eksen 0,7 m, durdu 383 m │ en iyi tur 104 │ eğitim 268,3 sn
+  tohum 3: 3 yıldız │ sınav landed 38,8 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1150 m │ teker 1,35 m/s, 257 m, eksen 0,7 m, durdu 400 m │ en iyi tur 239 │ eğitim 267,2 sn
+  tohum 4: 3 yıldız │ sınav landed 39,0 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1193 m │ teker 0,14 m/s, 286 m, eksen 0,5 m, durdu 442 m │ en iyi tur 125 │ eğitim 265,3 sn
+  tohum 5: 3 yıldız │ sınav landed 39,4 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1179 m │ teker 1,06 m/s, 259 m, eksen 3,7 m, durdu 428 m │ en iyi tur 77 │ eğitim 303,7 sn
+  tohum 6: 3 yıldız │ sınav landed 38,6 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1201 m │ teker 0,67 m/s, 275 m, eksen 2,0 m, durdu 451 m │ en iyi tur 238 │ eğitim 267,8 sn
+  tohum 7: 0 yıldız │ sınav wing_tip 4,7 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 150 m │ teker - │ en iyi tur 141 │ eğitim 303,4 sn │ ipucu (wing_tip): Kanat ucu yere değdi: uçak piste yatık değdi ya da yerdeyken savruldu.
+  tohum 8: 3 yıldız │ sınav landed 37,6 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1150 m │ teker 0,26 m/s, 268 m, eksen 1,8 m, durdu 399 m │ en iyi tur 199 │ eğitim 308,1 sn
+özet: 0★ 1 · 1★ 0 · 2★ 0 · 3★ 7 │ medyan eğitim 285,8 sn
+

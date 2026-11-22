@@ -5,10 +5,7 @@
   "title": "İkinci Adımlar",
   "concept": "Deneme ne zaman biter? Erken bitirme de ödül tasarımıdır",
   "story": "Aynı köpek robot, bu kez 'Yürü' ödülüyle: ileri gittiği her metre puan. Hedef yine 20 saniyede düşmeden 8 metre.",
-  "new_feature": {
-    "title": "Düşünce denemeyi bitir",
-    "text": "Garajdaki yeni anahtar, eğitimde denemenin ne zaman biteceğini seçer. Açıkken gövdesi yere değen ya da devrilen robotun denemesi biter ve robot başlangıç çizgisinden yeniden başlar. Kapalıyken düşen robot yerde devam eder; deneme 20 saniye dolunca biter. Sınavda düşen robotun denemesi her zaman biter."
-  },
+  "new_feature": null,
   "episode_s": 20,
   "look": "cayir_sabah",
   "limits": {
@@ -60,8 +57,8 @@
   "goals": {
     "texts": [
       "20 sn düşmeden dur",
-      "4 m yürü",
-      "8 m yürü"
+      "8 m yürü",
+      "Ustalık: aynısını en çok 150 turluk eğitimle yap"
     ],
     "stars": [
       [
@@ -80,7 +77,7 @@
         {
           "metric": "distance",
           "op": ">=",
-          "value": 4
+          "value": 8
         }
       ],
       [
@@ -93,9 +90,30 @@
           "metric": "distance",
           "op": ">=",
           "value": 8
+        },
+        {
+          "metric": "rounds",
+          "op": "<=",
+          "value": 150
         }
       ]
-    ]
+    ],
+    "histogram": {
+      "metric": "rounds",
+      "label": "Başka eğitimlerde en iyi beynin bulunduğu tur",
+      "unit": "tur",
+      "better": "lower",
+      "values": [
+        175,
+        180,
+        159,
+        163,
+        187,
+        100,
+        92,
+        168
+      ]
+    }
   },
   "hints": [
     {
@@ -126,19 +144,20 @@
     },
     {
       "when": "slow",
-      "text": "Robot yürüyor ama yavaş. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir.",
+      "text": "Robot yürüyor ama 8 metreye varamadı. Yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha iyi bir yürüyüş bulabilir.",
       "observe": "Robot düşmedi ama hedef mesafeye varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
     },
     {
-      "when": "third",
-      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir.",
-      "observe": "Robot düşmeden yürüdü ama son hedefe varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
-    },
-    {
       "when": "drift",
-      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene. Robot 4 metreye bile varamıyorsa önce garajdaki deneme kuralına bak.",
+      "text": "Robot yürürken yana kayıyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. Yana kayma cezasını büyütmek çoğu zaman işe yaramaz (2'de robotlar yürümeyi bırakıyor): yeniden eğit.",
       "observe": "Robot yürürken 2 metreden fazla yana kaydı; sonuç ekranında 'Yol' ve 'Yana kayma' satırlarına bak.",
       "question": "Robot yana kaymasa bile hedefe yetecek kadar yol alıyor mu?"
+    },
+    {
+      "when": "third",
+      "text": "Düşünce biten denemelerle robot yürümeyi bütçeden önce öğreniyor. Deneme grafiği düzleşince 'Sınava geç'e bas: en çok 150. turda.",
+      "observe": "Robot 8 metreyi yürüdü. Eğitim ekranındaki deneme yürüyüşleri grafiğine bak: robotlar yürümeyi kaçıncı turda öğrendi, sonra grafik nasıl gitti?",
+      "question": "Grafik düzleştikten sonraki turlar sınavı değiştirdi mi? Bütçenin hepsini harcamak gerekiyor muydu?"
     }
   ],
   "rewards": [

@@ -1,0 +1,11 @@
+ucak_04 · Tepe ve Vadi — kurulum solution: beyin 2×64, 64 uçak, öğrenme hizli, keşif orta, müfredat 0,50, rüzgârla eğitim kapalı, çeşitli yaklaşma açık, ödül ucak_izle.py {}, bütçe 200 tur
+  tohum 1: 1 yıldız │ sınav timeout 120,0 sn │ kalkış 12,6 sn 210 m │ nokta 2 │ en yüksek 194 m │ yol 2534 m │ teker - │ en iyi tur 61 │ eğitim 59,9 sn │ ipucu (few_waypoints): Uçak bazı noktaları kaçırıyor: müfredatın açık olduğundan emin ol ve yeniden eğit: her eğitim farklı başlar.
+  tohum 2: 3 yıldız │ sınav finished 87,3 sn │ kalkış 15,2 sn 263 m │ nokta 3 │ en yüksek 163 m │ yol 1785 m │ teker - │ en iyi tur 87 │ eğitim 60,2 sn
+  tohum 3: 3 yıldız │ sınav finished 84,0 sn │ kalkış 15,4 sn 312 m │ nokta 3 │ en yüksek 170 m │ yol 1812 m │ teker - │ en iyi tur 116 │ eğitim 60,1 sn
+  tohum 4: 2 yıldız │ sınav finished 110,0 sn │ kalkış 14,4 sn 261 m │ nokta 3 │ en yüksek 137 m │ yol 1820 m │ teker - │ en iyi tur 42 │ eğitim 63,3 sn │ ipucu (third): Bir yıldız kaldı: dönüşleri daha erken başlatmak gerekiyor.
+  tohum 5: 3 yıldız │ sınav finished 89,6 sn │ kalkış 13,8 sn 253 m │ nokta 3 │ en yüksek 166 m │ yol 1812 m │ teker - │ en iyi tur 101 │ eğitim 59,9 sn
+  tohum 6: 3 yıldız │ sınav finished 94,5 sn │ kalkış 16,6 sn 281 m │ nokta 3 │ en yüksek 169 m │ yol 1863 m │ teker - │ en iyi tur 112 │ eğitim 62,7 sn
+  tohum 7: 3 yıldız │ sınav finished 81,8 sn │ kalkış 12,9 sn 222 m │ nokta 3 │ en yüksek 151 m │ yol 1849 m │ teker - │ en iyi tur 100 │ eğitim 63,3 sn
+  tohum 8: 3 yıldız │ sınav finished 83,0 sn │ kalkış 13,6 sn 246 m │ nokta 3 │ en yüksek 162 m │ yol 1791 m │ teker - │ en iyi tur 106 │ eğitim 62,8 sn
+özet: 0★ 0 · 1★ 1 · 2★ 1 · 3★ 6 │ medyan eğitim 61,5 sn
+

@@ -1,0 +1,11 @@
+ucus_05 · Orman Slalomu — kurulum solution: ışın 0×10 m, beyin 2×48, 64 drone, öğrenme hizli, rüzgârla eğitim kapalı, ödül ucus_kapi_yaklas.py {}, bütçe 100 tur
+  tohum 9: 0 yıldız │ sınav frame 3,6 sn │ kapı 3 tur 0 │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 72 │ eğitim 112,1 sn │ ipucu (frame): Kapı çerçevesine çarptı: daha çok deneyim gerek. Drone sayısını artır (64); zaten 64 ise yeniden eğit.
+  tohum 10: 3 yıldız │ sınav finished 5,1 sn │ kapı 5 tur 1 (5,1 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 89 │ eğitim 110,8 sn
+  tohum 11: 3 yıldız │ sınav finished 5,2 sn │ kapı 5 tur 1 (5,2 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 100 │ eğitim 103,0 sn
+  tohum 12: 3 yıldız │ sınav finished 5,0 sn │ kapı 5 tur 1 (5,0 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 86 │ eğitim 100,1 sn
+  tohum 13: 3 yıldız │ sınav finished 5,6 sn │ kapı 5 tur 1 (5,6 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 100 │ eğitim 89,7 sn
+  tohum 14: 3 yıldız │ sınav finished 5,0 sn │ kapı 5 tur 1 (5,0 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 91 │ eğitim 86,0 sn
+  tohum 15: 1 yıldız │ sınav finished 14,1 sn │ kapı 5 tur 1 (14,1 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 74 │ eğitim 86,7 sn │ ipucu (slow): Parkuru bitiriyor ama yavaş: ödüle zaman cezası ekle (ZAMAN).
+  tohum 16: 3 yıldız │ sınav finished 4,9 sn │ kapı 5 tur 1 (4,9 sn) │ pil %100 │ asılı 0.0 sn sapma - │ en iyi tur 96 │ eğitim 88,9 sn
+özet: 0★ 1 · 1★ 1 · 2★ 0 · 3★ 6 │ medyan eğitim 94,9 sn
+

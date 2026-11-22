@@ -1,0 +1,11 @@
+ucak_06 · Zor Yaklaşma — kurulum solution: beyin 2×64, 64 uçak, öğrenme hizli, keşif orta, müfredat 0,50, rüzgârla eğitim kapalı, çeşitli yaklaşma açık, ödül ucak_inis.py {}, bütçe 250 tur
+  tohum 1: 3 yıldız │ sınav landed 37,3 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1105 m │ teker 0,19 m/s, 197 m, eksen 1,2 m, durdu 354 m │ en iyi tur 148 │ eğitim 165,3 sn
+  tohum 2: 2 yıldız │ sınav landed 36,4 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 975 m │ teker 1,35 m/s, 39 m, eksen 11,0 m, durdu 224 m │ en iyi tur 80 │ eğitim 144,8 sn │ ipucu (short): Piste nişan noktasından önce değdin: yandan gelirken süzülüş yolunun altına düştün.
+  tohum 3: 3 yıldız │ sınav landed 40,0 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1160 m │ teker 0,73 m/s, 214 m, eksen 1,7 m, durdu 409 m │ en iyi tur 72 │ eğitim 165,0 sn
+  tohum 4: 3 yıldız │ sınav landed 35,6 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1069 m │ teker 0,21 m/s, 156 m, eksen 1,1 m, durdu 318 m │ en iyi tur 182 │ eğitim 143,8 sn
+  tohum 5: 3 yıldız │ sınav landed 37,0 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1115 m │ teker 0,80 m/s, 214 m, eksen 1,1 m, durdu 364 m │ en iyi tur 104 │ eğitim 166,5 sn
+  tohum 6: 3 yıldız │ sınav landed 37,4 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1087 m │ teker 0,38 m/s, 184 m, eksen 3,0 m, durdu 336 m │ en iyi tur 129 │ eğitim 144,9 sn
+  tohum 7: 3 yıldız │ sınav landed 39,0 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1167 m │ teker 0,52 m/s, 241 m, eksen 1,3 m, durdu 416 m │ en iyi tur 156 │ eğitim 165,4 sn
+  tohum 8: 3 yıldız │ sınav landed 37,4 sn │ kalkış - │ nokta 0 │ en yüksek 60 m │ yol 1092 m │ teker 0,35 m/s, 151 m, eksen 2,0 m, durdu 341 m │ en iyi tur 160 │ eğitim 145,6 sn
+özet: 0★ 0 · 1★ 0 · 2★ 1 · 3★ 7 │ medyan eğitim 155,3 sn
+

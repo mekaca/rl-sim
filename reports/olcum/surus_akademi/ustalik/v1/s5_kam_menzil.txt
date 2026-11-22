@@ -1,0 +1,18 @@
+NN-SIM akademi — 5 · Yaya Geçidi (garage kurulum: 6 ışın, kamera 16 sütun, beyin 1×12, popülasyon 100, ödül akademi_guvenli.py), 30 nesil, Apple M4 Pro
+  tohum 1: 3 yıldız │ ilk ★ 17. nesil · ilk ★★ 19. nesil · ilk ★★★ 19. nesil │ sınav: tur 47,0 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 12,4 sn eğitim
+  tohum 2: 3 yıldız │ ilk ★ 7. nesil · ilk ★★ 10. nesil · ilk ★★★ 10. nesil │ sınav: tur 43,7 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 15,7 sn eğitim
+  tohum 3: 3 yıldız │ ilk ★ 6. nesil · ilk ★★ 6. nesil · ilk ★★★ 6. nesil │ sınav: tur 43,1 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 18,0 sn eğitim
+  tohum 4: 3 yıldız │ ilk ★ 4. nesil · ilk ★★ 7. nesil · ilk ★★★ 7. nesil │ sınav: tur 49,4 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 14,0 sn eğitim
+  tohum 5: 3 yıldız │ ilk ★ 9. nesil · ilk ★★ 9. nesil · ilk ★★★ 9. nesil │ sınav: tur 47,0 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 13,6 sn eğitim
+  tohum 6: 3 yıldız │ ilk ★ 14. nesil · ilk ★★ 16. nesil · ilk ★★★ 19. nesil │ sınav: tur 44,8 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 12,8 sn eğitim
+  tohum 7: 3 yıldız │ ilk ★ 3. nesil · ilk ★★ 12. nesil · ilk ★★★ 12. nesil │ sınav: tur 48,9 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 13,5 sn eğitim
+  tohum 8: 3 yıldız │ ilk ★ 5. nesil · ilk ★★ 7. nesil · ilk ★★★ 7. nesil │ sınav: tur 41,8 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 14,8 sn eğitim
+  tohum 9: 3 yıldız │ ilk ★ 1. nesil · ilk ★★ 12. nesil · ilk ★★★ 12. nesil │ sınav: tur 46,5 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 10,3 sn eğitim
+  tohum 10: 3 yıldız │ ilk ★ 9. nesil · ilk ★★ 11. nesil · ilk ★★★ 11. nesil │ sınav: tur 45,7 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 13,6 sn eğitim
+  tohum 11: 3 yıldız │ ilk ★ 7. nesil · ilk ★★ 8. nesil · ilk ★★★ 22. nesil │ sınav: tur 47,3 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 12,3 sn eğitim
+  tohum 12: 3 yıldız │ ilk ★ 8. nesil · ilk ★★ 10. nesil · ilk ★★★ 10. nesil │ sınav: tur 47,4 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 10,7 sn eğitim
+  tohum 13: 3 yıldız │ ilk ★ 3. nesil · ilk ★★ 11. nesil · ilk ★★★ 11. nesil │ sınav: tur 44,9 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 10,7 sn eğitim
+  tohum 14: 3 yıldız │ ilk ★ 9. nesil · ilk ★★ 9. nesil · ilk ★★★ 23. nesil │ sınav: tur 46,6 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 9,8 sn eğitim
+  tohum 15: 3 yıldız │ ilk ★ 5. nesil · ilk ★★ 5. nesil · ilk ★★★ 5. nesil │ sınav: tur 44,4 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 14,6 sn eğitim
+  tohum 16: 3 yıldız │ ilk ★ 13. nesil · ilk ★★ 16. nesil · ilk ★★★ 16. nesil │ sınav: tur 42,9 sn · ek sınavlar 2/2 (tur tamamlandı, tur tamamlandı) │ 15,6 sn eğitim
+özet: 16/16 tohumda en az 1 yıldız, yıldız ortalaması 3,0

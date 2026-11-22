@@ -1,0 +1,11 @@
+ucak_05 · İlk İniş — kurulum solution: beyin 2×64, 64 uçak, öğrenme hizli, keşif orta, müfredat 0,50, rüzgârla eğitim kapalı, çeşitli yaklaşma açık, ödül ucak_inis.py {"SUZULUS": 2.0}, bütçe 200 tur
+  tohum 1: 3 yıldız │ sınav landed 39,6 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1140 m │ teker 1,21 m/s, 251 m, eksen 0,0 m, durdu 390 m │ en iyi tur 160 │ eğitim 132,8 sn
+  tohum 2: 2 yıldız │ sınav landed 40,0 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1197 m │ teker 1,00 m/s, 274 m, eksen 7,9 m, durdu 447 m │ en iyi tur 115 │ eğitim 132,1 sn │ ipucu (offset): Pistin ortasına değil kenarına yakın indin: 'Pist ekseninden sapma' cezasını artır.
+  tohum 3: 3 yıldız │ sınav landed 40,0 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1161 m │ teker 0,52 m/s, 239 m, eksen 2,0 m, durdu 411 m │ en iyi tur 130 │ eğitim 133,2 sn
+  tohum 4: 3 yıldız │ sınav landed 40,5 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1214 m │ teker 0,72 m/s, 273 m, eksen 2,2 m, durdu 464 m │ en iyi tur 95 │ eğitim 134,5 sn
+  tohum 5: 3 yıldız │ sınav landed 38,0 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1149 m │ teker 1,09 m/s, 264 m, eksen 1,3 m, durdu 398 m │ en iyi tur 183 │ eğitim 133,1 sn
+  tohum 6: 3 yıldız │ sınav landed 38,0 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1164 m │ teker 0,74 m/s, 264 m, eksen 1,0 m, durdu 414 m │ en iyi tur 194 │ eğitim 136,2 sn
+  tohum 7: 3 yıldız │ sınav landed 38,6 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1142 m │ teker 0,71 m/s, 235 m, eksen 0,6 m, durdu 392 m │ en iyi tur 196 │ eğitim 136,9 sn
+  tohum 8: 3 yıldız │ sınav landed 39,3 sn │ kalkış - │ nokta 0 │ en yüksek 57 m │ yol 1215 m │ teker 0,49 m/s, 291 m, eksen 0,7 m, durdu 465 m │ en iyi tur 187 │ eğitim 136,0 sn
+özet: 0★ 0 · 1★ 0 · 2★ 1 · 3★ 7 │ medyan eğitim 133,8 sn
+

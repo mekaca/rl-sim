@@ -26,24 +26,46 @@ Dersler drone'dan farklı: drone akademisi ödülün şeklini (seyrek ya da yol 
 
 | # | Seviye | Kavram | Başlangıç kurulumu | Çözüm | Yıldızlar | Bütçe |
 |---|---|---|---|---|---|---|
-| 1 | İlk Kalkış | Ödül açığı: ajan ödülün dediğini yapar, kastettiğini değil | "Noktaya yaklaş" ödülü: uçak pistte ve çimde, noktanın altına kadar taksi yapar | ödülü "Kalk ve uç" yap | pistin bitiminden önce havalan ve düşme · 80 m'deki noktaya var · ≤ 50 sn | 100 tur |
-| 2 | Sağa Dönüş | Ceza dozu: büyük ceza denemeyi öldürür | kaza cezası 50: uçak kalkmaya korkar, pistte uzun koşup geç kalkar ya da hiç kalkmaz | kaza cezasını 2 yap | aynı ölçüler, nokta pistin ilerisinde, biraz sağda | 100 tur |
-| 3 | Üçgen Rota | Müfredat: zor görevi kolay parçalardan öğretmek | müfredat kapalı: uçaklar havada çok az kalıyor, üçgeni bitiremiyor | müfredatı aç (%50 havada başlat) | ilk nokta · üçgeni bitir · ≤ 100 sn | 200 tur |
-| 4 | Tepe ve Vadi | Yardımcı ödül asıl hedefin önüne geçerse | "Tırman ve uç" ödülü: uçak durmadan tırmanır, noktaların üstünden geçer | ödülü "Rotayı izle" yap | iki nokta · rotayı bitir · ≤ 100 sn | 200 tur |
-| 5 | İlk İniş | Hızı ödüllendirirsen ajan acele eder | "Piste yaklaş" ödülü: uçak hızlanır, piste erken ve sert değer | ödülü "Süzülüş yolu" yap | in ve dur · yumuşak teker koy (≤ 2 m/s) · nişan noktasına 150 m'den, eksene 7 m'den yakın | 200 tur |
-| 6 | Zor Yaklaşma | Eğitimde çeşitlilik: sınav eğitimdekinden farklı olabilir | eğitim yaklaşmaları hep pistin hizasından: sınavda pistin 45 m solundan gelen uçak pistin yanına iner | "Çeşitli yaklaşmalar"ı aç | 5. seviyedeki gibi | 250 tur |
+| 1 | İlk Kalkış | Ödül açığı: ajan ödülün dediğini yapar, kastettiğini değil | "Noktaya yaklaş" ödülü: uçak pistte ve çimde, noktanın altına kadar taksi yapar | ödülü "Kalk ve uç" yap | pistin bitiminden önce havalan ve düşme · 80 m'deki noktaya var · ustalık: en çok 50 turluk eğitim | 100 tur |
+| 2 | Sağa Dönüş | Ceza dozu: büyük ceza denemeyi öldürür | kaza cezası 50: uçak kalkmaya korkar, pistte uzun koşup geç kalkar ya da hiç kalkmaz | kaza cezasını 2 yap | aynı ilk iki yıldız, nokta pistin ilerisinde, biraz sağda · ustalık: en çok 32 nöronlu beyin | 100 tur |
+| 3 | Üçgen Rota | Müfredat: zor görevi kolay parçalardan öğretmek | müfredat kapalı: uçaklar havada çok az kalıyor, üçgeni bitiremiyor | müfredatı aç (%50 havada başlat) | ilk nokta · üçgeni bitir · ustalık: en çok %25 müfredat | 200 tur |
+| 4 | Tepe ve Vadi | Yardımcı ödül asıl hedefin önüne geçerse | "Tırman ve uç" ödülü: uçak durmadan tırmanır, noktaların üstünden geçer | ödülü "Rotayı izle" yap | iki nokta · rotayı bitir · ustalık: en çok 120 turluk eğitim | 200 tur |
+| 5 | İlk İniş | Hızı ödüllendirirsen ajan acele eder | "Piste yaklaş" ödülü: uçak hızlanır, piste erken ve sert değer | ödülü "Süzülüş yolu" yap | in ve dur · yumuşak teker koy (≤ 2 m/s) · ustalık: nişan noktasının 150 m yakınında, eksene 2 m'den yakın | 200 tur |
+| 6 | Zor Yaklaşma | Eğitimde çeşitlilik: sınav eğitimdekinden farklı olabilir | eğitim yaklaşmaları hep pistin hizasından: sınavda pistin 45 m solundan gelen uçak pistin yanına iner | "Çeşitli yaklaşmalar"ı aç | in ve dur · yumuşak teker koy · ustalık: nişan noktasına 30 m'den yakın | 250 tur |
 
 Her seviyenin hikâyesi, yeni özelliği, tahmin sorusu, ipuçları ve ödül seçenekleri `content/ucak/ucak_0N.json` dosyasında; rotalar `content/routes/ucak_*.json`, ödüller `content/rewards/ucak_*.py`.
 
-**Garaj:** beyin (katman ve nöron), paralel uçak sayısı, öğrenme hızı, ödül ve kaydırıcıları; seviye izin veriyorsa müfredat oranı (rotada eğitim uçuşlarının bir kısmı kalkıştan hemen sonra havada, inişte piste yakın başlar), çeşitli yaklaşmalar, eğitimde rüzgâr ve keşif (eğitimin başındaki eylem gürültüsü). Müfredat 3. seviyede tanıtılır (başlangıç kurulumunda kapalı); 4–6. seviyelerde %50 açık gelir.
+**Garaj:** beyin (katman ve nöron), paralel uçak sayısı, öğrenme hızı, ödül ve kaydırıcıları; seviye izin veriyorsa müfredat oranı (rotada eğitim uçuşlarının bir kısmı kalkıştan hemen sonra havada, inişte piste yakın başlar), çeşitli yaklaşmalar, eğitimde rüzgâr ve keşif (eğitimin başındaki eylem gürültüsü). Garaj birikimli: müfredat ve keşif 3. seviyede birlikte tanıtılır (başlangıç kurulumunda müfredat kapalı; keşif bir yanıltıcı seçenek), 4–6. seviyelerde müfredat %50 açık gelir; "Çeşitli yaklaşmalar" 5. seviyede açılır (orada açık gelir), 6. seviyede artık yeni değildir.
 
-**Sınav:** eğitim boyunca deneme uçuşlarının en iyisini yapan beyin, sınav rotasında (inişte sınav yaklaşmasından), gürültüsüz bir kez uçar. Deneme uçuşları sınav gibi baştan başlar (müfredat ve çeşitlilik yalnızca eğitim uçuşlarında). Yıldız koşulları sınav ölçülerine bakar (`liftoff_on_runway`, `survived`, `waypoints`, `finished`, `finish_time`, `max_altitude`, `landed`, `touchdown_sink`, `touchdown_error`, `centerline`, `planes`, `neurons`). İpucu önce bitiş nedenine, sonra duruma ("taxi", "coward", "climb", "few_waypoints", "no_touchdown", "hard", "short", "long", "offset", "slow", "third") ve kuruluma (ödül dosyası, müfredat, çeşitlilik) göre seçilir.
+**Sınav:** eğitim boyunca deneme uçuşlarının en iyisini yapan beyin, sınav rotasında (inişte sınav yaklaşmasından), gürültüsüz bir kez uçar. Deneme uçuşları sınav gibi baştan başlar (müfredat ve çeşitlilik yalnızca eğitim uçuşlarında). Yıldız koşulları sınav ölçülerine bakar (`liftoff_on_runway`, `survived`, `waypoints`, `finished`, `finish_time`, `max_altitude`, `landed`, `touchdown_sink`, `touchdown_error`, `centerline`, `planes`, `neurons`, `rounds`: sınava girilene kadar eğitilen tur, `curriculum`: müfredatın payı). İpucu önce bitiş nedenine, sonra duruma (iki yıldızda "third"; sonra "taxi", "coward", "climb", "few_waypoints", "no_touchdown", "hard", "short", "long", "offset", "slow") ve kuruluma (ödül dosyası, müfredat, çeşitlilik) göre seçilir.
+
+## 3b. Keşfettiren akış ve ustalık yıldızları (22 Kasım 2026)
+
+[Öğrenme denetiminin](ogrenme-denetimi.md) ikinci adımı, [Uzay Üssü'nün pilotundan](uzay-tasarimi.md) sonra:
+
+- **Birikimli garaj.** Müfredat ve keşif 3. seviyede birlikte açılıyor; keşif çözüm değil (başlangıç kurulumu "Çok" keşifle de üçgeni 8'de 0 bitiriyor). "Çeşitli yaklaşmalar" 6. yerine 5. seviyede açılıyor: orada açık geliyor, kapatmak inişleri uzatıyor (yine 8'de 8 iniyor, ama 5'i eski üçüncü yıldıza yetiyor); 6. seviyede artık yeni değil. Müfredat 2. seviyede açık olsaydı da kaza cezası dersini atlatmazdı (hazır kurulum + müfredat %50: 8'de 2 bitiriyor); yine de bir seviye öne alınmadı, 3. seviyede keşifle birlikte geliyor.
+- **Ustalık yıldızı.** Üçüncü yıldız hatayı düzeltmekle değil, düşünerek bir şeyi değiştirmekle geliyor (8 tohum; "düz çözüm" seviyenin çözüm kurulumu, bütçenin tamamı):
+
+| Seviye | Ustalık (★★★) | Düz çözüm | Ustalık ayarıyla ★★★ |
+|---|---|---|---|
+| 1 İlk Kalkış | aynısını en çok 50 turluk eğitimle | 0/8 (100 tur) | 50. turda "Sınava geç": 6/8 |
+| 2 Sağa Dönüş | aynısını en çok 32 nöronlu beyinle | 0/8 (2 × 64) | tek katman × 32: 7/8 |
+| 3 Üçgen Rota | aynısını en çok %25 müfredatla | 0/8 (%50) | müfredat %25: 7/8 (%75: 8/8; 100–140 turda sınav: 5–6/8) |
+| 4 Tepe ve Vadi | aynısını en çok 120 turluk eğitimle | 0/8 (200 tur) | 120. turda: 7/8 |
+| 5 İlk İniş | nişan noktasının 150 m yakınında, eksene 2 m'den yakın | 1/8 | "Pist ekseninden sapma" 2: 6/8 ("Süzülüş yolundan sapma" 2: 6/8) |
+| 6 Zor Yaklaşma | nişan noktasına 30 m'den yakın | 1/8 | "Süzülüş yolundan sapma" 2: 7/8 (3: 6/8) |
+
+  Sonuç ekranı 1, 4, 5 ve 6. seviyelerde ustalık ölçüsünün düz çözümle yapılan eğitimlerdeki dağılımını gösteriyor. Ustalık ipucu ("third") iki yıldızda bitiş nedeninden hemen sonra, iniş kusurlarından ("short", "long", "offset") ve "yavaş" ipucundan önce geliyor; iniş kusurlarının ipuçları da artık hangi kaydırıcının ne kadar artacağını söylüyor.
+
+  Denenip alınmayanlar: 1. seviyede küçük beyin (tek katman × 32: 5/8) ve "Tırmanma" kaydırıcısı 2 (süreyi değiştirmedi); 2. seviyede erken sınav (en iyi beyin zaten 50. turdan önce bulunuyor: ustalık bedava olurdu); 4. seviyede küçük beyin (4/8).
 
 ## 4. Kalibrasyon
 
 Ölçüm aracı: `nnsim-bench pilot --level ucak_0N --setup garage|solution --seeds 8` (her tohumda bütçenin tamamı kadar eğitir, en iyi beyni sınava sokar). `--trace 1` sınav uçuşunun saniye saniye dökümünü yazar.
 
 ### 4a. Sonuçlar (Apple M4 Pro, 8 tohum)
+
+İlk kalibrasyon (21 Kasım 2026, eski üçüncü yıldızlarla; ustalık kalibrasyonu Bölüm 3b'de).
 
 | Seviye | Kavram | Başlangıç kurulumu | Çözüm |
 |---|---|---|---|

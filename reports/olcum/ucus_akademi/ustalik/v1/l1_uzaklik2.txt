@@ -1,0 +1,11 @@
+ucus_01 · Havada Kal — kurulum solution: ışın 0×10 m, beyin 2×32, 64 drone, öğrenme orta, rüzgârla eğitim kapalı, ödül ucus_hedef.py {"UZAKLIK": 2.0}, bütçe 40 tur
+  tohum 1: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.6 sn sapma 0,11 │ en iyi tur 40 │ eğitim 6,6 sn
+  tohum 2: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.3 sn sapma 0,15 │ en iyi tur 34 │ eğitim 6,7 sn
+  tohum 3: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.2 sn sapma 0,34 │ en iyi tur 38 │ eğitim 6,5 sn
+  tohum 4: 0 yıldız │ sınav ground 4,5 sn │ kapı 0 tur 0 │ pil %100 │ asılı 1.3 sn sapma 1,22 │ en iyi tur 35 │ eğitim 6,6 sn │ ipucu (ground): Drone düştü: beyin henüz itkiyi dengelemeyi bilmiyor. Daha çok tur ya da daha büyük bir beyin dene.
+  tohum 5: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.2 sn sapma 0,05 │ en iyi tur 33 │ eğitim 6,5 sn
+  tohum 6: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.5 sn sapma 0,06 │ en iyi tur 34 │ eğitim 7,0 sn
+  tohum 7: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.4 sn sapma 0,20 │ en iyi tur 36 │ eğitim 7,3 sn
+  tohum 8: 2 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.4 sn sapma 0,41 │ en iyi tur 38 │ eğitim 7,5 sn │ ipucu (drift): Drone havada kalıyor ama hedefte değil. 'Havada kal' ödülü yalnızca havada kalmayı ölçer: ödülü 'Hedefte asılı kal' yap. Ödül zaten buysa beyni büyüt (2 katman) ya da yeniden eğit.
+özet: 0★ 1 · 1★ 0 · 2★ 1 · 3★ 6 │ medyan eğitim 6,6 sn
+

@@ -5,7 +5,9 @@ extends Control
 ## hedefler, kullanılan bütçe, eğitimdeki deneme uçuşları ve öğrenilen kavram. Uçuş Akademisi'nin
 ## sonuç ekranıyla aynı düzen.
 ## Önce keşif (kesif.gd): ipucu kademeli (gözlem, soru, çözüm; "İpucunun devamını göster"), seviyenin ilk
-## sınavından sonra "Tahminin" kartı, kavram yalnızca geçen sınavda ("Öğrendiğin kavram").
+## sınavından sonra "Tahminin" kartı, kavram yalnızca geçen sınavda ("Öğrendiğin kavram"). Ustalık
+## yıldızları: seviyenin `goals.histogram`ı varsa öteki eğitimlerin sonuçlarının histogramı ve oyuncunun
+## yeri (Uzay Üssü'ndeki gibi); "Ne oldu?"nun sonunda sıradaki yıldızın koşulu.
 
 const UI := preload("res://academy/ui.gd")
 const UcakCharts := preload("res://academy/ucak_charts.gd")
@@ -29,6 +31,9 @@ func open(args: Dictionary) -> void:
 	var flags: Array = res.get("star_ok", [false, false, false])
 	var route: Dictionary = JSON.parse_string(airfield.route_json(true))
 	var landing: bool = String(def.get("task", "route")) == "landing"
+	var su = JSON.parse_string(airfield.setup_json())
+	if not su is Dictionary:
+		su = {}
 
 	var root := UI.vbox(14)
 	var m := UI.margin(root, 28, 18, 28, 20)
@@ -99,6 +104,12 @@ func open(args: Dictionary) -> void:
 		v.custom_minimum_size.x = 160
 		stats.add_child(v)
 	sv.add_child(stats)
+	# Ustalık: öteki eğitimlerin sonuçları (seviyenin goals.histogram'ı varsa) ve oyuncunun yeri; görev
+	# yapıldıysa (en az bir yıldız)
+	if stars >= 1:
+		var hc := Kesif.histogram_card(def.get("goals", {}).get("histogram", null), ev, su)
+		if hc != null:
+			sv.add_child(hc)
 	sv.add_child(UI.spacer())
 	sv.add_child(UI.button("Uçuşu izle", "", _watch))
 	split.add_child(sv)
@@ -131,14 +142,12 @@ func open(args: Dictionary) -> void:
 		row.add_child(UI.chip("tamam" if ok else "olmadı", UI.GREEN if ok else UI.RED, Color("12301F") if ok else Color("3A1616")))
 		g[1].add_child(row)
 	right.add_child(g[0])
-	var su = JSON.parse_string(airfield.setup_json())
-	if not su is Dictionary:
-		su = {}
 	var learn := {"yavas": "yavaş", "orta": "orta", "hizli": "hızlı"}
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 12)
-	for item in [["Kullanılan tur", "%d / %d" % [int(airfield.generation()), int(airfield.budget())]],
+	var used := int(ev.get("rounds_used", airfield.generation()))
+	for item in [["Kullanılan tur", "%d / %d" % [used, int(airfield.budget())]],
 			["En iyi deneme", "%d. tur" % int(res.get("best_round", 0))],
 			["Kurulum", "%d uçak · %s" % [int(su.get("planes", 0)), learn.get(String(su.get("learning", "")), "?")]]]:
 		var c: Array = UI.card("", "Card2", 2)
@@ -183,6 +192,19 @@ func open(args: Dictionary) -> void:
 		nb.custom_minimum_size.x = 260
 		bottom.add_child(nb)
 	root.add_child(bottom)
+	if app.opts.has("sonuc-goruntusu"):
+		_result_shot(String(app.opts["sonuc-goruntusu"]))
+
+
+## --sonuc-goruntusu=/dosya.png: sonuç ekranının görüntüsünü alıp kapanır (geliştirme kısayolu)
+func _result_shot(file: String) -> void:
+	await get_tree().create_timer(1.5).timeout
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	if img != null:
+		img.save_png(file)
+		print("ekran görüntüsü: ", file)
+	get_tree().quit()
 
 
 ## Göreve göre ölçüler: [ad, değer]
@@ -279,10 +301,12 @@ static func what_happened(ev: Dictionary, flags: Array, def: Dictionary, route: 
 					out += "; %d m'ye kadar tırmandı, noktaların çok üstünden geçti" % int(round(float(ev.get("max_alt", 0.0))))
 				out += ", sonra %s (%s sn)." % [UcakCharts.end_text(end), UI.num(t)]
 	if end == "finished" or end == "landed":
-		for k in 3:
-			if k < flags.size() and not bool(flags[k]):
-				return out + " Sıradaki yıldızın koşulu: %s." % String(texts[k]).to_lower()
-		return out + " Üç yıldız! Beyin bunu gürültüsüz, tek denemede yapabiliyor."
+		# Sıradaki yıldızın koşulu (ustalık yıldızında "Ustalık yıldızı için: …"; kesif.gd)
+		var nxt := Kesif.next_star_line(texts, flags)
+		return out + (nxt if nxt != "" else " Üç yıldız! Beyin bunu gürültüsüz, tek denemede yapabiliyor.")
+	# Bitirmeden de yıldız aldıysa (ör. "ilk rota noktasına var") sıradaki yıldızın koşulu
+	if flags.size() > 0 and bool(flags[0]):
+		return out + Kesif.next_star_line(texts, flags)
 	if UcakCharts.failed(end):
 		out += " Eğitimdeki deneme uçuşlarından öğrendiği, sınavda yetmedi."
 	return out

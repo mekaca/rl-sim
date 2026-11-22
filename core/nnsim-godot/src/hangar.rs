@@ -241,7 +241,10 @@ impl NnsimHangar {
             "obstacles": obstacles,
             "start": {"pos": g3(c.start_pos), "yaw": c.start_yaw},
             "look": l.def.look,
-            "wind": l.def.wind.is_some() || l.def.exam_wind.is_some(),
+            // Sınavda rüzgâr var mı (yalnızca eğitim rüzgârı olan seviyede parkur sakin sayılır;
+            // eğitim rüzgârını kabuk kurulumdan bilir)
+            "wind": l.def.exam_wind.is_some() || l.def.always_wind,
+            "training_wind": l.def.wind.is_some(),
             "battery": l.def.battery_j > 0.0,
             "finish_laps": l.def.finish_laps,
         })
@@ -628,7 +631,8 @@ impl NnsimHangar {
         let setup = self.trained_setup.clone().or_else(|| self.setup.clone()).unwrap_or_else(|| lvl.def.garage.clone());
         let mut eval = nnsim_academy::FlightEval::default();
         eval.path = s.path.clone();
-        let eval = finish(&s.env, eval);
+        let mut eval = finish(&s.env, eval);
+        eval.rounds_used = self.history.len() as u32;
         let rep = grade(&lvl, &setup, eval, s.best_round);
         let text = report_json(&rep);
         self.report = Some(rep);

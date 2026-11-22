@@ -132,6 +132,13 @@ pub struct GoalHistogram {
     /// "higher" ya da "lower": hangisi daha iyi
     pub better: String,
     pub values: Vec<f32>,
+    /// Oyuncunun ölçüsü gösterilmeden önce bununla çarpılır (ör. 0–1 kesir olan pil için 100;
+    /// `values` gösterilen birimdedir)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scale: Option<f32>,
+    /// Oyuncunun ölçüsünün mutlak değeri alınır (ör. eksi olabilen yana kayma)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub abs: Option<bool>,
 }
 
 #[derive(Deserialize, Serialize, Clone, Debug)]
@@ -336,6 +343,8 @@ pub struct FlightEval {
     pub hover_err: Option<f32>,
     pub battery_left: f32,
     pub score: f32,
+    /// Sınava girilene kadar eğitilen tur (sınavı çağıran yazar; ustalık yıldızı "en çok N turda")
+    pub rounds_used: u32,
     /// Yol (her 5 adımda bir; ortam ekseni x, y, z)
     #[serde(skip)]
     pub path: Vec<[f32; 3]>,
@@ -372,6 +381,7 @@ impl FlightEval {
             "rays" => setup.rays as f32,
             "drones" => setup.drones as f32,
             "neurons" => setup.neurons() as f32,
+            "rounds" => self.rounds_used as f32,
             _ => 0.0,
         }
     }
@@ -609,7 +619,8 @@ pub fn grade(level: &FlightLevel, setup: &FlightSetup, eval: FlightEval, best_ro
     if eval.crashed() {
         whens.push(eval.end.clone());
     }
-    if level.course.is_hover() && stars < 3 {
+    // Hedefte yeterince kalamadı (iki yıldız yok); iki yıldızda ustalık ipucu gelir
+    if level.course.is_hover() && stars < 2 {
         whens.push("drift".into());
     }
     if !level.course.is_hover() && eval.gates < level.course.gates.len() as u32 {
@@ -618,11 +629,12 @@ pub fn grade(level: &FlightLevel, setup: &FlightSetup, eval: FlightEval, best_ro
     if eval.end == "timeout" {
         whens.push("timeout".into());
     }
-    if stars >= 1 && stars < 3 {
-        whens.push("slow".into());
-    }
+    // Ustalık ipucu (iki yıldız) genel "yavaş" ipucundan önce gelir
     if stars == 2 {
         whens.push("third".into());
+    }
+    if stars >= 1 && stars < 3 {
+        whens.push("slow".into());
     }
     let mut hint = None;
     let mut hint_when = String::new();
@@ -652,8 +664,9 @@ pub fn grade(level: &FlightLevel, setup: &FlightSetup, eval: FlightEval, best_ro
 }
 
 /// Sınav: en iyi beyin sınav parkurunda, sınav rüzgârıyla, gürültüsüz uçar
-pub fn flight_exam(level: &FlightLevel, setup: &FlightSetup, actor: &Mlp, params: &[f32], best_round: u32) -> FlightExamReport {
-    let eval = fly(level, setup, actor, params, true, level.def.exam_seed, true);
+pub fn flight_exam(level: &FlightLevel, setup: &FlightSetup, actor: &Mlp, params: &[f32], best_round: u32, rounds_used: u32) -> FlightExamReport {
+    let mut eval = fly(level, setup, actor, params, true, level.def.exam_seed, true);
+    eval.rounds_used = rounds_used;
     grade(level, setup, eval, best_round)
 }
 

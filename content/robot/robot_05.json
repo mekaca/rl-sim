@@ -5,16 +5,15 @@
   "title": "Kısık Bütçe",
   "concept": "Donanım da önemli: en iyi beyin bile zayıf motorla yürüyemez",
   "story": "Laboratuvarın bütçesi kısıldı; bu robot daha ucuza kuruldu. Hedef yine 20 saniyede düşmeden 8 metre.",
-  "new_feature": {
-    "title": "Motorlar",
-    "text": "Garajda eklem motorları seçilir: zayıf (en çok 8 Nm), orta (15 Nm) ya da güçlü (25 Nm). Tork, motorun eklemi ne kadar kuvvetle döndürebildiğidir: 8 kg'lık gövdeyi taşımak da, bir bacağı hızla öne savurmak da tork ister."
-  },
+  "new_feature": null,
   "episode_s": 20,
   "look": "cayir_sabah",
   "limits": {
     "rounds": 200,
     "max_neurons": 128,
     "max_robots": 64,
+    "fall_option": true,
+    "sensor_option": true,
     "motor_option": true
   },
   "garage": {
@@ -60,8 +59,8 @@
   "goals": {
     "texts": [
       "20 sn düşmeden dur",
-      "4 m yürü",
-      "8 m yürü"
+      "8 m yürü",
+      "Ustalık: aynısını en çok orta güçte (15 Nm) motorlarla yap"
     ],
     "stars": [
       [
@@ -80,7 +79,7 @@
         {
           "metric": "distance",
           "op": ">=",
-          "value": 4
+          "value": 8
         }
       ],
       [
@@ -93,6 +92,11 @@
           "metric": "distance",
           "op": ">=",
           "value": 8
+        },
+        {
+          "metric": "torque",
+          "op": "<=",
+          "value": 15
         }
       ]
     ]
@@ -119,20 +123,21 @@
     },
     {
       "when": "slow",
-      "text": "Robot yürüyor ama yavaş. Motorlar zayıfsa güçlendir; değilse yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha hızlı bir yürüyüş bulabilir.",
+      "text": "Robot yürüyor ama 8 metreye varamadı. Motorlar zayıfsa güçlendir; değilse yeniden eğit: her eğitim farklı başlar, beyin bu sefer daha iyi bir yürüyüş bulabilir.",
       "observe": "Robot 4 metreyi geçti ama 8 metreye varamadı. Sonuç ekranında ortalama hıza ve gövde yüksekliğine bak.",
       "question": "Robotun adımları neden kısa: beyin mi böyle istiyor, yoksa bacaklar daha hızlı sallanamıyor mu?"
     },
     {
-      "when": "third",
-      "text": "Bir yıldız kaldı: daha uzun yürümeli. Yeniden eğitmek işe yarayabilir.",
-      "observe": "Robot düşmeden yürüdü ama son hedefe varamadı; sonuç ekranında 'Yol' ve 'Ortalama hız' satırlarına bak."
-    },
-    {
       "when": "drift",
-      "text": "Robot yürürken yana dönüyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. 'Yana kayma cezası'nı artırmayı dene.",
+      "text": "Robot yürürken yana kayıyor: bacakları yalnızca ileri geri sallanabildiği için yönünü düzeltmesi zor. Yana kayma cezasını büyütmek çoğu zaman işe yaramaz (2'de robotlar yürümeyi bırakıyor): yeniden eğit.",
       "observe": "Robot yürürken yolundan saptı; sonuç ekranında 'Yana kayma' satırına ve üstten haritaya bak.",
       "question": "Bu ödülde yana kaymanın bedeli ne kadar?"
+    },
+    {
+      "when": "third",
+      "text": "Güçlü motorlar bu iş için gereğinden pahalı. Motorları 'Orta' yap ve yeniden eğit.",
+      "observe": "Robot 8 metreyi yürüdü. Garajda motorlara bak: zayıf motorlar yetmemişti; peki güçlü motorların bütün gücü gerekiyor mu?",
+      "question": "Bütçe kısıkken gereğinden güçlü motor almak doğru mu? Yürümek için ne kadar tork yeter?"
     }
   ],
   "rewards": [

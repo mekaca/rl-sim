@@ -1,0 +1,11 @@
+ucus_01 · Havada Kal — kurulum solution: ışın 0×10 m, beyin 1×16, 64 drone, öğrenme orta, rüzgârla eğitim kapalı, ödül ucus_hedef.py {}, bütçe 40 tur
+  tohum 17: 1 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 0.0 sn sapma 0,82 │ en iyi tur 27 │ eğitim 15,7 sn │ ipucu (drift): Drone havada kalıyor ama hedefte değil. 'Havada kal' ödülü yalnızca havada kalmayı ölçer: ödülü 'Hedefte asılı kal' yap. Ödül zaten buysa beyni büyüt (2 katman) ya da yeniden eğit.
+  tohum 18: 2 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 12.4 sn sapma 0,52 │ en iyi tur 31 │ eğitim 12,4 sn │ ipucu (drift): Drone havada kalıyor ama hedefte değil. 'Havada kal' ödülü yalnızca havada kalmayı ölçer: ödülü 'Hedefte asılı kal' yap. Ödül zaten buysa beyni büyüt (2 katman) ya da yeniden eğit.
+  tohum 19: 1 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 7.5 sn sapma 0,59 │ en iyi tur 27 │ eğitim 15,1 sn │ ipucu (drift): Drone havada kalıyor ama hedefte değil. 'Havada kal' ödülü yalnızca havada kalmayı ölçer: ödülü 'Hedefte asılı kal' yap. Ödül zaten buysa beyni büyüt (2 katman) ya da yeniden eğit.
+  tohum 20: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.1 sn sapma 0,31 │ en iyi tur 35 │ eğitim 16,3 sn
+  tohum 21: 2 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 10.7 sn sapma 0,58 │ en iyi tur 33 │ eğitim 14,5 sn │ ipucu (drift): Drone havada kalıyor ama hedefte değil. 'Havada kal' ödülü yalnızca havada kalmayı ölçer: ödülü 'Hedefte asılı kal' yap. Ödül zaten buysa beyni büyüt (2 katman) ya da yeniden eğit.
+  tohum 22: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.3 sn sapma 0,29 │ en iyi tur 36 │ eğitim 14,9 sn
+  tohum 23: 2 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 12.0 sn sapma 0,47 │ en iyi tur 29 │ eğitim 14,7 sn │ ipucu (drift): Drone havada kalıyor ama hedefte değil. 'Havada kal' ödülü yalnızca havada kalmayı ölçer: ödülü 'Hedefte asılı kal' yap. Ödül zaten buysa beyni büyüt (2 katman) ya da yeniden eğit.
+  tohum 24: 3 yıldız │ sınav timeout 15,0 sn │ kapı 0 tur 0 │ pil %100 │ asılı 14.2 sn sapma 0,05 │ en iyi tur 40 │ eğitim 15,2 sn
+özet: 0★ 0 · 1★ 2 · 2★ 3 · 3★ 3 │ medyan eğitim 15,0 sn
+
