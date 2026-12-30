@@ -78,6 +78,8 @@ v0.1'de kamera beyne her sütunun en yakın nesnesini (sütun başına 2 değer,
 
 Akademi haritası → Seviye brifingi → Garaj → Eğitim → Sınav → Sınav sonucu → (garaja dön / akademiye dön / sonraki seviye). Haritadan, brifingden ve garajdan "Önce sen sür: Ajan ol".
 
+Tablo ilk tasarımı anlatır; ekranların bugünkü düzeni (Atölye) için: [shell/README.md, Arayüz](../shell/README.md).
+
 | Ekran | İçerik |
 |---|---|
 | Akademi haritası | Kıvrılan yol üstünde 8 seviye, yıldızlar, kilitler, "Sıradaki"; seçili seviyenin kartı (hikâye, yeni özellik, hedefler, bütçe); öğrenilen kavramlar; toplam yıldız; "Serbest sürüş" eski kabuğu açar |
@@ -93,7 +95,7 @@ Akademi haritası → Seviye brifingi → Garaj → Eğitim → Sınav → Sına
 ## 7. Pencereyle ölçeklenen arayüz
 
 - Esnetme kipi `canvas_items`, en-boy `expand`, temel çözünürlük 1600 × 900: Pencere büyüdükçe yazılar ve paneller orantılı büyür; geniş pencerede paneller yana doğru genişler.
-- Yerleşim yalnızca kapsayıcılarla (satır, sütun, ızgara, kaydırma); 3D görüntü kendi alanında (`SubViewportContainer`).
+- Yerleşim yalnızca kapsayıcılarla (satır, sütun, ızgara, kaydırma); 3D görüntü kendi alanında ve pencerenin gerçek piksel çözünürlüğünde (`gorunum.gd`).
 - 1280 × 720, 1600 × 900, 2200 × 900 ve Retina ekranda büyütülmüş pencerede denendi.
 
 ## 7b. Gerçekçi görünüm (19 Kasım 2026)
