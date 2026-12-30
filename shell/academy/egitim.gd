@@ -11,6 +11,7 @@ extends RefCounted
 ## Kullanım: `var c := Egitim.build(self, app, {...})`, sonra `c.set_view(view)`, `c.block("sensors", …)`.
 
 const UI := preload("res://academy/ui.gd")
+const Ayarlar := preload("res://academy/ayarlar.gd")
 const UstCubuk := preload("res://academy/ust_cubuk.gd")
 const Ses := preload("res://academy/ses.gd")
 
@@ -32,6 +33,7 @@ class Cerceve extends RefCounted:
 	var tools: HBoxContainer
 	var sel_label: Label
 	var sel_info: Label
+	var _info_split := false
 	var banner: PanelContainer
 	var banner_title: Label
 	var banner_text: Label
@@ -110,6 +112,26 @@ class Cerceve extends RefCounted:
 			h.add_child(UI.label(String(it[1]), 14, UI.MUTED))
 			legend.add_child(h)
 
+	## İzlenenin bilgisi. Kamera düğmelerinin altına girecekse " · " yerinden iki satıra bölünür; bir kez
+	## bölündü mü öyle kalır (sayılar değişirken kutu büyüyüp küçülmesin).
+	func info(text: String) -> void:
+		if not _info_split and stack.size.x > 300.0:
+			var room := stack.size.x - tools.size.x - INSET * 2.0 - 28.0
+			for l in text.split("\n"):
+				if UI.font().get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, UI.sz(14)).x > room:
+					_info_split = true
+		if _info_split:
+			var out := PackedStringArray()
+			for l in text.split("\n"):
+				var parts := l.split(" · ")
+				var k := ceili(parts.size() * 0.5)
+				out.append(" · ".join(parts.slice(0, k)))
+				if k < parts.size():
+					out.append(" · ".join(parts.slice(k)))
+			text = "\n".join(out)
+		if sel_info.text != text:
+			sel_info.text = text
+
 	## Canlı şemaya blok ekler; bir önceki bloktan `arrow` yazılı okla gelir. Dönüş: içerik kutusu.
 	## `key`: "sensors", "brain", "motors" ya da "reward" (turuncu)
 	func block(key: String, title: String, arrow: String = "") -> VBoxContainer:
@@ -129,8 +151,11 @@ class Cerceve extends RefCounted:
 			sb.shadow_color = Color(0.98, 0.57, 0.24, 0.16)
 			sb.shadow_size = 5
 			p.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		# Büyük yazıda dört blok pencereye sığsın: satırlar büyür, kenar boşluğu daralır
+		sb.content_margin_top -= UI.grow
+		sb.content_margin_bottom -= UI.grow
 		p.add_theme_stylebox_override("panel", sb)
-		var v := UI.vbox(6)
+		var v := UI.vbox(6 - UI.grow / 2)
 		p.add_child(v)
 		var h := UI.hbox(10)
 		h.add_child(UI.caps_label(title, UI.ORANGE_L if key == "reward" else UI.MUTED, 14))
@@ -194,11 +219,13 @@ static func build(screen: Control, app, o: Dictionary) -> Cerceve:
 	if c.mode == "exam":
 		c.hakem = HakemKaydi.new()
 		c.hakem.build(app.level_def(app.level_id))
-		c.right.add_child(c.hakem)
+		var col := UI.vbox(10)
+		_scroll(c.right, col)
+		col.add_child(c.hakem)
 		# Olay listesi kalan yeri alır, göstergeler altta durur
 		c.hakem.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		c._blocks = UI.vbox(0)
-		c.right.add_child(c._blocks)
+		col.add_child(c._blocks)
 		return c
 	var h := UI.hbox(10)
 	h.add_child(UI.caps_label("Canlı şema" if c.mode == "train" else "Şema: beyin sensin"))
@@ -208,8 +235,7 @@ static func build(screen: Control, app, o: Dictionary) -> Cerceve:
 	h.add_child(c.watch_label)
 	c.right.add_child(h)
 	var row := UI.hbox(0)
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	c.right.add_child(row)
+	_scroll(c.right, row)
 	c._blocks = UI.vbox(0)
 	c._blocks.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(c._blocks)
@@ -217,6 +243,21 @@ static func build(screen: Control, app, o: Dictionary) -> Cerceve:
 		c.lane = PuanYolu.new()
 		row.add_child(c.lane)
 	return c
+
+
+## Sağ sütunun içeriği pencereye sığmazsa (büyük yazı) kendi içinde kayar, alt çubuğu ekranın dışına itmez
+static func _scroll(parent: Control, content: Control) -> void:
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(sc)
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.add_child(content)
+	# Sığdığında kırpma yok: hakem bloğunun ışıması kenarda kesilmesin
+	var clip := func() -> void: sc.clip_contents = content.get_combined_minimum_size().y > sc.size.y + 0.5
+	sc.resized.connect(clip)
+	content.minimum_size_changed.connect(clip)
 
 
 ## 3B görünümün çerçevesi ve üstündeki katmanlar
@@ -331,6 +372,7 @@ static func _view_frame(c: Cerceve, left: VBoxContainer, o: Dictionary) -> void:
 			hist.visible = not hist.visible
 			hb.text = "Geçmiş  ▾" if hist.visible else "Geçmiş  ▴")
 		sh.add_child(hb)
+		strip.visible = Ayarlar.narrator
 	low.add_child(strip)
 
 
@@ -406,7 +448,7 @@ static func scroll_rows(v: VBoxContainer) -> VBoxContainer:
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sc.custom_minimum_size.y = 72
+	sc.custom_minimum_size.y = 72 - UI.grow * 2
 	v.add_child(sc)
 	var rows := UI.vbox(2)
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -472,7 +514,7 @@ class Ok extends Control:
 	var text := ""
 
 	func _ready() -> void:
-		custom_minimum_size.y = 23
+		custom_minimum_size.y = 23 - UI.grow
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
@@ -480,7 +522,7 @@ class Ok extends Control:
 		var y := size.y - 1.0
 		draw_line(Vector2(x, 0), Vector2(x, y - 6.0), UI.LINE, 2.0)
 		draw_colored_polygon(PackedVector2Array([Vector2(x, y), Vector2(x - 5, y - 8), Vector2(x + 5, y - 8)]), UI.LINE)
-		draw_string(UI.caps(), Vector2(x + 14, size.y * 0.5 + 5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.MUTED)
+		draw_string(UI.caps(), Vector2(x + 14, size.y * 0.5 + 5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.MUTED)
 
 
 ## Hakemden beyne dönen turuncu "puan" oku (blokların sağında)
@@ -488,7 +530,7 @@ class PuanYolu extends Control:
 	var blocks := {}
 
 	func _ready() -> void:
-		custom_minimum_size.x = 58
+		custom_minimum_size.x = 58 + UI.grow * 2
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		resized.connect(queue_redraw)
 
@@ -502,7 +544,7 @@ class PuanYolu extends Control:
 		var x := 24.0
 		draw_polyline(PackedVector2Array([Vector2(0, ya), Vector2(x, ya), Vector2(x, yb), Vector2(8, yb)]), UI.ORANGE, 2.5)
 		draw_colored_polygon(PackedVector2Array([Vector2(1, yb), Vector2(11, yb - 6), Vector2(11, yb + 6)]), UI.ORANGE)
-		draw_string(UI.caps(), Vector2(x + 7, (ya + yb) * 0.5 + 5), "puan", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.ORANGE_L)
+		draw_string(UI.caps(), Vector2(x + 7, (ya + yb) * 0.5 + 5), "puan", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.ORANGE_L)
 
 
 ## Beynin komutları: her satırda ad, çubuk ve okunur değer.
@@ -529,11 +571,15 @@ class Komutlar extends Control:
 	func _draw() -> void:
 		var gap := 18.0
 		var w := (size.x - gap * (cols - 1)) / cols
+		# Bütün adlar aynı boyda; en uzunu sütununa sığar
+		var fs := UI.dz(14)
+		for r in rows:
+			fs = mini(fs, UI.fit(UI.font(), String(r["ad"]), 14, name_w - 4))
 		for i in rows.size():
 			var r: Dictionary = rows[i]
 			var x0 := (i % cols) * (w + gap)
 			var y := (i / cols) * ROW
-			draw_string(UI.font(), Vector2(x0, y + 17), String(r["ad"]), HORIZONTAL_ALIGNMENT_LEFT, name_w - 4, 14, UI.TEXT2)
+			draw_string(UI.font(), Vector2(x0, y + 17), String(r["ad"]), HORIZONTAL_ALIGNMENT_LEFT, name_w - 4, fs, UI.TEXT2)
 			var bar := Rect2(x0 + name_w, y + 8, w - name_w - value_w, 9)
 			draw_rect(bar, UI.TRACK)
 			var v := float(r.get("v", 0.0))
@@ -552,7 +598,7 @@ class Komutlar extends Control:
 				var mx := bar.position.x + bar.size.x * clampf(mark, 0.0, 1.0)
 				draw_line(Vector2(mx, bar.position.y - 4), Vector2(mx, bar.end.y + 4), Color.WHITE, 2.0)
 			if value_w > 12.0:
-				draw_string(UI.semi(), Vector2(x0 + w - value_w + 10, y + 17), String(r.get("yazi", "")), HORIZONTAL_ALIGNMENT_RIGHT, value_w - 10, 14, Color.WHITE)
+				draw_string(UI.semi(), Vector2(x0 + w - value_w + 10, y + 17), String(r.get("yazi", "")), HORIZONTAL_ALIGNMENT_RIGHT, value_w - 10, UI.dz(14), Color.WHITE)
 
 
 ## Ağın etkinliği: her kare bir nöron (turuncu artı, mavi eksi; parlaklığı etkinliğin büyüklüğü).
@@ -629,16 +675,19 @@ class HakemKaydi extends VBoxContainer:
 	var closed := false
 
 	func build(def: Dictionary) -> void:
-		add_theme_constant_override("separation", 8)
+		add_theme_constant_override("separation", 8 - UI.grow / 2)
 		add_child(UI.caps_label("Hakem kaydı", UI.ORANGE_L))
 		var texts: Array = def.get("goals", {}).get("texts", [])
 		for k in 3:
 			var p := PanelContainer.new()
-			p.add_theme_stylebox_override("panel", UI.box(UI.PANEL2, UI.BORDER, 10, 1, 10))
+			var sb := UI.box(UI.PANEL2, UI.BORDER, 10, 1, 10)
+			sb.content_margin_top -= UI.grow
+			sb.content_margin_bottom -= UI.grow
+			p.add_theme_stylebox_override("panel", sb)
 			var h := UI.hbox(12)
 			p.add_child(h)
 			var st := UI.label("★".repeat(k + 1), 16, UI.STAR)
-			st.custom_minimum_size.x = 50
+			st.custom_minimum_size.x = UI.stars_width()
 			st.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			h.add_child(st)
 			var v := UI.vbox(0)

@@ -80,7 +80,7 @@ func build() -> void:
 	code_view = CodeEdit.new()
 	code_view.custom_minimum_size = Vector2(0, 300)
 	code_view.gutters_draw_line_numbers = true
-	code_view.add_theme_font_size_override("font_size", 13)
+	code_view.add_theme_font_size_override("font_size", UI.sz(14))
 	# Dar sütunda uzun satırlar (yorumlar) kaydırılmadan okunsun
 	code_view.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	code_view.indent_wrapped_lines = true
@@ -367,7 +367,7 @@ func _build_fields() -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.add_theme_font_size_override("font_size", 12)
+		b.add_theme_font_size_override("font_size", UI.sz(14))
 		b.text = shown + (("  —  " + txt) if txt != "" else "")
 		b.tooltip_text = "İmlecin yerine yaz: " + insert
 		b.disabled = not code_view.editable

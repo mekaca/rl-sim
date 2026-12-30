@@ -199,7 +199,7 @@ static func goals_card(def: Dictionary, flags: Array, details: Array) -> PanelCo
 		var ok: bool = k < flags.size() and bool(flags[k])
 		var row := UI.hbox(12)
 		var st := UI.label("★".repeat(k + 1), 16, UI.STAR)
-		st.custom_minimum_size.x = 50
+		st.custom_minimum_size.x = UI.stars_width()
 		st.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(st)
 		var v := UI.vbox(0)

@@ -210,7 +210,7 @@ func open(a: Dictionary) -> void:
 		ui.hakem.event(0.0, "Sınav başladı" + (": sert rüzgâr" if bool(course.get("wind", false)) else ": kalkış"))
 
 	view.build(def, course)
-	_set_speed(clampi(int(app.opts.get("speed-index", "2")), 0, SPEEDS.size() - 1))
+	_set_speed(clampi(int(app.opts.get("speed-index", Ayarlar.speed_index(SPEEDS, mode != "train"))), 0, SPEEDS.size() - 1))
 	for k in int(app.opts.get("cam", "0")):
 		_cycle_cam()
 	match mode:
@@ -738,13 +738,13 @@ func _update_panels() -> void:
 	if mode == "train" and not practice:
 		sel_label.text = "Canlı · drone %d%s" % [sel + 1, " · öndeki" if sel == _leader(n) else ""]
 		ui.watch_label.text = "izlenen: drone %d" % (sel + 1)
-		sel_info.text = line + " · %d drone" % n
+		ui.info(line + " · %d drone" % n)
 	elif practice:
 		sel_label.text = "Deneme uçuşu · en iyi beyin (%s)" % ("rüzgârlı hava" if _train_wind else "sakin hava")
-		sel_info.text = line
+		ui.info(line)
 	else:
 		sel_label.text = "Sınav uçuşu" if not args.get("replay", false) else "Sınav uçuşu · tekrar"
-		sel_info.text = line
+		ui.info(line)
 	# Drone'un gözü
 	eye.rays = hangar.sensors(sel)
 	var si: PackedFloat32Array = hangar.sensor_info()

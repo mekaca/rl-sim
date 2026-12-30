@@ -129,7 +129,7 @@ static func goals_card(d: Dictionary) -> Control:
 	for k in 3:
 		var r := UI.hbox(10)
 		var sl := UI.label(UI.stars_text(k + 1, k + 1), 16, UI.STAR)
-		sl.custom_minimum_size.x = 48
+		sl.custom_minimum_size.x = UI.stars_width()
 		r.add_child(sl)
 		var t := UI.para(String(texts[k]), 16, UI.TEXT)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL

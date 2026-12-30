@@ -284,7 +284,7 @@ func open(a: Dictionary) -> void:
 	view.build(def, site)
 	if _both and String(app.opts.get("gezegen", "")) == "mars":
 		_show_planet("mars")
-	_set_speed(clampi(int(app.opts.get("speed-index", "1")), 0, SPEEDS.size() - 1))
+	_set_speed(clampi(int(app.opts.get("speed-index", Ayarlar.speed_index(SPEEDS, mode != "train"))), 0, SPEEDS.size() - 1))
 	view.set_camera(clampi(int(app.opts.get("cam", "0")), 0, UzayView.CAM_NAMES.size() - 1))
 	cam_btn.text = "Kamera: " + view.camera_name()
 	match mode:
@@ -1156,7 +1156,7 @@ func _update_panels() -> void:
 		hv["end_label"] = _hold_label
 		gauges.values = hv
 		gauges.queue_redraw()
-		sel_info.text = "Denemesi bitti (%s); sıradaki rokete geçiliyor…" % _hold_label
+		ui.info("Denemesi bitti (%s); sıradaki rokete geçiliyor…" % _hold_label)
 		return
 	var iv := _instrument_values(sel)
 	view.hero_rcs = iv["rcs"]
@@ -1171,17 +1171,17 @@ func _update_panels() -> void:
 			for j in n:
 				mars += 1 if shown_states[j * 6 + 4] > 0.5 else 0
 			extra = " · %d Ay'da, %d Mars'ta" % [n - mars, mars]
-		sel_info.text = line + extra
+		ui.info(line + extra)
 	elif practice:
 		sel_label.text = "Deneme inişi · en iyi beyin · %s" % UzayCharts.planet_name(String(iv["planet"]))
-		sel_info.text = line
+		ui.info(line)
 	else:
 		sel_label.text = ("Sınav inişi · " if not args.get("replay", false) else "Sınav inişi · tekrar · ") + UzayCharts.planet_name(String(iv["planet"]))
-		sel_info.text = line
+		ui.info(line)
 	if _walk_over:
 		var st = JSON.parse_string(lab.rocket_state_json(0))
 		if st is Dictionary:
-			sel_info.text = _landing_summary(st)
+			ui.info(_landing_summary(st))
 	gauges.values = iv
 	gauges.queue_redraw()
 	# Beynin kararı (gösterilen adımın kararı)
@@ -1236,7 +1236,7 @@ func _update_replay_panels() -> void:
 	var line := "%s m yükseklikte · %s m/s · %s sn" % [UI.num(float(iv["altitude"]), 0), UI.num(float(iv["vz"]), 1), UI.num(replay_t, 1)]
 	if replay_over:
 		line += "\n" + _round_end_text(replay_eval)
-	sel_info.text = line
+	ui.info(line)
 	gauge_note.text = "Göstergeler deneme inişinin kaydından hesaplanıyor (RCS kayıtlı değil)."
 	var tf := UzayCharts.Yardim.pose_tf(shown_cur, 0)
 	var up := tf.basis.y

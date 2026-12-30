@@ -105,7 +105,6 @@ var _shot_done := false
 
 
 func _ready() -> void:
-	theme = UI.make_theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	# Mavi kâğıt zemin ve ince ızgara
 	var bg := UI.Zemin.new()
@@ -120,6 +119,7 @@ func _ready() -> void:
 	unlock_all = opts.has("unlock-all")
 	no_save = opts.has("no-save")
 	Ayarlar.load_settings(no_save, opts)
+	theme = UI.make_theme()
 	UI.Ses.prepare()
 	_shot_path = opts.get("screenshot", "")
 	_shot_delay = float(opts.get("shot-delay", "4"))
@@ -281,6 +281,12 @@ func go(screen: String, args: Dictionary = {}) -> void:
 		var tw := s.create_tween().set_parallel(true)
 		tw.tween_property(s, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw.tween_property(s, "position:y", 0.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## Yazı boyutu değişince: tema yeniden kurulur ve ayarlar ekranı yeni boyutla açılır
+func refresh_theme() -> void:
+	theme = UI.make_theme()
+	go("settings")
 
 
 ## Hareket ve kutlama kapalı: bot, ekran görüntüsü ve başsız koşular

@@ -1,5 +1,6 @@
 extends RefCounted
-## Oyun ayarları: grafik kalitesi, kare hızı sınırı, ekran kipi, ses düzeyi ve kaydı (user://ayarlar.json).
+## Oyun ayarları ve kaydı (user://ayarlar.json): grafik kalitesi, kare hızı sınırı, ekran kipi, yazı
+## boyutu, ses düzeyi, eğitimin izleme hızı ve anlatıcı.
 ##
 ## Düzeyler: Düşük, Orta, Yüksek, Ultra. Pahalı efektler (dinamik küresel aydınlatma SDFGI, hacimsel
 ## sis, ekran uzayı yansıma ve dolaylı ışık, yoğun çimen, uzak ağaçlar) düzeye göre açılır. İlk açılışta
@@ -13,8 +14,12 @@ extends RefCounted
 ## Ekran kipi: pencere ya da tam ekran (F11 de değiştirir). Ses düzeyi: 0–100, arayüz sesleri ve ileride
 ## müzik ana veri yolundan geçer (ses.gd).
 ##
+## Yazı boyutu: Normal, Büyük, Çok büyük; bütün yazılar birlikte büyür (UI.grow), düzen yeniden yerleşir.
+## İzleme hızı: eğitim ekranı bu hızla açılır (1× gerçek zaman; sınav hep 1×). Anlatıcı: canlı görüntünün
+## altındaki açıklama satırı.
+##
 ## Komut satırı (o açılış için; ayarlar kaydedilmez): --quality=dusuk|orta|yuksek|ultra
-## --fps-limit=60|144|ekran|sinirsiz   --volume=0..100
+## --fps-limit=60|144|ekran|sinirsiz   --volume=0..100   --text-size=normal|buyuk|cok-buyuk
 
 const PATH := "user://ayarlar.json"
 const LEVELS := ["dusuk", "orta", "yuksek", "ultra"]
@@ -38,13 +43,23 @@ const BACKGROUND_FPS := 30
 const SCREEN_MODES := ["pencere", "tam"]
 const SCREEN_NAMES := {"pencere": "Pencere", "tam": "Tam ekran"}
 
+const TEXT_SIZES := ["normal", "buyuk", "cok-buyuk"]
+const TEXT_NAMES := {"normal": "Normal", "buyuk": "Büyük", "cok-buyuk": "Çok büyük"}
+const TEXT_GROW := {"normal": 0, "buyuk": 2, "cok-buyuk": 4}
+const SPEEDS := ["0.5", "1", "2", "4"]
+const SPEED_NAMES := {"0.5": "0,5×", "1": "1×", "2": "2×", "4": "4×"}
+
 const Ses := preload("res://academy/ses.gd")
+const UI := preload("res://academy/ui.gd")
 
 static var quality := "yuksek"
 static var fps_limit := "144"
 static var screen_mode := "pencere"
 ## 0–1
 static var volume := 0.8
+static var text_size := "normal"
+static var speed := "1"
+static var narrator := true
 static var _loaded := false
 static var _persist := true
 
@@ -59,14 +74,24 @@ static func load_settings(no_save: bool, opts: Dictionary) -> void:
 	if not no_save and FileAccess.file_exists(PATH):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 		if d is Dictionary:
-			if String(d.get("kalite", "")) in LEVELS:
+			if str(d.get("kalite", "")) in LEVELS:
 				quality = String(d["kalite"])
-			if String(d.get("kare", "")) in FPS_LEVELS:
+			if str(d.get("kare", "")) in FPS_LEVELS:
 				fps_limit = String(d["kare"])
-			if String(d.get("ekran", "")) in SCREEN_MODES:
+			if str(d.get("ekran", "")) in SCREEN_MODES:
 				screen_mode = String(d["ekran"])
-			if d.has("ses"):
+			if d.get("ses", null) is float:
 				volume = clampf(float(d["ses"]) / 100.0, 0.0, 1.0)
+			if str(d.get("yazi", "")) in TEXT_SIZES:
+				text_size = String(d["yazi"])
+			if str(d.get("hiz", "")) in SPEEDS:
+				speed = String(d["hiz"])
+			if d.get("anlatici", true) is bool:
+				narrator = d.get("anlatici", true)
+	if String(opts.get("text-size", "")) in TEXT_SIZES:
+		text_size = String(opts["text-size"])
+		_persist = false
+	UI.grow = TEXT_GROW[text_size]
 	if String(opts.get("quality", "")) in LEVELS:
 		quality = String(opts["quality"])
 		_persist = false
@@ -151,12 +176,44 @@ static func set_volume(v: float) -> void:
 	_save()
 
 
+## Yazı boyutu; açık ekranın yeniden kurulması çağırana kalır (academy.gd: `refresh_theme`)
+static func set_text_size(v: String) -> void:
+	if not v in TEXT_SIZES:
+		return
+	text_size = v
+	UI.grow = TEXT_GROW[v]
+	_save()
+
+
+static func set_speed(v: String) -> void:
+	if v in SPEEDS:
+		speed = v
+		_save()
+
+
+static func set_narrator(on: bool) -> void:
+	narrator = on
+	_save()
+
+
+## Eğitim ekranının açılış hızı: `speeds` ([[hız, ad], …]; 0 duraklat) içinde ayardaki hız, yoksa ona en
+## yakını. Sınav hep gerçek zamanlı başlar.
+static func speed_index(speeds: Array, exam: bool) -> int:
+	var want := 1.0 if exam else float(speed)
+	var best := 0
+	for i in speeds.size():
+		if float(speeds[i][0]) > 0.0 and (best == 0 or absf(float(speeds[i][0]) - want) < absf(float(speeds[best][0]) - want)):
+			best = i
+	return best
+
+
 static func _save() -> void:
 	if not _persist:
 		return
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"kalite": quality, "kare": fps_limit, "ekran": screen_mode, "ses": roundi(volume * 100.0)}))
+		f.store_string(JSON.stringify({"kalite": quality, "kare": fps_limit, "ekran": screen_mode, "ses": roundi(volume * 100.0),
+			"yazi": text_size, "hiz": speed, "anlatici": narrator}))
 
 
 ## 0 düşük … 3 ultra

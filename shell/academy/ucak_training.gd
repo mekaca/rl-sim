@@ -259,7 +259,7 @@ func open(a: Dictionary) -> void:
 		ui.hakem.event(0.0, "Sınav başladı: " + ("son yaklaşmada" if landing else "pistin başında") + (", rüzgâr var" if route.get("exam_wind", null) is Dictionary else ""))
 
 	view.build(def, route)
-	_set_speed(clampi(int(app.opts.get("speed-index", "1")), 0, SPEEDS.size() - 1))
+	_set_speed(clampi(int(app.opts.get("speed-index", Ayarlar.speed_index(SPEEDS, mode != "train"))), 0, SPEEDS.size() - 1))
 	for k in int(app.opts.get("cam", "0")):
 		_cycle_cam()
 	match mode:
@@ -961,7 +961,7 @@ func _update_replay_panels() -> void:
 		line = "%d nokta · %s" % [replay_reached, line]
 	if replay_over:
 		line += "\n" + UcakCharts.end_text(replay_end)
-	sel_info.text = line
+	ui.info(line)
 	pfd_note.text = "Göstergeler kayıttan hesaplanıyor (motor gücü yok)."
 	pfd_note.visible = true
 	ui.watch_label.text = "kayıt: %d. turun denemesi" % replay_round
@@ -1144,13 +1144,13 @@ func _update_panels() -> void:
 	if mode == "train" and not practice:
 		sel_label.text = "Canlı · uçak %d%s" % [sel + 1, " · öndeki" if sel == _leader(n) else ""]
 		ui.watch_label.text = "izlenen: uçak %d" % (sel + 1)
-		sel_info.text = line + " · %d uçak" % n
+		ui.info(line + " · %d uçak" % n)
 	elif practice:
 		sel_label.text = "Deneme uçuşu · en iyi beyin"
-		sel_info.text = line
+		ui.info(line)
 	else:
 		sel_label.text = "Sınav uçuşu" if not args.get("replay", false) else "Sınav uçuşu · tekrar"
-		sel_info.text = line
+		ui.info(line)
 	# Göstergeler
 	pfd.values = iv
 	pfd.queue_redraw()

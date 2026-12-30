@@ -60,19 +60,37 @@ static var _caps: Font
 static var _mono: Font
 
 
-## Boyutu ölçeğe yuvarlar: 12–14 → 14, 15–16 → 16, 17–19 → 18, 20–26 → 22, 27–35 → 32, 36+ → 40
+## Yazı boyutu ayarı (ayarlar.gd): Normal 0, Büyük 2, Çok büyük 4 punto ekler. Çarpmak yerine eklenir:
+## okunması zor olan küçük yazılar başlıklardan daha çok büyür, düzen daha az taşar.
+static var grow := 0
+
+
+## Boyutu ölçeğe yuvarlar (≤14 → 14, ≤16 → 16, ≤19 → 18, ≤26 → 22, ≤35 → 32, üstü → 40) ve yazı boyutu
+## ayarını ekler
 static func sz(size: int) -> int:
-	if size <= 14:
-		return 14
-	if size <= 16:
-		return 16
-	if size <= 19:
-		return 18
-	if size <= 26:
-		return 22
-	if size <= 35:
-		return 32
-	return 40
+	for k in [[14, 14], [16, 16], [19, 18], [26, 22], [35, 32]]:
+		if size <= k[0]:
+			return k[1] + grow
+	return 40 + grow
+
+
+## Çizimlerin içindeki yazı (harita, gösterge, grafik): yeri sabit olduğu için biraz daha az büyür
+static func dz(size: int) -> int:
+	return size + grow * 3 / 4
+
+
+## Çizim yazısının `width` genişliğe sığan boyutu (en az 11): dar göstergelerde yazılar büyüyünce
+## kırpılmasın, birbirine binmesin
+static func fit(f: Font, text: String, size: int, width: float) -> int:
+	var s := dz(size)
+	while s > 11 and f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x > width:
+		s -= 1
+	return s
+
+
+## Hedef satırlarında yıldız sütununun eni ("★★★" sığar, metinler aynı hizada başlar)
+static func stars_width() -> float:
+	return 50.0 + grow * 3.0
 
 
 # ------------------------------------------------------------------ yazı tipleri
@@ -171,7 +189,7 @@ static func box(bg: Color, border: Color = Color(0, 0, 0, 0), radius: int = 10, 
 static func make_theme() -> Theme:
 	var t := Theme.new()
 	t.default_font = font()
-	t.default_font_size = 16
+	t.default_font_size = sz(16)
 	t.set_color("font_color", "Label", TEXT)
 	# Paneller: yarı saydam mavi panel, bloklar (Card2) ve seçili (Raised)
 	t.set_stylebox("panel", "PanelContainer", box(PANEL, BORDER, 14, 1, 16))
@@ -242,12 +260,12 @@ static func make_theme() -> Theme:
 	t.set_color("font_color", "TextEdit", TEXT)
 	t.set_color("font_readonly_color", "TextEdit", TEXT2)
 	t.set_font("font", "TextEdit", mono())
-	t.set_font_size("font_size", "TextEdit", 14)
+	t.set_font_size("font_size", "TextEdit", sz(14))
 	t.set_font("font", "CodeEdit", mono())
 	t.set_stylebox("normal", "CodeEdit", box(CODE_BG, BORDER, 10, 1, 10))
 	t.set_stylebox("read_only", "CodeEdit", box(CODE_BG, BORDER, 10, 1, 10))
 	t.set_color("font_readonly_color", "CodeEdit", TEXT2)
-	t.set_font_size("font_size", "CodeEdit", 14)
+	t.set_font_size("font_size", "CodeEdit", sz(14))
 	t.set_stylebox("normal", "LineEdit", box(CODE_BG, Color("2E5585"), 9, 1, 10))
 	t.set_stylebox("focus", "LineEdit", box(CODE_BG, LINE, 9, 1, 10))
 	# Kaydırma çubukları ve ipucu kutusu
@@ -257,7 +275,7 @@ static func make_theme() -> Theme:
 	t.set_stylebox("grabber_pressed", "VScrollBar", box(BORDER2, Color(0, 0, 0, 0), 4, 0, 4))
 	t.set_stylebox("panel", "TooltipPanel", box(PANEL2, BORDER2, 8, 1, 10))
 	t.set_color("font_color", "TooltipLabel", TEXT)
-	t.set_font_size("font_size", "TooltipLabel", 14)
+	t.set_font_size("font_size", "TooltipLabel", sz(14))
 	return t
 
 
@@ -370,10 +388,10 @@ static func button(text: String, kind: String = "", cb: Callable = Callable()) -
 	if kind != "":
 		b.theme_type_variation = kind
 	if kind == "Primary":
-		b.add_theme_font_size_override("font_size", 18)
+		b.add_theme_font_size_override("font_size", sz(18))
 		b.custom_minimum_size.y = 48
 	else:
-		b.add_theme_font_size_override("font_size", 16)
+		b.add_theme_font_size_override("font_size", sz(16))
 		b.custom_minimum_size.y = 44
 	if cb.is_valid():
 		b.pressed.connect(cb)

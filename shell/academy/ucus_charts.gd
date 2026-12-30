@@ -211,14 +211,14 @@ class CourseMap extends Control:
 			var hr := maxf(float(hv["radius"]) * _sc, 6.0)
 			draw_circle(hc, hr, Color(0.22, 0.74, 0.97, 0.25))
 			draw_arc(hc, hr, 0, TAU, 32, UI.SKY, 2.0)
-			draw_string(font, hc + Vector2(hr + 6, 4), "hedef · %s m yükseklikte" % UI.num(float(hv["pos"][1])), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.SKY_L)
+			draw_string(font, hc + Vector2(hr + 6, 4), "hedef · %s m yükseklikte" % UI.num(float(hv["pos"][1])), HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.SKY_L)
 		# Kalkış pisti
 		if course.has("start"):
 			var s := to_screen(Yardim.flat(course["start"]["pos"]))
 			var w := maxf(2.2 * _sc, 10.0)
 			draw_rect(Rect2(s - Vector2(w, w) * 0.5, Vector2(w, w)), Color("2a3542"))
 			draw_rect(Rect2(s - Vector2(w, w) * 0.5, Vector2(w, w)), UI.GREEN, false, 1.5)
-			draw_string(font, s + Vector2(-60, w * 0.5 + 14), "kalkış", HORIZONTAL_ALIGNMENT_CENTER, 120, 12, UI.MUTED)
+			draw_string(font, s + Vector2(-60, w * 0.5 + 14), "kalkış", HORIZONTAL_ALIGNMENT_CENTER, 120, UI.dz(12), UI.MUTED)
 		# Kapılar: açıklık (kalın çizgi), geçiş yönü (ok), sıra ve yükseklik
 		var half := float(course.get("half", 1.0))
 		for k in gates.size():
@@ -238,9 +238,9 @@ class CourseMap extends Control:
 			draw_colored_polygon(PackedVector2Array([tip + side * 4, tip - side * 3 + nrm * 4, tip - side * 3 - nrm * 4]), UI.ORANGE_L)
 			var lab := to_screen(c - d * 1.5 + u * (half + 1.2))
 			draw_circle(lab, 9.0, Color("0E2140"))
-			draw_string(bold, lab + Vector2(-9, 4), str(k + 1), HORIZONTAL_ALIGNMENT_CENTER, 18, 12, UI.TEXT)
+			draw_string(bold, lab + Vector2(-9, 4), str(k + 1), HORIZONTAL_ALIGNMENT_CENTER, 18, UI.dz(12), UI.TEXT)
 			if show_heights:
-				draw_string(font, lab + Vector2(-30, 21), "%s m" % UI.num(float(g["pos"][1])), HORIZONTAL_ALIGNMENT_CENTER, 60, 12, UI.MUTED)
+				draw_string(font, lab + Vector2(-30, 21), "%s m" % UI.num(float(g["pos"][1])), HORIZONTAL_ALIGNMENT_CENTER, 60, UI.dz(12), UI.MUTED)
 		# Uçuş yolları
 		for t in trails:
 			var pts := PackedVector2Array()
@@ -262,7 +262,7 @@ class CourseMap extends Control:
 		var bar := step * _sc
 		var y := size.y - 6
 		draw_line(Vector2(10, y), Vector2(10 + bar, y), UI.MUTED, 2.0)
-		draw_string(font, Vector2(16 + bar, y + 4), "%d m" % int(step), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)
+		draw_string(font, Vector2(16 + bar, y + 4), "%d m" % int(step), HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.MUTED)
 
 
 # ------------------------------------------------------------------ deneme uçuşları grafiği
@@ -288,7 +288,7 @@ class RoundChart extends Control:
 		var font := UI.font()
 		var w := size.x
 		var h := size.y
-		var left := 30.0
+		var left := (48.0 if hover else 30.0) + UI.grow * 2.0
 		var bottom := h - 20.0
 		var top := 8.0
 		var ymax := float(full) if not hover else 15.0
@@ -300,7 +300,7 @@ class RoundChart extends Control:
 			var y := bottom - (bottom - top) * g / ymax
 			draw_line(Vector2(left, y), Vector2(w, y), Color("1D3457"), 1.0)
 			var txt := ("%d sn" % int(round(g))) if hover else ("%d" % int(round(g)))
-			draw_string(font, Vector2(0, y + 4), txt, HORIZONTAL_ALIGNMENT_RIGHT, left - 8, 14, UI.MUTED)
+			draw_string(font, Vector2(0, y + 4), txt, HORIZONTAL_ALIGNMENT_RIGHT, left - 8, UI.dz(14), UI.MUTED)
 		var n := maxi(budget, rounds.size())
 		var slot := (w - left - 4) / float(maxi(n, 1))
 		var bw := clampf(slot * 0.72, 1.5, 14.0)
@@ -326,8 +326,8 @@ class RoundChart extends Control:
 				var m := float(rounds[i].get("mean_return", 0.0))
 				pts.append(Vector2(left + slot * (i + 0.5), bottom - (bottom - top) * (0.08 + 0.84 * (m - lo) / span)))
 			draw_polyline(pts, Color(0.88, 0.92, 0.97, 0.55), 1.2, true)
-		draw_string(font, Vector2(left, h - 3), "1. tur", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.MUTED)
-		draw_string(font, Vector2(w - 90, h - 3), "%d. tur" % n, HORIZONTAL_ALIGNMENT_RIGHT, 90, 14, UI.MUTED)
+		draw_string(font, Vector2(left, h - 3), "1. tur", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.MUTED)
+		draw_string(font, Vector2(w - 90, h - 3), "%d. tur" % n, HORIZONTAL_ALIGNMENT_RIGHT, 90, UI.dz(14), UI.MUTED)
 
 
 # ------------------------------------------------------------------ drone'un gözü
@@ -379,15 +379,15 @@ class DroneEye extends Control:
 		var bold := UI.bold()
 		var y := h + 4
 		if battery >= 0.0:
-			draw_string(font, Vector2(0, y + 11), "pil", HORIZONTAL_ALIGNMENT_LEFT, 60, 12, UI.MUTED)
+			draw_string(font, Vector2(0, y + 11), "pil", HORIZONTAL_ALIGNMENT_LEFT, 60, UI.dz(12), UI.MUTED)
 			var r := Rect2(60, y + 3, w - 110, 9)
 			draw_rect(r, Color("0E2140"))
 			var col := UI.GREEN if battery > 0.3 else (UI.CONE if battery > 0.15 else UI.RED)
 			draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(battery, 0.0, 1.0), r.size.y)), col)
-			draw_string(bold, Vector2(w - 44, y + 12), "%%%d" % int(round(battery * 100)), HORIZONTAL_ALIGNMENT_RIGHT, 44, 12, UI.TEXT)
+			draw_string(bold, Vector2(w - 44, y + 12), "%%%d" % int(round(battery * 100)), HORIZONTAL_ALIGNMENT_RIGHT, 44, UI.dz(12), UI.TEXT)
 			y += 20
 		if windy:
-			draw_string(font, Vector2(0, y + 11), "rüzgâr", HORIZONTAL_ALIGNMENT_LEFT, 60, 12, UI.MUTED)
+			draw_string(font, Vector2(0, y + 11), "rüzgâr", HORIZONTAL_ALIGNMENT_LEFT, 60, UI.dz(12), UI.MUTED)
 			var sp := wind.length()
 			var ac := Vector2(72, y + 7)
 			if sp > 0.05:
@@ -396,15 +396,15 @@ class DroneEye extends Control:
 				draw_line(ac - dir * 9, ac + dir * 9, UI.SKY_L, 2.0)
 				var nrm := Vector2(-dir.y, dir.x)
 				draw_colored_polygon(PackedVector2Array([ac + dir * 12, ac + dir * 5 + nrm * 4, ac + dir * 5 - nrm * 4]), UI.SKY_L)
-			draw_string(font, Vector2(90, y + 12), "%s m/s · drone ölçmez, savrulunca anlar" % UI.num(sp), HORIZONTAL_ALIGNMENT_LEFT, w - 90, 12, UI.TEXT2)
+			draw_string(font, Vector2(90, y + 12), "%s m/s · drone ölçmez, savrulunca anlar" % UI.num(sp), HORIZONTAL_ALIGNMENT_LEFT, w - 90, UI.dz(12), UI.TEXT2)
 
 	## Yapay ufuk: gökyüzü ve toprak, drone yatınca ufuk döner, burun inince ufuk yukarı kayar
 	func _horizon(r: Rect2) -> void:
 		var font := UI.font()
-		draw_string(font, Vector2(r.position.x, 13), "uçuş bilgisayarı", HORIZONTAL_ALIGNMENT_LEFT, r.size.x, 12, UI.MUTED)
+		draw_string(font, Vector2(r.position.x, 13), "uçuş bilgisayarı", HORIZONTAL_ALIGNMENT_LEFT, r.size.x, UI.dz(12), UI.MUTED)
 		draw_rect(r, Color("08101F"))
-		var c := r.get_center() + Vector2(0, -10)
-		var rad := minf(r.size.x * 0.5 - 10, r.size.y * 0.5 - 22)
+		var c := r.get_center() + Vector2(0, -10 - (10.0 if UI.grow > 0 else 0.0))
+		var rad := minf(r.size.x * 0.5 - 10, r.size.y * 0.5 - 22) - (10.0 + UI.grow if UI.grow > 0 else 0.0)
 		var u := up_body.normalized() if up_body.length() > 0.01 else Vector3(0, 0, 1)
 		# Sağa yatış: dünyanın yukarısı gövdenin soluna kayar; burun aşağı: yukarısı gövdenin arkasına
 		var roll := atan2(u.y, u.z)
@@ -432,9 +432,16 @@ class DroneEye extends Control:
 		draw_line(c + Vector2(8, 0), c + Vector2(rad * 0.5, 0), UI.STAR, 3.0)
 		draw_circle(c, 3.0, UI.STAR)
 		var tilt := rad_to_deg(acos(clampf(u.z, -1.0, 1.0)))
-		draw_string(font, Vector2(r.position.x + 6, r.end.y - 24), "eğim %d° · hız %s m/s" % [int(round(tilt)), UI.num(vel_body.length())], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 8, 12, UI.TEXT2)
 		var climb := vel_body.z
-		draw_string(font, Vector2(r.position.x + 6, r.end.y - 8), "%s %s m/s · yüksekliği bilmez" % ["tırmanma" if climb >= 0.0 else "alçalma", UI.num(absf(climb))], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 8, 12, UI.DIM)
+		var lines := [["eğim %d° · hız %s m/s" % [int(round(tilt)), UI.num(vel_body.length())], UI.TEXT2],
+			["%s %s m/s" % ["tırmanma" if climb >= 0.0 else "alçalma", UI.num(absf(climb))], UI.DIM], ["yüksekliği bilmez", UI.DIM]]
+		if UI.grow == 0:
+			# Normal yazıda son ikisi tek satıra sığar
+			lines = [lines[0], [String(lines[1][0]) + " · " + String(lines[2][0]), UI.DIM]]
+		for i in lines.size():
+			var t := String(lines[i][0])
+			draw_string(font, Vector2(r.position.x + 6, r.end.y - 8 - (lines.size() - 1 - i) * 16.0), t, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 8,
+				UI.fit(font, t, 12, r.size.x - 8), lines[i][1])
 
 	## Ufuk çizgisinin çemberi kestiği iki nokta (toprak çokgenini kapatmak için)
 	func _chord(c: Vector2, rad: float, hz: Vector2, along: Vector2) -> PackedVector2Array:
@@ -453,7 +460,7 @@ class DroneEye extends Control:
 	func _rangefinder(r: Rect2) -> void:
 		var font := UI.font()
 		var n := rays.size() - 1
-		draw_string(font, Vector2(r.position.x, 13), "mesafe sensörü · %d ışın · %d m" % [n, int(ray_range)], HORIZONTAL_ALIGNMENT_LEFT, r.size.x, 12, UI.MUTED)
+		draw_string(font, Vector2(r.position.x, 13), "mesafe sensörü · %d ışın · %d m" % [n, int(ray_range)], HORIZONTAL_ALIGNMENT_LEFT, r.size.x, UI.fit(font, "mesafe sensörü · 11 ışın · 20 m", 12, r.size.x), UI.MUTED)
 		draw_rect(r, Color("08101F"))
 		var c := Vector2(r.get_center().x, r.end.y - 22)
 		var rad := minf(r.size.x * 0.5 - 8, r.size.y - 34)
@@ -473,22 +480,22 @@ class DroneEye extends Control:
 				draw_circle(c + dir * rad * d, 3.2, col)
 		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -9), c + Vector2(-6, 5), c + Vector2(6, 5)]), UI.STAR)
 		var alt := rays[n] * ray_range
-		draw_string(font, Vector2(r.position.x + 6, r.end.y - 6), "yükseklik %s%s m" % ["≥ " if rays[n] >= 0.999 else "", UI.num(alt)], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 8, 12, UI.TEXT2)
+		draw_string(font, Vector2(r.position.x + 6, r.end.y - 6), "yükseklik %s%s m" % ["≥ " if rays[n] >= 0.999 else "", UI.num(alt)], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 8, UI.dz(12), UI.TEXT2)
 
 	## Pusula: sıradaki hedefin yönü (burun yukarıda), uzaklığı ve yükseklik farkı
 	func _compass(comp: Rect2) -> void:
 		var font := UI.font()
 		var bold := UI.bold()
-		draw_string(font, Vector2(comp.position.x, 13), "pusula · " + target_name, HORIZONTAL_ALIGNMENT_LEFT, comp.size.x, 12, UI.MUTED)
+		draw_string(font, Vector2(comp.position.x, 13), "pusula · " + target_name, HORIZONTAL_ALIGNMENT_LEFT, comp.size.x, UI.fit(font, "pusula · " + target_name, 12, comp.size.x), UI.MUTED)
 		draw_rect(comp, Color("08101F"))
 		var cc := comp.get_center() + Vector2(-14, -6)
-		var cr := minf(comp.size.x - 48, comp.size.y - 34) * 0.5
+		var cr := minf(comp.size.x - 48, comp.size.y - 34) * 0.5 - UI.grow * 1.5
 		draw_arc(cc, cr, 0, TAU, 48, Color("2E4A70"), 1.5)
 		for k in 8:
 			var a := TAU * k / 8.0
 			var p := cc + Vector2(sin(a), -cos(a)) * cr
 			draw_line(p, p - (p - cc).normalized() * (6.0 if k % 2 == 0 else 3.0), Color("3b4a5e"), 1.0)
-		draw_string(font, cc + Vector2(-20, -cr - 4), "burun", HORIZONTAL_ALIGNMENT_CENTER, 40, 12, UI.DIM)
+		draw_string(font, cc + Vector2(-20, -cr - 4), "burun", HORIZONTAL_ALIGNMENT_CENTER, 40, UI.dz(12), UI.DIM)
 		if has_second and Vector2(beacon2.x, beacon2.y).length() > 0.05:
 			var a2 := atan2(beacon2.y, beacon2.x)
 			var d2 := Vector2(-sin(a2), -cos(a2))
@@ -506,7 +513,7 @@ class DroneEye extends Control:
 				var nrm := Vector2(-dir.y, dir.x)
 				draw_colored_polygon(PackedVector2Array([tip + dir * 6, tip + nrm * 5, tip - nrm * 5]), UI.GREEN)
 			draw_circle(cc, 3.0, UI.TEXT2)
-			draw_string(bold, Vector2(comp.position.x + 6, comp.end.y - 8), "%s m" % UI.num(dist), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.TEXT)
+			draw_string(bold, Vector2(comp.position.x + 6, comp.end.y - 8), "%s m" % UI.num(dist), HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.TEXT)
 			# Yükseklik farkı: sağdaki dikey çubuk
 			var bx0 := comp.end.x - 18
 			var top := comp.position.y + 10
@@ -517,7 +524,7 @@ class DroneEye extends Control:
 			draw_line(Vector2(bx0, mid), Vector2(bx0, mid - dz), UI.GREEN if absf(bz) < 0.5 else UI.CONE, 6.0)
 			draw_line(Vector2(bx0 - 6, mid), Vector2(bx0 + 6, mid), UI.TEXT2, 1.0)
 			var arrow := "▲" if bz > 0.15 else ("▼" if bz < -0.15 else "•")
-			draw_string(font, Vector2(comp.end.x - 80, comp.end.y - 8), "%s %s m" % [arrow, UI.num(absf(bz))], HORIZONTAL_ALIGNMENT_RIGHT, 74, 12, UI.TEXT2)
+			draw_string(font, Vector2(comp.end.x - 80, comp.end.y - 8), "%s %s m" % [arrow, UI.num(absf(bz))], HORIZONTAL_ALIGNMENT_RIGHT, 74, UI.dz(12), UI.TEXT2)
 
 
 # ------------------------------------------------------------------ garajdaki sensör önizlemesi
@@ -573,6 +580,6 @@ class SensorPreview extends Control:
 				draw_line(c, end, Color(0.98, 0.48, 0.29, 0.95) if near else Color(0.22, 0.74, 0.97, 0.8), 1.6)
 				draw_circle(end, 2.5, UI.ORANGE if near else UI.SKY)
 		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -12), c + Vector2(-8, 7), c + Vector2(8, 7)]), UI.STAR)
-		draw_string(font, Vector2(8, 16), "üstten görünüş · halkalar 5 m", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
+		draw_string(font, Vector2(8, 16), "üstten görünüş · halkalar 5 m", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.DIM)
 		if rays == 0:
-			draw_string(font, Vector2(8, 34), "Sensör kapalı: drone ağaçları göremez", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)
+			draw_string(font, Vector2(8, 34), "Sensör kapalı: drone ağaçları göremez", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.MUTED)

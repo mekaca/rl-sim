@@ -83,7 +83,7 @@ static func prediction_card(app, id: String, pred: Dictionary, title: String) ->
 		b.toggle_mode = true
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size.y = 56
-		b.add_theme_font_size_override("font_size", 18)
+		b.add_theme_font_size_override("font_size", UI.sz(18))
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		buttons.append(b)
 		qc[1].add_child(b)
@@ -374,8 +374,8 @@ static func code_para(text: String, size: int = 15, color: Color = UI.TEXT2) -> 
 	r.custom_minimum_size.x = 60
 	r.add_theme_font_override("normal_font", UI.font())
 	r.add_theme_font_override("mono_font", UI.mono())
-	r.add_theme_font_size_override("normal_font_size", size)
-	r.add_theme_font_size_override("mono_font_size", size)
+	r.add_theme_font_size_override("normal_font_size", UI.sz(size))
+	r.add_theme_font_size_override("mono_font_size", UI.sz(size) - 1)
 	r.add_theme_color_override("default_color", color)
 	var parts := text.split("`")
 	var out := ""
@@ -793,9 +793,9 @@ class Histogram extends Control:
 		draw_line(Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.end.y), UI.BORDER2, 1.5)
 		var f := UI.font()
 		var digits := Kesif._digits(values)
-		draw_string(f, Vector2(r.position.x, size.y - 4), _amount(axis[0], digits), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.MUTED)
-		draw_string(f, Vector2(r.end.x - 140, size.y - 4), _amount(axis[1], digits), HORIZONTAL_ALIGNMENT_RIGHT, 140, 14, UI.MUTED)
-		draw_string(f, Vector2(r.position.x + r.size.x * 0.5 - 60, size.y - 4), "daha iyi →" if better != "lower" else "← daha iyi", HORIZONTAL_ALIGNMENT_CENTER, 120, 14, UI.DIM)
+		draw_string(f, Vector2(r.position.x, size.y - 4), _amount(axis[0], digits), HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.MUTED)
+		draw_string(f, Vector2(r.end.x - 140, size.y - 4), _amount(axis[1], digits), HORIZONTAL_ALIGNMENT_RIGHT, 140, UI.dz(14), UI.MUTED)
+		draw_string(f, Vector2(r.position.x + r.size.x * 0.5 - 60, size.y - 4), "daha iyi →" if better != "lower" else "← daha iyi", HORIZONTAL_ALIGNMENT_CENTER, 120, UI.dz(14), UI.DIM)
 		if not is_nan(limit):
 			var x: float = at.call(limit)
 			draw_dashed_line(Vector2(x, 18), Vector2(x, r.end.y), UI.GREEN, 1.5, 4.0)
@@ -815,5 +815,5 @@ class Histogram extends Control:
 
 	## Çizginin üstünde ortalanan yazı; kenardan taşmaz
 	func _tag(text: String, x: float, y: float, col: Color) -> void:
-		var w := UI.semi().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-		draw_string(UI.semi(), Vector2(clampf(x - w * 0.5, 0.0, maxf(0.0, size.x - w)), y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col)
+		var w := UI.semi().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14)).x
+		draw_string(UI.semi(), Vector2(clampf(x - w * 0.5, 0.0, maxf(0.0, size.x - w)), y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), col)

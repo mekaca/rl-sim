@@ -8,6 +8,7 @@ extends Control
 ## Her kipte: 3D görünüm, arabanın gözü (kamera + LIDAR), beynin kararı.
 
 const UI := preload("res://academy/ui.gd")
+const Ayarlar := preload("res://academy/ayarlar.gd")
 const Egitim := preload("res://academy/egitim.gd")
 const WorldView := preload("res://academy/world_view.gd")
 const CarEye := preload("res://academy/car_eye.gd")
@@ -193,7 +194,7 @@ func open(a: Dictionary) -> void:
 		ui.hakem.event(0.0, "Sınav başladı: hiç görmediği bir dünya")
 
 	world.build(app.acad, def)
-	_set_speed(clampi(int(app.opts.get("speed-index", "2")), 0, SPEEDS.size() - 1))
+	_set_speed(clampi(int(app.opts.get("speed-index", Ayarlar.speed_index(SPEEDS, mode != "train"))), 0, SPEEDS.size() - 1))
 	for k in int(app.opts.get("cam", "0")):
 		_cycle_cam()
 	match mode:
@@ -550,12 +551,12 @@ func _update_panels() -> void:
 		var alive: int = app.acad.alive_count()
 		sel_label.text = "Canlı · araba %d%s" % [sel + 1, " · öndeki" if sel == app.acad.leader() else ""]
 		ui.watch_label.text = "izlenen: araba %d" % (sel + 1)
-		sel_info.text = "Bu deneme %s sn · pistin %%%d'i · %s km/sa (%s) · yarışta %d/%d" % [UI.num(t, 0), int(prog * 100), int(v * 3.6), pedal, alive, n]
+		ui.info("Bu deneme %s sn · pistin %%%d'i · %s km/sa (%s) · yarışta %d/%d" % [UI.num(t, 0), int(prog * 100), int(v * 3.6), pedal, alive, n])
 	else:
 		var st = JSON.parse_string(app.acad.solo_state_json())
 		var what := "Sen sürüyorsun" if mode == "manual" else ("Sınav sürüşü · tekrar · %s" if args.get("replay", false) else "Sınav sürüşü · %s") % (st["name"] if st is Dictionary else "")
 		sel_label.text = what
-		sel_info.text = "%s sn · pistin %%%d'i · %s km/sa (%s)" % [UI.num(t, 1), int(prog * 100), int(v * 3.6), pedal]
+		ui.info("%s sn · pistin %%%d'i · %s km/sa (%s)" % [UI.num(t, 1), int(prog * 100), int(v * 3.6), pedal])
 	# Arabanın gözü
 	for e in [eye, big_eye]:
 		e.cam_info = app.acad.camera_info()

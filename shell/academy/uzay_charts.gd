@@ -191,7 +191,7 @@ class RoundChart extends Control:
 		for g in nf + 1:
 			var y := bottom - (bottom - top) * g / float(nf)
 			draw_line(Vector2(left, y), Vector2(w, y), Color("1D3457"), 1.0)
-			draw_string(font, Vector2(0, y + 5), str(g), HORIZONTAL_ALIGNMENT_RIGHT, left - 8, 14, UI.MUTED)
+			draw_string(font, Vector2(0, y + 5), str(g), HORIZONTAL_ALIGNMENT_RIGHT, left - 8, UI.dz(14), UI.MUTED)
 		var n := maxi(budget, rounds.size())
 		var slot := (w - left - 4) / float(maxi(n, 1))
 		var bw := clampf(slot * 0.72, 1.0, 14.0)
@@ -224,8 +224,8 @@ class RoundChart extends Control:
 				var m := float(rounds[i].get("mean_return", 0.0))
 				pts.append(Vector2(left + slot * (i + 0.5), bottom - (bottom - top) * (0.08 + 0.84 * (m - lo) / span)))
 			draw_polyline(pts, Color(0.88, 0.92, 0.97, 0.55), 1.2, true)
-		draw_string(font, Vector2(left, h - 3), "1. tur", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.MUTED)
-		draw_string(font, Vector2(w - 90, h - 3), "%d. tur" % n, HORIZONTAL_ALIGNMENT_RIGHT, 90, 14, UI.MUTED)
+		draw_string(font, Vector2(left, h - 3), "1. tur", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.MUTED)
+		draw_string(font, Vector2(w - 90, h - 3), "%d. tur" % n, HORIZONTAL_ALIGNMENT_RIGHT, 90, UI.dz(14), UI.MUTED)
 
 	## Turların deneme inişi sayısı (en büyüğü; kayıtta yoksa 3)
 	static func flights(rs: Array) -> int:
@@ -277,25 +277,27 @@ class Instruments extends Control:
 		var td := int(_v("touchdowns", 0.0))
 		if td > 0:
 			line += " · %d kez yere değdi" % td
-		draw_string(font, Vector2(8, h - 6), line, HORIZONTAL_ALIGNMENT_LEFT, w - 16, 14, UI.TEXT2)
-		var end := String(values.get("end_label", ""))
+		var end := UI.upper(String(values.get("end_label", "")))
+		var room := w - 16.0
 		if end != "":
-			var col := UI.GREEN if end == "indi" else UI.RED
-			draw_string(UI.bold(), Vector2(8, h - 6), UI.upper(end), HORIZONTAL_ALIGNMENT_RIGHT, w - 16, 14, col)
+			var col := UI.GREEN if String(values["end_label"]) == "indi" else UI.RED
+			draw_string(UI.bold(), Vector2(8, h - 6), end, HORIZONTAL_ALIGNMENT_RIGHT, w - 16, UI.dz(14), col)
+			room -= UI.bold().get_string_size(end, HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14)).x + 10.0
+		draw_string(font, Vector2(8, h - 6), line, HORIZONTAL_ALIGNMENT_LEFT, room, UI.fit(font, line, 14, room), UI.TEXT2)
 
 	func _altitude(r: Rect2) -> void:
 		var font := UI.font()
 		var bold := UI.bold()
 		var alt := _v("altitude")
-		draw_string(font, Vector2(r.position.x, r.position.y + 10), "yükseklik", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.MUTED)
-		draw_string(bold, Vector2(r.position.x, r.position.y + 28), "%s m" % UI.num(alt, 1 if alt < 10.0 else 0), HORIZONTAL_ALIGNMENT_LEFT, r.size.x + 10, 18, UI.TEXT)
+		draw_string(font, Vector2(r.position.x, r.position.y + 10), "yükseklik", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.fit(font, "yükseklik", 14, 66.0), UI.MUTED)
+		draw_string(bold, Vector2(r.position.x, r.position.y + 28), "%s m" % UI.num(alt, 1 if alt < 10.0 else 0), HORIZONTAL_ALIGNMENT_LEFT, r.size.x + 10, UI.dz(18), UI.TEXT)
 		var bar := Rect2(r.position.x + 4, r.position.y + 40, 14, r.size.y - 46)
 		draw_rect(bar, Color("0E2140"))
 		# Ölçek çizgileri: 0, 5, 20, 50, 100, 150 m
 		for m in [0.0, 5.0, 20.0, 50.0, 100.0]:
 			var y := bar.end.y - bar.size.y * _alt_frac(m)
 			draw_line(Vector2(bar.end.x, y), Vector2(bar.end.x + 4, y), UI.DIM, 1.0)
-			draw_string(font, Vector2(bar.end.x + 6, y + 4), "%d" % int(m), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)
+			draw_string(font, Vector2(bar.end.x + 6, y + 4), "%d" % int(m), HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.MUTED)
 		var fy := bar.end.y - bar.size.y * _alt_frac(alt)
 		draw_rect(Rect2(bar.position.x, fy, bar.size.x, bar.end.y - fy), UI.SKY if alt > 15.0 else UI.ORANGE)
 		draw_colored_polygon(PackedVector2Array([Vector2(bar.position.x - 5, fy - 5), Vector2(bar.position.x, fy), Vector2(bar.position.x - 5, fy + 5)]), UI.TEXT)
@@ -314,10 +316,10 @@ class Instruments extends Control:
 			col = UI.RED
 		elif down > limit * 0.75:
 			col = UI.CONE
-		draw_string(font, Vector2(x, r.position.y + 10), "dikey hız", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.MUTED)
-		draw_string(bold, Vector2(x, r.position.y + 38), ("+" if vz > 0.05 else "") + UI.num(vz, 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, col)
-		draw_string(font, Vector2(x + 78, r.position.y + 38), "m/s", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.MUTED)
-		draw_string(font, Vector2(x, r.position.y + 57), "güvenli: en çok %s" % UI.num(limit, 1), HORIZONTAL_ALIGNMENT_LEFT, bw, 14, UI.MUTED)
+		draw_string(font, Vector2(x, r.position.y + 10), "dikey hız", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.MUTED)
+		draw_string(bold, Vector2(x, r.position.y + 38), ("+" if vz > 0.05 else "") + UI.num(vz, 1), HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(26), col)
+		draw_string(font, Vector2(x + 78, r.position.y + 38), "m/s", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.MUTED)
+		draw_string(font, Vector2(x, r.position.y + 57), "güvenli: en çok %s" % UI.num(limit, 1), HORIZONTAL_ALIGNMENT_LEFT, bw, UI.dz(14), UI.MUTED)
 		# Düşüş hızının güvenli sınıra oranı: çubuk
 		var sb := Rect2(x, r.position.y + 62, bw, 5)
 		draw_rect(sb, Color("0E2140"))
@@ -330,13 +332,13 @@ class Instruments extends Control:
 			["eğim", "%s°" % UI.num(_v("tilt"), 0)]]
 		var y := r.position.y + 84
 		for row in rows:
-			draw_string(font, Vector2(x, y), String(row[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.MUTED)
+			draw_string(font, Vector2(x, y), String(row[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.MUTED)
 			var vc := UI.TEXT
 			if row[0] == "iniş alanına" and _v("pad_distance") <= _v("pad_radius", 10.0):
 				vc = UI.GREEN
 			if row[0] == "eğim" and _v("tilt") > 20.0:
 				vc = UI.CONE if _v("tilt") < 35.0 else UI.RED
-			draw_string(bold, Vector2(x, y), String(row[1]), HORIZONTAL_ALIGNMENT_RIGHT, bw, 14, vc)
+			draw_string(bold, Vector2(x, y), String(row[1]), HORIZONTAL_ALIGNMENT_RIGHT, bw, UI.dz(14), vc)
 			y += 20
 
 	## Üstten eğim ve yalpa: daire 30° eğim; dolu nokta burnun yattığı yön, turuncu ok motorun itkisinin
@@ -377,7 +379,7 @@ class Instruments extends Control:
 			draw_line(c, gp, UI.ORANGE, 2.0)
 			draw_circle(gp, 3.0, UI.ORANGE)
 		draw_circle(c, 3.0, UI.TEXT2)
-		draw_string(font, Vector2(r.position.x, r.position.y + 8), "eğim, yalpa", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)
+		draw_string(font, Vector2(r.position.x, r.position.y + 8), "eğim, yalpa", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.MUTED)
 		# RCS: çalışan eksen sayısı
 		var rv = values.get("rcs", Vector3.ZERO)
 		var rcs: Vector3 = rv if rv is Vector3 else Vector3.ZERO
@@ -386,22 +388,22 @@ class Instruments extends Control:
 			if absf(float(a)) > 0.15:
 				on_axes += 1
 		if on_axes > 0:
-			draw_string(UI.bold(), Vector2(r.position.x, r.end.y + 8), "RCS " + "●".repeat(on_axes), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x, 12, Color(0.9, 0.95, 1.0))
+			draw_string(UI.bold(), Vector2(r.position.x, r.end.y + 8), "RCS " + "●".repeat(on_axes), HORIZONTAL_ALIGNMENT_RIGHT, r.size.x, UI.dz(12), Color(0.9, 0.95, 1.0))
 
 	## Yakıt: bütün satır (gaz, Motorlar bloğunun komut çubuklarında)
 	func _bars(r: Rect2) -> void:
 		var font := UI.font()
 		var bold := UI.bold()
 		var pct := _v("fuel_pct")
-		draw_string(font, Vector2(r.position.x, r.position.y + 13), "yakıt", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.MUTED)
+		draw_string(font, Vector2(r.position.x, r.position.y + 13), "yakıt", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.MUTED)
 		var fcol := UI.GREEN if pct > 30.0 else (UI.CONE if pct > 12.0 else UI.RED)
 		var fb := Rect2(r.position.x, r.position.y + 19, r.size.x, 7)
 		draw_rect(fb, UI.TRACK)
 		if pct < 0.0:
 			# Bilinmiyor (kayıttan tekrar)
-			draw_string(bold, Vector2(r.position.x, r.position.y + 13), "—", HORIZONTAL_ALIGNMENT_RIGHT, r.size.x, 14, UI.MUTED)
+			draw_string(bold, Vector2(r.position.x, r.position.y + 13), "—", HORIZONTAL_ALIGNMENT_RIGHT, r.size.x, UI.dz(14), UI.MUTED)
 			return
-		draw_string(bold, Vector2(r.position.x, r.position.y + 13), "%%%s · %s kg" % [UI.num(pct, 0), UI.num(_v("fuel_kg"), 0)], HORIZONTAL_ALIGNMENT_RIGHT, r.size.x, 14, fcol)
+		draw_string(bold, Vector2(r.position.x, r.position.y + 13), "%%%s · %s kg" % [UI.num(pct, 0), UI.num(_v("fuel_kg"), 0)], HORIZONTAL_ALIGNMENT_RIGHT, r.size.x, UI.dz(14), fcol)
 		draw_rect(Rect2(fb.position, Vector2(fb.size.x * clampf(pct / 100.0, 0.0, 1.0), fb.size.y)), fcol)
 
 
@@ -468,18 +470,18 @@ class SiteMap extends Control:
 		if far_dir.length() > 0.5:
 			var e := _c + far_dir.normalized() * (_r * _sc - 2.0)
 			draw_circle(e, 4.0, Color("9CC0E4"))
-			draw_string(UI.font(), e + far_dir.normalized() * 6.0 + Vector2(-14 if far_dir.x < 0.0 else 2, 4), "üs", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.TEXT2)
+			draw_string(UI.font(), e + far_dir.normalized() * 6.0 + Vector2(-14 if far_dir.x < 0.0 else 2, 4), "üs", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.TEXT2)
 		# Eğitimin başlangıç bölgesi
 		if start_offset > 0.0:
 			var segs := 48
 			for k in segs:
 				if k % 2 == 0:
 					draw_arc(_c, start_offset * _sc, TAU * k / segs, TAU * (k + 1) / segs, 3, Color(0.49, 0.83, 0.99, 0.6), 1.5)
-			draw_string(font, _c + Vector2(-90, start_offset * _sc + 13), "eğitimde başlangıç bölgesi", HORIZONTAL_ALIGNMENT_CENTER, 180, 12, UI.SKY_L)
+			draw_string(font, _c + Vector2(-90, start_offset * _sc + 13), "eğitimde başlangıç bölgesi", HORIZONTAL_ALIGNMENT_CENTER, 180, UI.dz(12), UI.SKY_L)
 		# İniş alanı
 		draw_circle(_c, pad_radius * _sc, Color(0.98, 0.57, 0.24, 0.22))
 		draw_arc(_c, pad_radius * _sc, 0, TAU, 48, UI.ORANGE, 2.0)
-		draw_string(bold, _c + Vector2(-40, pad_radius * _sc + 13), "iniş alanı", HORIZONTAL_ALIGNMENT_CENTER, 80, 12, UI.ORANGE_L)
+		draw_string(bold, _c + Vector2(-40, pad_radius * _sc + 13), "iniş alanı", HORIZONTAL_ALIGNMENT_CENTER, 80, UI.dz(12), UI.ORANGE_L)
 		if not is_nan(goal_ring) and goal_ring > 0.0:
 			for k in 24:
 				draw_arc(_c, goal_ring * _sc, TAU * k / 24.0, TAU * (k + 0.55) / 24.0, 3, UI.GREEN, 1.5)
@@ -493,7 +495,7 @@ class SiteMap extends Control:
 				var d := (e - s).normalized()
 				var n := Vector2(-d.y, d.x)
 				draw_colored_polygon(PackedVector2Array([e + d * 5, e - d * 3 + n * 4, e - d * 3 - n * 4]), UI.STAR)
-			draw_string(bold, s + Vector2(-40, -9), "sınav", HORIZONTAL_ALIGNMENT_CENTER, 80, 12, UI.STAR)
+			draw_string(bold, s + Vector2(-40, -9), "sınav", HORIZONTAL_ALIGNMENT_CENTER, 80, UI.dz(12), UI.STAR)
 		# İniş yolları
 		for t in trails:
 			var pts := PackedVector2Array()
@@ -516,8 +518,8 @@ class SiteMap extends Control:
 		var sl := 10.0 * _sc
 		var y0 := size.y - 20.0
 		draw_line(Vector2(size.x - 14 - sl, y0), Vector2(size.x - 14, y0), UI.TEXT2, 1.5)
-		draw_string(font, Vector2(size.x - 14 - sl - 30, y0 - 3), "10 m", HORIZONTAL_ALIGNMENT_CENTER, sl + 60, 12, UI.TEXT2)
-		draw_string(font, Vector2(8, size.y - 3), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
+		draw_string(font, Vector2(size.x - 14 - sl - 30, y0 - 3), "10 m", HORIZONTAL_ALIGNMENT_CENTER, sl + 60, UI.dz(12), UI.TEXT2)
+		draw_string(font, Vector2(8, size.y - 3), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.DIM)
 
 
 # ------------------------------------------------------------------ inişin yükseklik grafiği
@@ -537,7 +539,7 @@ class Profile extends Control:
 	func _draw() -> void:
 		var font := UI.font()
 		draw_rect(Rect2(Vector2.ZERO, size), Color("08101F"))
-		var left := 42.0
+		var left := 42.0 + UI.grow * 2.0
 		var bottom := size.y - 18.0
 		var top := 8.0
 		var right := size.x - 8.0
@@ -551,9 +553,9 @@ class Profile extends Control:
 			var v := hi * g / 4.0
 			var y := bottom - (bottom - top) * g / 4.0
 			draw_line(Vector2(left, y), Vector2(right, y), Color("1D3457"), 1.0)
-			draw_string(font, Vector2(0, y + 4), "%d m" % int(v), HORIZONTAL_ALIGNMENT_RIGHT, left - 4, 12, UI.DIM)
+			draw_string(font, Vector2(0, y + 4), "%d m" % int(v), HORIZONTAL_ALIGNMENT_RIGHT, left - 4, UI.dz(12), UI.DIM)
 		if n < 2:
-			draw_string(font, Vector2(left, size.y - 3), "süre (sn)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
+			draw_string(font, Vector2(left, size.y - 3), "süre (sn)", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.DIM)
 			return
 		var pts := PackedVector2Array()
 		var prev_ground := false
@@ -572,9 +574,9 @@ class Profile extends Control:
 			draw_line(e + Vector2(-5, 5), e + Vector2(5, -5), UI.RED, 2.5)
 		elif end == "landed":
 			draw_circle(e, 4.5, UI.GREEN)
-		draw_string(font, Vector2(left, size.y - 3), "0 sn", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
-		draw_string(font, Vector2(right - 80, size.y - 3), "%d sn" % int(round(dur)), HORIZONTAL_ALIGNMENT_RIGHT, 80, 12, UI.DIM)
-		draw_string(font, Vector2(left + 50, size.y - 3), "yükseklik – süre · mavi nokta: yere değdi", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
+		draw_string(font, Vector2(left, size.y - 3), "0 sn", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.DIM)
+		draw_string(font, Vector2(right - 80, size.y - 3), "%d sn" % int(round(dur)), HORIZONTAL_ALIGNMENT_RIGHT, 80, UI.dz(12), UI.DIM)
+		draw_string(font, Vector2(left + 50, size.y - 3), "yükseklik – süre · mavi nokta: yere değdi", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.DIM)
 
 
 # ------------------------------------------------------------------ roketin yandan şeması
@@ -641,7 +643,7 @@ class RocketDiagram extends Control:
 		var gs: Vector2 = p.call(-0.4, 1.6)
 		var gc := UI.GREEN if gravity else UI.DIM
 		draw_rect(Rect2(gs - Vector2(6, 6), Vector2(12, 12)), gc)
-		draw_string(bold, gs + Vector2(-4, 4), "g", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("0A1730"))
+		draw_string(bold, gs + Vector2(-4, 4), "g", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), Color("0A1730"))
 		if not gravity:
 			draw_line(gs + Vector2(-9, -9), gs + Vector2(9, 9), UI.RED, 2.0)
 		# Etiketler (sağda)
@@ -653,9 +655,9 @@ class RocketDiagram extends Control:
 			[("uçuş bilgisayarı" if control != "elle" else "elle denetim (yalpa)"), UI.SKY_L]]
 		var y := 16.0
 		for r in rows:
-			draw_string(font, Vector2(lx, y), String(r[0]), HORIZONTAL_ALIGNMENT_LEFT, w - lx - 4, 12, r[1])
+			draw_string(font, Vector2(lx, y), String(r[0]), HORIZONTAL_ALIGNMENT_LEFT, w - lx - 4, UI.dz(12), r[1])
 			y += 16.0
-		draw_string(font, Vector2(8, h - 4), "yandan · 1,2 t kuru + 0,6 t yakıt", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
+		draw_string(font, Vector2(8, h - 4), "yandan · 1,2 t kuru + 0,6 t yakıt", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.DIM)
 
 
 # ------------------------------------------------------------------ garajdaki ağ şeması
@@ -696,7 +698,7 @@ class NetSketch extends Control:
 				y += step
 			var ymid := (y0 + y - step) * 0.5
 			var on := bool(g[2])
-			draw_string(font, Vector2(0, ymid + 4), "%s %d" % [String(g[0]), cnt], HORIZONTAL_ALIGNMENT_RIGHT, lab_w, 12, (g[3] as Color) if on else UI.DIM)
+			draw_string(font, Vector2(0, ymid + 4), "%s %d" % [String(g[0]), cnt], HORIZONTAL_ALIGNMENT_RIGHT, lab_w, UI.fit(font, "%s %d" % [String(g[0]), cnt], 12, lab_w), (g[3] as Color) if on else UI.DIM)
 			if not on:
 				draw_line(Vector2(x_in - 5, y0 - step * 0.5), Vector2(x_in + 5, y - step * 0.5), UI.RED, 1.5)
 			y += gap
@@ -732,9 +734,9 @@ class NetSketch extends Control:
 			var p: Vector2 = outs[i]
 			draw_circle(p, 5.0, Color("0A1730"))
 			draw_circle(p, 4.0, UI.ORANGE_L)
-			draw_string(font, p + Vector2(8, 4), String(outputs[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
+			draw_string(font, p + Vector2(8, 4), String(outputs[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.DIM)
 		var sizes: Array = [str(n_in)]
 		for x in hidden_layers:
 			sizes.append(str(x))
 		sizes.append(str(no))
-		draw_string(font, Vector2(x_in, h - 3), " → ".join(sizes), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)
+		draw_string(font, Vector2(x_in, h - 3), " → ".join(sizes), HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.MUTED)

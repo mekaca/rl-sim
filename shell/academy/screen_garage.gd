@@ -71,7 +71,7 @@ class SensorPreview extends Control:
 			draw_circle(c + dir * rng * scale, 2.5, UI.SKY)
 		draw_rect(Rect2(c - Vector2(9, 14), Vector2(18, 28)), UI.STAR)
 		draw_rect(Rect2(c - Vector2(7, 6), Vector2(14, 8)), Color("2a3542"))
-		draw_string(UI.font(), Vector2(8, 18), "üstten görünüş · halkalar 10 m", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
+		draw_string(UI.font(), Vector2(8, 18), "üstten görünüş · halkalar 10 m", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.DIM)
 
 
 func open(_args: Dictionary) -> void:

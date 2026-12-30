@@ -151,7 +151,7 @@ class Sema extends Control:
 		var pad := 28.0
 		var gap := maxf((size.x - 2.0 * pad) * 0.09, 40.0)
 		var bw := (size.x - 2.0 * pad - 2.0 * gap) / 3.0
-		var bh := 112.0
+		var bh := 112.0 + UI.grow * 3.0
 		var y1 := 76.0
 		var y2 := maxf(size.y * 0.52, y1 + bh + 90.0)
 		_rects = {
@@ -169,7 +169,7 @@ class Sema extends Control:
 		draw_colored_polygon(PackedVector2Array([b, b - d * 9.0 + n * 5.0, b - d * 9.0 - n * 5.0]), col)
 
 	func _label(p: Vector2, text: String, col: Color) -> void:
-		draw_string(UI.caps(), p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col)
+		draw_string(UI.caps(), p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), col)
 
 	func _draw() -> void:
 		_layout()
@@ -181,7 +181,7 @@ class Sema extends Control:
 		var rr: Rect2 = _rects["reward"]
 		var rw: Rect2 = _rects["world"]
 		_label(Vector2(28, 40), "AJAN ŞEMASI", UI.MUTED)
-		draw_string(UI.font(), Vector2(size.x - 28 - 260, 40), "Bir bloğa tıkla, ayarlarını aç", HORIZONTAL_ALIGNMENT_RIGHT, 260, 16, UI.MUTED)
+		draw_string(UI.font(), Vector2(size.x - 28 - 260, 40), "Bir bloğa tıkla, ayarlarını aç", HORIZONTAL_ALIGNMENT_RIGHT, 260, UI.dz(16), UI.MUTED)
 		# Oklar
 		var ys := rs.get_center().y
 		_arrow(Vector2(rs.end.x, ys), Vector2(rb.position.x - 2, ys), cyan)
@@ -206,7 +206,7 @@ class Sema extends Control:
 		var icon: String = UI.ACADEMY_ICON.get(academy, "araba")
 		var isz := minf(rw.size.x * 0.45, 72.0)
 		UI.Ikon.draw(self, icon, Rect2(rw.get_center() - Vector2(isz, isz) * 0.5 - Vector2(0, 10), Vector2(isz, isz)), UI.LINE)
-		draw_string(UI.caps(), Vector2(rw.position.x, rw.end.y - 14), String(WORLD.get(academy, "DÜNYA")), HORIZONTAL_ALIGNMENT_CENTER, rw.size.x, 14, UI.MUTED)
+		draw_string(UI.caps(), Vector2(rw.position.x, rw.end.y - 14), String(WORLD.get(academy, "DÜNYA")), HORIZONTAL_ALIGNMENT_CENTER, rw.size.x, UI.dz(14), UI.MUTED)
 		# Bloklar
 		for key in ["sensors", "brain", "motors", "reward"]:
 			_block(key, _rects[key])
@@ -230,16 +230,16 @@ class Sema extends Control:
 		var w := r.size.x - 32.0
 		var title: String = TITLES[key]
 		var tcol := UI.ORANGE_L if is_task else UI.MUTED
-		draw_string(UI.caps(), Vector2(x, r.position.y + 28), title, HORIZONTAL_ALIGNMENT_LEFT, w, 14, tcol)
+		draw_string(UI.caps(), Vector2(x, r.position.y + 28), title, HORIZONTAL_ALIGNMENT_LEFT, w, UI.dz(14), tcol)
 		if is_task:
-			draw_string(UI.caps(), Vector2(x, r.position.y + 28), "GÖREV", HORIZONTAL_ALIGNMENT_RIGHT, w, 14, UI.ORANGE)
+			draw_string(UI.caps(), Vector2(x, r.position.y + 28), "GÖREV", HORIZONTAL_ALIGNMENT_RIGHT, w, UI.dz(14), UI.ORANGE)
 		var lines: Array = _sum.get(key, [])
 		if locked:
 			lines = ["kilitli", "ilk sınavdan", "sonra açılır"]
 		var y := r.position.y + 54.0
 		for i in mini(lines.size(), 3):
-			draw_string(UI.font() if i > 0 else UI.semi(), Vector2(x, y), String(lines[i]), HORIZONTAL_ALIGNMENT_LEFT, w, 14 if i > 0 else 16, UI.TEXT if i == 0 else UI.MUTED)
-			y += 21.0
+			draw_string(UI.font() if i > 0 else UI.semi(), Vector2(x, y), String(lines[i]), HORIZONTAL_ALIGNMENT_LEFT, w, UI.dz(14 if i > 0 else 16), UI.TEXT if i == 0 else UI.MUTED)
+			y += 21.0 + UI.grow
 
 	func _gui_input(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:

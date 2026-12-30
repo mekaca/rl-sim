@@ -257,7 +257,7 @@ func open(a: Dictionary) -> void:
 
 	view.build(def)
 	view.set_robot_options(bool(_cost.get("imu", true)), float(layout.get("payload_kg", 0.0)) if mode == "exam" else 0.0)
-	_set_speed(clampi(int(app.opts.get("speed-index", "1")), 0, SPEEDS.size() - 1))
+	_set_speed(clampi(int(app.opts.get("speed-index", Ayarlar.speed_index(SPEEDS, mode != "train"))), 0, SPEEDS.size() - 1))
 	view.set_camera(clampi(int(app.opts.get("cam", "0")), 0, RobotView.CAM_NAMES.size() - 1))
 	cam_btn.text = "Kamera: " + view.camera_name()
 	match mode:
@@ -972,17 +972,17 @@ func _update_panels() -> void:
 	if mode == "train" and not practice:
 		sel_label.text = "Canlı · robot %d%s" % [sel + 1, " · öndeki" if sel == _leader(n) else ""]
 		ui.watch_label.text = "izlenen: robot %d" % (sel + 1)
-		sel_info.text = line + " · %d robot" % n
+		ui.info(line + " · %d robot" % n)
 	elif practice:
 		sel_label.text = "Deneme yürüyüşü · en iyi beyin"
-		sel_info.text = line
+		ui.info(line)
 	else:
 		sel_label.text = "Sınav yürüyüşü" if not args.get("replay", false) else "Sınav yürüyüşü · tekrar"
-		sel_info.text = line
+		ui.info(line)
 	if _walk_over:
 		var st = JSON.parse_string(lab.robot_state_json(0))
 		if st is Dictionary:
-			sel_info.text = _walk_summary(st)
+			ui.info(_walk_summary(st))
 	gauges.values = iv
 	gauges.queue_redraw()
 	var tilt := "dik" if float(iv["upright"]) > 0.97 else ("%s° eğik" % UI.num(rad_to_deg(acos(clampf(float(iv["upright"]), -1.0, 1.0))), 0))
@@ -1022,7 +1022,7 @@ func _update_replay_panels() -> void:
 	var line := "%s m · %s m/s · %s sn" % [UI.num(float(iv["distance"]), 2), UI.num(float(iv["speed"]), 2), UI.num(replay_t, 1)]
 	if replay_over:
 		line += "\n" + ("düştü" if String(replay_eval.get("end", "")) == "fallen" else "süre doldu, ayakta")
-	sel_info.text = line
+	ui.info(line)
 	gauge_note.text = "Göstergeler deneme yürüyüşünün kaydından hesaplanıyor (motor gücü kayıtlı değil)."
 	var offs := RobotCharts.Yardim.joint_offsets(shown_cur, 0)
 	var a := PackedFloat32Array()

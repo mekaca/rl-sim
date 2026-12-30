@@ -250,7 +250,7 @@ func _show_level(id: String) -> void:
 	for k in 3:
 		var row := UI.hbox(10)
 		var sl := UI.label(UI.stars_text(k + 1, k + 1), 16, UI.STAR)
-		sl.custom_minimum_size.x = 56
+		sl.custom_minimum_size.x = UI.stars_width()
 		row.add_child(sl)
 		var gt := UI.para(String(texts[k]), 16, UI.TEXT)
 		gt.size_flags_horizontal = Control.SIZE_EXPAND_FILL

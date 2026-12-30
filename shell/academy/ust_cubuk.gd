@@ -42,7 +42,7 @@ static func _tab(text: String, active: bool, cb: Callable) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_font_override("font", UI.caps())
-	b.add_theme_font_size_override("font_size", 16)
+	b.add_theme_font_size_override("font_size", UI.sz(16))
 	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var s := StyleBoxFlat.new()
 		s.bg_color = Color(0, 0, 0, 0)

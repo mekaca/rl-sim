@@ -17,7 +17,7 @@ class GenChart extends Control:
 		var font := UI.font()
 		var w := size.x
 		var h := size.y
-		var left := 46.0
+		var left := 46.0 + UI.grow * 1.5
 		var bottom := h - 20.0
 		var top := 8.0
 		var ymax := 1.0
@@ -29,7 +29,7 @@ class GenChart extends Control:
 				continue
 			var y := bottom - (bottom - top) * g / ymax
 			draw_line(Vector2(left, y), Vector2(w, y), Color("1D3457"), 1.0)
-			draw_string(font, Vector2(0, y + 5), "%%%d" % int(g * 100), HORIZONTAL_ALIGNMENT_RIGHT, left - 8, 14, UI.MUTED)
+			draw_string(font, Vector2(0, y + 5), "%%%d" % int(g * 100), HORIZONTAL_ALIGNMENT_RIGHT, left - 8, UI.dz(14), UI.MUTED)
 		var n := maxi(budget, best.size())
 		var dx := (w - left - 6) / maxf(n - 1, 1)
 		for series in [[mean, UI.SKY], [best, UI.ORANGE]]:
@@ -41,8 +41,8 @@ class GenChart extends Control:
 				draw_polyline(pts, series[1], 2.0, true)
 			for p in pts:
 				draw_circle(p, 2.2, series[1])
-		draw_string(font, Vector2(left, h - 3), "1. nesil", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.MUTED)
-		draw_string(font, Vector2(w - 90, h - 3), "%d. nesil" % n, HORIZONTAL_ALIGNMENT_RIGHT, 90, 14, UI.MUTED)
+		draw_string(font, Vector2(left, h - 3), "1. nesil", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.MUTED)
+		draw_string(font, Vector2(w - 90, h - 3), "%d. nesil" % n, HORIZONTAL_ALIGNMENT_RIGHT, 90, UI.dz(14), UI.MUTED)
 
 
 ## Beynin kararı: direksiyon ve gaz/fren çubukları, altında küçük ağ (canlı aktivasyonlar)
@@ -61,7 +61,7 @@ class BrainView extends Control:
 	func _bar(y: float, title: String, v: float, lo_text: String, hi_text: String) -> void:
 		var font := UI.font()
 		var w := size.x
-		draw_string(font, Vector2(0, y), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)
+		draw_string(font, Vector2(0, y), title, HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.MUTED)
 		var r := Rect2(0, y + 6, w, 10)
 		draw_rect(r, Color("0E2140"))
 		var mid := w * 0.5
@@ -69,8 +69,8 @@ class BrainView extends Control:
 		var col := UI.ORANGE if v >= 0.0 else UI.SKY
 		draw_rect(Rect2(minf(mid, x1), y + 6, absf(x1 - mid), 10), col)
 		draw_line(Vector2(mid, y + 3), Vector2(mid, y + 19), UI.TEXT2, 1.0)
-		draw_string(font, Vector2(0, y + 32), lo_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
-		draw_string(font, Vector2(w - 80, y + 32), hi_text, HORIZONTAL_ALIGNMENT_RIGHT, 80, 12, UI.DIM)
+		draw_string(font, Vector2(0, y + 32), lo_text, HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.DIM)
+		draw_string(font, Vector2(w - 80, y + 32), hi_text, HORIZONTAL_ALIGNMENT_RIGHT, 80, UI.dz(12), UI.DIM)
 
 	func _draw() -> void:
 		var top := 4.0
@@ -217,11 +217,11 @@ class RoadMap extends Control:
 			else:
 				draw_circle(p, R, UI.PANEL2)
 				draw_arc(p, R - 1.0, 0, TAU, 64, accent if optional else UI.BORDER2, 2.0, true)
-			draw_string(UI.cond(), p + Vector2(-R, 7), "%02d" % int(nd["number"]), HORIZONTAL_ALIGNMENT_CENTER, R * 2.0, 20, num_col)
-			draw_string(UI.semi(), Vector2(p.x - 100.0, p.y + R + 28.0), String(nd["title"]), HORIZONTAL_ALIGNMENT_CENTER, 200, 16, UI.MUTED if locked else Color.WHITE)
+			draw_string(UI.cond(), p + Vector2(-R, 7), "%02d" % int(nd["number"]), HORIZONTAL_ALIGNMENT_CENTER, R * 2.0, UI.dz(20), num_col)
+			draw_string(UI.semi(), Vector2(p.x - 100.0, p.y + R + 28.0), String(nd["title"]), HORIZONTAL_ALIGNMENT_CENTER, 200, UI.dz(16), UI.MUTED if locked else Color.WHITE)
 			if not locked:
 				for k in 3:
-					draw_string(UI.font(), Vector2(p.x - 25.0 + k * 17.0, p.y + R + 52.0), "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UI.STAR if k < stars else UI.STAR_OFF)
+					draw_string(UI.font(), Vector2(p.x - 25.0 + k * 17.0, p.y + R + 52.0), "★", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(16), UI.STAR if k < stars else UI.STAR_OFF)
 			var above := ""
 			var above_col := UI.ORANGE_L
 			if optional:
@@ -230,10 +230,10 @@ class RoadMap extends Control:
 			elif is_next and stars == 0:
 				above = "SIRADAKİ"
 			if above != "":
-				draw_string(UI.caps(), Vector2(p.x - 100.0, p.y - R - 14.0), above, HORIZONTAL_ALIGNMENT_CENTER, 200, 14, above_col)
+				draw_string(UI.caps(), Vector2(p.x - 100.0, p.y - R - 14.0), above, HORIZONTAL_ALIGNMENT_CENTER, 200, UI.dz(14), above_col)
 			var tag := String(nd.get("tag", ""))
 			if tag != "":
-				draw_string(UI.caps(), Vector2(p.x - 100.0, p.y + R + (74.0 if not locked else 52.0)), tag, HORIZONTAL_ALIGNMENT_CENTER, 200, 14, Color("FCA5A5"))
+				draw_string(UI.caps(), Vector2(p.x - 100.0, p.y + R + (74.0 if not locked else 52.0)), tag, HORIZONTAL_ALIGNMENT_CENTER, 200, UI.dz(14), Color("FCA5A5"))
 
 	func _gui_input(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
