@@ -281,7 +281,7 @@ class RoundChart extends Control:
 		var w := size.x
 		var h := size.y
 		var left := 30.0
-		var bottom := h - 16.0
+		var bottom := h - 20.0
 		var top := 8.0
 		var ymax := float(full) if not hover else 15.0
 		for r in rounds:
@@ -292,7 +292,7 @@ class RoundChart extends Control:
 			var y := bottom - (bottom - top) * g / ymax
 			draw_line(Vector2(left, y), Vector2(w, y), Color("1D3457"), 1.0)
 			var txt := ("%d sn" % int(round(g))) if hover else ("%d" % int(round(g)))
-			draw_string(font, Vector2(0, y + 4), txt, HORIZONTAL_ALIGNMENT_RIGHT, left - 5, 10, UI.DIM)
+			draw_string(font, Vector2(0, y + 4), txt, HORIZONTAL_ALIGNMENT_RIGHT, left - 8, 14, UI.MUTED)
 		var n := maxi(budget, rounds.size())
 		var slot := (w - left - 4) / float(maxi(n, 1))
 		var bw := clampf(slot * 0.72, 1.5, 14.0)
@@ -318,96 +318,8 @@ class RoundChart extends Control:
 				var m := float(rounds[i].get("mean_return", 0.0))
 				pts.append(Vector2(left + slot * (i + 0.5), bottom - (bottom - top) * (0.08 + 0.84 * (m - lo) / span)))
 			draw_polyline(pts, Color(0.88, 0.92, 0.97, 0.55), 1.2, true)
-		draw_string(font, Vector2(left, h - 2), "1. tur", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
-		draw_string(font, Vector2(w - 70, h - 2), "%d. tur" % n, HORIZONTAL_ALIGNMENT_RIGHT, 70, 10, UI.DIM)
-
-
-# ------------------------------------------------------------------ beynin kararı
-
-## Beynin kararı: itki (askıda kalma çizgisiyle), yatış, yunuslama, sapma; altında canlı ağ.
-## Eylemler −1…1; itki oranı 0,5 (eylem + 1) ve yaklaşık %33'te drone havada asılı kalır.
-class DroneBrain extends Control:
-	var action := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
-	## Motorların gerçekten verdiği itki (pil bitince sınırlanır); < 0 ise eylemden
-	var thrust_now := -1.0
-	var layers := PackedInt32Array()
-	var acts := PackedFloat32Array()
-
-	func _ready() -> void:
-		custom_minimum_size = Vector2(300, 200)
-
-	func _bar(y: float, title: String, v: float, lo_text: String, hi_text: String) -> void:
-		var font := UI.font()
-		var w := size.x
-		var lw := 86.0
-		draw_string(font, Vector2(0, y + 11), title, HORIZONTAL_ALIGNMENT_LEFT, lw, 12, UI.MUTED)
-		var r := Rect2(lw, y + 2, w - lw, 10)
-		draw_rect(r, Color("0E2140"))
-		var mid := lw + (w - lw) * 0.5
-		var x1 := mid + clampf(v, -1.0, 1.0) * (w - lw) * 0.5
-		var col := UI.ORANGE if v >= 0.0 else UI.SKY
-		draw_rect(Rect2(minf(mid, x1), y + 2, absf(x1 - mid), 10), col)
-		draw_line(Vector2(mid, y), Vector2(mid, y + 14), UI.TEXT2, 1.0)
-		draw_string(font, Vector2(lw, y + 26), lo_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
-		draw_string(font, Vector2(w - 110, y + 26), hi_text, HORIZONTAL_ALIGNMENT_RIGHT, 110, 10, UI.DIM)
-
-	func _draw() -> void:
-		var font := UI.font()
-		var w := size.x
-		var lw := 86.0
-		var a := action if action.size() >= 4 else PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
-		# İtki: 0–%100, askıda kalma (%33) çizgisi
-		var thr := clampf(0.5 * (a[0] + 1.0), 0.0, 1.0)
-		if thrust_now >= 0.0:
-			thr = clampf(thrust_now, 0.0, 1.0)
-		draw_string(font, Vector2(0, 11), "İtki", HORIZONTAL_ALIGNMENT_LEFT, lw, 12, UI.MUTED)
-		draw_rect(Rect2(lw, 2, w - lw - 44, 10), Color("0E2140"))
-		draw_rect(Rect2(lw, 2, (w - lw - 44) * thr, 10), UI.ORANGE)
-		var hx := lw + (w - lw - 44) / 3.0
-		draw_line(Vector2(hx, 0), Vector2(hx, 14), UI.TEXT2, 1.0)
-		draw_string(font, Vector2(hx - 40, 26), "asılı kalma", HORIZONTAL_ALIGNMENT_CENTER, 80, 10, UI.DIM)
-		draw_string(UI.bold(), Vector2(w - 40, 12), "%%%d" % int(round(thr * 100)), HORIZONTAL_ALIGNMENT_RIGHT, 40, 12, UI.TEXT)
-		# Dönüş hızları (gövde ekseninde): + yatış sağa, + yunuslama burun aşağı, + sapma sola
-		_bar(34, "Yatış", a[1], "sola yat", "sağa yat")
-		_bar(66, "Yunuslama", a[2], "burun yukarı", "burun aşağı")
-		_bar(98, "Sapma", -a[3], "sola dön", "sağa dön")
-		var top := 132.0
-		if layers.size() < 2 or acts.size() == 0:
-			return
-		var h := size.y - top - 4
-		if h < 24:
-			return
-		var starts := []
-		var acc := 0
-		for l in layers.size():
-			starts.append(acc)
-			acc += layers[l]
-		var nl := layers.size()
-		var pos := []
-		for l in nl:
-			var shown := mini(layers[l], 24)
-			var col := []
-			for i in shown:
-				var x := 10.0 + (w - 20.0) * l / float(nl - 1)
-				var y := top + h * (i + 0.5) / float(shown)
-				col.append(Vector2(x, y))
-			pos.append(col)
-		var link := Color(0.3, 0.4, 0.55, 0.05)
-		for l in nl - 1:
-			for p0 in pos[l]:
-				for p1 in pos[l + 1]:
-					draw_line(p0, p1, link, 1.0)
-		for l in nl:
-			var shown: int = pos[l].size()
-			for i in shown:
-				var idx := int(i * layers[l] / float(shown))
-				var v := acts[starts[l] + idx] if starts[l] + idx < acts.size() else 0.0
-				var c := UI.ORANGE if v > 0.0 else UI.SKY
-				c.a = clampf(absf(v), 0.12, 1.0)
-				var p: Vector2 = pos[l][i]
-				var rad := 3.4 if l > 0 else 2.6
-				draw_circle(p, rad + 0.8, Color("0A1730"))
-				draw_circle(p, rad, c)
+		draw_string(font, Vector2(left, h - 3), "1. tur", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.MUTED)
+		draw_string(font, Vector2(w - 90, h - 3), "%d. tur" % n, HORIZONTAL_ALIGNMENT_RIGHT, 90, 14, UI.MUTED)
 
 
 # ------------------------------------------------------------------ drone'un gözü

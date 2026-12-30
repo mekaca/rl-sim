@@ -89,7 +89,7 @@ static func global_bar(app, active: String) -> PanelContainer:
 	return p
 
 
-## Seviye ekranlarının üst çubuğu. `step`: "briefing", "garage", "training", "exam" ya da "result"
+## Seviye ekranlarının üst çubuğu. `step`: "briefing", "garage", "training", "exam", "result" ya da ""
 static func level_bar(app, id: String, step: String) -> PanelContainer:
 	var p := _bar()
 	var h := UI.hbox(28)
@@ -99,7 +99,8 @@ static func level_bar(app, id: String, step: String) -> PanelContainer:
 	h.add_child(_crumb([ACADEMY_SHORT.get(acad, acad), "%02d · %s" % [int(d.get("number", 0)), UI.upper(String(d.get("title", "")))]]))
 	h.add_child(UI.spacer())
 	var steps := UI.hbox(22)
-	var reached := true
+	# Adımların dışındaki ekranda (Ajan ol) hiçbir adım işaretlenmez
+	var reached := step != ""
 	for s in STEPS:
 		var key: String = s[0]
 		var here := key == step

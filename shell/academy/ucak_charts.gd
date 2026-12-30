@@ -504,8 +504,8 @@ class RoundChart extends Control:
 		var font := UI.font()
 		var w := size.x
 		var h := size.y
-		var left := 30.0
-		var bottom := h - 16.0
+		var left := 58.0
+		var bottom := h - 20.0
 		var top := 8.0
 		if _n_cached != rounds.size():
 			_stars.clear()
@@ -515,7 +515,7 @@ class RoundChart extends Control:
 		for g in 4:
 			var y := bottom - (bottom - top) * g / 3.0
 			draw_line(Vector2(left, y), Vector2(w, y), Color("1D3457"), 1.0)
-			draw_string(font, Vector2(0, y + 4), "★".repeat(g) if g > 0 else "0", HORIZONTAL_ALIGNMENT_RIGHT, left - 5, 10, UI.STAR if g > 0 else UI.DIM)
+			draw_string(font, Vector2(0, y + 5), "★".repeat(g) if g > 0 else "0", HORIZONTAL_ALIGNMENT_RIGHT, left - 8, 14, UI.STAR if g > 0 else UI.MUTED)
 		var n := maxi(budget, rounds.size())
 		var slot := (w - left - 4) / float(maxi(n, 1))
 		var bw := clampf(slot * 0.72, 1.0, 14.0)
@@ -540,99 +540,8 @@ class RoundChart extends Control:
 				var m := float(rounds[i].get("mean_return", 0.0))
 				pts.append(Vector2(left + slot * (i + 0.5), bottom - (bottom - top) * (0.08 + 0.84 * (m - lo) / span)))
 			draw_polyline(pts, Color(0.88, 0.92, 0.97, 0.55), 1.2, true)
-		draw_string(font, Vector2(left, h - 2), "1. tur", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
-		draw_string(font, Vector2(w - 70, h - 2), "%d. tur" % n, HORIZONTAL_ALIGNMENT_RIGHT, 70, 10, UI.DIM)
-
-
-# ------------------------------------------------------------------ beynin kararı
-
-## Beynin kararı: gaz kolu (motorun gerçek gücüyle; inişte geride fren), irtifa dümeni, kanatçık,
-## istikamet dümeni; altında canlı ağ. Eylemler −1…1: irtifa +1 burun yukarı, kanatçık +1 sağa
-## yatış, istikamet +1 burun sağa, gaz −1 rölanti, +1 tam gaz.
-class PlaneBrain extends Control:
-	var action := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
-	## Motorun şu anki gücü (0–1); < 0 ise gösterilmez
-	var engine := -1.0
-	## İniş görevinde gaz kolu yarının altındayken tekerlekler frenlenir
-	var landing := false
-	var on_ground := false
-	var layers := PackedInt32Array()
-	var acts := PackedFloat32Array()
-
-	func _ready() -> void:
-		custom_minimum_size = Vector2(300, 200)
-
-	func _bar(y: float, title: String, v: float, lo_text: String, hi_text: String) -> void:
-		var font := UI.font()
-		var w := size.x
-		var lw := 100.0
-		draw_string(font, Vector2(0, y + 11), title, HORIZONTAL_ALIGNMENT_LEFT, lw, 12, UI.MUTED)
-		draw_rect(Rect2(lw, y + 2, w - lw, 10), Color("0E2140"))
-		var mid := lw + (w - lw) * 0.5
-		var x1 := mid + clampf(v, -1.0, 1.0) * (w - lw) * 0.5
-		var col := UI.ORANGE if v >= 0.0 else UI.SKY
-		draw_rect(Rect2(minf(mid, x1), y + 2, absf(x1 - mid), 10), col)
-		draw_line(Vector2(mid, y), Vector2(mid, y + 14), UI.TEXT2, 1.0)
-		draw_string(font, Vector2(lw, y + 26), lo_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
-		draw_string(font, Vector2(w - 110, y + 26), hi_text, HORIZONTAL_ALIGNMENT_RIGHT, 110, 10, UI.DIM)
-
-	func _draw() -> void:
-		var font := UI.font()
-		var w := size.x
-		var lw := 100.0
-		var a := action if action.size() >= 4 else PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
-		# Gaz kolu: 0–%100; motorun gerçek gücü ince çizgi (motor gaza birkaç saniyede yetişir)
-		var thr := clampf(0.5 * (a[3] + 1.0), 0.0, 1.0)
-		var bw := w - lw - 50
-		draw_string(font, Vector2(0, 11), "Gaz kolu", HORIZONTAL_ALIGNMENT_LEFT, lw, 12, UI.MUTED)
-		draw_rect(Rect2(lw, 2, bw, 10), Color("0E2140"))
-		draw_rect(Rect2(lw, 2, bw * thr, 10), UI.ORANGE)
-		if engine >= 0.0:
-			var ex := lw + bw * clampf(engine, 0.0, 1.0)
-			draw_line(Vector2(ex, -1), Vector2(ex, 15), UI.TEXT, 2.0)
-		draw_string(UI.bold(), Vector2(w - 48, 12), "%%%d" % int(round(thr * 100)), HORIZONTAL_ALIGNMENT_RIGHT, 48, 12, UI.TEXT)
-		var sub := "beyaz çizgi: motorun gerçek gücü"
-		if landing and a[3] < 0.0:
-			sub = "geride: tekerlek freni %%%d" % int(round(-a[3] * 100)) if on_ground else "geride: yerdeyken fren olur"
-		draw_string(font, Vector2(lw, 26), sub, HORIZONTAL_ALIGNMENT_LEFT, bw, 10, UI.DIM)
-		_bar(34, "İrtifa dümeni", a[0], "burun aşağı", "burun yukarı")
-		_bar(66, "Kanatçık", a[1], "sola yat", "sağa yat")
-		_bar(98, "İstikamet d.", a[2], "burun sola", "burun sağa")
-		var top := 132.0
-		if layers.size() < 2 or acts.size() == 0:
-			return
-		var h := size.y - top - 4
-		if h < 24:
-			return
-		var starts := []
-		var acc := 0
-		for l in layers.size():
-			starts.append(acc)
-			acc += layers[l]
-		var nl := layers.size()
-		var pos := []
-		for l in nl:
-			var shown := mini(layers[l], 24)
-			var col := []
-			for i in shown:
-				col.append(Vector2(10.0 + (w - 20.0) * l / float(nl - 1), top + h * (i + 0.5) / float(shown)))
-			pos.append(col)
-		var link := Color(0.3, 0.4, 0.55, 0.05)
-		for l in nl - 1:
-			for p0 in pos[l]:
-				for p1 in pos[l + 1]:
-					draw_line(p0, p1, link, 1.0)
-		for l in nl:
-			var shown: int = pos[l].size()
-			for i in shown:
-				var idx := int(i * layers[l] / float(shown))
-				var v := acts[starts[l] + idx] if starts[l] + idx < acts.size() else 0.0
-				var c := UI.ORANGE if v > 0.0 else UI.SKY
-				c.a = clampf(absf(v), 0.12, 1.0)
-				var p: Vector2 = pos[l][i]
-				var rad := 3.4 if l > 0 else 2.6
-				draw_circle(p, rad + 0.8, Color("0A1730"))
-				draw_circle(p, rad, c)
+		draw_string(font, Vector2(left, h - 3), "1. tur", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.MUTED)
+		draw_string(font, Vector2(w - 90, h - 3), "%d. tur" % n, HORIZONTAL_ALIGNMENT_RIGHT, 90, 14, UI.MUTED)
 
 
 # ------------------------------------------------------------------ uçağın göstergeleri

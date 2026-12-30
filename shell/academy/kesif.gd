@@ -444,6 +444,11 @@ static func round_goal_label(l: Label, g: int, goal: int, star: int) -> void:
 	l.tooltip_text = "%s yıldız için sınava en çok %d turluk eğitimle girmelisin: \"Sınava geç\" her an basılabilir." % ["★".repeat(star), goal]
 
 
+## Tur hedefinin kısa yazısı (eğitim ekranının tur sayacının altında): "★★★ için en çok 45 tur"
+static func round_goal_text(g: int, goal: int, star: int) -> String:
+	return "%s için en çok %d tur%s" % ["★".repeat(star), goal, " · aşıldı" if g > goal else ""]
+
+
 ## Bir yıldız koşulunun ölçüsü sınavın raporundan (`ev`) ve kurulumdan (çekirdekteki `metric()`lerin
 ## kabuktaki karşılığı; histogramda oyuncunun yeri için). Sınavda olmayan ölçü (ör. bitirmeyen uçuşun
 ## bitirme süresi, yere değmeyen roketin değme hızı) null.

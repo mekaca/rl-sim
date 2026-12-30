@@ -17,9 +17,9 @@ class GenChart extends Control:
 		var font := UI.font()
 		var w := size.x
 		var h := size.y
-		var left := 34.0
-		var bottom := h - 16.0
-		var top := 6.0
+		var left := 46.0
+		var bottom := h - 20.0
+		var top := 8.0
 		var ymax := 1.0
 		for v in best:
 			ymax = maxf(ymax, v)
@@ -29,7 +29,7 @@ class GenChart extends Control:
 				continue
 			var y := bottom - (bottom - top) * g / ymax
 			draw_line(Vector2(left, y), Vector2(w, y), Color("1D3457"), 1.0)
-			draw_string(font, Vector2(0, y + 4), "%d%%" % int(g * 100), HORIZONTAL_ALIGNMENT_LEFT, left - 4, 10, UI.DIM)
+			draw_string(font, Vector2(0, y + 5), "%%%d" % int(g * 100), HORIZONTAL_ALIGNMENT_RIGHT, left - 8, 14, UI.MUTED)
 		var n := maxi(budget, best.size())
 		var dx := (w - left - 6) / maxf(n - 1, 1)
 		for series in [[mean, UI.SKY], [best, UI.ORANGE]]:
@@ -41,8 +41,8 @@ class GenChart extends Control:
 				draw_polyline(pts, series[1], 2.0, true)
 			for p in pts:
 				draw_circle(p, 2.2, series[1])
-		draw_string(font, Vector2(left, h - 2), "1. nesil", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
-		draw_string(font, Vector2(w - 60, h - 2), "%d. nesil" % n, HORIZONTAL_ALIGNMENT_RIGHT, 60, 10, UI.DIM)
+		draw_string(font, Vector2(left, h - 3), "1. nesil", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UI.MUTED)
+		draw_string(font, Vector2(w - 90, h - 3), "%d. nesil" % n, HORIZONTAL_ALIGNMENT_RIGHT, 90, 14, UI.MUTED)
 
 
 ## Beynin kararı: direksiyon ve gaz/fren çubukları, altında küçük ağ (canlı aktivasyonlar)
