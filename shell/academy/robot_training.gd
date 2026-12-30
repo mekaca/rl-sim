@@ -29,6 +29,7 @@ extends Control
 const UI := preload("res://academy/ui.gd")
 const Kesif := preload("res://academy/kesif.gd")
 const OdulEditoru := preload("res://academy/odul_editoru.gd")
+const Egitim := preload("res://academy/egitim.gd")
 const RobotView := preload("res://academy/robot_view.gd")
 const RobotCharts := preload("res://academy/robot_charts.gd")
 const Ayarlar := preload("res://academy/ayarlar.gd")
@@ -137,11 +138,8 @@ var view
 var gauges
 var brain
 var chart
-var round_label: Label
-var time_label: Label
 var sel_label: Label
 var sel_info: Label
-var narrator: RichTextLabel
 var banner: PanelContainer
 var banner_title: Label
 var banner_text: Label
@@ -156,11 +154,11 @@ var ff_panel: PanelContainer
 var ff_label: Label
 var ff_bar: ProgressBar
 var ff_note: Label
-var toast: PanelContainer
-var toast_label: Label
-var _toast_t := 0.0
+## Ortak çerçeve (egitim.gd), ağın etkinliği ve sınavda anlatılan olaylar için son durum
+var ui
+var net
+var _said := {}
 var infl_label: Label
-var sigma_label: Label
 var gauge_note: Label
 
 
@@ -180,234 +178,86 @@ func open(a: Dictionary) -> void:
 	var co = JSON.parse_string(lab.cost_json(lab.setup_json()))
 	_cost = co if co is Dictionary else {}
 
-	var root := UI.vbox(12)
-	var m := UI.margin(root, 20, 14, 20, 16)
-	add_child(m)
-	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui = Egitim.build(self, app, {
+		"mode": mode,
+		"back": _back,
+		"back_text": "←  Garaj" if mode == "train" else "←  Geri",
+		"speeds": SPEEDS,
+		"set_speed": _set_speed,
+		"watch": [_prev_robot, _toggle_follow, _next_robot],
+		"curve": "Öğrenme eğrisi · deneme yürüyüşleri",
+		"exam_note": "Ödül yok, öğrenme yok. Hakem yalnızca yolu, süreyi ve düşüp düşmediğini ölçer.",
+	})
+	speed_buttons = ui.speed_buttons
+	sel_label = ui.sel_label
+	sel_info = ui.sel_info
+	banner = ui.banner
+	banner_title = ui.banner_title
+	banner_text = ui.banner_text
+	ff_panel = ui.ff_panel
+	ff_label = ui.ff_label
+	ff_bar = ui.ff_bar
+	ff_note = ui.ff_note
+	view = RobotView.new()
+	ui.set_view(view)
 
-	# ---------------------------------------------------------------- üst çubuk
-	var top := UI.hbox(14)
-	top.add_child(UI.button("←  Garaj" if mode == "train" else "←  Geri", "Ghost", _back))
-	var tt := UI.vbox(0)
-	var sub := "Hedef: " + String(def["goals"]["texts"][0])
-	if mode == "exam":
-		sub = "Sınav yürüyüşü: en iyi beyin, gürültüsüz, %d sn" % int(episode_s)
-	tt.add_child(UI.label(String(def["title"]) + ("  ·  Sınav" if mode == "exam" else ""), 22, UI.TEXT, true))
-	tt.add_child(UI.label(sub, 13, UI.MUTED))
-	top.add_child(tt)
-	top.add_child(UI.spacer())
-	if mode == "train":
-		var gb := UI.vbox(0)
-		round_label = UI.label("", 18, UI.TEXT, true)
-		gb.add_child(round_label)
-		time_label = UI.label("", 12, UI.MUTED)
-		gb.add_child(time_label)
-		top.add_child(gb)
-	var sp := UI.hbox(4)
-	for i in SPEEDS.size():
-		var b := UI.button(SPEEDS[i][1], "Toggle")
-		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(52 if i > 0 else 92, 36)
-		b.pressed.connect(_set_speed.bind(i))
-		speed_buttons.append(b)
-		sp.add_child(b)
-	top.add_child(sp)
+	# Görünümün düğmeleri
+	cam_btn = Egitim.view_button("Kamera: takip", _cycle_cam)
+	ui.tools.add_child(cam_btn)
+	var gh := Egitim.view_button("Hayalet", _toggle_ghost, true)
+	gh.button_pressed = true
+	gh.tooltip_text = "Son deneme yürüyüşünün yolu" if mode == "train" else "Yürüyüşün yolu"
+	ui.tools.add_child(gh)
+
+	# Alt çubuk
 	if mode == "train":
 		ff_btn = UI.button("Hızlı ileri: %d tur" % FF_ROUNDS, "", _fast_forward)
 		ff_btn.tooltip_text = "Görüntüsüz eğitir; tur bütçesinden düşer."
-		top.add_child(ff_btn)
+		ui.controls.add_child(ff_btn)
 		exam_btn = UI.button("Sınava geç  →", "Primary", _go_exam)
-		exam_btn.custom_minimum_size.x = 170
-		top.add_child(exam_btn)
-	elif args.get("replay", false):
-		top.add_child(UI.button("Sonuca dön  →", "Primary", _finish_exam))
-	else:
-		top.add_child(UI.button("Sonucu göster  →", "Primary", _finish_exam))
-	root.add_child(top)
-
-	# ---------------------------------------------------------------- gövde
-	var body := UI.hbox(14)
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(body)
-	var left := UI.vbox(12)
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 2.15
-	body.add_child(left)
-
-	var view_panel := PanelContainer.new()
-	view_panel.add_theme_stylebox_override("panel", UI.box(Color("0a1017"), UI.BORDER, 12, 1, 0))
-	view_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left.add_child(view_panel)
-	var stack := Control.new()
-	stack.clip_contents = true
-	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	view_panel.add_child(stack)
-	view = RobotView.new()
-	stack.add_child(view)
-	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	# Görünüm üstü bilgi
-	var info := PanelContainer.new()
-	info.add_theme_stylebox_override("panel", UI.box(Color(0.04, 0.07, 0.1, 0.82), Color(0, 0, 0, 0), 10, 0, 10))
-	info.position = Vector2(14, 14)
-	var iv := UI.vbox(2)
-	sel_label = UI.label("", 14, UI.STAR, true)
-	iv.add_child(sel_label)
-	sel_info = UI.label("", 14, UI.TEXT2)
-	iv.add_child(sel_info)
-	info.add_child(iv)
-	stack.add_child(info)
-	var tools := UI.hbox(6)
-	if mode == "train":
-		tools.add_child(UI.button("◀", "", _prev_robot))
-		var fl := UI.button("Öndekini izle", "Toggle", _toggle_follow)
-		fl.toggle_mode = true
-		fl.button_pressed = true
-		tools.add_child(fl)
-		tools.add_child(UI.button("▶", "", _next_robot))
-	cam_btn = UI.button("Kamera: takip", "", _cycle_cam)
-	tools.add_child(cam_btn)
-	var gh := UI.button("Hayalet", "Toggle", _toggle_ghost)
-	gh.toggle_mode = true
-	gh.button_pressed = true
-	gh.tooltip_text = "Son deneme yürüyüşünün yolu" if mode == "train" else "Yürüyüşün yolu"
-	tools.add_child(gh)
-	stack.add_child(tools)
-	UI.pin(tools, "top_right")
-
-	# Tur sonu bildirimi (sol alt)
-	toast = PanelContainer.new()
-	toast.add_theme_stylebox_override("panel", UI.box(Color(0.04, 0.07, 0.1, 0.86), UI.BORDER2, 10, 1, 10))
-	toast_label = UI.label("", 14, UI.TEXT2)
-	toast.add_child(toast_label)
-	toast.visible = false
-	stack.add_child(toast)
-	toast.anchor_top = 1.0
-	toast.anchor_bottom = 1.0
-	toast.offset_left = 14
-	toast.offset_top = -56
-	toast.offset_bottom = -14
-	toast.grow_vertical = Control.GROW_DIRECTION_BEGIN
-
-	# Bütçe sonu / yürüyüş sonu bandı
-	banner = PanelContainer.new()
-	banner.add_theme_stylebox_override("panel", UI.box(Color(0.06, 0.09, 0.13, 0.93), UI.ORANGE, 12, 2, 18))
-	banner.custom_minimum_size = Vector2(620, 0)
-	var bv := UI.vbox(4)
-	banner_title = UI.label("", 20, UI.ORANGE_L, true)
-	bv.add_child(banner_title)
-	banner_text = UI.para("", 15, UI.TEXT)
-	bv.add_child(banner_text)
-	banner.add_child(bv)
-	banner.visible = false
-	stack.add_child(banner)
-	UI.pin(banner, "center_bottom", 0, 18)
-
-	# Hızlı ileri paneli (sol altta: ortadaki, tekrar oynatılan robotu kapatmasın)
-	ff_panel = PanelContainer.new()
-	ff_panel.add_theme_stylebox_override("panel", UI.box(Color(0.04, 0.07, 0.1, 0.9), UI.BORDER2, 12, 1, 18))
-	ff_panel.custom_minimum_size = Vector2(340, 0)
-	var fv := UI.vbox(10)
-	ff_label = UI.label("", 18, UI.TEXT, true)
-	fv.add_child(ff_label)
-	ff_bar = ProgressBar.new()
-	ff_bar.show_percentage = false
-	ff_bar.custom_minimum_size.y = 8
-	ff_bar.add_theme_stylebox_override("background", UI.box(Color("243142"), Color(0, 0, 0, 0), 4, 0, 0))
-	ff_bar.add_theme_stylebox_override("fill", UI.box(UI.ORANGE, Color(0, 0, 0, 0), 4, 0, 0))
-	fv.add_child(ff_bar)
-	ff_note = UI.para("", 13, UI.MUTED)
-	fv.add_child(ff_note)
-	ff_panel.add_child(fv)
-	ff_panel.visible = false
-	stack.add_child(ff_panel)
-	ff_panel.anchor_top = 1.0
-	ff_panel.anchor_bottom = 1.0
-	ff_panel.offset_left = 14
-	ff_panel.offset_right = 354
-	ff_panel.offset_top = -14
-	ff_panel.offset_bottom = -14
-	ff_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-
-	# Alt: anlatıcı ve deneme yürüyüşleri
-	if mode == "train":
-		var under := UI.hbox(12)
-		under.custom_minimum_size.y = 150
-		var nc: Array = UI.card("ANLATICI", "", 6)
-		nc[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		narrator = UI.rich("", 15)
-		narrator.fit_content = false
-		# En yeni satırlar sığdığı kadar bütün gösterilir (üstte yarım satır kalmaz; _snap_narrator)
-		narrator.scroll_active = true
-		narrator.scroll_following = false
-		narrator.resized.connect(_snap_narrator)
-		narrator.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		nc[1].add_child(narrator)
-		under.add_child(nc[0])
-		var gc: Array = UI.card("DENEME YÜRÜYÜŞLERİ · HEDEFLERE GÖRE ★", "", 4)
-		gc[0].custom_minimum_size.x = 430
+		exam_btn.custom_minimum_size.x = 150
+		ui.controls.add_child(exam_btn)
 		chart = RobotCharts.RoundChart.new()
 		chart.budget = int(lim["rounds"])
 		chart.goals = def.get("goals", {})
 		chart.setup = _setup
-		chart.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		gc[1].add_child(chart)
-		var lg := UI.hbox(12)
-		lg.add_child(UI.label("■ yürüdü", 12, UI.GREEN))
-		lg.add_child(UI.label("■ düştü", 12, UI.RED))
-		lg.add_child(UI.label("■ yerinde durdu", 12, UI.SKY))
-		lg.add_child(UI.label("— ortalama ödül", 12, UI.TEXT2))
-		gc[1].add_child(lg)
-		under.add_child(gc[0])
-		left.add_child(under)
+		Egitim.put_chart(ui, chart)
+		ui.set_legend([[UI.GREEN, "yürüdü"], [UI.RED, "düştü"], [UI.SKY, "yerinde durdu"], [UI.TEXT2, "ortalama ödül", "cizgi"]])
+	else:
+		ui.controls.add_child(UI.button("Sonuca dön  →" if args.get("replay", false) else "Sonucu göster  →", "Primary", _finish_exam))
 
-	# ---------------------------------------------------------------- sağ sütun
-	var right := UI.vbox(12)
-	right.custom_minimum_size.x = 440
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(right)
-	var ec: Array = UI.card("ROBOTUN GÖSTERGELERİ", "", 6)
+	# Sağ sütun: canlı şema ya da hakem kaydı ve göstergeler
+	var sv: VBoxContainer = ui.block("sensors", "Sensörler" if mode == "train" else "Robotun göstergeleri")
 	gauges = RobotCharts.Gauges.new()
-	gauges.custom_minimum_size = Vector2(380, 196)
-	ec[1].add_child(gauges)
-	gauge_note = UI.label("", 12, UI.DIM)
-	ec[1].add_child(gauge_note)
-	right.add_child(ec[0])
-
-	var bc: Array = UI.card("BEYNİN KARARI · EKLEMLERİN HEDEF AÇISI", "", 6)
-	brain = RobotCharts.RobotBrain.new()
-	brain.custom_minimum_size = Vector2(380, 206)
-	bc[1].add_child(brain)
-	infl_label = UI.para("", 13, UI.TEXT2)
-	bc[1].add_child(infl_label)
-	sigma_label = UI.label("", 12, UI.MUTED)
-	bc[1].add_child(sigma_label)
-	right.add_child(bc[0])
-
+	gauges.custom_minimum_size = Vector2(360, 196)
+	sv.add_child(gauges)
 	if mode == "train":
-		var rc: Array = UI.card("ÖDÜL · BU DENEME" + (" · DÜZENLENMİŞ KOD" if OdulEditoru.edited(_setup) else ""), "", 4)
-		rc[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
+		gauge_note = UI.para("", 14, UI.MUTED)
+		sv.add_child(gauge_note)
+		var bv: VBoxContainer = ui.block("brain", "Beyin", "%d giriş" % int(_cost.get("inputs", 0)))
+		net = Egitim.Ag.new()
+		bv.add_child(net)
+		infl_label = UI.para("", 14, UI.TEXT)
+		bv.add_child(infl_label)
+	var mv: VBoxContainer = ui.block("motors", "Motorlar" if mode == "train" else "Beynin komutları", "8 komut")
+	brain = Egitim.Komutlar.new()
+	brain.cols = 2
+	brain.name_w = 98.0
+	brain.value_w = 0.0
+	ui.note("motors", "← geri, uzat · ileri, bük →")
+	mv.add_child(brain)
+	if mode == "train":
+		var rv: VBoxContainer = ui.block("reward", "Hakem · ödül" + (" · düzenlenmiş kod" if OdulEditoru.edited(_setup) else ""), "dünya · olaylar")
 		# Ödül hackleme uyarısı burada kalıcı (anlatıcıda bir kez söylenir)
 		hack_note = Kesif.hack_note()
-		rc[1].add_child(hack_note)
-		# Terimler kaydırılabilir: sağ sütun pencereden uzayıp alttaki anlatıcıyı taşırmasın
-		var rsc := ScrollContainer.new()
-		rsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		rsc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		rsc.custom_minimum_size.y = 60
-		rc[1].add_child(rsc)
-		reward_rows = UI.vbox(4)
-		reward_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		rsc.add_child(reward_rows)
-		right.add_child(rc[0])
+		rv.add_child(hack_note)
+		reward_rows = Egitim.scroll_rows(rv)
 	else:
-		var xc: Array = UI.card("SINAVDA", "", 4)
-		xc[1].add_child(UI.para("Sınava, eğitim boyunca deneme yürüyüşlerinde en iyi sonucu alan beyin girer, keşif gürültüsü olmadan. Hakem yalnızca yolu, süreyi ve düşüp düşmediğini ölçer; ödül yok, öğrenme yok.", 14))
-		right.add_child(xc[0])
+		ui.hakem.event(0.0, "Sınav başladı: robot ayakta" + (", sırtında %s kg yük" % UI.num(float(layout.get("payload_kg", 0.0)), 0) if float(layout.get("payload_kg", 0.0)) > 0.0 else ""))
 
 	view.build(def)
 	view.set_robot_options(bool(_cost.get("imu", true)), float(layout.get("payload_kg", 0.0)) if mode == "exam" else 0.0)
-	_set_speed(clampi(int(app.opts.get("speed-index", "1")), 0, SPEEDS.size() - 1))
+	_set_speed(clampi(int(app.opts.get("speed-index", Ayarlar.speed_index(SPEEDS, mode != "train"))), 0, SPEEDS.size() - 1))
 	view.set_camera(clampi(int(app.opts.get("cam", "0")), 0, RobotView.CAM_NAMES.size() - 1))
 	cam_btn.text = "Kamera: " + view.camera_name()
 	match mode:
@@ -758,8 +608,10 @@ func _walk_end() -> void:
 		return
 	if String(st.get("end", "")) == "fallen":
 		_show_banner("Sınav bitti: robot düştü", _walk_summary(st) + ".")
+		_exam_verdict("Robot düştü")
 	else:
 		_show_banner("Sınav bitti: %d saniye ayakta" % int(round(float(st.get("time", 0.0)))), _walk_summary(st) + ".")
+		_exam_verdict("Süre doldu, robot ayakta")
 	_end_wait = 2.5 if not args.get("replay", false) else 1e9
 
 
@@ -816,10 +668,6 @@ func _process(delta: float) -> void:
 	_render(delta, sim_dt)
 	if _frame % 2 == 0:
 		_update_panels()
-	if _toast_t > 0.0:
-		_toast_t -= delta
-		if _toast_t <= 0.0:
-			toast.visible = false
 
 
 ## Gerçekleşen hızı ölçer (beyin güncellenirken ve Hızlı ileride sayılmaz)
@@ -1122,36 +970,40 @@ func _update_panels() -> void:
 	if bool(iv["down"]):
 		line += " · yerde"
 	if mode == "train" and not practice:
-		sel_label.text = "İzlenen: robot %d%s" % [sel + 1, " · öndeki" if sel == _leader(n) else ""]
-		sel_info.text = line + " · %d robot" % n
+		sel_label.text = "Canlı · robot %d%s" % [sel + 1, " · öndeki" if sel == _leader(n) else ""]
+		ui.watch_label.text = "izlenen: robot %d" % (sel + 1)
+		ui.info(line + " · %d robot" % n)
 	elif practice:
 		sel_label.text = "Deneme yürüyüşü · en iyi beyin"
-		sel_info.text = line
+		ui.info(line)
 	else:
 		sel_label.text = "Sınav yürüyüşü" if not args.get("replay", false) else "Sınav yürüyüşü · tekrar"
-		sel_info.text = line
+		ui.info(line)
 	if _walk_over:
 		var st = JSON.parse_string(lab.robot_state_json(0))
 		if st is Dictionary:
-			sel_info.text = _walk_summary(st)
+			ui.info(_walk_summary(st))
 	gauges.values = iv
 	gauges.queue_redraw()
 	var tilt := "dik" if float(iv["upright"]) > 0.97 else ("%s° eğik" % UI.num(rad_to_deg(acos(clampf(float(iv["upright"]), -1.0, 1.0))), 0))
+	if mode != "train":
+		brain.recorded = false
+		brain.rows = _commands(shown_act)
+		_exam_watch(iv)
+		return
 	gauge_note.text = "Gövde %s m yüksekte, %s; motorlar en çok %s Nm." % [UI.num(float(iv["height"]), 2), tilt, UI.num(float(_cost.get("max_torque", 25.0)), 0)]
 	if shown_states.size() >= (sel + 1) * 6 and shown_states[sel * 6 + 5] >= 0.0 and _last_push_mag > 0.0:
 		gauge_note.text += " Son itme: %s N·s, %s sn önce." % [UI.num(_last_push_mag, 0), UI.num(shown_states[sel * 6 + 5] * DT, 1)]
 	# Beynin kararı (gösterilen adımın kararı)
 	brain.recorded = false
-	brain.action = shown_act
-	brain.layers = lab.brain_layers()
-	brain.acts = shown_acts
-	brain.queue_redraw()
+	brain.rows = _commands(shown_act)
+	net.layers = lab.brain_layers()
+	net.acts = shown_acts
+	net.queue_redraw()
 	infl_label.text = _describe(shown_act)
 	if _frame % 10 == 0:
-		if mode == "train" and not practice:
-			sigma_label.text = "Keşif gürültüsü σ = %s: eğitimde beyin her eklemin kararına bu kadar rastgelelik katar, öğrendikçe azaltır." % UI.num(lab.exploration(), 2)
-		else:
-			sigma_label.text = "Keşif gürültüsü yok: beyin her durumda en iyi bildiği kararı verir."
+		ui.note("brain", "keşif σ %s" % UI.num(lab.exploration(), 2) if not practice else "keşif yok",
+			"Keşif gürültüsü: eğitimde beyin her eklemin kararına bu kadar rastgelelik katar, öğrendikçe azaltır. Deneme yürüyüşlerinde ve sınavda gürültü yoktur.")
 	if mode == "train" and reward_rows != null and _frame % 6 == 0 and not practice:
 		_update_reward()
 	if _frame % 30 == 0 and mode == "train" and not practice:
@@ -1170,18 +1022,87 @@ func _update_replay_panels() -> void:
 	var line := "%s m · %s m/s · %s sn" % [UI.num(float(iv["distance"]), 2), UI.num(float(iv["speed"]), 2), UI.num(replay_t, 1)]
 	if replay_over:
 		line += "\n" + ("düştü" if String(replay_eval.get("end", "")) == "fallen" else "süre doldu, ayakta")
-	sel_info.text = line
+	ui.info(line)
 	gauge_note.text = "Göstergeler deneme yürüyüşünün kaydından hesaplanıyor (motor gücü kayıtlı değil)."
 	var offs := RobotCharts.Yardim.joint_offsets(shown_cur, 0)
 	var a := PackedFloat32Array()
 	for x in offs:
 		a.append(clampf(x / 0.8, -1.0, 1.0))
 	brain.recorded = true
-	brain.action = a
-	brain.layers = PackedInt32Array()
-	brain.acts = PackedFloat32Array()
-	brain.queue_redraw()
-	infl_label.text = "Hızlı ileri: beyin arka planda eğitiliyor; çubuklar kayıttaki eklem açıları. Eğitim bitince beynin canlı kararları geri gelir."
+	brain.rows = _commands(a)
+	net.acts = PackedFloat32Array()
+	net.queue_redraw()
+	ui.watch_label.text = "kayıt: %d. turun denemesi" % replay_round
+	infl_label.text = "Hızlı ileri: beyin arka planda eğitiliyor. Çubuklar kayıttaki eklem açıları."
+
+
+## Komut çubukları: her bacakta kalçanın (geri, ileri) ve dizin (uzat, bük) hedef açısı
+func _commands(a: PackedFloat32Array) -> Array:
+	var out: Array = []
+	for leg in 4:
+		for j in 2:
+			var v := a[leg * 2 + j] if a.size() >= 8 else 0.0
+			out.append({"ad": "%s %s" % [String(RobotCharts.LEGS[leg]), "kalça" if j == 0 else "diz"], "v": v, "orta": true})
+	return out
+
+
+# ------------------------------------------------------------------ sınavda hakem
+
+## Yıldız ölçülerinin hakem kaydındaki yazılışı: [metin (# yerine değer), ondalık, çarpan]
+const METRICS := {
+	"survived": ["ayakta kaldı", 0, 1, "düştü"], "distance": ["# m yürüdü", 1], "rounds": ["# tur eğitim", 0],
+	"neurons": ["# nöron", 0], "sensors": ["# sensör", 0], "torque": ["# Nm motor", 0],
+}
+
+
+## Sınav yürüyüşü sürerken: hedeflerin canlı durumu ve olaylar (her iki metrede bir, itmeler)
+func _exam_watch(iv: Dictionary) -> void:
+	var t := float(iv["time"])
+	ui.progress("%s / %d sn" % [UI.num(t, 1), int(episode_s)], t, episode_s, "en iyi beyin")
+	if ui.hakem.closed or _walk_over:
+		return
+	var d := float(iv["distance"])
+	var upright := float(iv["upright"])
+	for k in 3:
+		var parts: Array = []
+		for m in _goal_metrics(k):
+			match m:
+				"survived":
+					parts.append("ayakta" if upright > 0.8 else "sendeliyor")
+				"distance":
+					parts.append("%s m" % UI.num(maxf(d, 0.0), 1))
+				"rounds":
+					parts.append("%d tur eğitildi" % lab.generation())
+				"torque":
+					parts.append("%s Nm motor" % UI.num(float(_cost.get("max_torque", 25.0)), 0))
+		ui.hakem.goal(k, "izleniyor", " · ".join(PackedStringArray(parts)))
+	var step := int(d / 2.0) * 2
+	if step >= 2 and step > int(_said.get("yol", 0)):
+		_said["yol"] = step
+		ui.hakem.event(t, "%d m: hız %s m/s" % [step, UI.num(float(iv["speed"]), 1)])
+	if _last_push_mag > 0.0 and shown_states.size() >= 6 and shown_states[5] >= 0.0 and shown_states[5] <= 2.0 and t - float(_said.get("itme", -5.0)) > 1.0:
+		_said["itme"] = t
+		ui.hakem.event(t, "İtildi: %s N·s" % UI.num(_last_push_mag, 0))
+
+
+## `k`. yıldızın ölçü adları
+func _goal_metrics(k: int) -> Array:
+	var out: Array = []
+	var stars = def.get("goals", {}).get("stars", [])
+	if stars is Array and k < stars.size() and stars[k] is Array:
+		for c in stars[k]:
+			out.append(String(c.get("metric", "")))
+	return out
+
+
+## Sınav bitti: hakem kaydı raporun gerçek sonucuyla kapanır
+func _exam_verdict(text: String) -> void:
+	var rep = args.get("report", {}) if args.get("replay", false) else JSON.parse_string(lab.exam_report_json())
+	ui.hakem.event(_walk_steps * DT, text)
+	if rep is Dictionary and rep.has("stars"):
+		ui.hakem.finish(Egitim.flags_of(rep), Egitim.goal_details(def, rep.get("eval", {}), _setup, METRICS))
+
+
 
 
 ## Beynin şu anki kararını sözle anlatır (eylem: her bacakta kalça, diz; −1…1)
@@ -1228,23 +1149,22 @@ func _find_round_goal() -> void:
 
 
 func _refresh_top() -> void:
-	if round_label == null:
+	if mode != "train":
 		return
 	var g: int = lab.generation()
 	var b: int = lab.budget()
-	round_label.text = "Tur %d / %d" % [mini(g + (0 if lab.training_finished() else 1), b), b]
-	Kesif.round_goal_label(round_label, g, _round_goal, _round_goal_star)
+	var note := "bu tur: %s / 2,56 sn" % UI.num(step_in_round * DT, 1)
 	if practice or lab.training_finished():
-		time_label.text = "bütçe bitti"
+		note = "bütçe bitti"
+	elif _round_goal > 0:
+		note = Kesif.round_goal_text(g, _round_goal, _round_goal_star)
 	elif user_ff:
-		time_label.text = "Hızlı ileri"
+		note = "hızlı ileri"
 	elif updating:
-		time_label.text = "beyin güncelleniyor…"
-	else:
-		var t := "bu tur: %s / 2,56 sn deneyim" % UI.num(step_in_round * DT, 2)
-		if _eff_speed >= 0.0 and speed > 0.0 and _eff_speed < speed * 0.85:
-			t += " · gerçek hız %s×" % UI.num(_eff_speed, 1)
-		time_label.text = t
+		note = "beyin güncelleniyor…"
+	elif _eff_speed >= 0.0 and speed > 0.0 and _eff_speed < speed * 0.85:
+		note = "gerçek hız %s×" % UI.num(_eff_speed, 1)
+	ui.progress("Tur %d / %d" % [mini(g + (0 if lab.training_finished() else 1), b), b], g, b, note, _round_goal > 0 and g > _round_goal)
 	if exam_btn != null:
 		exam_btn.disabled = g < 1
 		exam_btn.tooltip_text = "" if g >= 1 else "Önce en az bir tur eğit."
@@ -1309,14 +1229,7 @@ func _update_reward() -> void:
 		var digits := 2 if absf(v) < 1.0 else 1
 		row.add_child(UI.label(("+" if v > 0.0 else "") + UI.num(v, digits), 15, UI.GREEN if v > 0.0 else (UI.RED if v < 0.0 else UI.MUTED), true))
 		reward_rows.add_child(row)
-	reward_rows.add_child(HSeparator.new())
-	var tr := UI.hbox(8)
-	var tl := UI.label("Bu denemede toplam", 14, UI.TEXT, true)
-	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tr.add_child(tl)
-	tr.add_child(UI.label(UI.num(total, 2), 16, UI.ORANGE_L, true))
-	reward_rows.add_child(tr)
-	reward_rows.add_child(UI.para("Beyin, toplam ödülü artıran hareketleri güçlendirir.", 12, UI.DIM))
+	ui.note("reward", "bu deneme %s" % ("+" if total > 0.0 else "") + UI.num(total, 1), "Beyin, toplam ödülü artıran hareketleri güçlendirir.")
 
 
 # ------------------------------------------------------------------ anlatıcı
@@ -1329,6 +1242,8 @@ func _after_rounds(count: int) -> void:
 	if chart != null:
 		chart.rounds = hist
 		chart.queue_redraw()
+		if not hist.is_empty():
+			ui.chart_stat.text = "%d. tur: %s" % [int(hist[hist.size() - 1]["round"]), _short(hist[hist.size() - 1])]
 	for j in range(maxi(0, hist.size() - count), hist.size()):
 		var r: Dictionary = hist[j]
 		var text := _narrate(r)
@@ -1340,9 +1255,7 @@ func _after_rounds(count: int) -> void:
 			text += " " + _swarm_text(_round_ends)
 		lines.append("[b]%d. tur:[/b] %s" % [int(r["round"]), text])
 		if j == hist.size() - 1 and count > 0 and not user_ff:
-			toast_label.text = "%d. tur bitti · beyin güncellendi · deneme yürüyüşü: %s" % [int(r["round"]), _short(r)]
-			toast.visible = true
-			_toast_t = 2.6
+			ui.round_done("%d. tur: %s" % [int(r["round"]), _short(r)])
 		var e: Dictionary = r.get("eval", {})
 		if not _first_said and String(e.get("end", "")) != "fallen" and float(e.get("distance", 0.0)) >= 1.0:
 			_first_said = true
@@ -1377,29 +1290,7 @@ func _hack_check(hist: Array) -> void:
 
 
 func _show_lines() -> void:
-	if narrator != null:
-		narrator.text = "\n".join(lines.slice(maxi(0, lines.size() - 40)))
-		_snap_narrator.call_deferred()
-
-
-## Anlatıcıda en yeni satırlar, sığdığı kadar ve bütün olarak (üstten tam paragraflar atılır)
-func _snap_narrator() -> void:
-	if narrator == null or not is_instance_valid(narrator):
-		return
-	var h := narrator.size.y
-	if h < 4.0:
-		return
-	var shown: Array = lines.slice(maxi(0, lines.size() - 40))
-	narrator.text = "\n".join(shown)
-	var total := float(narrator.get_content_height())
-	if total <= h + 0.5:
-		return
-	var cut := shown.size() - 1
-	for p in shown.size():
-		if total - narrator.get_paragraph_offset(p) <= h + 0.5:
-			cut = p
-			break
-	narrator.text = "\n".join(shown.slice(cut))
+	ui.say(lines)
 
 
 ## Sürünün bu turdaki bitişleri (çekirdeğin bitiş kayıtlarından)

@@ -3,11 +3,12 @@ extends Control
 ## göstergeleri), "uçak rotayı bilmiyor", tahmin sorusu, üstten rota haritası ve yan kesit (inişte
 ## süzülüş yolu), hedefler, kurallar ve bütçe. Uçuş Akademisi'nin brifingiyle aynı düzen.
 ## Önce keşif (kesif.gd): tahmin kaydedilir, cevabı ve açıklaması ilk sınavdan sonra gelir; seviyenin
-## kavramı seviye geçilince açılır (o zamana dek "Kavram: seviyeyi geçince açılır").
+## kavramı burada söylenmez, geçen sınavın sonucunda açılır.
 
 const UI := preload("res://academy/ui.gd")
 const Kesif := preload("res://academy/kesif.gd")
 const UcakCharts := preload("res://academy/ucak_charts.gd")
+const Brifing := preload("res://academy/brifing.gd")
 
 var app
 
@@ -19,140 +20,38 @@ func open(_args: Dictionary) -> void:
 	var route: Dictionary = JSON.parse_string(airfield.route_json(false))
 	var landing: bool = String(d.get("task", "route")) == "landing"
 
-	var root := UI.vbox(16)
-	var m := UI.margin(root, 28, 18, 28, 22)
-	add_child(m)
-	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	var top := UI.hbox(14)
-	top.add_child(UI.button("←  Akademi", "Ghost", func() -> void: app.go("map")))
-	var tt := UI.vbox(0)
-	tt.add_child(UI.label("Uçak Akademisi · Seviye %d / %d · Brifing" % [int(d["number"]), app.plane_levels.size()], 13, UI.MUTED))
-	tt.add_child(UI.label(d["title"], 30, UI.TEXT, true))
-	top.add_child(tt)
-	top.add_child(UI.spacer())
-	top.add_child(Kesif.concept_chip(app, app.level_id))
-	top.add_child(UI.stars(app.stars_of(app.level_id), 20))
-	root.add_child(top)
-
-	var body := UI.hbox(18)
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(body)
-
-	# ---------------------------------------------------------------- sol sütun
-	var ls := ScrollContainer.new()
-	ls.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	ls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ls.size_flags_stretch_ratio = 1.1
-	body.add_child(ls)
-	var left := UI.vbox(14)
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ls.add_child(left)
-	left.add_child(UI.para(d["story"], 18, UI.TEXT))
-	var nf = d.get("new_feature", null)
-	if nf is Dictionary:
-		var c: Array = UI.card("", "Callout", 6)
-		c[1].add_child(UI.label("Yeni: " + String(nf["title"]), 16, UI.ORANGE_L, true))
-		c[1].add_child(UI.para(nf["text"], 14, Color("D9C3AE")))
-		left.add_child(c[0])
-
-	var sensors := UI.hbox(12)
-	var pc: Array = UI.card("PUSULA NE SÖYLER?", "Card2", 6)
-	pc[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if landing:
-		pc[1].add_child(UI.para("Pistteki nişan noktasının ve pistin sonunun uçağa göre nerede olduğunu: ileride mi, solda mı, aşağıda mı, ne kadar uzakta. Süzülüş yolunu çizmez.", 14))
-	else:
-		pc[1].add_child(UI.para("Sıradaki iki rota noktasının uçağa göre nerede olduğunu: ileride mi, solda mı, yukarıda mı, ne kadar uzakta. Pisti, ağaçları ya da yeri göstermez.", 14))
-	sensors.add_child(pc[0])
-	var fc: Array = UI.card("GÖSTERGELER NE ÖLÇER?", "Card2", 6)
-	fc[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var inst := "Uçağın kendi hızını, ne kadar yatık ve eğik durduğunu, ne hızla döndüğünü, irtifasını, motorun gücünü ve tekerleklerin yere değip değmediğini."
-	if landing:
-		inst += " İnişte ayrıca radar irtifa, dikey hız ve ILS: pist ekseninden ve süzülüş yolundan ne kadar saptığı, burnunun pist yönünden ne kadar döndüğü."
-	fc[1].add_child(UI.para(inst + " Rüzgârı ölçmez: ancak savrulunca anlar.", 14))
-	sensors.add_child(fc[0])
-	left.add_child(sensors)
-
-	var warn: Array = UI.card("", "Callout", 6)
-	warn[1].add_child(UI.label("Uçak rotayı bilmiyor", 16, UI.ORANGE_L, true))
-	var warn_text := "Bu haritayı yalnızca sen görüyorsun. Uçak dünyayı pusulası ve göstergeleriyle bilir; uçmayı, kalkmayı, inmeyi hiç bilmiyor. Neyin iyi olduğunu ona yalnızca ödül söyler: hakem rotayı bilir, ödülü o verir."
-	warn[1].add_child(UI.para(warn_text, 14, Color("D9C3AE")))
-	left.add_child(warn[0])
-
-	# Tahmin: seçim kaydedilir, cevap ve açıklaması ilk sınavdan sonra (kesif.gd)
-	var pred = d.get("prediction", null)
-	if pred is Dictionary:
-		left.add_child(Kesif.prediction_card(app, app.level_id, pred, "TAHMİN ET: EĞİTİMDE NE OLACAK?"))
-
-	# ---------------------------------------------------------------- sağ sütun
-	var rs := ScrollContainer.new()
-	rs.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	rs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(rs)
-	var right := UI.vbox(14)
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rs.add_child(right)
-	var mapc: Array = UI.card("YAKLAŞMA VE PİST" if landing else "ROTA", "", 6)
-	mapc[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(mapc[0])
+	# Üstten rota haritası ve yan kesit
+	var vis := UI.vbox(8)
 	var rm := UcakCharts.RouteMap.new()
 	rm.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rm.custom_minimum_size = Vector2(300, 160)
+	rm.custom_minimum_size = Vector2(300, 170)
 	rm.set_route(route)
-	mapc[1].add_child(rm)
+	vis.add_child(rm)
 	var pf := UcakCharts.Profile.new()
 	pf.custom_minimum_size = Vector2(300, 84)
 	pf.set_route(route)
-	mapc[1].add_child(pf)
-	var legend := UI.hbox(14)
-	legend.add_child(UI.label(_route_info(route, d), 13, UI.MUTED))
-	legend.add_child(UI.spacer())
+	vis.add_child(pf)
+	var extra: Array = [UI.chip(_route_info(route, d), UI.MUTED, UI.PANEL2)]
 	if not landing:
-		legend.add_child(UI.label("◯ rota noktası, yanında yüksekliği", 13, UI.SKY_L))
-	mapc[1].add_child(legend)
+		extra.append(UI.chip("◯ rota noktası, yanında yüksekliği", UI.SKY_L, UI.PANEL2))
 
-	var g: Array = UI.card("HEDEFLER", "Card2", 6)
-	var texts: Array = d["goals"]["texts"]
-	for k in 3:
-		var row := UI.hbox(10)
-		var sl := UI.label(UI.stars_text(k + 1, k + 1), 15, UI.STAR)
-		sl.custom_minimum_size.x = 52
-		row.add_child(sl)
-		var t := UI.para(texts[k], 15, UI.TEXT)
-		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(t)
-		g[1].add_child(row)
-	right.add_child(g[0])
+	var compass := "Pistteki nişan noktasının ve pistin sonunun uçağa göre nerede olduğunu: ileride mi, solda mı, aşağıda mı, ne kadar uzakta. Süzülüş yolunu çizmez." if landing \
+		else "Sıradaki iki rota noktasının uçağa göre nerede olduğunu: ileride mi, solda mı, yukarıda mı, ne kadar uzakta. Pisti, ağaçları ya da yeri göstermez."
+	var inst := "Uçağın kendi hızını, ne kadar yatık ve eğik durduğunu, ne hızla döndüğünü, irtifasını, motorun gücünü ve tekerleklerin yere değip değmediğini."
+	if landing:
+		inst += " İnişte ayrıca radar irtifa, dikey hız ve ILS: pist ekseninden ve süzülüş yolundan ne kadar saptığı, burnunun pist yönünden ne kadar döndüğü."
+	inst += " Rüzgârı ölçmez: ancak savrulunca anlar."
 
-	var row2 := UI.hbox(12)
-	var rc: Array = UI.card("KURALLAR", "Card2", 4)
-	rc[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rc[0].size_flags_stretch_ratio = 1.6
-	for r in rules(d, route):
-		rc[1].add_child(UI.para("• " + r, 12))
-	row2.add_child(rc[0])
-	var bc: Array = UI.card("BÜTÇE", "Card2", 4)
-	bc[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for item in [["Eğitim", "%d tur" % int(lim["rounds"])],
-			["Beyin", "en çok %d nöron" % int(lim["max_neurons"])],
-			["Paralel uçak", "en çok %d" % int(lim.get("max_planes", 64))],
-			["Bir tur", "uçak başına 5,1 sn"]]:
-		var h := UI.hbox(6)
-		var a := UI.label(item[0], 13, UI.MUTED)
-		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		h.add_child(a)
-		h.add_child(UI.label(item[1], 14, UI.TEXT, true))
-		bc[1].add_child(h)
-	row2.add_child(bc[0])
-	right.add_child(row2)
-
-	var bottom := UI.hbox(12)
-	bottom.add_child(UI.spacer())
-	var gb := UI.button("Garaja git  →", "Primary", func() -> void: app.go("garage"))
-	gb.custom_minimum_size.x = 220
-	bottom.add_child(gb)
-	root.add_child(bottom)
+	Brifing.build(self, app, {
+		"visual": vis,
+		"visual_title": "Yaklaşma ve pist" if landing else "Rota · üstten ve yandan",
+		"visual_extra": extra,
+		"senses": [["Pusula ne söyler?", compass], ["Göstergeler ne ölçer?", inst],
+			["Neyi bilmiyor?", "Bu haritayı yalnızca sen görüyorsun. Uçak dünyayı pusulası ve göstergeleriyle bilir; uçmayı, kalkmayı, inmeyi hiç bilmiyor. Neyin iyi olduğunu ona yalnızca ödül söyler: hakem rotayı bilir, ödülü o verir."]],
+		"rules": rules(d, route),
+		"budget": ["%d TUR" % int(lim["rounds"]), "%d PARALEL UÇAK" % int(lim.get("max_planes", 64)),
+			"BEYİN ≤ %d NÖRON" % int(lim["max_neurons"]), "TUR = UÇAK BAŞINA 5,1 SN"],
+	})
 
 
 static func _route_info(route: Dictionary, d: Dictionary) -> String:

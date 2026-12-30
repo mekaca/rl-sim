@@ -4,18 +4,20 @@ extends Control
 ## eğitimin başlangıç bölgesi, sınavın başlangıcı, üs binaları), eğitimin ve sınavın gezegeni,
 ## hedefler, kurallar ve bütçe. Robot Laboratuvarı'nın brifingiyle aynı düzen.
 ## Önce keşif (kesif.gd): tahmin kaydedilir, cevabı ve açıklaması ilk sınavdan sonra gelir; seviyenin
-## kavramı seviye geçilince açılır (o zamana dek "Kavram: seviyeyi geçince açılır").
+## kavramı burada söylenmez, geçen sınavın sonucunda açılır.
 
 const UI := preload("res://academy/ui.gd")
 const Kesif := preload("res://academy/kesif.gd")
 const UzayCharts := preload("res://academy/uzay_charts.gd")
 const UzayView := preload("res://academy/uzay_view.gd")
+const Brifing := preload("res://academy/brifing.gd")
 
 const PLANET_TEXT := {
 	"ay": "yerçekimi 1,62 m/s², hava yok: roket yalnızca motoruyla yavaşlar",
 	"mars": "yerçekimi 3,71 m/s² (Ay'ın 2,3 katı), ince hava: roket çok daha hızlı düşer",
 	"ikisi": "her denemede Ay ya da Mars",
 }
+const PLANET_CHIP := {"ay": "AY · g 1,62 m/s² · HAVA YOK", "mars": "MARS · g 3,71 m/s² · İNCE HAVA"}
 
 var app
 
@@ -24,8 +26,6 @@ func open(_args: Dictionary) -> void:
 	var lab = app.spaceport
 	var d: Dictionary = app.level_def(app.level_id)
 	var lim: Dictionary = d["limits"]
-	var su = JSON.parse_string(lab.setup_json())
-	var setup: Dictionary = su if su is Dictionary else {}
 	var cost = JSON.parse_string(lab.cost_json(lab.setup_json()))
 	if not cost is Dictionary:
 		cost = {}
@@ -34,86 +34,9 @@ func open(_args: Dictionary) -> void:
 	var st = JSON.parse_string(lab.site_json(false))
 	var train_site: Dictionary = st if st is Dictionary else {}
 
-	var root := UI.vbox(16)
-	var m := UI.margin(root, 28, 18, 28, 22)
-	add_child(m)
-	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	var top := UI.hbox(14)
-	top.add_child(UI.button("←  Akademi", "Ghost", func() -> void: app.go("map")))
-	var tt := UI.vbox(0)
-	tt.add_child(UI.label("Uzay Üssü · Seviye %d / %d · Brifing" % [int(d["number"]), app.space_levels.size()], 13, UI.MUTED))
-	tt.add_child(UI.label(d["title"], 30, UI.TEXT, true))
-	top.add_child(tt)
-	top.add_child(UI.spacer())
-	top.add_child(Kesif.concept_chip(app, app.level_id))
-	top.add_child(UI.stars(app.stars_of(app.level_id), 20))
-	root.add_child(top)
-
-	var body := UI.hbox(18)
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(body)
-
-	# ---------------------------------------------------------------- sol sütun
-	var ls := ScrollContainer.new()
-	ls.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	ls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ls.size_flags_stretch_ratio = 1.1
-	body.add_child(ls)
-	var left := UI.vbox(14)
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ls.add_child(left)
-	left.add_child(UI.para(d["story"], 18, UI.TEXT))
-	var nf = d.get("new_feature", null)
-	if nf is Dictionary:
-		var c: Array = UI.card("", "Callout", 6)
-		c[1].add_child(UI.label("Yeni: " + String(nf["title"]), 16, UI.ORANGE_L, true))
-		c[1].add_child(UI.para(nf["text"], 14, Color("D9C3AE")))
-		left.add_child(c[0])
-
-	var sensors := UI.hbox(12)
-	var dc: Array = UI.card("ROKET", "Card2", 6)
-	dc[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var dg := UzayCharts.RocketDiagram.new()
-	dg.velocity = bool(cost.get("velocity_sensor", true))
-	dg.gravity = bool(cost.get("gravity_sensor", false))
-	dg.control = String(cost.get("control", "bilgisayar"))
-	dg.custom_minimum_size = Vector2(280, 170)
-	dc[1].add_child(dg)
-	sensors.add_child(dc[0])
-	var fc: Array = UI.card("ROKET NE HİSSEDER?", "Card2", 6)
-	fc[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	fc[1].add_child(UI.para(senses_text(cost, lim), 14))
-	sensors.add_child(fc[0])
-	left.add_child(sensors)
-
-	var warn: Array = UI.card("", "Callout", 6)
-	warn[1].add_child(UI.label("Roket inmeyi bilmiyor", 16, UI.ORANGE_L, true))
-	warn[1].add_child(UI.para("İlk denemelerde beyin gazı ve yanal komutları rastgele verir: roket ya taş gibi düşer ya da havada savrulur. Neyin iyi olduğunu ona yalnızca ödül söyler; hakem yalnızca inip inmediğini, nereye ve ne hızla değdiğini ölçer.", 14, Color("D9C3AE")))
-	left.add_child(warn[0])
-
-	# Tahmin: seçim kaydedilir, cevap ve açıklaması ilk sınavdan sonra (kesif.gd)
-	var pred = d.get("prediction", null)
-	if pred is Dictionary:
-		left.add_child(Kesif.prediction_card(app, app.level_id, pred, "TAHMİN ET: EĞİTİMDE NE OLACAK?"))
-
-	# ---------------------------------------------------------------- sağ sütun
-	var rs := ScrollContainer.new()
-	rs.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	rs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(rs)
-	var right := UI.vbox(14)
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rs.add_child(right)
-	var row1 := UI.hbox(12)
-	row1.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var mapc: Array = UI.card("İNİŞ SAHASI", "", 6)
-	mapc[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mapc[0].size_flags_stretch_ratio = 1.4
+	# İniş sahasının üstten çizimi
 	var sm := UzayCharts.SiteMap.new()
-	sm.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sm.custom_minimum_size = Vector2(240, 200)
+	sm.custom_minimum_size = Vector2(240, 240)
 	sm.pad_radius = float(exam_site.get("pad_radius", 10.0))
 	sm.start_offset = float(train_site.get("start_offset", d.get("start", {}).get("offset", 40.0)))
 	var es = exam_site.get("start", null)
@@ -126,62 +49,36 @@ func open(_args: Dictionary) -> void:
 	for p in UzayView.site_props(String(exam_site.get("planet", "ay")), sm.pad_radius):
 		props.append([p[0], p[1]])
 	sm.props = props
-	mapc[1].add_child(sm)
-	row1.add_child(mapc[0])
-	var pc: Array = UI.card("GEZEGEN", "Card2", 8)
-	pc[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	# Gezegen rozetleri
 	var tp := String(cost.get("planets", d.get("planet", "ay")))
 	var xp := String(d.get("exam_planet", "ay"))
-	for item in [["Eğitim", tp], ["Sınav", xp]]:
-		pc[1].add_child(UI.label(String(item[0]), 12, UI.MUTED))
-		pc[1].add_child(UI.label(UzayCharts.planet_name(String(item[1])), 20, UI.ORANGE_L if item[1] == "mars" else UI.SKY_L, true))
-		pc[1].add_child(UI.para(String(PLANET_TEXT.get(String(item[1]), "")), 12, UI.TEXT2))
+	var chips: Array = []
+	chips.append(UI.chip("EĞİTİM: " + UI.upper(UzayCharts.planet_name(tp)), UI.ORANGE_L if tp == "mars" else UI.TEXT, UI.PANEL2))
+	chips.append(UI.chip("SINAV: " + UI.upper(UzayCharts.planet_name(xp)), UI.ORANGE_L if xp == "mars" else UI.TEXT, UI.PANEL2))
+	for pl in ["ay", "mars"]:
+		if tp == pl or xp == pl or tp == "ikisi":
+			chips.append(UI.chip(String(PLANET_CHIP[pl]), UI.MUTED, UI.PANEL2))
 	if tp != xp and tp != "ikisi":
-		pc[1].add_child(UI.para("Dikkat: sınav eğitimden başka bir gezegende.", 12, UI.CONE))
-	row1.add_child(pc[0])
-	right.add_child(row1)
+		chips.append(UI.chip("Dikkat: sınav eğitimden başka bir gezegende", UI.CONE, Color("3A2413")))
 
-	var g: Array = UI.card("HEDEFLER", "Card2", 6)
-	var texts: Array = d["goals"]["texts"]
-	for k in 3:
-		var row := UI.hbox(10)
-		var sl := UI.label(UI.stars_text(k + 1, k + 1), 15, UI.STAR)
-		sl.custom_minimum_size.x = 52
-		row.add_child(sl)
-		var t := UI.para(texts[k], 15, UI.TEXT)
-		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(t)
-		g[1].add_child(row)
-	right.add_child(g[0])
+	# Roketin yandan şeması (sensörler bölümünde)
+	var dg := UzayCharts.RocketDiagram.new()
+	dg.velocity = bool(cost.get("velocity_sensor", true))
+	dg.gravity = bool(cost.get("gravity_sensor", false))
+	dg.control = String(cost.get("control", "bilgisayar"))
+	dg.custom_minimum_size = Vector2(280, 170)
 
-	var row2 := UI.hbox(12)
-	var rc: Array = UI.card("KURALLAR", "Card2", 4)
-	rc[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rc[0].size_flags_stretch_ratio = 1.6
-	for r in rules(d, exam_site):
-		rc[1].add_child(UI.para("• " + r, 12))
-	row2.add_child(rc[0])
-	var bc: Array = UI.card("BÜTÇE", "Card2", 4)
-	bc[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for item in [["Eğitim", "%d tur" % int(lim["rounds"])],
-			["Beyin", "en çok %d nöron" % int(lim["max_neurons"])],
-			["Paralel roket", "en çok %d" % int(lim.get("max_rockets", 32))],
-			["Bir tur", "roket başına 12,8 sn"]]:
-		var h := UI.hbox(6)
-		var a := UI.label(item[0], 13, UI.MUTED)
-		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		h.add_child(a)
-		h.add_child(UI.label(item[1], 14, UI.TEXT, true))
-		bc[1].add_child(h)
-	row2.add_child(bc[0])
-	right.add_child(row2)
-
-	var bottom := UI.hbox(12)
-	bottom.add_child(UI.spacer())
-	var gb := UI.button("Garaja git  →", "Primary", func() -> void: app.go("garage"))
-	gb.custom_minimum_size.x = 220
-	bottom.add_child(gb)
-	root.add_child(bottom)
+	Brifing.build(self, app, {
+		"visual": sm,
+		"visual_title": "İniş sahası · üstten",
+		"visual_extra": chips,
+		"senses": [["Roket", dg], ["Roket ne hisseder?", senses_text(cost, lim)],
+			["Neyi bilmiyor?", "İlk denemelerde beyin gazı ve yanal komutları rastgele verir. Neyin iyi olduğunu ona yalnızca ödül söyler; hakem yalnızca inip inmediğini, nereye ve ne hızla değdiğini ölçer."]],
+		"rules": rules(d, exam_site),
+		"budget": ["%d TUR" % int(lim["rounds"]), "%d PARALEL ROKET" % int(lim.get("max_rockets", 32)),
+			"BEYİN ≤ %d NÖRON" % int(lim["max_neurons"]), "TUR = ROKET BAŞINA 12,8 SN"],
+	})
 
 
 ## Roketin hissettikleri (garajdaki kuruluma göre: hız ve yerçekimi sensörü kapalı olabilir)

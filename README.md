@@ -8,7 +8,7 @@ Oyuncunun kendi yapay zekâ sürücüsünü, pilotunu, robotunu ve roketini tasa
 - **Robot Laboratuvarı** (PPO): altı seviye; dört bacaklı köpek robot yürümeyi öğrenir. Dersleri ödülün davranışı belirlemesi, erken bitirme, beyin büyüklüğü, robotun duyuları (denge ve eklem hızı sensörleri) ve motor gücü; son seviye hepsini birlikte sınar.
 - **Uzay Üssü** (PPO): altı seviye; dikey iniş roketi Ay'da ve Mars'ta iniş alanına yumuşakça inmeyi öğrenir. Dersleri ödülün davranışı belirlemesi (havada asılı kalan roket), ödül istismarı (zıplayan roket), hız sensörü, ufuk ve eğitimin dünyası (Ay'da eğitilen beyin Mars'ta); son seviye hepsini birlikte sınar.
 
-Görünüm gerçekçi: Poly Haven'ın CC0 ağaçları, binaları ve gökyüzleri, Blender'da üretilen araba, drone, uçak, havaalanı, robot, laboratuvar, roket, Ay ve Mars modelleri, seviyeye göre saat ve hava; grafik kalitesi Ayarlar ekranından seçilir.
+Görünüm gerçekçi: Poly Haven'ın CC0 ağaçları, binaları ve gökyüzleri, Blender'da üretilen araba, drone, uçak, havaalanı, robot, laboratuvar, roket, Ay ve Mars modelleri, seviyeye göre saat ve hava; grafik kalitesi, yazı boyutu, kare hızı ve ses Ayarlar ekranından seçilir.
 
 - **Çekirdek (Rust, `core/`):** simülasyon, fizik, sinir ağı, genetik algoritma, PPO, ödül dili.
 - **Kabuk (Godot 4.7, `shell/`):** arayüz ve 3B görüntü; çekirdeği bir GDExtension olarak yükler.
@@ -101,4 +101,4 @@ Komut satırı seçenekleri (seviyeye doğrudan gitme, oyuncu botu, ekran görü
 
 ## Lisanslar
 
-Kodun lisansı henüz seçilmedi; depo özel. Üçüncü taraf varlıklar: Poly Haven dokuları ve gökyüzü (CC0) ile Khronos'un "Car Concept" araba modeli (CC BY 4.0). Car Concept'in atıf satırı oyunda harita ekranının altında görünür ve kaldırılmamalı; ayrıntı: [shell/assets/LISANS.md](shell/assets/LISANS.md).
+Kodun lisansı henüz seçilmedi; depo özel. Üçüncü taraf varlıklar: Poly Haven dokuları ve gökyüzü (CC0) ile Khronos'un "Car Concept" araba modeli (CC BY 4.0). Barlow yazı tipi (SIL Open Font License 1.1) oyunla birlikte gelir. Car Concept'in atıf satırı oyunda Ayarlar ekranının "Hakkında ve emeği geçenler" kartında görünür ve kaldırılmamalı; ayrıntı: [shell/assets/LISANS.md](shell/assets/LISANS.md).

@@ -1,4 +1,4 @@
-extends SubViewportContainer
+extends "res://academy/gorunum.gd"
 ## Robot Laboratuvarı'nın 3D görünümü: kapalı bir robotik salonu (lab_salon.glb: zemin, duvarlar,
 ## tavandaki ışıyan paneller), zemin işaretleri (başlangıç çizgisi, metre çizgileri ve sayıları,
 ## hedeflerin yol eşikleri ve uçlarında koniler), test alanının dışında duvar boyunca dizilen eşyalar
@@ -62,10 +62,8 @@ void fragment() {
 }
 """
 
-static var _quality_done := false
 static var _scene_cache := {}
 
-var vp: SubViewport
 var root3: Node3D
 var cam: Camera3D
 var env: Environment
@@ -148,17 +146,7 @@ var _t := 0.0
 
 
 func _init() -> void:
-	stretch = true
-	mouse_filter = Control.MOUSE_FILTER_PASS
-	if not _quality_done:
-		_quality_done = true
-		Atmosfer.apply_render_quality()
-	vp = SubViewport.new()
-	vp.own_world_3d = true
-	vp.msaa_3d = Ayarlar.msaa()
-	vp.handle_input_locally = false
-	vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
-	add_child(vp)
+	make_viewport()
 	root3 = Node3D.new()
 	vp.add_child(root3)
 	var we := WorldEnvironment.new()

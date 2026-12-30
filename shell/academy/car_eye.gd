@@ -59,13 +59,13 @@ func _draw() -> void:
 		lid_rect = Rect2(w * 0.2, h * 0.62 + 10, w * 0.6, h * 0.38 - 10)
 
 	# ---------------------------------------------------------------- kamera
-	draw_rect(cam_rect, Color("0a1017"))
+	draw_rect(cam_rect, Color("08101F"))
 	if has_cam:
 		var cols := int(cam_info[0])
 		var rows := int(cam_info[1])
 		var fov := deg_to_rad(cam_info[2])
 		var rng := cam_info[3]
-		draw_string(font, Vector2(0, 13), "kamera · %d × %d · %d m" % [cols, rows, int(rng)], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)
+		draw_string(font, Vector2(0, 13), "kamera · %d × %d · %d m" % [cols, rows, int(rng)], HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.MUTED)
 		var pw := cam_rect.size.x / cols
 		var ph := cam_rect.size.y / rows
 		var hz := rows * 0.45
@@ -123,31 +123,31 @@ func _draw() -> void:
 		for t in tags:
 			var n: int = t["count"]
 			var tag := "%s %d m" % [t["name"], int(round(float(t["d"])))] if n == 1 else "%d %s · %d m" % [n, t["name"], int(round(float(t["d"])))]
-			draw_string(font, Rect2(t["rect"]).position + Vector2(0, 11), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(t["col"]).lightened(0.3))
+			draw_string(font, Rect2(t["rect"]).position + Vector2(0, 11), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), Color(t["col"]).lightened(0.3))
 	elif setup_cam_cols > 0:
 		# Kamera açık ama şu an görüntü yok (canlı sürüş yok)
-		draw_string(font, Vector2(0, 13), "kamera · %d sütun" % setup_cam_cols, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)
-		draw_string(font, cam_rect.position + Vector2(12, cam_rect.size.y * 0.5), "Şu an sürüş yok", HORIZONTAL_ALIGNMENT_LEFT, cam_rect.size.x - 24, 14, UI.DIM)
+		draw_string(font, Vector2(0, 13), "kamera · %d sütun" % setup_cam_cols, HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.MUTED)
+		draw_string(font, cam_rect.position + Vector2(12, cam_rect.size.y * 0.5), "Şu an sürüş yok", HORIZONTAL_ALIGNMENT_LEFT, cam_rect.size.x - 24, UI.dz(14), UI.DIM)
 	else:
-		draw_string(font, Vector2(0, 13), "kamera", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)
+		draw_string(font, Vector2(0, 13), "kamera", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.MUTED)
 		var msg := "Kamera kapalı" if camera_allowed else "Bu seviyede kamera yok"
-		draw_string(font, cam_rect.position + Vector2(12, cam_rect.size.y * 0.5), msg, HORIZONTAL_ALIGNMENT_LEFT, cam_rect.size.x - 24, 14, UI.DIM)
+		draw_string(font, cam_rect.position + Vector2(12, cam_rect.size.y * 0.5), msg, HORIZONTAL_ALIGNMENT_LEFT, cam_rect.size.x - 24, UI.dz(14), UI.DIM)
 		if camera_allowed:
-			draw_string(font, cam_rect.position + Vector2(12, cam_rect.size.y * 0.5 + 20), "Garajdan açabilirsin.", HORIZONTAL_ALIGNMENT_LEFT, cam_rect.size.x - 24, 12, UI.DIM)
+			draw_string(font, cam_rect.position + Vector2(12, cam_rect.size.y * 0.5 + 20), "Garajdan açabilirsin.", HORIZONTAL_ALIGNMENT_LEFT, cam_rect.size.x - 24, UI.dz(12), UI.DIM)
 
 	# ---------------------------------------------------------------- LIDAR
 	var n_rays := ray_angles.size() if ray_angles.size() > 0 else setup_rays
-	draw_string(font, Vector2(lid_rect.position.x, 13), "LIDAR · %d ışın · %d m" % [n_rays, int(lidar_range)], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)
-	draw_rect(lid_rect, Color("0a1017"))
+	draw_string(font, Vector2(lid_rect.position.x, 13), "LIDAR · %d ışın · %d m" % [n_rays, int(lidar_range)], HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.MUTED)
+	draw_rect(lid_rect, Color("08101F"))
 	var origin := Vector2(lid_rect.position.x + lid_rect.size.x * 0.5, lid_rect.end.y - 14)
 	var radius := minf(lid_rect.size.x * 0.48, lid_rect.size.y - 22)
 	for q in [0.33, 0.66, 1.0]:
-		draw_arc(origin, radius * q, -PI, 0, 32, Color("1f2b3a"), 1.0)
+		draw_arc(origin, radius * q, -PI, 0, 32, Color("1D3457"), 1.0)
 	var rng_l := maxf(lidar_range, 1.0)
 	for r in mini(ray_angles.size(), lidar.size()):
 		var a := ray_angles[r]
 		var dir := Vector2(-sin(a), -cos(a))
-		draw_line(origin, origin + dir * radius, Color("16212c"), 1.0)
+		draw_line(origin, origin + dir * radius, Color("0E2140"), 1.0)
 		var d := clampf(lidar[r] / rng_l, 0.0, 1.0)
 		var near := d < 0.35
 		var col := Color("fb7a4a") if near else UI.SKY

@@ -1,4 +1,4 @@
-extends SubViewportContainer
+extends "res://academy/gorunum.gd"
 ## Akademinin 3D görünümü: pist (kaldırımlar, yaya geçitleri, şerit çizgileri), çevre (ağaçlar ya
 ## da binalar), engeller, yayalar, arabalar (popülasyon tek MultiMesh, seçili araba ayrı),
 ## seçili arabanın LIDAR ışınları ve kamera görüş alanı, takip ve genel bakış kamerası.
@@ -40,7 +40,6 @@ const FACADE_SHADER := preload("res://academy/cephe.gdshader")
 static var _tex_cache := {}
 static var _mesh_cache := {}
 
-var vp: SubViewport
 var root3: Node3D
 var cam: Camera3D
 var env: Environment
@@ -77,8 +76,6 @@ var _fx_lat := PackedFloat32Array()
 var _fx_v := PackedFloat32Array()
 var _fx_alive := PackedByteArray()
 var hero_brake := false
-## Görünümün kurulduğu kalite düzeyi (Ayarlar'da değişirse yeni görünüm yeniden kurar)
-static var _quality_done := ""
 var rays_mi: MeshInstance3D
 var rays_mesh: ImmediateMesh
 var ped_nodes: Array = []
@@ -130,17 +127,7 @@ var _road_half := 5.0
 
 
 func _init() -> void:
-	stretch = true
-	mouse_filter = Control.MOUSE_FILTER_PASS
-	if _quality_done != Ayarlar.quality:
-		_quality_done = Ayarlar.quality
-		Atmosfer.apply_render_quality()
-	vp = SubViewport.new()
-	vp.own_world_3d = true
-	vp.msaa_3d = Ayarlar.msaa()
-	vp.handle_input_locally = false
-	vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
-	add_child(vp)
+	make_viewport()
 	root3 = Node3D.new()
 	vp.add_child(root3)
 	var we := WorldEnvironment.new()

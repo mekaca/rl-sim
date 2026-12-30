@@ -160,8 +160,8 @@ class RoundChart extends Control:
 		var font := UI.font()
 		var w := size.x
 		var h := size.y
-		var left := 30.0
-		var bottom := h - 16.0
+		var left := 58.0 + UI.grow * 3.0
+		var bottom := h - 20.0
 		var top := 8.0
 		if _n_cached != rounds.size():
 			_stars.clear()
@@ -170,8 +170,8 @@ class RoundChart extends Control:
 			_n_cached = rounds.size()
 		for g in 4:
 			var y := bottom - (bottom - top) * g / 3.0
-			draw_line(Vector2(left, y), Vector2(w, y), Color("1f2b3a"), 1.0)
-			draw_string(font, Vector2(0, y + 4), "★".repeat(g) if g > 0 else "0", HORIZONTAL_ALIGNMENT_RIGHT, left - 5, 10, UI.STAR if g > 0 else UI.DIM)
+			draw_line(Vector2(left, y), Vector2(w, y), Color("1D3457"), 1.0)
+			draw_string(font, Vector2(0, y + 5), "★".repeat(g) if g > 0 else "0", HORIZONTAL_ALIGNMENT_RIGHT, left - 8, UI.dz(14), UI.STAR if g > 0 else UI.MUTED)
 		var n := maxi(budget, rounds.size())
 		var slot := (w - left - 4) / float(maxi(n, 1))
 		var bw := clampf(slot * 0.72, 1.0, 14.0)
@@ -196,83 +196,8 @@ class RoundChart extends Control:
 				var m := float(rounds[i].get("mean_return", 0.0))
 				pts.append(Vector2(left + slot * (i + 0.5), bottom - (bottom - top) * (0.08 + 0.84 * (m - lo) / span)))
 			draw_polyline(pts, Color(0.88, 0.92, 0.97, 0.55), 1.2, true)
-		draw_string(font, Vector2(left, h - 2), "1. tur", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
-		draw_string(font, Vector2(w - 70, h - 2), "%d. tur" % n, HORIZONTAL_ALIGNMENT_RIGHT, 70, 10, UI.DIM)
-
-
-# ------------------------------------------------------------------ beynin kararı
-
-## Beynin kararı: her bacağın kalça ve diz motorunun hedef açısı (−1…1, varsayılan duruştan sapma;
-## kalça +1 bacağı ileri, diz +1 bacağı büker), altında canlı ağ. `recorded` doğruysa çubuklar beynin
-## kararı değil, kayıttaki eklem açılarıdır (Hızlı ileride).
-class RobotBrain extends Control:
-	var action := PackedFloat32Array()
-	var layers := PackedInt32Array()
-	var acts := PackedFloat32Array()
-	var recorded := false
-
-	func _ready() -> void:
-		custom_minimum_size = Vector2(300, 220)
-
-	func _bar(r: Rect2, v: float) -> void:
-		draw_rect(r, Color("1c2734"))
-		var mid := r.position.x + r.size.x * 0.5
-		var x1 := mid + clampf(v, -1.0, 1.0) * r.size.x * 0.5
-		var col := UI.ORANGE if v >= 0.0 else UI.SKY
-		if recorded:
-			col = col.lerp(UI.TEXT2, 0.35)
-		draw_rect(Rect2(minf(mid, x1), r.position.y, absf(x1 - mid), r.size.y), col)
-		draw_line(Vector2(mid, r.position.y - 2), Vector2(mid, r.end.y + 2), UI.TEXT2, 1.0)
-
-	func _draw() -> void:
-		var font := UI.font()
-		var w := size.x
-		var lw := 64.0
-		var gap := 14.0
-		var bw := (w - lw - gap) * 0.5
-		var a := action if action.size() >= 8 else PackedFloat32Array([0, 0, 0, 0, 0, 0, 0, 0])
-		draw_string(font, Vector2(lw, 10), "kalça: geri ↔ ileri", HORIZONTAL_ALIGNMENT_CENTER, bw, 10, UI.DIM)
-		draw_string(font, Vector2(lw + bw + gap, 10), "diz: uzat ↔ bük", HORIZONTAL_ALIGNMENT_CENTER, bw, 10, UI.DIM)
-		for leg in 4:
-			var y := 18.0 + leg * 21.0
-			draw_string(font, Vector2(0, y + 11), String(LEGS[leg]), HORIZONTAL_ALIGNMENT_LEFT, lw, 12, UI.MUTED)
-			_bar(Rect2(lw, y + 2, bw, 10), a[leg * 2])
-			_bar(Rect2(lw + bw + gap, y + 2, bw, 10), a[leg * 2 + 1])
-		var top := 108.0
-		if layers.size() < 2 or acts.size() == 0:
-			return
-		var h := size.y - top - 4
-		if h < 24:
-			return
-		var starts := []
-		var acc := 0
-		for l in layers.size():
-			starts.append(acc)
-			acc += layers[l]
-		var nl := layers.size()
-		var pos := []
-		for l in nl:
-			var shown := mini(layers[l], 26)
-			var col := []
-			for i in shown:
-				col.append(Vector2(10.0 + (w - 20.0) * l / float(nl - 1), top + h * (i + 0.5) / float(shown)))
-			pos.append(col)
-		var link := Color(0.3, 0.4, 0.55, 0.05)
-		for l in nl - 1:
-			for p0 in pos[l]:
-				for p1 in pos[l + 1]:
-					draw_line(p0, p1, link, 1.0)
-		for l in nl:
-			var shown: int = pos[l].size()
-			for i in shown:
-				var idx := int(i * layers[l] / float(shown))
-				var v := acts[starts[l] + idx] if starts[l] + idx < acts.size() else 0.0
-				var c := UI.ORANGE if v > 0.0 else UI.SKY
-				c.a = clampf(absf(v), 0.12, 1.0)
-				var p: Vector2 = pos[l][i]
-				var rad := 3.2 if l > 0 else 2.4
-				draw_circle(p, rad + 0.8, Color("0b1118"))
-				draw_circle(p, rad, c)
+		draw_string(font, Vector2(left, h - 3), "1. tur", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.MUTED)
+		draw_string(font, Vector2(w - 90, h - 3), "%d. tur" % n, HORIZONTAL_ALIGNMENT_RIGHT, 90, UI.dz(14), UI.MUTED)
 
 
 # ------------------------------------------------------------------ robotun göstergeleri
@@ -296,16 +221,16 @@ class Gauges extends Control:
 	func _draw() -> void:
 		var w := size.x
 		var h := size.y
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0a1017"))
-		var att := minf(h - 52.0, 146.0)
+		draw_rect(Rect2(Vector2.ZERO, size), Color("08101F"))
+		var att := minf(h - 56.0, 132.0) - UI.grow * 5.0
 		_attitude(Rect2(8, 6, att, att))
 		var mx := att + 24.0
-		var fw := 128.0
+		var fw := 122.0 + UI.grow * 2.0
 		_numbers(Rect2(mx, 6, w - mx - fw - 14, h - 34))
 		_feet(Rect2(w - fw - 4, 6, fw, h - 34))
 		var font := UI.font()
 		var line := "yol %s m · %s sn · yana %s m" % [UI.num(_v("distance"), 2), UI.num(_v("time"), 1), UI.num(_v("drift"), 2)]
-		draw_string(font, Vector2(8, h - 4), line, HORIZONTAL_ALIGNMENT_LEFT, w - fw - 20, 12, UI.TEXT2)
+		draw_string(font, Vector2(8, h - 6), line, HORIZONTAL_ALIGNMENT_LEFT, w - 16, UI.dz(14), UI.TEXT2)
 
 	func _attitude(r: Rect2) -> void:
 		var font := UI.font()
@@ -335,9 +260,9 @@ class Gauges extends Control:
 			var half := 14.0 if absi(k) == 2 else 9.0
 			for seg in Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([mid - along * half, mid + along * half]), circle):
 				draw_polyline(seg, Color(0.93, 0.95, 0.97, 0.7), 1.0)
-		draw_arc(c, rad, 0, TAU, 48, Color("2e3d50"), 2.0)
+		draw_arc(c, rad, 0, TAU, 48, Color("2E4A70"), 2.0)
 		# Sabit robot simgesi (arkadan): gövde ve dört bacağın izi
-		var body := Color("0b1118")
+		var body := Color("0A1730")
 		draw_rect(Rect2(c + Vector2(-24, -5), Vector2(48, 10)), body)
 		draw_rect(Rect2(c + Vector2(-22, -3), Vector2(44, 6)), UI.STAR)
 		for sx in [-18.0, 18.0]:
@@ -346,8 +271,7 @@ class Gauges extends Control:
 		var up := clampf(_v("upright", 1.0), -1.0, 1.0)
 		var tilt := rad_to_deg(acos(up))
 		var col := UI.GREEN if tilt < 25.0 else (UI.CONE if tilt < 55.0 else UI.RED)
-		draw_string(UI.bold(), Vector2(r.position.x, r.end.y + 16), "eğim %s°" % UI.num(tilt, 0), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 13, col)
-		draw_string(font, Vector2(r.position.x + 4, r.position.y + 12), "diklik", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 1, 1, 0.8))
+		draw_string(UI.bold(), Vector2(r.position.x, r.end.y + 16), "eğim %s°" % UI.num(tilt, 0), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UI.dz(14), col)
 
 	func _numbers(r: Rect2) -> void:
 		var font := UI.font()
@@ -356,11 +280,12 @@ class Gauges extends Control:
 		var bw := r.size.x
 		# Hız
 		var spd := _v("speed")
-		draw_string(font, Vector2(x, r.position.y + 11), "ileri hız", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
-		draw_string(bold, Vector2(x, r.position.y + 36), UI.num(spd, 2), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UI.TEXT)
-		draw_string(font, Vector2(x + 66, r.position.y + 36), "m/s", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)
+		draw_string(font, Vector2(x, r.position.y + 11), "ileri hız", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.MUTED)
+		draw_string(bold, Vector2(x, r.position.y + 36), UI.num(spd, 2), HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(24), UI.TEXT)
+		var nw := bold.get_string_size(UI.num(spd, 2), HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(24)).x
+		draw_string(font, Vector2(x + maxf(66.0, nw + 6.0), r.position.y + 36), "m/s", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.MUTED)
 		var sb := Rect2(x, r.position.y + 42, bw, 6)
-		draw_rect(sb, Color("1c2734"))
+		draw_rect(sb, Color("0E2140"))
 		var mid := sb.position.x + sb.size.x * 0.25
 		var sx := mid + clampf(spd / 1.5, -0.33, 1.0) * sb.size.x * 0.75
 		draw_rect(Rect2(minf(mid, sx), sb.position.y, absf(sx - mid), sb.size.y), UI.ORANGE if spd >= 0.0 else UI.SKY)
@@ -368,62 +293,69 @@ class Gauges extends Control:
 		# Gövde yüksekliği: 0–0,5 m, düşme sınırı 0,2 m
 		var hgt := _v("height")
 		var y0 := r.position.y + 66
-		draw_string(font, Vector2(x, y0), "gövde yüksekliği", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
-		draw_string(bold, Vector2(x + bw - 70, y0), "%s m" % UI.num(hgt, 2), HORIZONTAL_ALIGNMENT_RIGHT, 70, 13, UI.RED if hgt < FALL_H else UI.TEXT)
+		_pair(Vector2(x, y0), bw, "yükseklik", "%s m" % UI.num(hgt, 2), UI.RED if hgt < FALL_H else UI.TEXT)
 		var hb := Rect2(x, y0 + 6, bw, 6)
-		draw_rect(hb, Color("1c2734"))
+		draw_rect(hb, Color("0E2140"))
 		var hx := hb.position.x + hb.size.x * clampf(hgt / 0.5, 0.0, 1.0)
 		draw_rect(Rect2(hb.position, Vector2(hx - hb.position.x, hb.size.y)), UI.RED if hgt < FALL_H else (UI.CONE if hgt < 0.3 else UI.GREEN))
 		var fx := hb.position.x + hb.size.x * FALL_H / 0.5
 		draw_line(Vector2(fx, hb.position.y - 3), Vector2(fx, hb.end.y + 3), UI.RED, 2.0)
 		var stx := hb.position.x + hb.size.x * STAND_H / 0.5
 		draw_line(Vector2(stx, hb.position.y - 3), Vector2(stx, hb.end.y + 3), UI.TEXT2, 1.0)
-		draw_string(font, Vector2(fx - 30, hb.end.y + 12), "düşme", HORIZONTAL_ALIGNMENT_CENTER, 60, 9, UI.RED)
-		draw_string(font, Vector2(stx - 30, hb.end.y + 12), "ayakta", HORIZONTAL_ALIGNMENT_CENTER, 60, 9, UI.DIM)
+		draw_string(font, Vector2(fx - 30, hb.end.y + 14), "düşme", HORIZONTAL_ALIGNMENT_CENTER, 60, UI.dz(12), UI.RED)
+		draw_string(font, Vector2(stx - 30, hb.end.y + 14), "ayakta", HORIZONTAL_ALIGNMENT_CENTER, 60, UI.dz(12), UI.MUTED)
 		# Motor gücü
-		var y1 := y0 + 42
+		var y1 := y0 + 48
 		var pw := _v("power", -1.0)
-		draw_string(font, Vector2(x, y1), "motor gücü", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
+		_pair(Vector2(x, y1), bw, "motor gücü", "—" if pw < 0.0 else "%d W" % int(round(pw)), UI.TEXT)
 		var pb := Rect2(x, y1 + 6, bw, 6)
-		draw_rect(pb, Color("1c2734"))
-		if pw < 0.0:
-			draw_string(bold, Vector2(x + bw - 90, y1), "—", HORIZONTAL_ALIGNMENT_RIGHT, 90, 13, UI.TEXT)
-		else:
+		draw_rect(pb, Color("0E2140"))
+		if pw >= 0.0:
 			var top := maxf(_v("max_power", 400.0), 50.0)
-			draw_string(bold, Vector2(x + bw - 90, y1), "%d W" % int(round(pw)), HORIZONTAL_ALIGNMENT_RIGHT, 90, 13, UI.TEXT)
 			draw_rect(Rect2(pb.position, Vector2(pb.size.x * clampf(pw / top, 0.0, 1.0), pb.size.y)), UI.ORANGE)
 		if bool(values.get("down", false)):
 			draw_rect(Rect2(x, r.end.y - 2, 70, 16), Color("7f1d1d"))
-			draw_string(bold, Vector2(x, r.end.y + 10), "YERDE", HORIZONTAL_ALIGNMENT_CENTER, 70, 11, Color("fecaca"))
+			draw_string(bold, Vector2(x, r.end.y + 10), "YERDE", HORIZONTAL_ALIGNMENT_CENTER, 70, UI.dz(12), Color("fecaca"))
+
+	## Solda ad, sağda değer; ikisi birlikte satıra sığan en büyük boyda
+	func _pair(p: Vector2, w: float, label: String, value: String, col: Color) -> void:
+		var fs := UI.dz(14)
+		while fs > 11 and UI.font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x \
+				+ UI.bold().get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w - 5.0:
+			fs -= 1
+		draw_string(UI.bold(), p, value, HORIZONTAL_ALIGNMENT_RIGHT, w, fs, col)
+		draw_string(UI.font(), p, label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UI.MUTED)
 
 	func _feet(r: Rect2) -> void:
 		var font := UI.font()
-		draw_string(font, Vector2(r.position.x, r.position.y + 11), "ayaklar", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
+		draw_string(font, Vector2(r.position.x, r.position.y + 11), "ayaklar", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.MUTED)
 		# Üstten: ileri yukarıda; robotun sağı ekranın sağında (yukarı doğru bakan robot)
 		var c := r.get_center() + Vector2(0, 8)
 		var bw := 30.0
 		var bh := 62.0
-		draw_rect(Rect2(c - Vector2(bw, bh) * 0.5, Vector2(bw, bh)), Color("1c2734"))
-		draw_rect(Rect2(c - Vector2(bw, bh) * 0.5, Vector2(bw, bh)), Color("2e3d50"), false, 1.0)
+		draw_rect(Rect2(c - Vector2(bw, bh) * 0.5, Vector2(bw, bh)), Color("0E2140"))
+		draw_rect(Rect2(c - Vector2(bw, bh) * 0.5, Vector2(bw, bh)), Color("2E4A70"), false, 1.0)
 		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -bh * 0.5 - 8), c + Vector2(-6, -bh * 0.5 - 1), c + Vector2(6, -bh * 0.5 - 1)]), UI.TEXT2)
 		var feet: Array = values.get("feet", [])
 		# Sıra: sağ ön, sol ön, sağ arka, sol arka
 		var at := [Vector2(1, -1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]
 		var names := ["sağ ön", "sol ön", "sağ arka", "sol arka"]
+		var room := r.size.x * 0.5 - 19.0
+		var fs := UI.fit(font, "sağ arka", 12, room)
 		for k in 4:
 			var p := c + Vector2(at[k].x * (bw * 0.5 + 12), at[k].y * (bh * 0.5 - 8))
 			var known := feet.size() == 4
 			var on := known and bool(feet[k])
-			draw_circle(p, 9.0, Color("0b1118"))
-			draw_circle(p, 7.5, UI.GREEN if on else (Color("2e3d50") if known else Color("1c2734")))
+			draw_circle(p, 9.0, Color("0A1730"))
+			draw_circle(p, 7.5, UI.GREEN if on else (Color("2E4A70") if known else Color("0E2140")))
 			# Adlar dairelerin altında (sağdakiler sağa, soldakiler sola yaslı)
 			var right: bool = at[k].x > 0.0
-			draw_string(font, Vector2(p.x - (0.0 if right else 44.0) - (6.0 if right else -6.0), p.y + 21), names[k], HORIZONTAL_ALIGNMENT_LEFT if right else HORIZONTAL_ALIGNMENT_RIGHT, 44, 9, UI.DIM)
+			draw_string(font, Vector2(p.x - (0.0 if right else room) - (10.0 if right else -10.0), p.y + 21), names[k], HORIZONTAL_ALIGNMENT_LEFT if right else HORIZONTAL_ALIGNMENT_RIGHT, room, fs, UI.MUTED)
 		if feet.size() == 4:
 			var n := 0
 			for f in feet:
 				n += 1 if bool(f) else 0
-			draw_string(font, Vector2(r.position.x, r.end.y + 12), "%d ayak yerde" % n, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 11, UI.TEXT2)
+			draw_string(font, Vector2(r.position.x, r.end.y + 12), "%d ayak yerde" % n, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x, UI.dz(14), UI.TEXT2)
 
 
 # ------------------------------------------------------------------ laboratuvarın üstten haritası
@@ -460,27 +392,36 @@ class LabMap extends Control:
 		_x1 = ceilf(far)
 		var ext := Vector2(_x1 - _x0, 2.0 * _z)
 		var pad := 14.0
-		_sc = minf((size.x - 2 * pad) / ext.x, (size.y - 2 * pad - 12) / ext.y)
-		_off = Vector2(size.x - ext.x * _sc, size.y - 12 - ext.y * _sc) * 0.5
+		# Üstte hedef etiketlerine, altta metre yazılarına ve nota yer
+		var top_room := 24.0
+		var bottom_room := 40.0
+		var avail := size.y - top_room - bottom_room
+		_sc = minf((size.x - 2 * pad) / ext.x, avail / ext.y)
+		_off = Vector2((size.x - ext.x * _sc) * 0.5, top_room + (avail - ext.y * _sc) * 0.5)
 
 	func to_screen(x: float, z: float) -> Vector2:
 		return _off + Vector2(x - _x0, z + _z) * _sc
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0a1017"))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("08101F"))
 		_fit()
 		var font := UI.font()
 		var bold := UI.bold()
 		# Zemin ve metre çizgileri
 		draw_rect(Rect2(to_screen(_x0, -_z), Vector2(_x1 - _x0, 2.0 * _z) * _sc), Color("141d27"))
-		var step := 1 if _x1 - _x0 < 24.0 else 2
+		# Metre yazıları birbirine değmesin: aralık en az 44 birim olacak kadar seyrek (1, 2, 5, 10 m)
+		var step := 10
+		for cand in [1, 2, 5, 10]:
+			if cand * _sc >= 44.0:
+				step = cand
+				break
 		var m := 0
 		while m <= int(_x1):
 			var a := to_screen(m, -_z)
 			var b := to_screen(m, _z)
-			draw_line(a, b, Color("1f2b3a") if m % 5 != 0 else Color("2e3d50"), 1.0)
+			draw_line(a, b, Color("1D3457") if m % 5 != 0 else Color("2E4A70"), 1.0)
 			if m % step == 0 and m > 0:
-				draw_string(font, b + Vector2(-14, 11), "%d m" % m, HORIZONTAL_ALIGNMENT_CENTER, 28, 10, UI.DIM)
+				draw_string(font, Vector2(clampf(b.x - 26, 0.0, size.x - 52), b.y + 15), "%d m" % m, HORIZONTAL_ALIGNMENT_CENTER, 52, UI.dz(14), UI.MUTED)
 			m += 1
 		# Tahtalar
 		for p in planks:
@@ -489,13 +430,22 @@ class LabMap extends Control:
 			draw_rect(Rect2(to_screen(px, -_z), Vector2(pd, 2.0 * _z) * _sc), Color(0.55, 0.4, 0.25, 0.7))
 		# Başlangıç çizgisi
 		draw_line(to_screen(0, -_z), to_screen(0, _z), UI.TEXT, 2.0)
-		draw_string(font, to_screen(0, -_z) + Vector2(-30, -3), "başlangıç", HORIZONTAL_ALIGNMENT_CENTER, 60, 10, UI.TEXT2)
+		draw_string(font, to_screen(0, -_z) + Vector2(-40, -4), "başlangıç", HORIZONTAL_ALIGNMENT_CENTER, 80, UI.dz(14), UI.TEXT2)
 		# Hedefler: yol eşikleri
+		# Aynı uzaklıktaki hedefler tek etikette: "★★ / ★★★ · 8 m" (üst üste yazılmasın)
+		var by_x := {}
+		var order: Array = []
 		for g in Yardim.distance_goals(goals):
-			var gx := float(g[1])
+			var key := snappedf(float(g[1]), 0.01)
+			if not by_x.has(key):
+				by_x[key] = []
+				order.append(key)
+			by_x[key].append("★".repeat(int(g[0])))
+		for gx in order:
 			var col := Color(UI.STAR.r, UI.STAR.g, UI.STAR.b, 0.8)
 			draw_dashed_line(to_screen(gx, -_z), to_screen(gx, _z), col, 2.0, 6.0)
-			draw_string(bold, to_screen(gx, -_z) + Vector2(-40, -3), "★".repeat(int(g[0])) + " %s m" % UI.num(gx, 0), HORIZONTAL_ALIGNMENT_CENTER, 80, 11, UI.STAR)
+			var txt := " / ".join(PackedStringArray(by_x[gx])) + " · %s m" % UI.num(gx, 0)
+			draw_string(bold, to_screen(gx, -_z) + Vector2(-70, -4), txt, HORIZONTAL_ALIGNMENT_CENTER, 140, UI.dz(14), UI.STAR)
 		# Başlangıçtaki robot (üstten: gövde 0,5 × 0,24 m)
 		var r0 := to_screen(-0.25, -0.12)
 		draw_rect(Rect2(r0, Vector2(0.5, 0.24) * _sc), UI.ORANGE)
@@ -515,7 +465,7 @@ class LabMap extends Control:
 					draw_line(e + Vector2(-5, 5), e + Vector2(5, -5), UI.RED, 2.5)
 				else:
 					draw_circle(e, 4.5, UI.GREEN)
-		draw_string(font, Vector2(8, size.y - 3), "üstten · robot sağa doğru yürür", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
+		draw_string(font, Vector2(8, size.y - 4), "üstten · robot sağa doğru yürür", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.MUTED)
 
 
 # ------------------------------------------------------------------ robotun yandan şeması
@@ -535,7 +485,7 @@ class RobotDiagram extends Control:
 		var bold := UI.bold()
 		var w := size.x
 		var h := size.y
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0a1017"))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("08101F"))
 		var ground := h - 20.0
 		var sc := minf((w - 150.0) / 0.62, (h - 56.0) / 0.48)
 		var ox := 70.0 + 0.31 * sc
@@ -547,16 +497,16 @@ class RobotDiagram extends Control:
 			var hip: Vector2 = p.call(hx, hipy)
 			var knee: Vector2 = p.call(hx - 0.07, 0.196)
 			var foot: Vector2 = p.call(hx, 0.03)
-			draw_line(hip, knee, Color("8494a8"), 7.0)
-			draw_line(knee, foot, Color("8494a8"), 6.0)
-			draw_circle(foot, 4.0, Color("2e3d50"))
+			draw_line(hip, knee, Color("9CC0E4"), 7.0)
+			draw_line(knee, foot, Color("9CC0E4"), 6.0)
+			draw_circle(foot, 4.0, Color("2E4A70"))
 			for j in [hip, knee]:
-				draw_circle(j, 6.5, Color("0b1118"))
+				draw_circle(j, 6.5, Color("0A1730"))
 				draw_circle(j, 5.0, UI.ORANGE)
 		# Gövde
 		var tl: Vector2 = p.call(-0.25, 0.48)
 		draw_rect(Rect2(tl, Vector2(0.5, 0.12) * sc), Color("c9d3de"))
-		draw_rect(Rect2(tl, Vector2(0.5, 0.12) * sc), Color("2e3d50"), false, 1.0)
+		draw_rect(Rect2(tl, Vector2(0.5, 0.12) * sc), Color("2E4A70"), false, 1.0)
 		var head: Vector2 = p.call(0.25, 0.42)
 		draw_rect(Rect2(head - Vector2(2, 6), Vector2(6, 12)), Color("38bdf8"))
 		# IMU kutusu gövdenin üstünde
@@ -565,21 +515,21 @@ class RobotDiagram extends Control:
 		draw_rect(Rect2(imu_at + Vector2(-9, -9), Vector2(18, 9)), ic)
 		if not imu:
 			draw_line(imu_at + Vector2(-12, -12), imu_at + Vector2(12, 2), UI.RED, 2.0)
-		draw_string(bold, imu_at + Vector2(-40, -13), "IMU" + ("" if imu else " (kapalı)"), HORIZONTAL_ALIGNMENT_CENTER, 80, 11, ic)
+		draw_string(bold, imu_at + Vector2(-40, -13), "IMU" + ("" if imu else " (kapalı)"), HORIZONTAL_ALIGNMENT_CENTER, 80, UI.dz(12), ic)
 		# Etiketler: ön bacağın sağında
 		var hip_r: Vector2 = p.call(0.2, hipy)
 		var knee_r: Vector2 = p.call(0.13, 0.196)
-		draw_string(font, hip_r + Vector2(16, 10), "kalça", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.ORANGE_L)
-		draw_string(font, knee_r + Vector2(12, 4), "diz", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.ORANGE_L)
-		draw_string(font, Vector2(w - 150, 14), "8 motor · en çok %s Nm" % UI.num(torque, 0), HORIZONTAL_ALIGNMENT_RIGHT, 142, 11, UI.TEXT2)
-		draw_string(font, Vector2(w - 150, 28), "eklem hızı: " + ("açık" if joint_speed else "kapalı"), HORIZONTAL_ALIGNMENT_RIGHT, 142, 11, UI.TEXT2 if joint_speed else UI.DIM)
+		draw_string(font, hip_r + Vector2(16, 10), "kalça", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.ORANGE_L)
+		draw_string(font, knee_r + Vector2(12, 4), "diz", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.ORANGE_L)
+		draw_string(font, Vector2(w - 150, 14), "8 motor · en çok %s Nm" % UI.num(torque, 0), HORIZONTAL_ALIGNMENT_RIGHT, 142, UI.dz(12), UI.TEXT2)
+		draw_string(font, Vector2(w - 150, 28), "eklem hızı: " + ("açık" if joint_speed else "kapalı"), HORIZONTAL_ALIGNMENT_RIGHT, 142, UI.dz(12), UI.TEXT2 if joint_speed else UI.DIM)
 		# Gövde yüksekliği ölçüsü
 		var ax := 24.0
 		var top: Vector2 = p.call(-0.25, 0.42)
 		draw_line(Vector2(ax, ground), Vector2(ax, top.y), UI.SKY_L, 1.0)
 		draw_line(Vector2(ax - 4, top.y), Vector2(ax + 4, top.y), UI.SKY_L, 1.0)
-		draw_string(font, Vector2(ax + 4, (ground + top.y) * 0.5), "0,42 m", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.SKY_L)
-		draw_string(font, Vector2(8, h - 5), "yandan · önü sağda · 0,5 m boyunda, 8 kg", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
+		draw_string(font, Vector2(ax + 4, (ground + top.y) * 0.5), "0,42 m", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.SKY_L)
+		draw_string(font, Vector2(8, h - 5), "yandan · önü sağda · 0,5 m boyunda, 8 kg", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.DIM)
 
 
 # ------------------------------------------------------------------ garajdaki ağ şeması
@@ -620,7 +570,7 @@ class NetSketch extends Control:
 				y += step
 			var ymid := (y0 + y - step) * 0.5
 			var on := bool(g[2])
-			draw_string(font, Vector2(0, ymid + 4), "%s %d" % [String(g[0]), cnt], HORIZONTAL_ALIGNMENT_RIGHT, lab_w, 11, (g[3] as Color) if on else UI.DIM)
+			draw_string(font, Vector2(0, ymid + 4), "%s %d" % [String(g[0]), cnt], HORIZONTAL_ALIGNMENT_RIGHT, lab_w, UI.fit(font, "%s %d" % [String(g[0]), cnt], 12, lab_w), (g[3] as Color) if on else UI.DIM)
 			if not on:
 				draw_line(Vector2(x_in - 5, y0 - step * 0.5), Vector2(x_in + 5, y - step * 0.5), UI.RED, 1.5)
 			y += gap
@@ -645,19 +595,19 @@ class NetSketch extends Control:
 					draw_line(a, b, link, 1.0)
 		for e in ins:
 			var p: Vector2 = e[0]
-			draw_circle(p, 3.2, Color("0b1118"))
-			draw_circle(p, 2.4, (e[2] as Color) if bool(e[1]) else Color("2e3d50"))
+			draw_circle(p, 3.2, Color("0A1730"))
+			draw_circle(p, 2.4, (e[2] as Color) if bool(e[1]) else Color("2E4A70"))
 		for l in range(1, cols.size() - 1):
 			for p in cols[l]:
-				draw_circle(p, 4.0, Color("0b1118"))
+				draw_circle(p, 4.0, Color("0A1730"))
 				draw_circle(p, 3.2, UI.TEXT2)
 		for i in 8:
 			var p: Vector2 = outs[i]
-			draw_circle(p, 4.4, Color("0b1118"))
+			draw_circle(p, 4.4, Color("0A1730"))
 			draw_circle(p, 3.6, UI.ORANGE_L)
-			draw_string(font, p + Vector2(7, 4), "kalça" if i % 2 == 0 else "diz", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, UI.DIM)
+			draw_string(font, p + Vector2(7, 4), "kalça" if i % 2 == 0 else "diz", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.DIM)
 		var sizes: Array = [str(n_in)]
 		for x in hidden_layers:
 			sizes.append(str(x))
 		sizes.append("8")
-		draw_string(font, Vector2(x_in, h - 3), " → ".join(sizes), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
+		draw_string(font, Vector2(x_in, h - 3), " → ".join(sizes), HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.MUTED)

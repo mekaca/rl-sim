@@ -1,4 +1,4 @@
-extends SubViewportContainer
+extends "res://academy/gorunum.gd"
 ## Uçuş Akademisi'nin 3D görünümü: seviyenin havası (atmosfer.gd), çayır sahası (sahne.gd), yarış
 ## kapıları (çerçeve, iki ayak, ışıklı şerit: izlenen drone'un sıradaki kapısı yeşil yanar, diğerleri
 ## buz mavisi), asılı kalma hedefi, kalkış pisti, güvenlik ağları, bayraklar, engel ağaçları;
@@ -55,9 +55,7 @@ void fragment() {
 }
 """
 
-static var _quality_done := false
 
-var vp: SubViewport
 var root3: Node3D
 var cam: Camera3D
 var env: Environment
@@ -157,17 +155,7 @@ var _tree_r := 3.207
 
 
 func _init() -> void:
-	stretch = true
-	mouse_filter = Control.MOUSE_FILTER_PASS
-	if not _quality_done:
-		_quality_done = true
-		Atmosfer.apply_render_quality()
-	vp = SubViewport.new()
-	vp.own_world_3d = true
-	vp.msaa_3d = Ayarlar.msaa()
-	vp.handle_input_locally = false
-	vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
-	add_child(vp)
+	make_viewport()
 	root3 = Node3D.new()
 	vp.add_child(root3)
 	var we := WorldEnvironment.new()

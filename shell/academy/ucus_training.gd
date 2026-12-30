@@ -18,6 +18,7 @@ extends Control
 const UI := preload("res://academy/ui.gd")
 const Kesif := preload("res://academy/kesif.gd")
 const OdulEditoru := preload("res://academy/odul_editoru.gd")
+const Egitim := preload("res://academy/egitim.gd")
 const UcusView := preload("res://academy/ucus_view.gd")
 const UcusCharts := preload("res://academy/ucus_charts.gd")
 const Ayarlar := preload("res://academy/ayarlar.gd")
@@ -90,11 +91,8 @@ var view
 var eye
 var brain
 var chart
-var round_label: Label
-var time_label: Label
 var sel_label: Label
 var sel_info: Label
-var narrator: RichTextLabel
 var banner: PanelContainer
 var banner_title: Label
 var banner_text: Label
@@ -108,9 +106,11 @@ var term_names: Array = []
 var ff_panel: PanelContainer
 var ff_label: Label
 var ff_bar: ProgressBar
-var toast: PanelContainer
-var toast_label: Label
-var _toast_t := 0.0
+## Ortak çerçeve (egitim.gd), ağın etkinliği ve sınavda anlatılan olaylar için son durum
+var ui
+var net
+var _said := {}
+var _exam_t := 0.0
 var infl_label: Label
 
 
@@ -131,221 +131,86 @@ func open(a: Dictionary) -> void:
 	# Drone'un gözünde rüzgâr: sınavda sınavın rüzgârı; eğitimde o ya da eğitimin rüzgârı
 	var windy := bool(course.get("wind", false)) or (mode == "train" and _train_wind)
 
-	var root := UI.vbox(12)
-	var m := UI.margin(root, 20, 14, 20, 16)
-	add_child(m)
-	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui = Egitim.build(self, app, {
+		"mode": mode,
+		"back": _back,
+		"back_text": "←  Garaj" if mode == "train" else "←  Geri",
+		"speeds": SPEEDS,
+		"set_speed": _set_speed,
+		"watch": [_prev_drone, _toggle_follow, _next_drone],
+		"curve": "Öğrenme eğrisi · deneme uçuşları",
+		"exam_note": "Ödül yok, öğrenme yok. Hakem yalnızca kapıları, süreyi ve kuralları izler.",
+	})
+	speed_buttons = ui.speed_buttons
+	sel_label = ui.sel_label
+	sel_info = ui.sel_info
+	banner = ui.banner
+	banner_title = ui.banner_title
+	banner_text = ui.banner_text
+	ff_panel = ui.ff_panel
+	ff_label = ui.ff_label
+	ff_bar = ui.ff_bar
+	ui.ff_note.text = "Görüntüsüz eğitiliyor. Her tur bütçeden düşer."
+	view = UcusView.new()
+	ui.set_view(view)
 
-	# ---------------------------------------------------------------- üst çubuk
-	var top := UI.hbox(14)
-	top.add_child(UI.button("←  Garaj" if mode == "train" else "←  Geri", "Ghost", _back))
-	var tt := UI.vbox(0)
-	var sub := "Hedef: " + String(def["goals"]["texts"][0])
-	if mode == "exam":
-		sub = "Sınav uçuşu: en iyi beyin, gürültüsüz" + (", sert rüzgârda" if bool(course.get("wind", false)) else "")
-	tt.add_child(UI.label(String(def["title"]) + ("  ·  Sınav" if mode == "exam" else ""), 22, UI.TEXT, true))
-	tt.add_child(UI.label(sub, 13, UI.MUTED))
-	top.add_child(tt)
-	top.add_child(UI.spacer())
-	if mode == "train":
-		var gb := UI.vbox(0)
-		round_label = UI.label("", 18, UI.TEXT, true)
-		gb.add_child(round_label)
-		time_label = UI.label("", 12, UI.MUTED)
-		gb.add_child(time_label)
-		top.add_child(gb)
-	var sp := UI.hbox(4)
-	for i in SPEEDS.size():
-		var b := UI.button(SPEEDS[i][1], "Toggle")
-		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(58 if i > 0 else 92, 36)
-		b.pressed.connect(_set_speed.bind(i))
-		speed_buttons.append(b)
-		sp.add_child(b)
-	top.add_child(sp)
+	# Görünümün düğmeleri
+	cam_btn = Egitim.view_button("Kamera: takip", _cycle_cam)
+	ui.tools.add_child(cam_btn)
+	var gh := Egitim.view_button("Hayalet", _toggle_ghost, true)
+	gh.button_pressed = true
+	gh.tooltip_text = "Son deneme uçuşunun yolu" if mode == "train" else "Uçuşun yolu"
+	ui.tools.add_child(gh)
+	if int(lim.get("max_rays", 0)) > 0:
+		var rb := Egitim.view_button("Işınlar", _toggle_rays, true)
+		rb.button_pressed = true
+		ui.tools.add_child(rb)
+
+	# Alt çubuk
 	if mode == "train":
 		ff_btn = UI.button("Hızlı ileri: %d tur" % FF_ROUNDS, "", _fast_forward)
 		ff_btn.tooltip_text = "Görüntüsüz eğitir; tur bütçesinden düşer."
-		top.add_child(ff_btn)
+		ui.controls.add_child(ff_btn)
 		exam_btn = UI.button("Sınava geç  →", "Primary", _go_exam)
-		exam_btn.custom_minimum_size.x = 170
-		top.add_child(exam_btn)
-	elif args.get("replay", false):
-		top.add_child(UI.button("Sonuca dön  →", "Primary", _finish_exam))
-	else:
-		top.add_child(UI.button("Sonucu göster  →", "Primary", _finish_exam))
-	root.add_child(top)
-
-	# ---------------------------------------------------------------- gövde
-	var body := UI.hbox(14)
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(body)
-	var left := UI.vbox(12)
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 2.15
-	body.add_child(left)
-
-	var view_panel := PanelContainer.new()
-	view_panel.add_theme_stylebox_override("panel", UI.box(Color("0a1017"), UI.BORDER, 12, 1, 0))
-	view_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left.add_child(view_panel)
-	var stack := Control.new()
-	stack.clip_contents = true
-	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	view_panel.add_child(stack)
-	view = UcusView.new()
-	stack.add_child(view)
-	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	# Görünüm üstü bilgi
-	var info := PanelContainer.new()
-	info.add_theme_stylebox_override("panel", UI.box(Color(0.04, 0.07, 0.1, 0.82), Color(0, 0, 0, 0), 10, 0, 10))
-	info.position = Vector2(14, 14)
-	var iv := UI.vbox(2)
-	sel_label = UI.label("", 14, UI.STAR, true)
-	iv.add_child(sel_label)
-	sel_info = UI.label("", 14, UI.TEXT2)
-	iv.add_child(sel_info)
-	info.add_child(iv)
-	stack.add_child(info)
-	var tools := UI.hbox(6)
-	if mode == "train":
-		tools.add_child(UI.button("◀", "", _prev_drone))
-		var fl := UI.button("Öndekini izle", "Toggle", _toggle_follow)
-		fl.toggle_mode = true
-		fl.button_pressed = true
-		tools.add_child(fl)
-		tools.add_child(UI.button("▶", "", _next_drone))
-	cam_btn = UI.button("Kamera: takip", "", _cycle_cam)
-	tools.add_child(cam_btn)
-	var gh := UI.button("Hayalet", "Toggle", _toggle_ghost)
-	gh.toggle_mode = true
-	gh.button_pressed = true
-	gh.tooltip_text = "Son deneme uçuşunun yolu" if mode == "train" else "Uçuşun yolu"
-	tools.add_child(gh)
-	if int(lim.get("max_rays", 0)) > 0:
-		var rb := UI.button("Işınlar", "Toggle", _toggle_rays)
-		rb.toggle_mode = true
-		rb.button_pressed = true
-		tools.add_child(rb)
-	stack.add_child(tools)
-	UI.pin(tools, "top_right")
-
-	# Tur sonu bildirimi (sol alt)
-	toast = PanelContainer.new()
-	toast.add_theme_stylebox_override("panel", UI.box(Color(0.04, 0.07, 0.1, 0.86), UI.BORDER2, 10, 1, 10))
-	toast_label = UI.label("", 14, UI.TEXT2)
-	toast.add_child(toast_label)
-	toast.visible = false
-	stack.add_child(toast)
-	toast.anchor_top = 1.0
-	toast.anchor_bottom = 1.0
-	toast.offset_left = 14
-	toast.offset_top = -56
-	toast.offset_bottom = -14
-	toast.grow_vertical = Control.GROW_DIRECTION_BEGIN
-
-	# Bütçe sonu / uçuş sonu bandı
-	banner = PanelContainer.new()
-	banner.add_theme_stylebox_override("panel", UI.box(Color(0.06, 0.09, 0.13, 0.93), UI.ORANGE, 12, 2, 18))
-	banner.custom_minimum_size = Vector2(620, 0)
-	var bv := UI.vbox(4)
-	banner_title = UI.label("", 20, UI.ORANGE_L, true)
-	bv.add_child(banner_title)
-	banner_text = UI.para("", 15, UI.TEXT)
-	bv.add_child(banner_text)
-	banner.add_child(bv)
-	banner.visible = false
-	stack.add_child(banner)
-	UI.pin(banner, "center_bottom", 0, 18)
-
-	# Hızlı ileri paneli
-	ff_panel = PanelContainer.new()
-	ff_panel.add_theme_stylebox_override("panel", UI.box(Color(0.04, 0.07, 0.1, 0.9), UI.BORDER2, 12, 1, 22))
-	ff_panel.custom_minimum_size = Vector2(420, 0)
-	var fv := UI.vbox(10)
-	ff_label = UI.label("", 18, UI.TEXT, true)
-	fv.add_child(ff_label)
-	ff_bar = ProgressBar.new()
-	ff_bar.show_percentage = false
-	ff_bar.custom_minimum_size.y = 8
-	ff_bar.add_theme_stylebox_override("background", UI.box(Color("243142"), Color(0, 0, 0, 0), 4, 0, 0))
-	ff_bar.add_theme_stylebox_override("fill", UI.box(UI.ORANGE, Color(0, 0, 0, 0), 4, 0, 0))
-	fv.add_child(ff_bar)
-	fv.add_child(UI.para("Görüntüsüz eğitiliyor. Her tur bütçeden düşer.", 13, UI.MUTED))
-	ff_panel.add_child(fv)
-	ff_panel.visible = false
-	stack.add_child(ff_panel)
-	UI.pin(ff_panel, "center")
-
-	# Alt: anlatıcı ve deneme uçuşları
-	if mode == "train":
-		var under := UI.hbox(12)
-		under.custom_minimum_size.y = 150
-		var nc: Array = UI.card("ANLATICI", "", 6)
-		nc[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		narrator = UI.rich("", 15)
-		narrator.fit_content = false
-		narrator.scroll_active = true
-		narrator.scroll_following = true
-		narrator.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		nc[1].add_child(narrator)
-		under.add_child(nc[0])
+		exam_btn.custom_minimum_size.x = 150
+		ui.controls.add_child(exam_btn)
 		var hover := _gates_total == 0
-		var gc: Array = UI.card("DENEME UÇUŞLARI · " + ("HEDEFTE GEÇEN SÜRE" if hover else "GEÇİLEN KAPI"), "", 4)
-		gc[0].custom_minimum_size.x = 430
+		ui.chart_title.text = UI.upper("Öğrenme eğrisi · " + ("hedefte geçen süre" if hover else "geçilen kapı"))
 		chart = UcusCharts.RoundChart.new()
 		chart.budget = int(lim["rounds"])
 		chart.hover = hover
 		chart.full = maxi(_finish_gates, 1)
-		chart.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		gc[1].add_child(chart)
-		var lg := UI.hbox(12)
-		lg.add_child(UI.label("■ bitirdi" if not hover else "■ havada kaldı", 12, UI.GREEN if not hover else UI.SKY))
-		lg.add_child(UI.label("■ çarptı", 12, UI.RED))
-		if not hover:
-			lg.add_child(UI.label("■ süre doldu", 12, UI.SKY))
-		lg.add_child(UI.label("— eğitimdeki ortalama ödül", 12, UI.TEXT2))
-		gc[1].add_child(lg)
-		under.add_child(gc[0])
-		left.add_child(under)
+		Egitim.put_chart(ui, chart)
+		ui.set_legend([[UI.TEXT2, "ortalama ödül", "cizgi"]])
+	else:
+		ui.controls.add_child(UI.button("Sonuca dön  →" if args.get("replay", false) else "Sonucu göster  →", "Primary", _finish_exam))
 
-	# ---------------------------------------------------------------- sağ sütun
-	var right := UI.vbox(12)
-	right.custom_minimum_size.x = 440
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(right)
-	var ec: Array = UI.card("DRONE'UN GÖZÜ", "", 6)
+	# Sağ sütun: canlı şema ya da hakem kaydı ve göstergeler
+	var sv: VBoxContainer = ui.block("sensors", "Sensörler" if mode == "train" else "Drone'un gözü")
 	eye = UcusCharts.DroneEye.new()
 	eye.windy = windy
-	# Boyu DroneEye._ready'de (320 × 210); pil ve rüzgâr satırları bu boyun içinde (sağ sütun pencereye sığsın)
-	ec[1].add_child(eye)
-	right.add_child(ec[0])
-
-	var bc: Array = UI.card("BEYNİN KARARI", "", 6)
-	brain = UcusCharts.DroneBrain.new()
-	brain.custom_minimum_size = Vector2(380, 230)
-	bc[1].add_child(brain)
-	infl_label = UI.para("", 13, UI.TEXT2)
-	bc[1].add_child(infl_label)
-	right.add_child(bc[0])
-
+	sv.add_child(eye)
+	eye.custom_minimum_size = Vector2(320, 170)
 	if mode == "train":
-		var rc: Array = UI.card("ÖDÜL · BU DENEME" + (" · DÜZENLENMİŞ KOD" if OdulEditoru.edited(_setup) else ""), "", 4)
-		rc[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var bv: VBoxContainer = ui.block("brain", "Beyin", "%d giriş" % Egitim.inputs_of(hangar))
+		net = Egitim.Ag.new()
+		bv.add_child(net)
+		infl_label = UI.para("", 14, UI.TEXT)
+		bv.add_child(infl_label)
+	var mv: VBoxContainer = ui.block("motors", "Motorlar" if mode == "train" else "Beynin komutları", "4 komut")
+	brain = Egitim.Komutlar.new()
+	mv.add_child(brain)
+	if mode == "train":
+		var rv: VBoxContainer = ui.block("reward", "Hakem · ödül" + (" · düzenlenmiş kod" if OdulEditoru.edited(_setup) else ""), "dünya · olaylar")
 		# Ödül hackleme uyarısı burada kalıcı (anlatıcıda bir kez söylenir)
 		hack_note = Kesif.hack_note()
-		rc[1].add_child(hack_note)
-		reward_rows = UI.vbox(4)
-		rc[1].add_child(reward_rows)
-		right.add_child(rc[0])
+		rv.add_child(hack_note)
+		reward_rows = Egitim.scroll_rows(rv)
 	else:
-		var xc: Array = UI.card("SINAVDA", "", 4)
-		xc[1].add_child(UI.para("Sınava, eğitim boyunca deneme uçuşlarında en iyi sonucu alan beyin girer. Hakem yalnızca kapıları, süreyi ve kuralları izler; ödül yok, öğrenme yok.", 14))
-		right.add_child(xc[0])
+		ui.hakem.event(0.0, "Sınav başladı" + (": sert rüzgâr" if bool(course.get("wind", false)) else ": kalkış"))
 
 	view.build(def, course)
-	_set_speed(clampi(int(app.opts.get("speed-index", "2")), 0, SPEEDS.size() - 1))
+	_set_speed(clampi(int(app.opts.get("speed-index", Ayarlar.speed_index(SPEEDS, mode != "train"))), 0, SPEEDS.size() - 1))
 	for k in int(app.opts.get("cam", "0")):
 		_cycle_cam()
 	match mode:
@@ -676,6 +541,8 @@ func _flight_end() -> void:
 		_show_banner("Sınav bitti: %s" % UcusCharts.end_text(end), "%s sn havada; hedefin içinde %s sn." % [UI.num(t), UI.num(float(st.get("hover", 0.0)))])
 	else:
 		_show_banner("Sınav bitti: %s" % UcusCharts.end_text(end), "%d kapıdan geçti, %s sn." % [gates, UI.num(t)])
+	_exam_t = t
+	_exam_verdict("Bitti: " + UcusCharts.end_text(end))
 	_end_wait = 2.5 if not args.get("replay", false) else 1e9
 
 
@@ -725,10 +592,6 @@ func _process(delta: float) -> void:
 	_render(delta, sim_dt)
 	if _frame % 2 == 0:
 		_update_panels()
-	if _toast_t > 0.0:
-		_toast_t -= delta
-		if _toast_t <= 0.0:
-			toast.visible = false
 
 
 func _process_train(delta: float) -> float:
@@ -873,14 +736,15 @@ func _update_panels() -> void:
 		if _gates_total == 0:
 			line = "%s · hedefte %s sn · %s sn" % [UcusCharts.end_text(String(st["end"])), UI.num(float(st.get("hover", 0.0)), 1), UI.num(t, 1)]
 	if mode == "train" and not practice:
-		sel_label.text = "İzlenen: drone %d%s" % [sel + 1, " · öndeki" if sel == _leader(n) else ""]
-		sel_info.text = line + " · %d drone" % n
+		sel_label.text = "Canlı · drone %d%s" % [sel + 1, " · öndeki" if sel == _leader(n) else ""]
+		ui.watch_label.text = "izlenen: drone %d" % (sel + 1)
+		ui.info(line + " · %d drone" % n)
 	elif practice:
 		sel_label.text = "Deneme uçuşu · en iyi beyin (%s)" % ("rüzgârlı hava" if _train_wind else "sakin hava")
-		sel_info.text = line
+		ui.info(line)
 	else:
 		sel_label.text = "Sınav uçuşu" if not args.get("replay", false) else "Sınav uçuşu · tekrar"
-		sel_info.text = line
+		ui.info(line)
 	# Drone'un gözü
 	eye.rays = hangar.sensors(sel)
 	var si: PackedFloat32Array = hangar.sensor_info()
@@ -904,16 +768,96 @@ func _update_panels() -> void:
 	eye.queue_redraw()
 	# Beynin kararı
 	var act: PackedFloat32Array = hangar.action(sel)
-	brain.action = act
-	brain.thrust_now = shown_cur[k + 10]
-	brain.layers = hangar.brain_layers()
-	brain.acts = hangar.brain_activations(sel)
-	brain.queue_redraw()
+	brain.rows = _commands(act, shown_cur[k + 10])
+	if mode != "train":
+		_exam_watch(st, gates, t, pos)
+		return
+	net.layers = hangar.brain_layers()
+	net.acts = hangar.brain_activations(sel)
+	net.queue_redraw()
 	infl_label.text = _describe(act, shown_cur[k + 10])
 	if mode == "train" and reward_rows != null and _frame % 6 == 0 and not practice:
 		_update_reward()
 	if mode == "train":
 		_refresh_top()
+
+
+## Komut çubukları: itki (beyaz çizgi: asılı kalma itkisi) ve üç dönüş hızı
+func _commands(a: PackedFloat32Array, thrust: float) -> Array:
+	if a.size() < 4:
+		a = PackedFloat32Array([-1, 0, 0, 0])
+	var thr := clampf(thrust if thrust >= 0.0 else 0.5 * (a[0] + 1.0), 0.0, 1.0)
+	return [
+		{"ad": "İtki", "v": thr, "yazi": "%%%d" % int(round(thr * 100.0)), "isaret": 1.0 / 3.0},
+		{"ad": "Yatış", "v": a[1], "orta": true, "yazi": _word(a[1], "sola", "sağa")},
+		{"ad": "Yunuslama", "v": a[2], "orta": true, "yazi": _word(a[2], "burun yukarı", "burun aşağı")},
+		{"ad": "Sapma", "v": -a[3], "orta": true, "yazi": _word(-a[3], "sola dönüş", "sağa dönüş")},
+	]
+
+
+# ------------------------------------------------------------------ sınavda hakem
+
+## Yıldız ölçülerinin hakem kaydındaki yazılışı: [metin (# yerine değer), ondalık, çarpan]
+const METRICS := {
+	"survived": ["havada kaldı", 0, 1, "havada kalamadı"], "hover_inside": ["hedefte # sn", 1], "gates": ["# kapı", 0],
+	"finish_time": ["# sn", 1, 1, "bitirmedi"], "laps": ["# tur attı", 0], "lap_time": ["tur # sn", 1, 1, "tur tamamlanmadı"],
+	"battery_left": ["pil %#", 0, 100], "rounds": ["# tur eğitim", 0], "neurons": ["# nöron", 0],
+}
+
+
+## Sınav uçuşu sürerken: hedeflerin canlı durumu ve olaylar (geçilen kapılar, hedefte kalınan süre)
+func _exam_watch(st: Dictionary, gates: int, t: float, pos: Vector3) -> void:
+	var total := float(def.get("episode_s", 30.0))
+	ui.progress("%s / %d sn" % [UI.num(t, 1), int(total)], t, total, "en iyi beyin")
+	if ui.hakem.closed or _flight_over:
+		return
+	var hov := float(st.get("hover", 0.0))
+	for k in 3:
+		var parts: Array = []
+		for m in _goal_metrics(k):
+			match m:
+				"survived":
+					parts.append("havada · %s m" % UI.num(pos.y, 1))
+				"hover_inside":
+					parts.append("hedefte %s sn" % UI.num(hov, 1))
+				"gates", "laps":
+					parts.append("%d / %d kapı" % [gates, _finish_gates])
+				"finish_time", "lap_time":
+					parts.append("%s sn" % UI.num(t, 1))
+				"battery_left":
+					parts.append("pil %%%d" % int(round(float(st.get("battery", 1.0)) * 100.0)))
+				"rounds":
+					parts.append("%d tur eğitildi" % hangar.generation())
+		ui.hakem.goal(k, "izleniyor", " · ".join(PackedStringArray(parts)))
+	if gates > int(_said.get("kapi", 0)):
+		_said["kapi"] = gates
+		ui.hakem.event(t, "%d. kapıdan geçti" % gates)
+	var hs := int(hov / 2.0) * 2
+	if _gates_total == 0 and hs >= 2 and hs > int(_said.get("hedef", 0)):
+		_said["hedef"] = hs
+		ui.hakem.event(t, "%d sn'dir hedefin içinde" % hs)
+
+
+## `k`. yıldızın ölçü adları
+func _goal_metrics(k: int) -> Array:
+	var out: Array = []
+	var stars = def.get("goals", {}).get("stars", [])
+	if stars is Array and k < stars.size() and stars[k] is Array:
+		for c in stars[k]:
+			out.append(String(c.get("metric", "")))
+	return out
+
+
+## Sınav bitti: hakem kaydı raporun gerçek sonucuyla kapanır
+func _exam_verdict(text: String) -> void:
+	var rep = args.get("report", {}) if args.get("replay", false) else JSON.parse_string(hangar.exam_report_json())
+	ui.hakem.event(_exam_t, text)
+	if rep is Dictionary and rep.has("stars"):
+		ui.hakem.finish(Egitim.flags_of(rep), Egitim.goal_details(def, rep.get("eval", {}), _setup, METRICS))
+
+
+static func _word(x: float, neg: String, pos: String) -> String:
+	return pos if x > 0.12 else (neg if x < -0.12 else "düz")
 
 
 ## Beynin şu anki kararını sözle anlatır
@@ -951,18 +895,20 @@ func _find_round_goal() -> void:
 
 
 func _refresh_top() -> void:
-	if round_label == null:
+	if mode != "train":
 		return
 	var g: int = hangar.generation()
 	var b: int = hangar.budget()
-	round_label.text = "Tur %d / %d" % [mini(g + (0 if hangar.training_finished() else 1), b), b]
-	Kesif.round_goal_label(round_label, g, _round_goal, _round_goal_star)
+	var note := "bu tur: %s / 2,6 sn" % UI.num(step_in_round * DT, 1)
 	if practice or hangar.training_finished():
-		time_label.text = "bütçe bitti"
+		note = "bütçe bitti"
+	elif _round_goal > 0:
+		note = Kesif.round_goal_text(g, _round_goal, _round_goal_star)
+	elif user_ff:
+		note = "hızlı ileri"
 	elif updating:
-		time_label.text = "beyin güncelleniyor…"
-	else:
-		time_label.text = "bu tur: %s / 2,6 sn deneyim" % UI.num(step_in_round * DT, 1)
+		note = "beyin güncelleniyor…"
+	ui.progress("Tur %d / %d" % [mini(g + (0 if hangar.training_finished() else 1), b), b], g, b, note, _round_goal > 0 and g > _round_goal)
 	if exam_btn != null:
 		exam_btn.disabled = g < 1
 		exam_btn.tooltip_text = "" if g >= 1 else "Önce en az bir tur eğit."
@@ -1031,14 +977,7 @@ func _update_reward() -> void:
 		var digits := 1 if absf(v) < 10.0 else 0
 		row.add_child(UI.label(("+" if v > 0.0 else "") + UI.num(v, digits), 15, UI.GREEN if v > 0.0 else (UI.RED if v < 0.0 else UI.MUTED), true))
 		reward_rows.add_child(row)
-	reward_rows.add_child(HSeparator.new())
-	var tr := UI.hbox(8)
-	var tl := UI.label("Bu denemede toplam", 14, UI.TEXT, true)
-	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tr.add_child(tl)
-	tr.add_child(UI.label(UI.num(total, 1), 16, UI.ORANGE_L, true))
-	reward_rows.add_child(tr)
-	reward_rows.add_child(UI.para("Beyin, toplam ödülü artıran hareketleri güçlendirir.", 12, UI.DIM))
+	ui.note("reward", "bu deneme %s" % ("+" if total > 0.0 else "") + UI.num(total, 1), "Beyin, toplam ödülü artıran hareketleri güçlendirir.")
 
 
 ## Biten turlar: grafik, anlatıcı, hayalet ve bildirim
@@ -1049,6 +988,9 @@ func _after_rounds(count: int) -> void:
 	if chart != null:
 		chart.rounds = hist
 		chart.queue_redraw()
+		ui.set_legend(UcusCharts.legend(hist, _gates_total == 0) + [[UI.TEXT2, "ortalama ödül", "cizgi"]])
+		if not hist.is_empty():
+			ui.chart_stat.text = "%d. tur: %s" % [int(hist[hist.size() - 1]["round"]), _short(hist[hist.size() - 1])]
 	for j in range(maxi(0, hist.size() - count), hist.size()):
 		var r: Dictionary = hist[j]
 		var text := _narrate(r)
@@ -1058,12 +1000,9 @@ func _after_rounds(count: int) -> void:
 		_best_score = maxf(_best_score, sc)
 		lines.append("[b]%d. tur:[/b] %s" % [int(r["round"]), text])
 		if j == hist.size() - 1 and count > 0 and not user_ff:
-			toast_label.text = "%d. tur bitti · beyin güncellendi · deneme uçuşu: %s" % [int(r["round"]), _short(r)]
-			toast.visible = true
-			_toast_t = 2.6
+			ui.round_done("%d. tur: %s" % [int(r["round"]), _short(r)])
 	_hack_check(hist)
-	if narrator != null:
-		narrator.text = "\n".join(lines.slice(maxi(0, lines.size() - 40)))
+	ui.say(lines)
 	if count > 0 or hist.size() > 0:
 		view.set_ghost(hangar.ghost())
 	_refresh_top()
