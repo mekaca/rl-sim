@@ -227,7 +227,7 @@ func open(a: Dictionary) -> void:
 		chart.goals = def.get("goals", {})
 		chart.setup = _setup
 		Egitim.put_chart(ui, chart)
-		ui.set_legend([[UI.GREEN, "indi, durdu" if landing else "bitirdi"], [UI.RED, "kaza"], [UI.SKY, "süre doldu"], [UI.TEXT2, "ortalama ödül", "cizgi"]])
+		ui.set_legend([[UI.TEXT2, "ortalama ödül", "cizgi"]])
 	else:
 		ui.controls.add_child(UI.button("Sonuca dön  →" if args.get("replay", false) else "Sonucu göster  →", "Primary", _finish_exam))
 
@@ -987,8 +987,10 @@ func _commands(a: PackedFloat32Array, engine: float) -> Array:
 
 ## Yıldız ölçülerinin hakem kaydındaki yazılışı: [metin (# yerine değer), ondalık, çarpan]
 const METRICS := {
-	"liftoff_on_runway": ["pistten kalktı", 0], "survived": ["kaza yok", 0], "finished": ["rotayı bitirdi", 0],
-	"waypoints": ["# nokta", 0], "landed": ["indi, durdu", 0], "touchdown_sink": ["teker koyma # m/s", 1],
+	"liftoff_on_runway": ["pistten kalktı", 0, 1, "pistten kalkamadı"], "survived": ["kaza yok", 0, 1, "kaza yaptı"],
+	"finished": ["rotayı bitirdi", 0, 1, "rotayı bitirmedi"],
+	"waypoints": ["# nokta", 0], "landed": ["indi, durdu", 0, 1, "inip durmadı"],
+	"touchdown_sink": ["teker koyma # m/s", 1, 1, "piste değmedi"],
 	"touchdown_error": ["nişana # m", 0], "centerline": ["orta çizgiye # m", 1], "finish_time": ["# sn", 1],
 	"rounds": ["# tur eğitim", 0], "neurons": ["# nöron", 0], "curriculum": ["kolay başlangıç %#", 0, 100],
 }
@@ -1307,6 +1309,7 @@ func _after_rounds(count: int) -> void:
 	if chart != null:
 		chart.rounds = hist
 		chart.queue_redraw()
+		ui.set_legend(UcakCharts.legend(hist) + [[UI.TEXT2, "ortalama ödül", "cizgi"]])
 		if not hist.is_empty():
 			ui.chart_stat.text = "%d. tur: %s" % [int(hist[hist.size() - 1]["round"]), _short(hist[hist.size() - 1])]
 	for j in range(maxi(0, hist.size() - count), hist.size()):

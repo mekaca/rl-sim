@@ -318,7 +318,7 @@ class Gauges extends Control:
 			draw_rect(Rect2(pb.position, Vector2(pb.size.x * clampf(pw / top, 0.0, 1.0), pb.size.y)), UI.ORANGE)
 		if bool(values.get("down", false)):
 			draw_rect(Rect2(x, r.end.y - 2, 70, 16), Color("7f1d1d"))
-			draw_string(bold, Vector2(x, r.end.y + 10), "YERDE", HORIZONTAL_ALIGNMENT_CENTER, 70, 11, Color("fecaca"))
+			draw_string(bold, Vector2(x, r.end.y + 10), "YERDE", HORIZONTAL_ALIGNMENT_CENTER, 70, 12, Color("fecaca"))
 
 	func _feet(r: Rect2) -> void:
 		var font := UI.font()
@@ -342,7 +342,7 @@ class Gauges extends Control:
 			draw_circle(p, 7.5, UI.GREEN if on else (Color("2E4A70") if known else Color("0E2140")))
 			# Adlar dairelerin altında (sağdakiler sağa, soldakiler sola yaslı)
 			var right: bool = at[k].x > 0.0
-			draw_string(font, Vector2(p.x - (0.0 if right else 44.0) - (6.0 if right else -6.0), p.y + 21), names[k], HORIZONTAL_ALIGNMENT_LEFT if right else HORIZONTAL_ALIGNMENT_RIGHT, 44, 11, UI.MUTED)
+			draw_string(font, Vector2(p.x - (0.0 if right else 44.0) - (6.0 if right else -6.0), p.y + 21), names[k], HORIZONTAL_ALIGNMENT_LEFT if right else HORIZONTAL_ALIGNMENT_RIGHT, 44, 12, UI.MUTED)
 		if feet.size() == 4:
 			var n := 0
 			for f in feet:
@@ -507,21 +507,21 @@ class RobotDiagram extends Control:
 		draw_rect(Rect2(imu_at + Vector2(-9, -9), Vector2(18, 9)), ic)
 		if not imu:
 			draw_line(imu_at + Vector2(-12, -12), imu_at + Vector2(12, 2), UI.RED, 2.0)
-		draw_string(bold, imu_at + Vector2(-40, -13), "IMU" + ("" if imu else " (kapalı)"), HORIZONTAL_ALIGNMENT_CENTER, 80, 11, ic)
+		draw_string(bold, imu_at + Vector2(-40, -13), "IMU" + ("" if imu else " (kapalı)"), HORIZONTAL_ALIGNMENT_CENTER, 80, 12, ic)
 		# Etiketler: ön bacağın sağında
 		var hip_r: Vector2 = p.call(0.2, hipy)
 		var knee_r: Vector2 = p.call(0.13, 0.196)
-		draw_string(font, hip_r + Vector2(16, 10), "kalça", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.ORANGE_L)
-		draw_string(font, knee_r + Vector2(12, 4), "diz", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.ORANGE_L)
-		draw_string(font, Vector2(w - 150, 14), "8 motor · en çok %s Nm" % UI.num(torque, 0), HORIZONTAL_ALIGNMENT_RIGHT, 142, 11, UI.TEXT2)
-		draw_string(font, Vector2(w - 150, 28), "eklem hızı: " + ("açık" if joint_speed else "kapalı"), HORIZONTAL_ALIGNMENT_RIGHT, 142, 11, UI.TEXT2 if joint_speed else UI.DIM)
+		draw_string(font, hip_r + Vector2(16, 10), "kalça", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.ORANGE_L)
+		draw_string(font, knee_r + Vector2(12, 4), "diz", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.ORANGE_L)
+		draw_string(font, Vector2(w - 150, 14), "8 motor · en çok %s Nm" % UI.num(torque, 0), HORIZONTAL_ALIGNMENT_RIGHT, 142, 12, UI.TEXT2)
+		draw_string(font, Vector2(w - 150, 28), "eklem hızı: " + ("açık" if joint_speed else "kapalı"), HORIZONTAL_ALIGNMENT_RIGHT, 142, 12, UI.TEXT2 if joint_speed else UI.DIM)
 		# Gövde yüksekliği ölçüsü
 		var ax := 24.0
 		var top: Vector2 = p.call(-0.25, 0.42)
 		draw_line(Vector2(ax, ground), Vector2(ax, top.y), UI.SKY_L, 1.0)
 		draw_line(Vector2(ax - 4, top.y), Vector2(ax + 4, top.y), UI.SKY_L, 1.0)
-		draw_string(font, Vector2(ax + 4, (ground + top.y) * 0.5), "0,42 m", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.SKY_L)
-		draw_string(font, Vector2(8, h - 5), "yandan · önü sağda · 0,5 m boyunda, 8 kg", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
+		draw_string(font, Vector2(ax + 4, (ground + top.y) * 0.5), "0,42 m", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.SKY_L)
+		draw_string(font, Vector2(8, h - 5), "yandan · önü sağda · 0,5 m boyunda, 8 kg", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
 
 
 # ------------------------------------------------------------------ garajdaki ağ şeması
@@ -562,7 +562,7 @@ class NetSketch extends Control:
 				y += step
 			var ymid := (y0 + y - step) * 0.5
 			var on := bool(g[2])
-			draw_string(font, Vector2(0, ymid + 4), "%s %d" % [String(g[0]), cnt], HORIZONTAL_ALIGNMENT_RIGHT, lab_w, 11, (g[3] as Color) if on else UI.DIM)
+			draw_string(font, Vector2(0, ymid + 4), "%s %d" % [String(g[0]), cnt], HORIZONTAL_ALIGNMENT_RIGHT, lab_w, 12, (g[3] as Color) if on else UI.DIM)
 			if not on:
 				draw_line(Vector2(x_in - 5, y0 - step * 0.5), Vector2(x_in + 5, y - step * 0.5), UI.RED, 1.5)
 			y += gap
@@ -597,9 +597,9 @@ class NetSketch extends Control:
 			var p: Vector2 = outs[i]
 			draw_circle(p, 4.4, Color("0A1730"))
 			draw_circle(p, 3.6, UI.ORANGE_L)
-			draw_string(font, p + Vector2(7, 4), "kalça" if i % 2 == 0 else "diz", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, UI.DIM)
+			draw_string(font, p + Vector2(7, 4), "kalça" if i % 2 == 0 else "diz", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
 		var sizes: Array = [str(n_in)]
 		for x in hidden_layers:
 			sizes.append(str(x))
 		sizes.append("8")
-		draw_string(font, Vector2(x_in, h - 3), " → ".join(sizes), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
+		draw_string(font, Vector2(x_in, h - 3), " → ".join(sizes), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)

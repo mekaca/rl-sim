@@ -1050,7 +1050,7 @@ func _commands(a: PackedFloat32Array) -> Array:
 
 ## Yıldız ölçülerinin hakem kaydındaki yazılışı: [metin (# yerine değer), ondalık, çarpan]
 const METRICS := {
-	"survived": ["ayakta kaldı", 0], "distance": ["# m yürüdü", 1], "rounds": ["# tur eğitim", 0],
+	"survived": ["ayakta kaldı", 0, 1, "düştü"], "distance": ["# m yürüdü", 1], "rounds": ["# tur eğitim", 0],
 	"neurons": ["# nöron", 0], "sensors": ["# sensör", 0], "torque": ["# Nm motor", 0],
 }
 

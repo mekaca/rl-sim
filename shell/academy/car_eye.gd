@@ -123,7 +123,7 @@ func _draw() -> void:
 		for t in tags:
 			var n: int = t["count"]
 			var tag := "%s %d m" % [t["name"], int(round(float(t["d"])))] if n == 1 else "%d %s · %d m" % [n, t["name"], int(round(float(t["d"])))]
-			draw_string(font, Rect2(t["rect"]).position + Vector2(0, 11), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(t["col"]).lightened(0.3))
+			draw_string(font, Rect2(t["rect"]).position + Vector2(0, 11), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(t["col"]).lightened(0.3))
 	elif setup_cam_cols > 0:
 		# Kamera açık ama şu an görüntü yok (canlı sürüş yok)
 		draw_string(font, Vector2(0, 13), "kamera · %d sütun" % setup_cam_cols, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)

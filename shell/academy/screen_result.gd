@@ -1,136 +1,122 @@
 extends Control
-## Sınav sonucu: yıldızlar, eğitim pistindeki ve (varsa) hiç görmediği pistteki sürüş, "Ne
-## oldu?", hedefler, kullanılan bütçe ve öğrenilen kavram.
-## Önce keşif (kesif.gd): ipucu kademeli (gözlem, soru, çözüm; "İpucunun devamını göster"), seviyenin ilk
-## sınavından sonra "Tahminin" kartı, kavram yalnızca geçen sınavda ("Öğrendiğin kavram").
+## Sürüş Akademisi'nin sınav sonucu. Çerçevesi sonuc.gd'de (yıldızlar, hedefler, kademeli ipucu, kavram,
+## tahmin); burada sınav sürüşünün izi, ölçüleri ve hikâyesi. Seviyenin hiç görmediği pistlerde ek
+## sınavları varsa haritanın üstündeki sekmelerle gezilir (ek sınavlar ikinci yıldızdan sonra yapılır).
 
 const UI := preload("res://academy/ui.gd")
 const TrackMap := preload("res://academy/track_map.gd")
+const Charts := preload("res://academy/charts.gd")
 const Kesif := preload("res://academy/kesif.gd")
+const Sonuc := preload("res://academy/sonuc.gd")
 
 const HEADLINES := ["Henüz olmadı", "Tur tamam! Ama daha iyisi var", "İyi sürüş, ama henüz usta değil", "Usta sürücü!"]
 
 var app
+## Sınav raporu: {report: {main, tests, stars, …}, stars, hints…, used_generations, budget, best_gen, sensor_points}
 var res: Dictionary = {}
+## Sınavlar: [[ad, sürüş raporu], …]; ilki ana sınav
+var _drives: Array = []
+var _box: VBoxContainer
+var _tabs: Array = []
 
 
 func open(args: Dictionary) -> void:
 	res = args.get("report", {})
 	var def: Dictionary = app.level_def(app.level_id)
 	var rep: Dictionary = res.get("report", {})
-	var stars := int(res.get("stars", 0))
 	var main: Dictionary = rep.get("main", {})
 	var tests: Array = rep.get("tests", [])
-	var star_flags: Array = rep.get("stars", [false, false, false])
-
-	var root := UI.vbox(14)
-	var m := UI.margin(root, 28, 18, 28, 20)
-	add_child(m)
-	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	var top := UI.hbox(16)
-	var tv := UI.vbox(2)
-	tv.add_child(UI.label("Seviye %d · %s · Sınav" % [int(def["number"]), def["title"]], 13, UI.MUTED))
-	tv.add_child(UI.label(HEADLINES[clampi(stars, 0, 3)], 32, UI.TEXT, true))
-	top.add_child(tv)
-	top.add_child(UI.spacer())
-	top.add_child(UI.stars(stars, 46))
-	root.add_child(top)
-
-	var body := UI.hbox(18)
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(body)
-
-	# ---------------------------------------------------------------- sol: sürüşler
-	var left := Kesif.column(body, 1.35)
-	var drives := UI.hbox(14)
-	drives.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left.add_child(drives)
-	drives.add_child(_drive_card("Eğitim pisti", main, 0, true))
+	var flags: Array = rep.get("stars", [false, false, false])
+	_drives = [["Eğitim pisti", main]]
 	var level_tests: Array = JSON.parse_string(app.acad.level_json()).get("tests", [])
 	for k in level_tests.size():
-		var r: Dictionary = tests[k] if k < tests.size() else {}
-		drives.add_child(_drive_card(String(level_tests[k]["name"]), r, k + 1, not r.is_empty()))
-
-	var wc: Array = UI.card("NE OLDU?", "", 8)
-	var what := _what_happened(main, star_flags, def)
-	wc[1].add_child(UI.para(what, 15, UI.TEXT))
-	# Kademeli ipucu: gözlem, soru, çözüm (raporun hints, hints_observe, hints_question dizileri)
-	wc[1].add_child(Kesif.hint_box(app, app.level_id, Kesif.hint_entries(res, def), what, stars))
-	left.add_child(wc[0])
-
-	# ---------------------------------------------------------------- sağ: hedefler ve bütçe
-	var right := Kesif.column(body)
-	# Seviyenin ilk sınavından sonra: brifingdeki tahmin, doğru muydu, açıklaması
-	var pc := Kesif.prediction_result_card(app, app.level_id, def)
-	if pc != null:
-		right.add_child(pc)
-	var g: Array = UI.card("HEDEFLER", "", 8)
-	var texts: Array = def["goals"]["texts"]
-	for k in 3:
-		var row := UI.hbox(10)
-		var sl := UI.label(UI.stars_text(k + 1, k + 1), 15, UI.STAR)
-		sl.custom_minimum_size.x = 52
-		row.add_child(sl)
-		var t := UI.para(texts[k], 15, UI.TEXT)
-		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(t)
-		var ok: bool = k < star_flags.size() and bool(star_flags[k])
-		row.add_child(UI.chip("tamam" if ok else "olmadı", UI.GREEN if ok else UI.RED, Color("0F3A2A") if ok else Color("3A1616")))
-		g[1].add_child(row)
-	right.add_child(g[0])
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 12)
-	for item in [["Kullanılan nesil", "%d / %d" % [int(res.get("used_generations", 0)), int(res.get("budget", 0))]],
-			["En iyi nesil", "%d." % int(res.get("best_gen", 0))],
-			["Sensör puanı", UI.num(float(res.get("sensor_points", 0)))]]:
-		var c: Array = UI.card("", "Card2", 2)
-		c[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		c[1].add_child(UI.label(item[0], 12, UI.MUTED))
-		c[1].add_child(UI.label(item[1], 20, UI.TEXT, true))
-		grid.add_child(c[0])
-	right.add_child(grid)
-	# Kavram seviye geçilince açılır
-	var lc := Kesif.concept_card(app, app.level_id, def, stars)
-	if lc != null:
-		right.add_child(lc)
-	right.add_child(UI.spacer())
-
-	var bottom := UI.hbox(12)
-	bottom.add_child(UI.button("Garaja dön ve dene", "", _garage))
-	bottom.add_child(UI.button("Akademiye dön", "", _map))
-	bottom.add_child(UI.spacer())
-	var nxt: String = app.next_after(app.level_id)
-	if nxt != "" and app.stars_of(app.level_id) > 0:
-		var nb := UI.button("Sonraki: %s  →" % app.level_def(nxt)["title"], "Primary", _next.bind(nxt))
-		nb.custom_minimum_size.x = 260
-		bottom.add_child(nb)
-	root.add_child(bottom)
+		_drives.append([String(level_tests[k]["name"]), tests[k] if k < tests.size() else {}])
+	var sj = JSON.parse_string(app.acad.setup_json())
+	var su: Dictionary = sj if sj is Dictionary else {}
+	var br: Dictionary = su.get("brain", {})
+	var curve := {}
+	var hist = JSON.parse_string(app.acad.history_json())
+	if hist is Array and not hist.is_empty():
+		var chart := Charts.GenChart.new()
+		for h in hist:
+			chart.best.append(float(h["best_progress"]))
+			chart.mean.append(float(h["mean_progress"]))
+		chart.budget = int(res.get("budget", hist.size()))
+		curve = {"title": "Eğitim · pistte ilerleme", "chart": chart,
+			"legend": [[UI.ORANGE, "neslin en iyisi"], [UI.SKY, "neslin ortalaması"]]}
+	Sonuc.build(self, app, {
+		"res": res, "stars": int(res.get("stars", 0)), "flags": flags, "replay": bool(args.get("replay", false)),
+		"details": _details(def, main, su, tests, level_tests.size()),
+		"headlines": HEADLINES, "what": _what_happened(main, flags, def),
+		"chips": ["%d / %d nesil" % [int(res.get("used_generations", 0)), int(res.get("budget", 0))],
+			"En iyi %d. nesil" % int(res.get("best_gen", 0)),
+			"Sensör %s puan · %d × %d" % [UI.num(float(res.get("sensor_points", 0))), int(br.get("layers", 0)), int(br.get("neurons", 0))]],
+		"trace_title": "Sınav izi · üstten", "fill": _trace.bind(clampi(int(args.get("which", 0)), 0, _drives.size() - 1)),
+		"ev": {}, "setup": su, "curve": curve})
 
 
-func _drive_card(title: String, r: Dictionary, which: int, ran: bool) -> PanelContainer:
-	var c: Array = UI.card("", "", 8)
-	c[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var h := UI.hbox(8)
-	var tl := UI.label(title, 17, UI.TEXT, true)
-	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(tl)
-	if not ran:
-		h.add_child(UI.chip("denenmedi", UI.MUTED))
-	elif bool(r.get("lap", false)):
-		h.add_child(UI.chip("geçti", UI.GREEN, Color("0F3A2A")))
-	else:
-		h.add_child(UI.chip("kaldı", UI.RED, Color("3A1616")))
-	c[1].add_child(h)
-	if not ran:
-		c[1].add_child(UI.para("Bu sınav ikinci yıldızdan sonra yapılır.", 14, UI.DIM))
-		return c[0]
-	# Haritada sürüşün yolu (sınav pisti başka olabilir: görünümü o piste geçirip okuyoruz)
+## Üç hedefin sınavda ölçülen değeri: her hedef için [[metin, tuttu mu], …]. Üçüncü yıldız ikincisiz
+## verilmez: kendi koşulu tuttuğu hâlde yıldız yoksa nedeni yazılır.
+func _details(def: Dictionary, main: Dictionary, su: Dictionary, tests: Array, total: int) -> Array:
+	var flags: Array = res.get("report", {}).get("stars", [false, false, false])
+	var lap := bool(main.get("lap", false))
+	var third: Dictionary = def.get("goals", {}).get("third", {})
+	var limit := int(third.get("value", 0))
+	var last := []
+	match String(third.get("kind", "")):
+		"max_generations":
+			var used := int(res.get("used_generations", 0))
+			last = [["%d nesil eğitildi" % used, used <= limit]]
+		"max_rays":
+			var rays := int(su.get("lidar", {}).get("rays", 0))
+			last = [["%d LIDAR ışını" % rays, rays <= limit]]
+		_:
+			if not tests.is_empty():
+				var ok := tests.filter(func(t: Dictionary) -> bool: return bool(t.get("lap", false))).size()
+				last = [["%d ek sınavdan %d'%s geçti" % [total, ok, Kesif.ek_si(ok)], ok == total]]
+	if not bool(flags[1]):
+		last.append(["önce ikinci yıldız gerekli", false])
+	return [
+		[["turu bitirdi" if lap else "turun %%%d'i · %s" % [int(minf(float(main.get("progress", 0)), 1.0) * 100), UI.end_text(String(main.get("end", "")))], lap]],
+		[["%s sn" % UI.num(float(main["lap_time"])) if lap and main.get("lap_time", null) != null else "tur bitmedi", bool(flags[1])]],
+		last]
+
+
+## Sol kart: ek sınav varsa sekmeler; altında seçili sürüşün haritası ve ölçüleri
+func _trace(box: VBoxContainer, which: int) -> void:
+	if _drives.size() > 1:
+		var row := HFlowContainer.new()
+		row.add_theme_constant_override("h_separation", 6)
+		row.add_theme_constant_override("v_separation", 6)
+		for k in _drives.size():
+			var r: Dictionary = _drives[k][1]
+			var mark := "" if r.is_empty() else ("✓ " if bool(r.get("lap", false)) else "✗ ")
+			var b := UI.button(mark + String(_drives[k][0]), "Toggle", _show.bind(k))
+			b.toggle_mode = true
+			_tabs.append(b)
+			row.add_child(b)
+		box.add_child(row)
+	_box = UI.vbox(10)
+	_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(_box)
+	_show(which)
+
+
+func _show(which: int) -> void:
+	for k in _tabs.size():
+		_tabs[k].set_pressed_no_signal(k == which)
+	for c in _box.get_children():
+		_box.remove_child(c)
+		c.queue_free()
+	var r: Dictionary = _drives[which][1]
+	if r.is_empty():
+		var note := UI.para("Bu sınav ikinci yıldızdan sonra yapılır: araban burayı hiç görmedi." if which > 0 else "Sınav sonucu yok.", 16, UI.MUTED)
+		note.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		_box.add_child(note)
+		return
+	# Haritada sürüşün yolu (ek sınavın pisti başka olabilir: görünümü o piste geçirip okuyoruz)
 	app.acad.exam_begin(which)
 	var tm := TrackMap.new()
-	tm.custom_minimum_size = Vector2(240, 200)
-	tm.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tm.show_zones = false
 	tm.set_track(app.acad.track_left(), app.acad.track_right(), app.acad.track_center(), JSON.parse_string(app.acad.world_json(false)))
 	var pts := PackedVector2Array()
@@ -138,26 +124,22 @@ func _drive_card(title: String, r: Dictionary, which: int, ran: bool) -> PanelCo
 	var ys: Array = r.get("ys", [])
 	for i in mini(xs.size(), ys.size()):
 		pts.append(Vector2(float(xs[i]), float(ys[i])))
-	tm.trails = [{"points": pts, "color": UI.ORANGE, "end": r.get("end", "")}]
+	tm.trails = [{"points": pts, "color": UI.LINE, "end": r.get("end", "")}]
 	app.acad.solo_end()
-	c[1].add_child(tm)
-	var stats := GridContainer.new()
-	stats.columns = 2
-	stats.add_theme_constant_override("h_separation", 16)
-	var rows := []
+	_box.add_child(Sonuc.grow(tm, Vector2(260, 220)))
+	_box.add_child(Sonuc.stats(_stats(r)))
+	_box.add_child(Sonuc.watch_button("Sürüşü izle", _watch.bind(which)))
+
+
+func _stats(r: Dictionary) -> Array:
+	var rows: Array = [["Sonuç", UI.end_text(String(r.get("end", "")))]]
 	if r.get("lap_time", null) != null:
 		rows.append(["Tur süresi", "%s sn" % UI.num(float(r["lap_time"]))])
 	else:
 		rows.append(["Tamamlanan", "%%%d" % int(minf(float(r.get("progress", 0)), 1.0) * 100)])
-		rows.append(["Sonuç", UI.end_text(String(r.get("end", "")))])
 	if float(r.get("max_speed_near_pedestrian", 0)) > 0.0:
 		rows.append(["Yaya yakınında en yüksek hız", "%s m/s" % UI.num(float(r["max_speed_near_pedestrian"]))])
-	for row in rows:
-		stats.add_child(UI.label(row[0], 14, UI.MUTED))
-		stats.add_child(UI.label(row[1], 15, UI.TEXT, true))
-	c[1].add_child(stats)
-	c[1].add_child(UI.button("Sürüşü izle", "", _watch.bind(which)))
-	return c[0]
+	return rows
 
 
 func _what_happened(main: Dictionary, flags: Array, def: Dictionary) -> String:
@@ -175,16 +157,3 @@ func _what_happened(main: Dictionary, flags: Array, def: Dictionary) -> String:
 
 func _watch(which: int) -> void:
 	app.go("training", {"mode": "exam", "which": which, "replay": true, "report": res})
-
-
-func _garage() -> void:
-	app.go("garage")
-
-
-func _map() -> void:
-	app.go("map")
-
-
-func _next(id: String) -> void:
-	app.select_level(id)
-	app.go("briefing")

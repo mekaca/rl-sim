@@ -32,6 +32,14 @@ static func crashed(id: String) -> bool:
 	return Yardim.crashed(id)
 
 
+## Deneme grafiğinin renk açıklaması (`hover`: asılı kalma seviyesinde süre dolması başarıdır)
+static func legend(rounds: Array, hover: bool) -> Array:
+	var names := END_SHORT.duplicate()
+	if hover:
+		names["timeout"] = "havada kaldı"
+	return load("res://academy/egitim.gd").end_legend(rounds, Yardim, names)
+
+
 static func flat(v) -> Vector2:
 	return Yardim.flat(v)
 
@@ -210,7 +218,7 @@ class CourseMap extends Control:
 			var w := maxf(2.2 * _sc, 10.0)
 			draw_rect(Rect2(s - Vector2(w, w) * 0.5, Vector2(w, w)), Color("2a3542"))
 			draw_rect(Rect2(s - Vector2(w, w) * 0.5, Vector2(w, w)), UI.GREEN, false, 1.5)
-			draw_string(font, s + Vector2(-60, w * 0.5 + 14), "kalkış", HORIZONTAL_ALIGNMENT_CENTER, 120, 11, UI.MUTED)
+			draw_string(font, s + Vector2(-60, w * 0.5 + 14), "kalkış", HORIZONTAL_ALIGNMENT_CENTER, 120, 12, UI.MUTED)
 		# Kapılar: açıklık (kalın çizgi), geçiş yönü (ok), sıra ve yükseklik
 		var half := float(course.get("half", 1.0))
 		for k in gates.size():
@@ -232,7 +240,7 @@ class CourseMap extends Control:
 			draw_circle(lab, 9.0, Color("0E2140"))
 			draw_string(bold, lab + Vector2(-9, 4), str(k + 1), HORIZONTAL_ALIGNMENT_CENTER, 18, 12, UI.TEXT)
 			if show_heights:
-				draw_string(font, lab + Vector2(-30, 21), "%s m" % UI.num(float(g["pos"][1])), HORIZONTAL_ALIGNMENT_CENTER, 60, 10, UI.MUTED)
+				draw_string(font, lab + Vector2(-30, 21), "%s m" % UI.num(float(g["pos"][1])), HORIZONTAL_ALIGNMENT_CENTER, 60, 12, UI.MUTED)
 		# Uçuş yolları
 		for t in trails:
 			var pts := PackedVector2Array()
@@ -254,7 +262,7 @@ class CourseMap extends Control:
 		var bar := step * _sc
 		var y := size.y - 6
 		draw_line(Vector2(10, y), Vector2(10 + bar, y), UI.MUTED, 2.0)
-		draw_string(font, Vector2(16 + bar, y + 4), "%d m" % int(step), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
+		draw_string(font, Vector2(16 + bar, y + 4), "%d m" % int(step), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)
 
 
 # ------------------------------------------------------------------ deneme uçuşları grafiği
@@ -426,7 +434,7 @@ class DroneEye extends Control:
 		var tilt := rad_to_deg(acos(clampf(u.z, -1.0, 1.0)))
 		draw_string(font, Vector2(r.position.x + 6, r.end.y - 24), "eğim %d° · hız %s m/s" % [int(round(tilt)), UI.num(vel_body.length())], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 8, 12, UI.TEXT2)
 		var climb := vel_body.z
-		draw_string(font, Vector2(r.position.x + 6, r.end.y - 8), "%s %s m/s · yüksekliği bilmez" % ["tırmanma" if climb >= 0.0 else "alçalma", UI.num(absf(climb))], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 8, 11, UI.DIM)
+		draw_string(font, Vector2(r.position.x + 6, r.end.y - 8), "%s %s m/s · yüksekliği bilmez" % ["tırmanma" if climb >= 0.0 else "alçalma", UI.num(absf(climb))], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 8, 12, UI.DIM)
 
 	## Ufuk çizgisinin çemberi kestiği iki nokta (toprak çokgenini kapatmak için)
 	func _chord(c: Vector2, rad: float, hz: Vector2, along: Vector2) -> PackedVector2Array:
@@ -480,7 +488,7 @@ class DroneEye extends Control:
 			var a := TAU * k / 8.0
 			var p := cc + Vector2(sin(a), -cos(a)) * cr
 			draw_line(p, p - (p - cc).normalized() * (6.0 if k % 2 == 0 else 3.0), Color("3b4a5e"), 1.0)
-		draw_string(font, cc + Vector2(-20, -cr - 4), "burun", HORIZONTAL_ALIGNMENT_CENTER, 40, 10, UI.DIM)
+		draw_string(font, cc + Vector2(-20, -cr - 4), "burun", HORIZONTAL_ALIGNMENT_CENTER, 40, 12, UI.DIM)
 		if has_second and Vector2(beacon2.x, beacon2.y).length() > 0.05:
 			var a2 := atan2(beacon2.y, beacon2.x)
 			var d2 := Vector2(-sin(a2), -cos(a2))
@@ -565,6 +573,6 @@ class SensorPreview extends Control:
 				draw_line(c, end, Color(0.98, 0.48, 0.29, 0.95) if near else Color(0.22, 0.74, 0.97, 0.8), 1.6)
 				draw_circle(end, 2.5, UI.ORANGE if near else UI.SKY)
 		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -12), c + Vector2(-8, 7), c + Vector2(8, 7)]), UI.STAR)
-		draw_string(font, Vector2(8, 16), "üstten görünüş · halkalar 5 m", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.DIM)
+		draw_string(font, Vector2(8, 16), "üstten görünüş · halkalar 5 m", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
 		if rays == 0:
 			draw_string(font, Vector2(8, 34), "Sensör kapalı: drone ağaçları göremez", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)

@@ -222,7 +222,7 @@ func _back() -> void:
 		"exam":
 			app.acad.solo_end()
 			if args.get("replay", false):
-				app.go("result", {"report": args.get("report", {}), "replay": true})
+				app.go("result", {"report": args.get("report", {}), "replay": true, "which": int(args.get("which", 0))})
 			else:
 				app.go("garage")
 		_:
@@ -298,7 +298,7 @@ func _restart_manual() -> void:
 func _finish_exam() -> void:
 	if args.get("replay", false):
 		app.acad.solo_end()
-		app.go("result", {"report": args.get("report", {}), "replay": true})
+		app.go("result", {"report": args.get("report", {}), "replay": true, "which": int(args.get("which", 0))})
 		return
 	var rep = _report if _report != null else JSON.parse_string(app.acad.exam_report_json())
 	app.acad.solo_end()

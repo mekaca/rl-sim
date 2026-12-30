@@ -420,6 +420,8 @@ class SiteMap extends Control:
 	var props: Array = []
 	## [{points: PackedVector3Array, color, end}]
 	var trails: Array = []
+	## Ustalık yıldızının iniş alanına uzaklığı (m): kesik yeşil halka; yoksa NAN
+	var goal_ring := NAN
 	var caption := "üstten · iniş alanı ortada"
 	var _r := 50.0
 	var _sc := 2.0
@@ -466,18 +468,21 @@ class SiteMap extends Control:
 		if far_dir.length() > 0.5:
 			var e := _c + far_dir.normalized() * (_r * _sc - 2.0)
 			draw_circle(e, 4.0, Color("9CC0E4"))
-			draw_string(UI.font(), e + far_dir.normalized() * 6.0 + Vector2(-14 if far_dir.x < 0.0 else 2, 4), "üs", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.TEXT2)
+			draw_string(UI.font(), e + far_dir.normalized() * 6.0 + Vector2(-14 if far_dir.x < 0.0 else 2, 4), "üs", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.TEXT2)
 		# Eğitimin başlangıç bölgesi
 		if start_offset > 0.0:
 			var segs := 48
 			for k in segs:
 				if k % 2 == 0:
 					draw_arc(_c, start_offset * _sc, TAU * k / segs, TAU * (k + 1) / segs, 3, Color(0.49, 0.83, 0.99, 0.6), 1.5)
-			draw_string(font, _c + Vector2(-90, start_offset * _sc + 13), "eğitimde başlangıç bölgesi", HORIZONTAL_ALIGNMENT_CENTER, 180, 10, UI.SKY_L)
+			draw_string(font, _c + Vector2(-90, start_offset * _sc + 13), "eğitimde başlangıç bölgesi", HORIZONTAL_ALIGNMENT_CENTER, 180, 12, UI.SKY_L)
 		# İniş alanı
 		draw_circle(_c, pad_radius * _sc, Color(0.98, 0.57, 0.24, 0.22))
 		draw_arc(_c, pad_radius * _sc, 0, TAU, 48, UI.ORANGE, 2.0)
-		draw_string(bold, _c + Vector2(-40, pad_radius * _sc + 13), "iniş alanı", HORIZONTAL_ALIGNMENT_CENTER, 80, 10, UI.ORANGE_L)
+		draw_string(bold, _c + Vector2(-40, pad_radius * _sc + 13), "iniş alanı", HORIZONTAL_ALIGNMENT_CENTER, 80, 12, UI.ORANGE_L)
+		if not is_nan(goal_ring) and goal_ring > 0.0:
+			for k in 24:
+				draw_arc(_c, goal_ring * _sc, TAU * k / 24.0, TAU * (k + 0.55) / 24.0, 3, UI.GREEN, 1.5)
 		# Sınavın başlangıcı
 		if exam_start != Vector3.INF:
 			var s := to_screen(exam_start.x, exam_start.z)
@@ -488,7 +493,7 @@ class SiteMap extends Control:
 				var d := (e - s).normalized()
 				var n := Vector2(-d.y, d.x)
 				draw_colored_polygon(PackedVector2Array([e + d * 5, e - d * 3 + n * 4, e - d * 3 - n * 4]), UI.STAR)
-			draw_string(bold, s + Vector2(-40, -9), "sınav", HORIZONTAL_ALIGNMENT_CENTER, 80, 10, UI.STAR)
+			draw_string(bold, s + Vector2(-40, -9), "sınav", HORIZONTAL_ALIGNMENT_CENTER, 80, 12, UI.STAR)
 		# İniş yolları
 		for t in trails:
 			var pts := PackedVector2Array()
@@ -511,8 +516,8 @@ class SiteMap extends Control:
 		var sl := 10.0 * _sc
 		var y0 := size.y - 20.0
 		draw_line(Vector2(size.x - 14 - sl, y0), Vector2(size.x - 14, y0), UI.TEXT2, 1.5)
-		draw_string(font, Vector2(size.x - 14 - sl - 30, y0 - 3), "10 m", HORIZONTAL_ALIGNMENT_CENTER, sl + 60, 10, UI.TEXT2)
-		draw_string(font, Vector2(8, size.y - 3), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
+		draw_string(font, Vector2(size.x - 14 - sl - 30, y0 - 3), "10 m", HORIZONTAL_ALIGNMENT_CENTER, sl + 60, 12, UI.TEXT2)
+		draw_string(font, Vector2(8, size.y - 3), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
 
 
 # ------------------------------------------------------------------ inişin yükseklik grafiği
@@ -532,7 +537,7 @@ class Profile extends Control:
 	func _draw() -> void:
 		var font := UI.font()
 		draw_rect(Rect2(Vector2.ZERO, size), Color("08101F"))
-		var left := 34.0
+		var left := 42.0
 		var bottom := size.y - 18.0
 		var top := 8.0
 		var right := size.x - 8.0
@@ -546,9 +551,9 @@ class Profile extends Control:
 			var v := hi * g / 4.0
 			var y := bottom - (bottom - top) * g / 4.0
 			draw_line(Vector2(left, y), Vector2(right, y), Color("1D3457"), 1.0)
-			draw_string(font, Vector2(0, y + 4), "%d m" % int(v), HORIZONTAL_ALIGNMENT_RIGHT, left - 4, 10, UI.DIM)
+			draw_string(font, Vector2(0, y + 4), "%d m" % int(v), HORIZONTAL_ALIGNMENT_RIGHT, left - 4, 12, UI.DIM)
 		if n < 2:
-			draw_string(font, Vector2(left, size.y - 3), "süre (sn)", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
+			draw_string(font, Vector2(left, size.y - 3), "süre (sn)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
 			return
 		var pts := PackedVector2Array()
 		var prev_ground := false
@@ -567,9 +572,9 @@ class Profile extends Control:
 			draw_line(e + Vector2(-5, 5), e + Vector2(5, -5), UI.RED, 2.5)
 		elif end == "landed":
 			draw_circle(e, 4.5, UI.GREEN)
-		draw_string(font, Vector2(left, size.y - 3), "0 sn", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
-		draw_string(font, Vector2(right - 80, size.y - 3), "%d sn" % int(round(dur)), HORIZONTAL_ALIGNMENT_RIGHT, 80, 10, UI.DIM)
-		draw_string(font, Vector2(left + 50, size.y - 3), "yükseklik – süre · mavi nokta: yere değdi", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
+		draw_string(font, Vector2(left, size.y - 3), "0 sn", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
+		draw_string(font, Vector2(right - 80, size.y - 3), "%d sn" % int(round(dur)), HORIZONTAL_ALIGNMENT_RIGHT, 80, 12, UI.DIM)
+		draw_string(font, Vector2(left + 50, size.y - 3), "yükseklik – süre · mavi nokta: yere değdi", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
 
 
 # ------------------------------------------------------------------ roketin yandan şeması
@@ -636,7 +641,7 @@ class RocketDiagram extends Control:
 		var gs: Vector2 = p.call(-0.4, 1.6)
 		var gc := UI.GREEN if gravity else UI.DIM
 		draw_rect(Rect2(gs - Vector2(6, 6), Vector2(12, 12)), gc)
-		draw_string(bold, gs + Vector2(-4, 4), "g", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("0A1730"))
+		draw_string(bold, gs + Vector2(-4, 4), "g", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("0A1730"))
 		if not gravity:
 			draw_line(gs + Vector2(-9, -9), gs + Vector2(9, 9), UI.RED, 2.0)
 		# Etiketler (sağda)
@@ -648,9 +653,9 @@ class RocketDiagram extends Control:
 			[("uçuş bilgisayarı" if control != "elle" else "elle denetim (yalpa)"), UI.SKY_L]]
 		var y := 16.0
 		for r in rows:
-			draw_string(font, Vector2(lx, y), String(r[0]), HORIZONTAL_ALIGNMENT_LEFT, w - lx - 4, 11, r[1])
+			draw_string(font, Vector2(lx, y), String(r[0]), HORIZONTAL_ALIGNMENT_LEFT, w - lx - 4, 12, r[1])
 			y += 16.0
-		draw_string(font, Vector2(8, h - 4), "yandan · 1,2 t kuru + 0,6 t yakıt", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
+		draw_string(font, Vector2(8, h - 4), "yandan · 1,2 t kuru + 0,6 t yakıt", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
 
 
 # ------------------------------------------------------------------ garajdaki ağ şeması
@@ -691,7 +696,7 @@ class NetSketch extends Control:
 				y += step
 			var ymid := (y0 + y - step) * 0.5
 			var on := bool(g[2])
-			draw_string(font, Vector2(0, ymid + 4), "%s %d" % [String(g[0]), cnt], HORIZONTAL_ALIGNMENT_RIGHT, lab_w, 11, (g[3] as Color) if on else UI.DIM)
+			draw_string(font, Vector2(0, ymid + 4), "%s %d" % [String(g[0]), cnt], HORIZONTAL_ALIGNMENT_RIGHT, lab_w, 12, (g[3] as Color) if on else UI.DIM)
 			if not on:
 				draw_line(Vector2(x_in - 5, y0 - step * 0.5), Vector2(x_in + 5, y - step * 0.5), UI.RED, 1.5)
 			y += gap
@@ -727,9 +732,9 @@ class NetSketch extends Control:
 			var p: Vector2 = outs[i]
 			draw_circle(p, 5.0, Color("0A1730"))
 			draw_circle(p, 4.0, UI.ORANGE_L)
-			draw_string(font, p + Vector2(8, 4), String(outputs[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
+			draw_string(font, p + Vector2(8, 4), String(outputs[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
 		var sizes: Array = [str(n_in)]
 		for x in hidden_layers:
 			sizes.append(str(x))
 		sizes.append(str(no))
-		draw_string(font, Vector2(x_in, h - 3), " → ".join(sizes), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
+		draw_string(font, Vector2(x_in, h - 3), " → ".join(sizes), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)

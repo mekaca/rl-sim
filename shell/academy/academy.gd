@@ -274,13 +274,18 @@ func go(screen: String, args: Dictionary = {}) -> void:
 	s.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	current = s
 	s.call("open", args)
-	if not (opts.has("bot") or _shot_path != "" or DisplayServer.get_name() == "headless"):
+	if not quiet():
 		# Yumuşak belirme: saydamdan, hafif aşağıdan
 		s.modulate.a = 0.0
 		s.position.y = 10.0
 		var tw := s.create_tween().set_parallel(true)
 		tw.tween_property(s, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw.tween_property(s, "position:y", 0.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## Hareket ve kutlama kapalı: bot, ekran görüntüsü ve başsız koşular
+func quiet() -> bool:
+	return opts.has("bot") or _shot_path != "" or DisplayServer.get_name() == "headless"
 
 
 # ------------------------------------------------------------------ seviyeler

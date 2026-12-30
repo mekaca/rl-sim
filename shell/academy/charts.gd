@@ -69,8 +69,8 @@ class BrainView extends Control:
 		var col := UI.ORANGE if v >= 0.0 else UI.SKY
 		draw_rect(Rect2(minf(mid, x1), y + 6, absf(x1 - mid), 10), col)
 		draw_line(Vector2(mid, y + 3), Vector2(mid, y + 19), UI.TEXT2, 1.0)
-		draw_string(font, Vector2(0, y + 32), lo_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
-		draw_string(font, Vector2(w - 80, y + 32), hi_text, HORIZONTAL_ALIGNMENT_RIGHT, 80, 10, UI.DIM)
+		draw_string(font, Vector2(0, y + 32), lo_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.DIM)
+		draw_string(font, Vector2(w - 80, y + 32), hi_text, HORIZONTAL_ALIGNMENT_RIGHT, 80, 12, UI.DIM)
 
 	func _draw() -> void:
 		var top := 4.0

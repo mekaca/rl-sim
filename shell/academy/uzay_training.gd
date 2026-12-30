@@ -252,7 +252,7 @@ func open(a: Dictionary) -> void:
 		chart.goals = def.get("goals", {})
 		chart.setup = _setup
 		Egitim.put_chart(ui, chart)
-		ui.set_legend([[UI.GREEN, "iniş alanına"], [UI.CONE, "alanın dışına"], [UI.STAR, "yıldızlı"], [UI.TEXT2, "ortalama ödül", "cizgi"]])
+		ui.set_legend([[UI.GREEN, "iniş alanına"], [UI.CONE, "alanın dışına"], [UI.RED, "inen yok"], [UI.STAR, "yıldızlı"], [UI.TEXT2, "ortalama ödül", "cizgi"]])
 	else:
 		ui.controls.add_child(UI.button("Sonuca dön  →" if args.get("replay", false) else "Sonucu göster  →", "Primary", _finish_exam))
 
@@ -1275,9 +1275,10 @@ static func _signed(x: float) -> String:
 
 ## Yıldız ölçülerinin hakem kaydındaki yazılışı: [metin (# yerine değer), ondalık, çarpan]
 const METRICS := {
-	"landed": ["indi", 0], "on_pad": ["alanın içinde", 0], "touchdown_speed": ["# m/s ile değdi", 1],
+	"landed": ["indi", 0, 1, "inmedi"], "on_pad": ["alanın içinde", 0, 1, "alanın içine inmedi"],
+	"touchdown_speed": ["# m/s ile değdi", 1, 1, "yere değmedi"],
 	"pad_distance": ["merkeze # m", 1], "rounds": ["# tur eğitim", 0], "neurons": ["# nöron", 0],
-	"also_landed": ["öteki gezegende de indi", 0],
+	"also_landed": ["öteki gezegende de indi", 0, 1, "öteki gezegende inemedi"],
 }
 
 

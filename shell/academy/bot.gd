@@ -307,7 +307,7 @@ func _run() -> void:
 					continue
 				var line: String = await _play_level(String(l["def"]["id"]), "s%d_" % int(l["def"]["number"]))
 				summary.append(line)
-				await click("Akademiye dön")
+				await click("←  Akademi")
 				await wait(1.0)
 			say("ÖZET:\n      " + "\n      ".join(summary))
 		"hepsi-hazir":
@@ -319,7 +319,7 @@ func _run() -> void:
 					continue
 				var line: String = await _play_space(String(l["def"]["id"]), "z%d_" % int(l["def"]["number"]), level_id == "uzay-hepsi")
 				summary.append(line)
-				await click("Akademiye dön")
+				await click("←  Akademi")
 				await wait(1.0)
 			say("ÖZET:\n      " + "\n      ".join(summary))
 		"robot-hepsi", "robot-hepsi-hazir":
@@ -329,7 +329,7 @@ func _run() -> void:
 					continue
 				var line: String = await _play_air("robot", String(l["def"]["id"]), "r%d_" % int(l["def"]["number"]), level_id == "robot-hepsi")
 				summary.append(line)
-				await click("Akademiye dön")
+				await click("←  Akademi")
 				await wait(1.0)
 			say("ÖZET:\n      " + "\n      ".join(summary))
 		"ucak-hepsi", "ucak-hepsi-hazir":
@@ -339,7 +339,7 @@ func _run() -> void:
 					continue
 				var line: String = await _play_air("ucak", String(l["def"]["id"]), "k%d_" % int(l["def"]["number"]), level_id == "ucak-hepsi")
 				summary.append(line)
-				await click("Akademiye dön")
+				await click("←  Akademi")
 				await wait(1.0)
 			say("ÖZET:\n      " + "\n      ".join(summary))
 		"ucus-hepsi", "ucus-hepsi-hazir":
@@ -349,7 +349,7 @@ func _run() -> void:
 					continue
 				var line: String = await _play_air("ucus", String(l["def"]["id"]), "u%d_" % int(l["def"]["number"]), level_id == "ucus-hepsi")
 				summary.append(line)
-				await click("Akademiye dön")
+				await click("←  Akademi")
 				await wait(1.0)
 			say("ÖZET:\n      " + "\n      ".join(summary))
 		"tam":
@@ -362,7 +362,7 @@ func _run() -> void:
 				var drive: String = await _drive_manual(id, tag)
 				var line: String = await _play_level(id, tag)
 				summary.append(line + "\n        Ajan ol: " + drive)
-				await click("Akademiye dön")
+				await click("←  Akademi")
 				await wait(1.0)
 			say("ÖZET:\n      " + "\n      ".join(summary))
 		_:
@@ -516,7 +516,7 @@ func _all_starters() -> void:
 		await attempt("s%d_hazir" % n)
 		await reveal_hint()
 		summary.append("%d · %s: %s │ %s" % [n, l["def"]["title"], _result_text(), current_hint()])
-		await click("Akademiye dön")
+		await click("←  Akademi")
 		await wait(1.0)
 	say("ÖZET:\n      " + "\n      ".join(summary))
 

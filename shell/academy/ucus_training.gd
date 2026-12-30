@@ -181,8 +181,7 @@ func open(a: Dictionary) -> void:
 		chart.hover = hover
 		chart.full = maxi(_finish_gates, 1)
 		Egitim.put_chart(ui, chart)
-		ui.set_legend([[UI.SKY, "havada kaldı"], [UI.RED, "çarptı"], [UI.TEXT2, "ortalama ödül", "cizgi"]] if hover
-			else [[UI.GREEN, "bitirdi"], [UI.RED, "çarptı"], [UI.SKY, "süre doldu"], [UI.TEXT2, "ortalama ödül", "cizgi"]])
+		ui.set_legend([[UI.TEXT2, "ortalama ödül", "cizgi"]])
 	else:
 		ui.controls.add_child(UI.button("Sonuca dön  →" if args.get("replay", false) else "Sonucu göster  →", "Primary", _finish_exam))
 
@@ -800,8 +799,8 @@ func _commands(a: PackedFloat32Array, thrust: float) -> Array:
 
 ## Yıldız ölçülerinin hakem kaydındaki yazılışı: [metin (# yerine değer), ondalık, çarpan]
 const METRICS := {
-	"survived": ["havada kaldı", 0], "hover_inside": ["hedefte # sn", 1], "gates": ["# kapı", 0],
-	"finish_time": ["# sn", 1], "laps": ["# tur attı", 0], "lap_time": ["tur # sn", 1],
+	"survived": ["havada kaldı", 0, 1, "havada kalamadı"], "hover_inside": ["hedefte # sn", 1], "gates": ["# kapı", 0],
+	"finish_time": ["# sn", 1, 1, "bitirmedi"], "laps": ["# tur attı", 0], "lap_time": ["tur # sn", 1, 1, "tur tamamlanmadı"],
 	"battery_left": ["pil %#", 0, 100], "rounds": ["# tur eğitim", 0], "neurons": ["# nöron", 0],
 }
 
@@ -989,6 +988,7 @@ func _after_rounds(count: int) -> void:
 	if chart != null:
 		chart.rounds = hist
 		chart.queue_redraw()
+		ui.set_legend(UcusCharts.legend(hist, _gates_total == 0) + [[UI.TEXT2, "ortalama ödül", "cizgi"]])
 		if not hist.is_empty():
 			ui.chart_stat.text = "%d. tur: %s" % [int(hist[hist.size() - 1]["round"]), _short(hist[hist.size() - 1])]
 	for j in range(maxi(0, hist.size() - count), hist.size()):

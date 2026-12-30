@@ -47,7 +47,8 @@ class Cerceve extends RefCounted:
 	var chart_box: VBoxContainer
 	var chart_title: Label
 	var chart_stat: Label
-	var legend: HBoxContainer
+	var legend: HFlowContainer
+	var _legend_items: Array = []
 	## Alt çubuk
 	var controls: HBoxContainer
 	var round_label: Label
@@ -91,7 +92,14 @@ class Cerceve extends RefCounted:
 		time_label.text = note
 		time_label.visible = note != ""
 
+	## Grafiğin renk açıklaması: [[renk, metin, "cizgi"?], …]; yeniden çağrılınca öncekinin yerini alır
 	func set_legend(items: Array) -> void:
+		if items == _legend_items:
+			return
+		_legend_items = items
+		for c in legend.get_children():
+			legend.remove_child(c)
+			c.queue_free()
 		for it in items:
 			var h := UI.hbox(6)
 			var sw := ColorRect.new()
@@ -344,7 +352,9 @@ static func _curve(c: Cerceve, left: VBoxContainer, title: String) -> void:
 	c.chart_stat.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	h.add_child(c.chart_stat)
 	c.chart_box.add_child(h)
-	c.legend = UI.hbox(18)
+	c.legend = HFlowContainer.new()
+	c.legend.add_theme_constant_override("h_separation", 18)
+	c.legend.add_theme_constant_override("v_separation", 0)
 	c.chart_box.add_child(c.legend)
 
 
@@ -716,9 +726,31 @@ class HakemKaydi extends VBoxContainer:
 			goal(k, "gecti" if ok else "olmadi", String(details[k]) if k < details.size() else "")
 
 
-## Yıldız koşullarının sınavdaki ölçülen değerleri: her yıldız için kısa metin (kesif.gd'nin
-## `metric_value` ve `metric_text`i; ölçülemeyen koşul atlanır)
-static func goal_details(def: Dictionary, ev: Dictionary, setup: Dictionary, names: Dictionary) -> Array:
+## Deneme grafiğinin renk açıklaması: yalnızca grafikte görünen bitişler, grafikteki renkleriyle (aynı
+## renktekiler tek satırda). `charts`: akademinin çizimleri (end_color), `names`: bitiş → kısa ad.
+static func end_legend(rounds: Array, charts, names: Dictionary) -> Array:
+	var seen := {}
+	for r in rounds:
+		seen[String(r.get("eval", {}).get("end", ""))] = true
+	var ids: Array = names.keys()
+	ids.reverse()
+	var out: Array = []
+	for id in ids:
+		if not seen.has(id):
+			continue
+		var col: Color = charts.end_color(id)
+		var same := out.filter(func(o: Array) -> bool: return o[0] == col)
+		if same.is_empty():
+			out.append([col, String(names[id])])
+		else:
+			same[0][1] += ", " + String(names[id])
+	return out
+
+
+## Yıldız koşullarının sınavdaki ölçülen değerleri: her yıldız için [[metin, koşul tuttu mu], …].
+## `names` (akademinin METRICS'i): ölçü → [metin (# değerin yeri), basamak, çarpan, koşul olmamışsa ya da
+## ölçü alınamamışsa metin]; son metin "" ise o koşul atlanır (ör. bitirmeyen uçuşun süresi).
+static func goal_parts(def: Dictionary, ev: Dictionary, setup: Dictionary, names: Dictionary) -> Array:
 	var Kesif = load("res://academy/kesif.gd")
 	var out: Array = []
 	var stars = def.get("goals", {}).get("stars", [])
@@ -727,13 +759,46 @@ static func goal_details(def: Dictionary, ev: Dictionary, setup: Dictionary, nam
 		var conds = stars[k] if stars is Array and k < stars.size() else []
 		for c in (conds if conds is Array else []):
 			var metric := String(c.get("metric", ""))
-			if not names.has(metric):
-				continue
-			var v = Kesif.metric_value(metric, ev, setup)
-			if v == null:
+			if not names.has(metric) or ev.is_empty():
 				continue
 			var spec: Array = names[metric]
-			var t := String(spec[0])
-			parts.append(t.replace("#", UI.num(float(v) * float(spec[2] if spec.size() > 2 else 1.0), int(spec[1]))) if t.contains("#") else t)
-		out.append(" · ".join(PackedStringArray(parts)))
+			var text := String(spec[0])
+			var scale := float(spec[2]) if spec.size() > 2 else 1.0
+			var v = Kesif.metric_value(metric, ev, setup)
+			var ok: bool = v != null and _holds(float(v), String(c.get("op", ">=")), float(c.get("value", 0.0)))
+			if v == null or (not text.contains("#") and not ok):
+				text = String(spec[3]) if spec.size() > 3 else ""
+			elif text.contains("#"):
+				text = text.replace("#", _measured(float(v) * scale, String(c.get("op", ">=")), float(c.get("value", 0.0)) * scale, int(spec[1]), ok))
+			if text != "":
+				parts.append([text, ok])
+		out.append(parts)
 	return out
+
+
+## Aynı değerler tek satırlık metin olarak (hakem kaydı)
+static func goal_details(def: Dictionary, ev: Dictionary, setup: Dictionary, names: Dictionary) -> Array:
+	return goal_parts(def, ev, setup, names).map(func(parts: Array) -> String:
+		return " · ".join(PackedStringArray(parts.map(func(p: Array) -> String: return p[0]))))
+
+
+static func _holds(x: float, op: String, limit: float) -> bool:
+	match op:
+		"<=":
+			return x <= limit + 1e-5
+		"<":
+			return x < limit
+		">":
+			return x > limit
+		"==":
+			return absf(x - limit) < 1e-5
+	return x >= limit - 1e-5
+
+
+## Ölçünün yazısı. Yuvarlanınca koşulu tutmuş gibi görünen değere basamak eklenir: 2 m sınırında
+## kalan 2,04 "2,0" değil "2,04" yazılır.
+static func _measured(x: float, op: String, limit: float, digits: int, ok: bool) -> String:
+	var d := digits
+	while d < digits + 2 and _holds(snappedf(x, pow(10.0, -d)), op, limit) != ok:
+		d += 1
+	return UI.num(x, d)
