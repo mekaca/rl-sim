@@ -1,6 +1,6 @@
 # Design Mechanics, Learning Science and Content Patterns for a "Train Your Own AI" (RL / Neural Network) Game
 
-Notes compiled 2026-11-18 (scope: "as of November 2026"). English notes for the Turkish report writer. Market sizing and engine/tech comparisons are deliberately excluded. Direct quotations are kept to one; everything else is paraphrased. The shared web-search budget ran out near the end of the session, so a few planned checks are listed under Gaps.
+Notes compiled 2026-11-18 (scope: "as of November 2026"). English notes for the Turkish report writer. Market sizing and engine/tech comparisons are deliberately excluded. Direct quotations are kept to one; everything else is paraphrased. The shared web-search budget ran out near the end of the session, so a few planned checks are listed under Gaps. Section 8 (monetisation) was removed on 30 Dec 2026; the project is open source.
 
 ---
 
@@ -478,54 +478,3 @@ Even experts design rewards by trial and error and overfit them. The main frustr
 - Details of ARtonomous (Dietz et al., IDC 2022; middle-school RL through virtual robotics) and of an AR/LEGO K-12 RL platform (arXiv 2110.04697) were not reviewed.
 - No evidence specific to Turkish learners or curricula was gathered.
 - Booth et al.'s full paper was blocked by bot protection; details come from the abstract and metadata.
-
----
-
-## 8. Monetisation models for this genre (premium, F2P cosmetics, education licences, creator tools and marketplace), with examples
-
-### Takeaway
-Models found that fit the genre:
-- **Premium:** Little Learning Machines, while True: learn(), Zachtronics.
-- **Education licensing:** Zachtronics' "Zachademics", free for public schools.
-- **Compute as a paid resource:** Screeps' CPU unlocks plus a cosmetic "pixels" economy. Charging extra for seasonal access drew complaints.
-- **Tiered subscriptions** that gate UGC features, ghosts and clubs: Trackmania.
-- **Grants:** Canada Media Fund and Ontario Creates funded Little Learning Machines.
-- **Tradeable trained agents as crypto assets:** AI Arena. Speculative.
-
-### Cited Findings
-- **Little Learning Machines:**
-  - Premium on Steam; entered Early Access around 5 Oct 2023 with a 10% launch discount.
-  - A store listing gives 6 Mar 2024 as a release date (possibly full or console release).
-  - Funded by the Canada Media Fund and Ontario Creates (paper acknowledgments). — [The Lodgge](https://thelodgge.com/2023/10/transitional-forms-launches-little-learning-machines-in-early-access/); [itch.io devlog](https://transformsai.itch.io/animo-lab/devlog/616390/little-learning-machines-early-access-out-now); [Deku Deals](https://www.dekudeals.com/items/little-learning-machines); [CEUR paper](https://ceur-ws.org/Vol-3626/paper11.pdf)
-- **while True: learn():** premium on PC, consoles and iOS. A 2018 Luden.io press release said first-night sales beat expectations for the whole spring (figures ambiguous). — [Steam](https://store.steampowered.com/app/619150/while_True_learn/); [Luden.io press release](https://dochub.sk.ru/news/b/pressreleases/archive/2018/08/01/success-of-ludenio-gamesimulator-of-machine-learning-engineer-surpassed-all-expectations.aspx)
-- **Zachademics** (July 2019): free licences for Zachtronics' catalogue (TIS-100, Shenzhen I/O, Opus Magnum, Infinifactory, EXAPUNKS…) for public schools and non-profit educational institutions. Private and for-profit schools get 25–75% discounts depending on licence count. Licences cover school-owned computers only; educators apply by email describing their institution and use. — [Zachademics](https://www.zachtronics.com/zachademics); [Game World Observer](https://gameworldobserver.com/2019/07/04/zachtronics-giving-free-games-schools); [TechRaptor](https://techraptor.net/content/zachtronics-makes-entire-library-free-to-schools-in-zachademics-program)
-- **Positioning matters for schools:** when SpaceChem went to schools, US schools wanted a chemistry review tool (a poor fit), UK schools used it for computing, and Eastern European schools for problem solving and critical thinking. — [Game Developer 2013](https://www.gamedeveloper.com/design/spacechem-s-zach-barth-on-educational-games-tutorial-design)
-- **Screeps (programming MMO):**
-  - 2016: one flat CPU subscription price. 2020: switched to consumable "CPU Unlocks" (each +24 h) plus a Lifetime CPU Unlock.
-  - Base CPU is 20, rising to 300 through unlocks scaled by player level.
-  - Players can burn 5,000 CPU to create a "Pixel" used for cosmetic decorations, which the developers call a "hat economy".
-  - Paid seasonal-server access was criticised for charging players twice.
-  - The lowest recorded Lifetime CPU Unlock price on Steam was £62.99 (Feb 2026, per a tracker). — [Screeps wiki](https://wiki.screepspl.us/Subscription); [Screeps blog 2016](https://blog.screeps.com/2016/01/Important-change-The-same-CPU-subscription-for-everyone/); [Screeps forum 2020](https://screeps.com/forum/post/14812); [seasonal fee thread](https://screeps.com/forum/post/14492); [GG.deals](https://gg.deals/gb/dlc/screeps-lifetime-cpu-subscription/)
-- **Trackmania (2020):**
-  - Free Starter tier with a simplified editor. Standard Access adds full editors, user tracks and Track of the Day. Club Access adds clubs, skins, competitions and leaderboard ghosts.
-  - One source lists Standard at $9.99/yr and Club at $29.99/yr or $59.99 for 3 years; another says Club is about $25/yr. — [Trackmania news](https://www.trackmania.com/news/956); [PC Gamer](https://www.pcgamer.com/uk/trackmania-will-be-free-to-play-but-youll-need-to-subscribe-for-certain-features); [Trackmania docs](https://doc.trackmania.com/play/watch-replays)
-- **AI Arena (ArenaX Labs):**
-  - Each fighter is an NFT containing an AI model. Owners train it by imitation learning (demonstrating moves) or self-play; it then fights without the owner's control.
-  - Ranked play requires a fighter NFT and $NRN tokens for "batteries".
-  - Reported funding: a $5M seed led by Paradigm and $6M in Jan 2024 (possibly overlapping reports). A 2025 roadmap mentions academic partnerships for AI education.
-  - Its 2026 status was not verified. — [GamesBeat](https://gamesbeat.com/ai-arena-lets-you-train-ai-characters-and-test-them-in-a-fighting-game/); [GAM3S.GG](https://gam3s.gg/news/arenax-labs-raises-6-million-ai-powered-games); [Yahoo/Paradigm seed](https://malaysia.news.yahoo.com/paradigm-leads-5m-seed-round-160000711.html); [ElizaOS partner brief](https://elizaos.github.io/knowledge/docs/partners/arenax-labs/brief.md)
-- **Forza Drivatars** earn in-game credits for their owners while friends race them, a retention reward tied to a trained agent. — [Xbox Wire](https://news.xbox.com/en-us/2014/09/30/games-forza-horizon-2-drivatars/)
-- **Opus Magnum's Steam Workshop** (user puzzles with proven solutions) and **Trackmania's** large user-track catalogue are the closest precedents for UGC as long-tail content. — [Wikipedia: Opus Magnum](https://en.wikipedia.org/wiki/Opus_Magnum); [PC Gamer](https://www.pcgamer.com/uk/trackmania-will-be-free-to-play-but-youll-need-to-subscribe-for-certain-features)
-
-### Inferences
-- **Best fit:** premium base game (or a free demo plus premium), cosmetic and creator content (car skins, creature parts, track themes, replay and GIF effects), and an education licence. Zachademics-style free or discounted licences for public schools build goodwill and teacher adoption.
-- **Compute is power in this genre.** Selling training speed or cloud compute would be pay-to-win in competitive leagues. If cloud training is sold, ranked play should use normalised training budgets (fixed steps or episodes), so paid compute only buys convenience. Screeps' backlash over seasonal fees warns against charging twice for access.
-- **Creator economy.** A marketplace or workshop for tracks, creatures, reward templates and sensor rigs is low-risk. Trading trained "brains" is riskier for competitive integrity: it is effectively buying skill. The NFT approach (AI Arena) ties the genre to token speculation, and its long-term health was not verified.
-- **Grants.** Cultural and educational grants (as for Little Learning Machines) are a realistic co-funding route for an edu-leaning title. Turkish equivalents were not researched.
-- **Retention.** Asynchronous "your agent earns while you're away" (Drivatar) and seasonal leagues can support live-service monetisation without pay-to-win, provided rewards are cosmetic or soft currency.
-
-### Gaps
-- No sales or revenue figures were found for Little Learning Machines, while True: learn() (beyond a vague 2018 press release), Gladiabots or Evolution. Steam review counts come from third-party aggregators.
-- CodinGame's business model and Gladiabots' pricing could not be verified because the search budget was exhausted.
-- AI Arena's current (2026) status is unknown.
-- Turkish education procurement channels and grant programmes were out of scope or not researched.

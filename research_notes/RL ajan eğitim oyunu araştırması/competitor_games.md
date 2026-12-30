@@ -1,11 +1,13 @@
 # Competitor games: games where the player programs, trains, teaches or evolves AI agents (snapshot as of 2026-11-18)
 
-Labels used in every section: **[V]** = verified, first-party or primary source (Steam store page or Steam API fetched 2026-11-18, developer paper, official site, encyclopedia entry). **[E]** = third-party ESTIMATE, not a sales fact (Raijin.gg figures "as of November 18, 2026"; SteamSpy owner ranges fetched 2026-11-18). **[S]** = taken from a search-engine summary of a page I could not open myself, so lower confidence. Steam review counts differ by source: the score Steam shows counts Steam-purchase reviews (sometimes only English-language ones), while Raijin counts all purchase types.
+Labels used in every section: **[V]** = verified, first-party or primary source (Steam store page or Steam API fetched 2026-11-18, developer paper, official site, encyclopedia entry). **[S]** = taken from a search-engine summary of a page I could not open myself, so lower confidence.
+
+> Note, 30 Dec 2026: section 3 (sales, prices, market data) and the sales estimates in the other sections were removed. The project is open source.
 
 ## 1. Which games exist?
 
 ### Takeaway
-The space has three tiers. (a) Games where real learning actually runs and is the core loop are few: Creatures (1996), Black & White (2001), NERO (2005, research), Evolution by Keiwan (2017+), Gene Pool, Gridworld, The Bibites (Steam EA 2025), Little Learning Machines (2023/24), AI Arena (web3, 2024–26, now defunct), AI Learns To Drive (EA 2025, 1.0 Aug 2026), Substrate: Emergence (EA Sep 2026) and some itch.io jam games. (b) Games with an ML theme where the learning is abstracted or peripheral: while True: learn() and Learning Factory. (c) A much larger and commercially stronger group of programming games where players write agent behavior by hand: Screeps, Gladiabots, Bitburner, The Farmer Was Replaced, Turing Complete, Zachtronics, Tomorrow Corporation, Colobot, Robocode and Autonauts. The most important recent and upcoming titles are AI Learns To Drive, which is almost exactly the seed concept, and Hidden Layer (Q1 2027), where players write the Python that trains each ML model.
+The space has three tiers. (a) Games where real learning actually runs and is the core loop are few: Creatures (1996), Black & White (2001), NERO (2005, research), Evolution by Keiwan (2017+), Gene Pool, Gridworld, The Bibites (Steam EA 2025), Little Learning Machines (2023/24), AI Arena (web3, 2024–26, now defunct), AI Learns To Drive (EA 2025, 1.0 Aug 2026), Substrate: Emergence (EA Sep 2026) and some itch.io jam games. (b) Games with an ML theme where the learning is abstracted or peripheral: while True: learn() and Learning Factory. (c) A much larger group of programming games where players write agent behavior by hand: Screeps, Gladiabots, Bitburner, The Farmer Was Replaced, Turing Complete, Zachtronics, Tomorrow Corporation, Colobot, Robocode and Autonauts. The most important recent and upcoming titles are AI Learns To Drive, which is almost exactly the seed concept, and Hidden Layer (Q1 2027), where players write the Python that trains each ML model.
 
 ### Cited Findings
 
@@ -66,9 +68,9 @@ The space has three tiers. (a) Games where real learning actually runs and is th
 - **Forza Drivatar.** Microsoft Research Cambridge built neural-network racers that learn from player driving. Early titles used a Bayesian neural network; from Forza Motorsport 5, cloud-based Drivatars use an RL approach trained on connected players' data, with a developer control layer to prevent unexpected behavior. [V] — [Wikipedia: Drivatar](https://en.wikipedia.org/wiki/Drivatar)
 
 ### Inferences
-- The "AI learns to drive" premise has already shipped commercially as AI Learns To Drive, with Workshop, leaderboards and a campaign. It is the closest direct competitor to the seed concept, but its commercial footprint is small (see section 3).
+- The "AI learns to drive" premise has already shipped as AI Learns To Drive, with Workshop, leaderboards and a campaign. It is the closest direct relative of the seed concept.
 - Almost all shipped "real learning" titles use neuroevolution or genetic algorithms (NERO, Evolution, The Bibites, Gridworld, AI Learns To Drive, the itch jams). Gradient-based deep RL has shipped in one commercial game (Little Learning Machines, PPO) and imitation learning in one (AI Arena, now defunct).
-- The programming-game neighbors (Screeps, TFWR, Turing Complete, Zachtronics) are the commercially proven audience that a code-your-reward-function mode would compete for. Hidden Layer is the first announced title aiming squarely at writing ML training code as a puzzle game.
+- The programming-game neighbors (Screeps, TFWR, Turing Complete, Zachtronics) are the closest relatives of a code-your-reward-function mode. Hidden Layer is the first announced title aiming squarely at writing ML training code as a puzzle game.
 
 ### Gaps
 - My web-search budget ran out partway through the sweep, so these leads were not checked: Carnage Heart (PS1, 1995), MindRover (2000), ChipWits remaster, Bot Land, Smash Bros. amiibo learning, Killer Instinct "Shadows", Tekken ghost AI, and Creatures Exodus on Steam. The amiibo Wikipedia article I opened did not describe AI learning.
@@ -131,75 +133,6 @@ Training-time strategies vary: rtNEAT's continuous replacement keeps evolution b
 - No primary documentation was found for AI Arena's exact training controls (data filters, iterations), how long training took, or the reported self-play mode. docs.aiarena.io is offline (see section 5).
 - Evolution's simulation-speed and batch-simulation options were not verified.
 - No technical detail was found for Learning Factory's ML (model types, what the player configures).
-
-## 3. Commercial performance and reception data
-
-### Takeaway
-Games built on real ML training are commercially small on Steam. By Raijin's estimates as of 2026-11-18, AI Learns To Drive has sold about 5.4K copies, The Bibites about 5.7K, Learning Factory about 8.9K and Little Learning Machines about 434. Programming and automation games built on hand-written agents are one to two orders of magnitude larger: The Farmer Was Replaced about 222.5K / $1.8M, while True: learn() about 168.8K / $1.3M, Opus Magnum about 115.8K and Turing Complete about 108.7K. Historically the biggest "teach a creature" successes were Black & White (more than 2 million copies) and Creatures (about 400K by Feb 1998); both framed learning as raising a pet or creature, not as doing ML.
-
-### Cited Findings
-
-Steam figures (Steam store/API) and Raijin estimates, all fetched 2026-11-18. Steam % = the score shown on the Steam store (English-only where noted "EN"); Raijin reviews include all purchase types; SteamSpy owner ranges are estimates and are sometimes stale. Sources per row: Steam page `store.steampowered.com/app/<id>`, Raijin page `raijin.gg/app/<id>`, SteamSpy API `steamspy.com/api.php?request=appdetails&appid=<id>`.
-
-| Game (app id) | Release (EA → 1.0) | Price US [V] | Steam reviews [V] | Raijin reviews [E-source] | Est. units / gross [E Raijin] | SteamSpy owners [E] | Notes |
-|---|---|---|---|---|---|---|---|
-| [while True: learn()](https://store.steampowered.com/app/619150/) (619150) | 2019-01-17 | $12.99 | Very Positive; EN 88% of 3,205; 7,411 total | [91% of 8,274](https://raijin.gg/app/619150) | 168.8K / $1.3M | 500K–1M | Metacritic 73 [V]; ~150.6K wishlists [E] |
-| [Learning Factory](https://store.steampowered.com/app/1150090/) (1150090) | 2021-02-18 → 2025-01-27 | $14.99 | Very Positive 84% of 394 | [86% of 526](https://raijin.gg/app/1150090) | 8.9K / $80.5K | 20K–50K | ~35.5K wishlists [E] |
-| [The Bibites](https://store.steampowered.com/app/2736860/) (2736860) | EA 2025-03-04 (still EA) | $9.99 | Very Positive 96% of 229 | [96% of 252](https://raijin.gg/app/2736860) | 5.7K / $45.8K | 20K–50K | Also free on itch (4.6/5 from 220 ratings) [V] |
-| [Little Learning Machines](https://store.steampowered.com/app/1993710/) (1993710) | 2023-10-05 → 2024-03-06 | $14.99 | Mostly Positive 73% of 19 | [77% of 22](https://raijin.gg/app/1993710) | ~434 units | 0–20K | GDC 2024 Best in Play; CSA nominee [V] |
-| [AI Learns To Drive](https://store.steampowered.com/app/3312030/) (3312030) | 2025-01-26 → 2026-08-20 | $7.49* | Very Positive 93% of 225 | [95% of 227](https://raijin.gg/app/3312030) | 5.4K / $32.1K | 0–20K | Windows only; ~9.5K wishlists [E] |
-| [Gladiabots](https://store.steampowered.com/app/871930/) (871930) | 1.0 2019-05-22 | $14.99 list ($3.74 on sale) | Very Positive 86% of 853 | [88% of 919](https://raijin.gg/app/871930) | 20.7K / $185.9K | 200K–500K | |
-| [Screeps: World](https://store.steampowered.com/app/464350/) (464350) | 2016-11-16 | $19.99 + CPU DLC | Very Positive 86% of 1,950 | [86% of 2,104](https://raijin.gg/app/464350) | 47.2K / $566.3K | 200K–500K | Raijin gross probably excludes CPU/Pixel purchases (inference) |
-| [Screeps: Arena](https://store.steampowered.com/app/1137320/) (1137320) | 2022-04-07 → 2025-11-01 | $19.99 | 81% of 108 | [83% of 129](https://raijin.gg/app/1137320) | 2.9K / $34.7K | 50K–100K | |
-| [The Farmer Was Replaced](https://store.steampowered.com/app/2060160/) (2060160) | 2023-02-10 → 2025-10-10 | $9.99 | Overwhelmingly Positive; EN 95% of 4,615; 9,938 total | [96% of 9,841](https://raijin.gg/app/2060160) | 222.5K / $1.8M | 200K–500K (stale) | Raijin all-time peak 7,388; ~406K wishlists [E] |
-| [Bitburner](https://store.steampowered.com/app/1812820/) (1812820) | 2021-12-10 | Free | Very Positive; EN 94% of 6,064 | [95% of 7,447](https://raijin.gg/app/1812820) | n/a (free) | (stale) | Raijin peak 922 |
-| [Turing Complete](https://store.steampowered.com/app/1444480/) (1444480) | EA 2021-10-02 (still EA) | $19.99 | Very Positive; EN 94% of 3,116; 5,792 total | [96% of 5,932](https://raijin.gg/app/1444480) | 108.7K / $1.3M | 200K–500K | ~210K wishlists [E] |
-| [TIS-100](https://store.steampowered.com/app/370360/) | 2015-07-20 | $6.99 | Overwhelmingly Positive; EN 97% of 2,588 | [97% of 4,123](https://raijin.gg/app/370360) | 64.6K / $361.5K | 500K–1M | |
-| [SHENZHEN I/O](https://store.steampowered.com/app/504210/) | 2016-11-17 | $14.99 | EN 95% of 2,263 | [95% of 4,543](https://raijin.gg/app/504210) | 71.5K / $643.5K | 200K–500K | |
-| [EXAPUNKS](https://store.steampowered.com/app/716490/) | 2018-10-22 | $19.99 | Overwhelmingly Positive 96% of 1,383 | [95% of 1,900](https://raijin.gg/app/716490) | 26.4K / $316.5K | 200K–500K | |
-| [Opus Magnum](https://store.steampowered.com/app/558990/) | 2017-12-07 | $19.99 | EN 97% of 3,726 | [97% of 7,354](https://raijin.gg/app/558990) | 115.8K / $1.4M | 200K–500K | |
-| [Human Resource Machine](https://store.steampowered.com/app/375820/) | 2015-10-15 | $14.99 | EN 93% of 1,475 | [94% of 4,712](https://raijin.gg/app/375820) | 62.6K / $562.9K | 500K–1M | Metacritic 78 [V] |
-| [7 Billion Humans](https://store.steampowered.com/app/792100/) | 2018-08-23 | $14.99 | 93% of 1,879 | [93% of 2,150](https://raijin.gg/app/792100) | 35.5K / $319.4K | 200K–500K | |
-| [Autonauts](https://store.steampowered.com/app/979120/) | 2019-10-17 | $19.99 | EN 90% of 2,037 | [89% of 4,975](https://raijin.gg/app/979120) | 82.2K / $986K | 200K–500K | |
-| [Species: ALRE](https://store.steampowered.com/app/774541/) | Steam 2018-09-28 (still EA) | $19.99 | Mostly Positive 73% of 976 | [74% of 1,004](https://raijin.gg/app/774541) | 22.1K / $265.3K | 100K–200K | |
-| [Gridworld](https://store.steampowered.com/app/396890/) | 2015-12 | $1.99 | 85% of 239 | [86% of 243](https://raijin.gg/app/396890) | 5.4K / $8.6K | — | |
-| [Substrate: Emergence](https://store.steampowered.com/app/4248790/) | EA 2026-09-24 | $12.99 | 86% of 36 | [93% of 41](https://raijin.gg/app/4248790) | n/a | — | |
-| [Evolve Lab](https://store.steampowered.com/app/1569240/) | EA 2025-08-29 | $11.24 at fetch | 94% of 69 | [95% of 75](https://raijin.gg/app/1569240) | ~1.69K units | 0–20K | |
-| [Creatures Docking Station](https://store.steampowered.com/app/1659050/) | Steam 2021-12-07 | Free (C3 DLC $5.99) | Very Positive 94% of 219 | [95% of 216](https://raijin.gg/app/1659050) | n/a (free) | 20K–50K | |
-| [Creatures Village](https://store.steampowered.com/app/1823900/) | Steam 2021-12-20 | $5.99 | 81% of 16 | [84% of 19](https://raijin.gg/app/1823900) | ~365 units | 20K–50K | |
-| [AI Battle Royale Generator](https://store.steampowered.com/app/1604450/) | 2021-07-16 | $3.99 | 100% of 11 | [100% of 13](https://raijin.gg/app/1604450) | ~251 units | 0–20K | |
-| [Last Call BBS](https://store.steampowered.com/app/1511780/) | 2022-08-03 | $19.99 | 94% of 1,227 | [92% of 1,602](https://raijin.gg/app/1511780) | 23.3K / $279.1K | 50K–100K | Zachtronics' final game |
-
-\*AI Learns To Drive: $7.49 from the Steam API (US) on 2026-11-18. A WebFetch of the store page the same day showed $4.69, possibly a regional or sale price.
-
-- **Black & White (2001)** [V] — [Wikipedia](https://en.wikipedia.org/wiki/Black_%26_White_(video_game))
-  - Sales: more than 2 million copies, with 2.5 million on PC by 2006 (old figures). In the US it sold 464,325 units and $19.3M in 2001 (NPD), and it earned ELSPA Platinum in the UK (≥300K).
-  - Reviews: Metacritic 90 (IGN 9.7, GameSpot 9.3, PC Gamer US 94%).
-  - Awards: 2001 BAFTAs (Interactivity; Moving Images); 2002 AIAS Computer Game of the Year and Computer Innovation; 2002 GDCA Excellence in Programming (Richard Evans) and Game Innovation; PC Gamer Best AI; 2003 Guinness record for the "most intelligent being in a game".
-- **Creatures (1996)** [V] — [Wikipedia](https://en.wikipedia.org/wiki/Creatures_(1996_video_game))
-  - Sales: 100,000 PC units by November 1997; nearly 400,000 worldwide by February 1998 (both outdated). [S] Another estimate puts it at about 500,000 from 1996 through Q2 1998. — [Wikipedia series page](https://en.wikipedia.org/wiki/Creatures_(video_game_series))
-  - Reviews: Next Generation 5/5, Computer Gaming World 4/5, Game Informer 8.25/10. The PlayStation port scored 43 on Metacritic (IGN 2.6/10).
-- **NERO:** free, with more than 50,000 downloads as of the mid-2000s AIIDE demo paper (outdated). [S] — [AIIDE](https://ojs.aaai.org/index.php/AIIDE/article/view/18771)
-- **Evolution (Keiwan):** no sales figures are public. Ratings were 4.5/5 from 1,348 on itch.io and 4.4/5 from 551 on the US App Store (2026-11-18). [V] — [itch.io](https://keiwan.itch.io/evolution), [App Store](https://apps.apple.com/us/app/id1227314223)
-- **AI Arena / ArenaX Labs**
-  - ArenaX raised $6M in a round led by Framework Ventures (January 2024). [S] — [The AI Insider, 2024-01-10](https://theaiinsider.tech/2024/01/10/arenax-labs-raises-6m-to-fund-ai-powered-games-in-round-led-by-framework-ventures/)
-  - The CEO said the company had raised $11M across two rounds and that the web3 tier had about 400 NFT "slots". [V] — [interview, Jan 6, 2025](https://aigamechangers.substack.com/p/people-will-use-machine-learning)
-  - The NRN token launched in June 2024 with a maximum supply of 1B; Framework Ventures put in $6M and Paradigm was a backer. [V] — [Crypto Briefing, Jul 2, 2026](https://cryptobriefing.com/cortx-foundation-nrn-token-dissolution/)
-  - Coincodex shows NRN down about 90% over 2025. [S] — [Coincodex](https://coincodex.com/crypto/neuron/)
-- **The Farmer Was Replaced** reached a Raijin-recorded peak of 7,388 concurrent players around its 1.0 launch and has about 406K wishlists. It is the commercial standout of the programming-agent genre in 2025–26. [E] — [Raijin](https://raijin.gg/app/2060160)
-
-### Inferences
-- Raijin's unit estimates come to about 16–24 sales per Steam review (my own calculation, e.g., 168.8K / 8,274 ≈ 20). That is a conservative ratio, so other estimators (Gamalytic, VG Insights) could plausibly show figures 1.5–3× higher. Treat every unit number as an order-of-magnitude estimate.
-- SteamSpy owner ranges are often far above Raijin (e.g., while True: learn() at 500K–1M owners vs about 169K units). The difference may reflect free giveaways, bundles or keys, but I found no source confirming giveaway history. Some SteamSpy review counts are clearly stale (TFWR shows 1,543 vs about 9.9K on Steam).
-- On Steam, real-ML training games so far reach "Very Positive" scores (90%+) from very small audiences (hundreds of reviews). Strong word of mouth from a niche has not converted into scale.
-- The 2019 ML-themed game while True: learn() outsold every real-ML training game by more than 10×. Its cat theme, puzzle structure and no-coding-needed pitch may have mattered more commercially than ML realism.
-
-### Gaps
-- Gamalytic estimates were blocked (HTTP 403/429) and VG Insights now redirects to a Sensor Tower page that requires login, so neither appears here. SteamDB was not used.
-- No official sales disclosures were found for Luden.io, Zachtronics, Tomorrow Corporation, GFX47, Screeps, ActivationFunction or Transitional Forms.
-- No console or mobile sales data were found for while True: learn(), Human Resource Machine, 7 Billion Humans or Gladiabots, and their non-Steam platforms were not verified in this session.
-- Raijin's "all-time peak" for older games probably covers only Raijin's tracking period. For example, it shows a peak of 2 for Little Learning Machines and 53 for TIS-100, which likely understate launch peaks.
-- AI Arena's player counts and retention were never found. A search summary mentioned about 1,600 players and 40,000+ crowd-training matches (Feb 2025), but I could not verify the source.
 
 ## 4. What players and critics praised and complained about
 
@@ -268,8 +201,8 @@ The praise is consistent: watching agents visibly improve is intrinsically fun a
 
 ### Takeaway
 - **AI Arena** is the clearest failure. A crypto-funded imitation-learning fighter (NFT fighters, NRN token) launched in 2024; its token foundation began dissolving on July 2, 2026, and on 2026-11-18 its site returns a 404 while ArenaX Labs now describes itself as "evaluation infrastructure for robotics & RL".
-- **Little Learning Machines** shows that real deep RL plus awards does not guarantee sales (an estimated ~434 units on Steam).
-- **Learning Factory** spent four years in Early Access and sold an estimated ~19× less than its predecessor.
+- **Little Learning Machines** put real deep RL in a game and won awards; reviewers still reported opaque failures and limited reward control.
+- **Learning Factory** spent four years in Early Access; reviews describe its ML as late and peripheral.
 - **NERO** remained an academic project and became OpenNERO, a research and teaching platform.
 - **Creature Labs** ceased operations in 2003.
 - **Screeps** abandoned subscriptions in 2020 for CPU tokens.
@@ -287,11 +220,11 @@ The praise is consistent: watching agents visibly improve is intrinsically fun a
 - Nov 18, 2026 (my own check): www.aiarena.io returned a "404 – Page Not Found" app page, docs.aiarena.io showed "This website is not available", and arenaxlabs.com is titled "ArenaX Labs — Evaluation infrastructure for robotics & RL". [V] — [aiarena.io](https://www.aiarena.io/), [docs.aiarena.io](https://docs.aiarena.io), [arenaxlabs.com](https://www.arenaxlabs.com/)
 
 #### Little Learning Machines
-- An estimated ~434 units and 22 reviews (77%) by 2026-11-18, despite GDC 2024 Best in Play and a Canadian Screen Awards nomination. [E] — [Raijin](https://raijin.gg/app/1993710), [press release](https://gamedeveloper.com/press-release/independent-games-studio-transitional-forms-wins-gdc-best-in-play-nominated-for-best-video-game-at-the-canadian-screen-awards)
+- It won GDC 2024 Best in Play and was nominated at the Canadian Screen Awards. — [press release](https://gamedeveloper.com/press-release/independent-games-studio-transitional-forms-wins-gdc-best-in-play-nominated-for-best-video-game-at-the-canadian-screen-awards)
 - The game grew out of Transitional Forms' RL work on the film *Agence* (a National Film Board of Canada co-production). In their paper, the developers say deep RL training can take hours and is slow and un-engaging, and that giving players control over rewards was particularly difficult. [V] — [paper](https://ceur-ws.org/Vol-3626/paper11.pdf)
 
 #### Learning Factory (Luden.io)
-- Early Access lasted from Feb 18, 2021 to 1.0 on Jan 27, 2025. Estimates are ~8.9K units and $80.5K, against ~168.8K units and $1.3M for while True: learn(). Reviews describe the ML as late and peripheral, and research as time-gated. [V dates] [E sales] — [Steam](https://store.steampowered.com/app/1150090/), [Raijin LF](https://raijin.gg/app/1150090), [Raijin wTl](https://raijin.gg/app/619150), [Steam reviews](https://steamcommunity.com/app/1150090/reviews/?browsefilter=toprated&filterLanguage=english)
+- Early Access lasted from Feb 18, 2021 to 1.0 on Jan 27, 2025. Reviews describe the ML as late and peripheral, and research as time-gated. [V dates] — [Steam](https://store.steampowered.com/app/1150090/), [Steam reviews](https://steamcommunity.com/app/1150090/reviews/?browsefilter=toprated&filterLanguage=english)
 
 #### NERO (never commercial)
 - NERO was a university project (DMC/IC2 at UT Austin) with grant funding and volunteer programmers and artists. The 2005 paper said the near-term goal was a fully network-playable version with an intuitive interface. The paper also positioned NERO as a research platform and suggested rtNEAT could be applied to commercial games, especially MMOs. [V] — [TEC 2005](https://www.cse.unr.edu/~bdbryant/papers/stanley-2005-tec.pdf)
@@ -308,13 +241,12 @@ The praise is consistent: watching agents visibly improve is intrinsically fun a
 - The studio closed in 2022 after Last Call BBS by collective decision. Reports say finances were fine, and Barth said the team had become very good at games in the studio's own style but found it hard to make anything else. [S] — [80.lv](https://80.lv/articles/puzzle-studio-zachtronics-announces-its-closure/), [Gamepressure](https://www.gamepressure.com/newsroom/zachtronics-abandons-gamedev-after-20-years-of-success/z74649), [Kotaku](https://kotaku.com/zachtronics-farewell-goodbye-closing-eliza-last-call-bb-1849096767)
 
 #### Long Early Access
-- Species: ALRE is still in Early Access eight years after its Sep 2018 Steam launch (Mostly Positive, 73%). Turing Complete is still in Early Access after five years but is commercially strong (~108.7K units, est.). [V status] [E sales] — [Steam Species](https://store.steampowered.com/app/774541/), [Steam TC](https://store.steampowered.com/app/1444480/), [Raijin TC](https://raijin.gg/app/1444480)
+- Species: ALRE is still in Early Access eight years after its Sep 2018 Steam launch (Mostly Positive, 73%). Turing Complete is still in Early Access after five years. [V status] — [Steam Species](https://store.steampowered.com/app/774541/), [Steam TC](https://store.steampowered.com/app/1444480/)
 
 ### Inferences
 - AI Arena's collapse looks driven by crypto economics (token value, foundation sustainability) rather than by the core loop of demonstrating, training and fighting, which the CEO said players liked. Imitation learning for fighters has not been tested as a premium non-crypto product.
-- Little Learning Machines' weak sales despite real PPO and awards suggest that the game's accessibility problems weighed more than its technical realism: steep learning curve, limited reward expressivity, cloud-vs-island failures and a cozy positioning that may have attracted players who didn't want to debug.
-- Luden.io's drop from while True: learn() to Learning Factory suggests the audience valued the clear ML-puzzle identity. Folding ML into a factory game as a late, optional system diluted that identity.
-- Steam's commercial winners in this neighborhood (TFWR, Turing Complete, Zachtronics) share three traits: a premium one-time price ($7–20), a clear progression and optimization goal, and no pay-for-compute model.
+- Little Learning Machines' reception suggests that accessibility problems weighed more than technical realism: steep learning curve, limited reward expressivity, cloud-vs-island failures and a cozy positioning that may have attracted players who didn't want to debug.
+- while True: learn() had a clear ML-puzzle identity. Folding ML into a factory game as a late, optional system (Learning Factory) diluted that identity.
 
 ### Gaps
 - No source explains why NERO was never commercialized (no publisher talks or licensing attempts were found), and nerogame.org was not reachable through my tools.
@@ -357,7 +289,7 @@ White-space opportunities, each inferred from the evidence above:
 4. **A non-crypto competitive ladder of learned agents:** asynchronous racing or battles in the style of Screeps: Arena, Gladiabots or Botlands, with learned rather than scripted brains, possibly in weight classes by network size or training budget (Botlands already sets weight class by graph size).
 5. **Optimization goals and leaderboards for training itself:** fastest lap, plus metrics such as fewest training steps or smallest network, echoing TFWR's most-efficient-farmer framing and AI Learns To Drive's world records.
 6. **Multi-agent team training (a NERO-style modern remake)** and curriculum design as explicit progression. Nothing commercial since NERO does this.
-7. **Positioning risk:** the strongest commercial comparables are programming games ($10–20, Overwhelmingly or Very Positive, 100K+ estimated units). The weakest are cozy no-code RL (Little Learning Machines) and ML bolted onto another genre (Learning Factory). Hidden Layer (Q1 2027) and any AI Learns To Drive updates are the titles to watch.
+7. **Titles to watch:** Hidden Layer (Q1 2027) and any AI Learns To Drive updates.
 
 ### Gaps
 - Mobile app stores (iOS/Android) and console stores were not swept for 2023–2026 RL trainers, so a mobile title could occupy part of this space.

@@ -1,6 +1,6 @@
 # NN-SIM — Oyun Planı
 
-**Sürüm:** v1.0 · **Tarih:** 18 Kasım 2026 · **Durum:** Onaylandı (açık kalanlar: oyunun adı, bütçe)
+**Sürüm:** v1.0 · **Tarih:** 18 Kasım 2026 · **Durum:** Onaylandı (açık kalan: oyunun adı) · **Lisans:** açık kaynak, MIT (30 Aralık 2026)
 **Dayanak:** [Araştırma raporu](<../reports/RL ajan eğitim oyunu araştırması.md>) · **Faz 1 belgeleri:** [Prototip brifi](prototip-brifi.md), [Teknik tasarım](teknik-tasarim.md) · Çalışma adı geçicidir (bkz. Bölüm 19).
 
 ---
@@ -12,8 +12,8 @@ NN-SIM, oyuncunun aklına gelebilecek her makineye — arabalardan uçaklara, y�
 - **Kapsam:** Kara, hava, bacaklı robotlar, robot kolları, su, uzay, çok ajanlı dünyalar, klasik mini oyunlar ve yaratıklar; üstüne oyuncunun parça parça kendi makinesini kurduğu **Atölye**. "Her şey" tek bir ortak ajan modeliyle mümkün olur: her yeni makine yeni bir oyun değil, yeni içeriktir.
 - **Farkımız:** (1) çok alanlılık, (2) **Canlı Kod**: her ayarın gerçek kodu ve eğitim sırasında çalışan algoritmanın canlı izi, (3) projeyi gerçek Python'a aktarma, (4) ödül hacklemenin ana mekanik olması, (5) doğrulanmış, adil ligler.
 - **Gerçekçi teknik çerçeve:** Eğitim oyuncunun bilgisayarında yapılır. Ajanlar **hesap sınıflarına** ayrılır: Hafif dakikalar içinde öğrenir, Orta yaklaşık 15 dakikada, Ağır ise arka planda ve GPU desteğiyle. Araba sınıfı araştırmada desteklendi; robot ve uçak süreleri prototipte ölçülecek.
-- **Platform:** Önce PC (Steam), 3D. Tarayıcıda çalışan "lite" sürüm ve okul sürümü sonra.
-- **Süreç:** Plan (şimdi) → Prototip ve teknik denemeler (~3 ay) → Dikey dilim, Steam sayfası ve demo → Erken Erişim → 1.0.
+- **Platform:** Önce PC, 3D. Tarayıcıda çalışan "lite" sürüm ve okul sürümü sonra.
+- **Süreç:** Plan → Prototip ve teknik denemeler (~3 ay) → Dikey dilim → Erken Erişim → 1.0.
 
 ## 1. Vizyon ve tasarım sütunları
 
@@ -169,7 +169,7 @@ Ters sarkaç (CartPole), yılan, kanat çırpan kuş, pong, tuğla kırma, labir
 - **Ekosistemler:** Yüzlerce ajanın aynı dünyada birlikte evrildiği açık dünyalar.
 - **Kamera girişli ve hafızalı beyinler:** Yalnızca piksellerden öğrenen ajanlar, hafızası olan ağlar.
 - **Ajanın rüyası:** Dünya modeli kuran ajanlarda, ajanın kafasında canlandırdığı dünyanın görselleştirilmesi.
-- **Simülasyondan gerçeğe:** Eğitilen politikayı dışa aktarıp hobi robotlarına, drone'lara ve okul kitlerine yüklemek. Uzun vadeli bir hedef; TEKNOFEST ve Deneyap için güçlü bir kanca.
+- **Simülasyondan gerçeğe:** Eğitilen politikayı dışa aktarıp hobi robotlarına, drone'lara ve okul kitlerine yüklemek. Uzun vadeli bir hedef.
 
 ## 6. Hesap sınıfları: "her şey" ile "dakikalar" nasıl birleşir?
 
@@ -422,15 +422,13 @@ SİMÜLASYON + EĞİTİM ÇEKİRDEĞİ (Rust · başsız · toplu · determinist
 - Oyuncu kodu ve paylaşılan kodlar yalnızca DSL'de çalışır: Dosya ve ağ erişimi yoktur, sonsuz döngülere karşı adım bütçesi vardır.
 - Telemetri isteğe bağlı ve anonimdir. Sınıf modunda çocuklar için veri en aza indirilir; KVKK ve GDPR uyumu baştan tasarlanır.
 
-## 14. İş modeli
+## 14. Lisans
 
-- **Ana gelir:** Steam'de premium oyun. Önerim Erken Erişim'de 14,99–19,99 $, 1.0'da 19,99–24,99 $. Araştırmada türün tipik bandı 7–20 $ çıktı; çok alanlı 3D kapsam üst bandı destekliyor.
-- **İçerik:** Yeni alanlar ücretsiz büyük güncellemelerle gelir. 1.0 sonrasında isteğe bağlı genişleme paketleri değerlendirilebilir. Workshop içeriği ücretsizdir.
-- **Kozmetik:** Oynanışa etkisi olmayan destekçi paketleri.
-- **Eğitim:** Devlet okullarına ücretsiz ya da çok ucuz lisans; kurumlara ücretli Sınıf modu (öğretmen panosu, öğrenme yönetim sistemi entegrasyonu); şirketlere yapay zekâ okuryazarlığı paketleri (AB Yapay Zekâ Yasası'nın 4. maddesi bu talebi doğuruyor).
-- **Kırmızı çizgiler:** Kazanmak için öde yok, ligde avantaj sağlayan işlem gücü satışı yok, NFT ve kripto yok.
-- **Ortaklıklar:** TEKNOFEST'e simülasyon tabanlı bir RL ajan yarışı kategorisi önerisi, Deneyap ve MEB için Türkçe modül, üniversite kulüpleri; içerik üreticisi programı (anahtar dağıtımı ve video stüdyosu).
-- **Finansman (çıkarım):** Faz 1–2 için TÜBİTAK ve KOSGEB destekleri; dikey dilimden sonra yayıncılar ve oyun fonları.
+- **Kod ve belgeler:** [MIT](../LICENSE). Herkes kullanabilir, değiştirebilir ve dağıtabilir; lisans metni ve telif satırı korunur.
+- **Üçüncü taraf varlıklar:** Kendi lisanslarıyla gelir (CC0, CC BY 4.0, SIL OFL 1.1); liste [LISANS.md](../shell/assets/LISANS.md) dosyasında.
+- **Kırmızı çizgiler:** Kazanmak için öde, NFT ve kripto yok.
+
+Bu bölümde eskiden iş modeli vardı. Fiyat, satış, finansman ve pazar bölümleri 30 Aralık 2026'da plandan ve araştırma belgelerinden çıkarıldı.
 
 ## 15. Yol haritası
 
@@ -438,9 +436,9 @@ SİMÜLASYON + EĞİTİM ÇEKİRDEĞİ (Rust · başsız · toplu · determinist
 |---|---|---|---|---|
 | **0 — Plan** | 1–2 hafta (şimdi) | Vizyonu ve kararları kilitlemek | Bu planın v1.0'ı, açık kararların cevapları, prototip brifi, teknik tasarım belgesi | Planın onayı |
 | **1 — Prototip ve teknik denemeler** | ~12 hafta | En riskli varsayımları ölçmek | Çekirdek v0; araba, dört bacaklı robot, drone ve uçak denemeleri; Canlı Kod v0; ödül hackleme v0; 20–30 kişilik oyun testi | Bölüm 15.1'deki ölçütler |
-| **2 — Dikey dilim** | 4–6 ay | Ürün kalitesini üç alanda göstermek | Garaj, Hangar ve Robot Laboratuvarı'nın ilk görevleri; Akademi 1–4; Atölye v1; lig v1; video stüdyosu v1; Steam sayfası ve demo | Demo metrikleri, istek listesi hızı |
-| **3 — Erken Erişim** | Lansman + 9–12 ay | Gerçek oyuncularla büyümek | Su, uzay, robot kolları, çok ajanlı başlangıç; Workshop; Sınıf modu beta; 5+ dil; Python paketi | Yorumlar, elde tutma |
-| **4 — 1.0** | EA'dan 9–12 ay sonra | Tam ürün | Tüm alanlar, turnuvalar, Akademi'nin tamamı, eğitim lisansları | — |
+| **2 — Dikey dilim** | 4–6 ay | Ürün kalitesini üç alanda göstermek | Garaj, Hangar ve Robot Laboratuvarı'nın ilk görevleri; Akademi 1–4; Atölye v1; lig v1; video stüdyosu v1 | Oyun testleri |
+| **3 — Erken Erişim** | 9–12 ay | Gerçek oyuncularla büyümek | Su, uzay, robot kolları, çok ajanlı başlangıç; Workshop; Sınıf modu beta; 5+ dil; Python paketi | Yorumlar, elde tutma |
+| **4 — 1.0** | EA'dan 9–12 ay sonra | Tam sürüm | Tüm alanlar, turnuvalar, Akademi'nin tamamı | — |
 | **5 — Canlı hizmet** | Sürekli | Topluluk ve eğitim | Sezonlar, yeni alan paketleri, web lite, mod SDK'sı, simülasyondan gerçeğe | — |
 
 Süreler kaba tahmindir; tek kişiyle iki üç katına çıkar.
@@ -461,7 +459,7 @@ Referans makineler: (1) yalnızca entegre GPU'lu orta segment bir Windows dizüs
 
 ### 15.2 Şimdilik bilerek dışarıda bırakılanlar
 
-Canlı çok oyunculu oturumlar (1.0 sonrası), tam mobil sürüm, silahlı ya da askerî içerik, kripto ve NFT, dereceli ligde bulut eğitimi satışı.
+Canlı çok oyunculu oturumlar (1.0 sonrası), tam mobil sürüm, silahlı ya da askerî içerik, kripto ve NFT.
 
 ## 16. Ekip
 
@@ -472,9 +470,9 @@ Canlı çok oyunculu oturumlar (1.0 sonrası), tam mobil sürüm, silahlı ya da
 | Oyun tasarımcısı ve yapımcı | Görevler, ödül hackleme içeriği, Akademi akışı, oyun testleri | Şart |
 | 3D sanatçı / teknik sanatçı | Stilize araçlar ve robotlar, görselleştirme dili | Yarı zamanlı |
 | Eğitim tasarımcısı / ML danışmanı | Akademi müfredatı, teknik doğruluk | Yarı zamanlı |
-| Ses, topluluk, pazarlama | — | Faz 2'den itibaren |
+| Ses, topluluk | — | Faz 2'den itibaren |
 
-Faz 1'i şu an sen yürütüyorsun. Faz 2'den itibaren sanat, ses ve topluluk için ek kişiler gerekecek.
+Faz 1'i proje sahibi yürütüyor. Faz 2'den itibaren sanat, ses ve topluluk için ek kişiler gerekecek.
 
 ## 17. Başarı metrikleri
 
@@ -482,8 +480,7 @@ Faz 1'i şu an sen yürütüyorsun. Faz 2'den itibaren sanat, ses ve topluluk i�
 - **İlk saatte istismar keşfi:** oyuncuların en az %50'si.
 - **Canlı Kod kullanımı:** Kod panelini açan en az %40, kodda değişiklik yapan en az %20.
 - **Akademi:** Akademi'ye girenlerin en az %60'ı ilk üç üniteyi bitiriyor.
-- **Geri dönüş:** Testte gönüllü ikinci oturum en az %50; Steam elde tutma hedefleri Faz 2'de belirlenir.
-- **İstek listesi:** Lansmanda 67–100 bin (araştırmadaki dönüşüm oranlarıyla ilk haftada yaklaşık 10 bin satış için).
+- **Geri dönüş:** Testte gönüllü ikinci oturum en az %50; elde tutma hedefleri Faz 2'de belirlenir.
 - **Lig:** Ayda en az bir ajan gönderen aktif oyuncu oranı.
 - **Eğitim:** Faz 3 sonunda en az üç kurumsal pilot.
 
@@ -494,31 +491,30 @@ Faz 1'i şu an sen yürütüyorsun. Faz 2'den itibaren sanat, ses ve topluluk i�
 | "Her şey" kapsamı ekibi boğar | Gecikme, düşük kalite | Ortak ajan modeli; yeni makine = veri + küçük modül; her fazda en fazla üç yeni alan |
 | Ağır ajanlar çok yavaş öğrenir | Hayal kırıklığı | Hesap sınıfları, hazır temel beceriler, arka plan eğitimi, GPU yolu; Faz 1'de ölçüm |
 | Karmaşıklık yeni oyuncuyu kaçırır | Erken bırakma | Kademeli açılım, Oyna ve Akademi ayrımı, iyi varsayılanlar, koç |
-| Rakipler: AI Learns To Drive, Hidden Layer, Botlands | Pencere daralır | Çok alan, Canlı Kod, Python'a aktarma, ödül hackleme; erken demo |
 | Birden fazla fizik motorunda determinizm | Lig adaleti | Puanlama yalnızca WASM çekirdeğinde; motor sayısı sınırlı tutulur |
-| 3D içerik maliyeti | Bütçe | Stilize düşük poligon, modüler parça kiti, topluluk içeriği |
+| 3D içerik üretimi | Zaman | Stilize düşük poligon, modüler parça kiti, topluluk içeriği |
 | GPU eğitimi beklenenden zor | Ağır sınıf gecikir | Ağır sınıf Erken Erişim'e bırakılır; önce çok çekirdekli CPU |
 | Hassas temalar | İtibar, yaş sınırı | Silah ve askerî içerik yok; yarış, spor, teslimat, kurtarma, keşif temaları |
 | Marka ve lisans | Hukuki | Gerçek marka ve araç tasarımları kullanılmaz; tüm araçlar özgün |
 | LLM koçun öğrenmeyi gölgelemesi, maliyet | Pedagojik ve mali | Eleştirmen rolü, ipucu jetonları, kota, isteğe bağlılık |
-| Finansman ve ekip | Duraklama | Faz kapıları, erken demo, kamu destekleri |
+| Küçük ekip | Duraklama | Faz kapıları, erken demo |
 
 ## 19. Kararlar
 
-**1–8 numaralı kararlar 18 Kasım 2026'da onaylandı; 10'un ekip kısmı da aynı gün netleşti.** Oyunun adı ve bütçe açık.
+**1–8 numaralı kararlar 18 Kasım 2026'da onaylandı; 10'un ekip kısmı da aynı gün netleşti.** Oyunun adı açık. 7 numaralı karar 30 Aralık 2026'da değişti: proje açık kaynak.
 
 | # | Konu | Karar | Neden |
 |---|---|---|---|
 | 1 | Boyut | 3D; ilk dersler düzlemsel fizikle hafif tutulur | Uçaklar ve koşan robotlar 3D'de anlam kazanıyor; görsel çekicilik |
-| 2 | Platform | Önce PC ve Steam; web lite ve okul sürümü sonra | Ağır sınıf için donanım; Steam kitlesi |
+| 2 | Platform | Önce PC; web lite ve okul sürümü sonra | Ağır sınıf için donanım |
 | 3 | Motor | Godot 4 + Rust çekirdek | Telifsiz, açık kaynak; çekirdek motordan bağımsız kalır |
 | 4 | Prototipteki alanlar | Araba + dört bacaklı robot + drone ve uçak | Üç hesap sınıfını ve üç fizik türünü birden sınar |
 | 5 | Sanat yönü | Stilize düşük poligon "oyuncak laboratuvar" | Okunabilirlik ve maliyet |
-| 6 | Dil | Türkçe + İngilizce ilk günden; kod tanımlayıcıları İngilizce | Küresel satış ve yerel kanal birlikte |
-| 7 | İş modeli | Premium + eğitim lisansı; kazanmak için öde yok | Türün kazananları böyle çalışıyor |
+| 6 | Dil | Türkçe + İngilizce ilk günden; kod tanımlayıcıları İngilizce | Hem Türkiye'den hem dışarıdan oyuncular |
+| 7 | Lisans | Açık kaynak: kod ve belgeler MIT (Bölüm 14) | Proje sahibinin kararı; önceki iş modeli kararının yerini aldı |
 | 8 | Askerî temalar | Yok; jetler akrobasi ve yarış için | Yaş sınırı, okul kullanımı, ortaklıklar |
-| 9 | Oyunun adı | **Açık.** Şimdilik çalışma adı NN-SIM. Adaylar: *Bin Deneme / Thousand Tries*, *Ödül Atölyesi / Reward Workshop*, *Ajan Garajı / Agent Garage*. Steam sayfasından (Faz 2) önce seçilir | Marka ve Steam taraması gerekir |
-| 10 | Ekip ve bütçe | **Ekip: sen.** Tasarım, oyun testleri ve kararlar sende. **Bütçe açık** | Prototip hafta yerine kilometre taşı sırasıyla ilerler |
+| 9 | Oyunun adı | **Açık.** Şimdilik çalışma adı NN-SIM. Adaylar: *Bin Deneme / Thousand Tries*, *Ödül Atölyesi / Reward Workshop*, *Ajan Garajı / Agent Garage*. | Marka taraması gerekir |
+| 10 | Ekip | Tasarım, oyun testleri ve kararlar proje sahibinde | Prototip hafta yerine kilometre taşı sırasıyla ilerler |
 
 ## 20. Sonraki adım
 
@@ -537,11 +533,12 @@ Faz 1'i şu an sen yürütüyorsun. Faz 2'den itibaren sanat, ses ve topluluk i�
 12b. **Tamamlandı:** Oyuncu botu (`--bot`): oyunu düğmelere basarak oynar, ipuçlarına uyar, ekran görüntüsü alır. Botun denemesiyle: 4. seviyenin hazır kurulumu yeniden yalnızca ★ (4 ışın), 7. seviyenin kenar ipucu hız sınırına yönlendiriyor, üç arayüz hatası düzeltildi (19 Kasım 2026).
 12c. **Tamamlandı:** Gerçekçi görünüm: Blender'da üretilen araba, yaya, ağaç ve lamba modelleri; Poly Haven'ın CC0 dokuları ve gökyüzü HDRI'leri; pist boyunca binalar, ağaçlar, lambalar; gece ışıkları (19 Kasım 2026).
 12d. **Tamamlandı:** Açık kaynaklı gerçekçi araba: Khronos'un "Car Concept" modeli (CC BY 4.0), logoları çıkarılıp oyunun çarpışma ölçüsüne uyarlandı; üç ayrıntı düzeyi, dönen tekerler, oyunda atıf. Bot sekiz seviyenin hepsini pencerede baştan sona oynadı (19 Kasım 2026).
-12e. **Tamamlandı:** Proje GitHub'da: `mekaca/rl-sim` (özel depo). Windows'ta derleme ve çalıştırma talimatı (kök `README.md`); her gönderimde Windows'ta eklentiyi derleyen, oyunu Godot'ta başsız açan, testleri ve Mac ile determinizm özetlerini denetleyen GitHub Actions (19 Kasım 2026).
+12e. **Tamamlandı:** Proje GitHub'da: [mekaca/rl-sim](https://github.com/mekaca/rl-sim). Windows'ta derleme ve çalıştırma talimatı (kök `README.md`); her gönderimde Windows'ta eklentiyi derleyen, oyunu Godot'ta başsız açan, testleri ve Mac ile determinizm özetlerini denetleyen GitHub Actions (19 Kasım 2026).
 12f. **Tamamlandı:** Gerçekçi ortam v2: Poly Haven'ın CC0 ağaçları, çalıları, çimeni, binaları ve sokak öğeleri; her seviyeye kendi saati ve gökyüzü (güneş gökyüzündeki yerinden), hacimsel sis, yansıma, dolaylı ışık, yağmurlu gece, yol izleri, trafik levhaları; arabada gövde hareketi, stop lambaları, lastik izi; grafik kalitesi ayarı ([yarış tasarımı 7c](yaris-tasarimi.md)) (19 Kasım 2026).
 12g. **Tamamlandı:** İkinci ortam, Hangar'ın ilk aracı: **Uçuş Akademisi** (drone, pekiştirmeli öğrenme/PPO). Altı seviye: ödülün belirlediği davranış, seyrek ve yol gösteren ödül, öğrenme hızı, eğitimde çeşitlilik (rüzgâr), paralel deneyim (drone sayısı), hız ile enerji dengesi (pil). Gerçekçi uçuş sahası, Blender'da üretilen yarış drone'u ve kapıları ([uçuş tasarımı](ucus-tasarimi.md)) (19 Kasım 2026).
 12h. **Tamamlandı:** Üçüncü ortam, Hangar'ın ikinci aracı: **Uçak Akademisi** (pervaneli eğitim uçağı, PPO). Altı seviye: ödül açığı (taksi yapan uçak), ceza dozu (korkak pilot), müfredat (havada başlat), baskın yardımcı terim (durmadan tırmanan uçak), hızı ödüllendirmek (inişte acele eden uçak), eğitimde çeşitlilik (yandan başlayan yaklaşma). Yeni görev: iniş (süzülüş yolu, ILS göstergeleri, fren); uçak fiziğine rüzgâr ve fren. Blender'da üretilen eğitim uçağı (kumanda yüzeyleri oynar) ve havaalanı ([uçak tasarımı](ucak-tasarimi.md)) (21 Kasım 2026).
 12i. **Tamamlandı:** Dördüncü ortam, bacaklı robotların ilk aracı: **Robot Laboratuvarı** (dört bacaklı köpek robot, PPO). Altı seviye: ödül davranışı belirler (ayakta dur ya da yürü), erken bitirme (düşünce deneme bitmezse robot yürümeyi öğrenemez), beyin büyüklüğü, robotun duyuları (denge ve eklem hızı sensörleri), motor gücü (donanım), mezuniyet (hepsi bir arada). Robot ortamına sensör kapatma, motor gücü, tahtalar, itmeler ve yük; Blender'da üretilen robot ve laboratuvar salonu ([robot tasarımı](robot-tasarimi.md)) (21 Kasım 2026).
 12j. **Tamamlandı:** Beşinci ortam, uzay alanının ilk aracı: **Uzay Üssü** (dikey iniş roketi, PPO). Altı seviye: ödül davranışı belirler (hayatta kalmayı ödüllendirilen roket havada asılı kalır), ödül istismarı (yere her değişi ödüllendirilen roket zıplar), gözlem tasarımı (hız sensörü), ufuk (kısa görüşlü beyin iniş alanını kaçırır), eğitimin dünyası (Ay'da eğitilen beyin Mars'ta sert iner; iki gezegende eğitime yerçekimi sensörü gerekir), mezuniyet (Mars'ta hepsi bir arada). Yalpalı motorlu, yakıtı yanan, dört ayaklı roket fiziği; Blender'da üretilen roket, Ay ve Mars sahaları ([uzay tasarımı](uzay-tasarimi.md)) (21 Kasım 2026).
 12k. **Tamamlandı:** Yeni arayüz (**Atölye**): mavi kâğıt zemin, garajda ve eğitimde aynı ajan şeması (sensörler, beyin, motorlar, hakem ve "puan" oku), ortak üst çubuk ve adım çizgisi; sınavda hakem kaydı, sonuçta ölçülen değerleriyle hedefler; yazı boyutu, izleme hızı ve anlatıcı ayarları. Beş akademinin ekranları ortak çerçevelerden kuruluyor ([kabuk, Arayüz](../shell/README.md)) (30 Aralık 2026).
-13. **Sıradaki:** Senin oynaman (beş akademi; önce her birinin ilk üç seviyesi), geri bildirime göre düzeltmeler. Uçakta tam tur (trafik paterni), robotta müfredatla engelli zemin, drone'da mesafe sensörüyle engelden kaçınma. Oyun testi bundan sonra.
+12l. **Tamamlandı:** Proje açık kaynak: depo herkese açık, kod ve belgeler MIT ile lisanslı; fiyat, satış, finansman ve pazar bölümleri belgelerden çıkarıldı (30 Aralık 2026).
+13. **Sıradaki:** Proje sahibinin oynaması (beş akademi; önce her birinin ilk üç seviyesi), geri bildirime göre düzeltmeler. Uçakta tam tur (trafik paterni), robotta müfredatla engelli zemin, drone'da mesafe sensörüyle engelden kaçınma. Oyun testi bundan sonra.
