@@ -322,7 +322,9 @@ func _reveal_panel() -> void:
 		p = p.get_parent()
 	if p is ScrollContainer and code_panel.visible:
 		var sc := p as ScrollContainer
-		var top := code_panel.global_position.y - sc.global_position.y + sc.scroll_vertical
+		# Konum kayan içeriğe göre ölçülür: garaj açılırken şema da aynı karede bu sütunu kaydırır
+		# (garaj.gd `_focus_task`); o karede ekrandaki konum eski, kayma değeri yenidir
+		var top := code_panel.global_position.y - (sc.get_child(0) as Control).global_position.y
 		sc.scroll_vertical = int(maxf(0.0, top - 8.0))
 
 
