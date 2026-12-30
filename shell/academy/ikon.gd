@@ -50,6 +50,9 @@ const P := {
 	"tam_ekran": "<path d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5' fill='none' stroke='C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/>",
 	"anahtar": "<circle cx='8' cy='12' r='4.4' fill='none' stroke='C' stroke-width='2.1'/><path d='M12.4 12h8.6M18 12v3.4M15.4 12v2.4' stroke='C' stroke-width='2.1' stroke-linecap='round'/>",
 	"lab": "<path d='M9.2 3.5h5.6M10 3.5v5.6L4.6 18.2A1.6 1.6 0 0 0 6 20.6h12a1.6 1.6 0 0 0 1.4-2.4L14 9.1V3.5' fill='none' stroke='C' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'/><path d='M6.8 15h10.4' stroke='C' stroke-width='1.9' stroke-linecap='round'/>",
+	"ucak": "<path d='M12 2.5c1 0 1.5 1 1.5 2.5v4.5l7.5 4v2l-7.5-2v4l2.5 2v1.5L12 20l-4 1v-1.5l2.5-2v-4L3 15.5v-2l7.5-4V5c0-1.5.5-2.5 1.5-2.5z' fill='none' stroke='C' stroke-width='1.8' stroke-linejoin='round'/>",
+	"robot": "<path d='M4.5 9.5h10.5a1.5 1.5 0 0 1 1.5 1.5v1.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1z' fill='none' stroke='C' stroke-width='1.8' stroke-linejoin='round'/><path d='M16.5 10.2l1.6-3.2h2.4l.6 2.2-2.2 1.5z' fill='none' stroke='C' stroke-width='1.7' stroke-linejoin='round'/><path d='M6.5 14l-1.5 3 1.5 3M9.5 14l1 3-1 3M12.5 14l-1 3 1 3M15 14l1.5 3-1 3' fill='none' stroke='C' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/>",
+	"roket": "<path d='M12 2.5c2.6 2 4 5.2 4 9V17H8v-5.5c0-3.8 1.4-7 4-9z' fill='none' stroke='C' stroke-width='1.8' stroke-linejoin='round'/><circle cx='12' cy='9.5' r='1.7' fill='none' stroke='C' stroke-width='1.6'/><path d='M8 13l-3 3v3.5l3-1.5M16 13l3 3v3.5l-3-1.5' fill='none' stroke='C' stroke-width='1.7' stroke-linejoin='round'/><path d='M10.3 17.5 12 21l1.7-3.5' fill='none' stroke='C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/>",
 }
 
 static var _cache := {}

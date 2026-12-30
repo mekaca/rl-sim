@@ -107,10 +107,9 @@ var _shot_done := false
 func _ready() -> void:
 	theme = UI.make_theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var bg := ColorRect.new()
-	bg.color = UI.BG
+	# Mavi kâğıt zemin ve ince ızgara
+	var bg := UI.Zemin.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--") and a.contains("="):
@@ -121,6 +120,7 @@ func _ready() -> void:
 	unlock_all = opts.has("unlock-all")
 	no_save = opts.has("no-save")
 	Ayarlar.load_settings(no_save, opts)
+	UI.Ses.prepare()
 	_shot_path = opts.get("screenshot", "")
 	_shot_delay = float(opts.get("shot-delay", "4"))
 	if opts.has("size"):
@@ -215,6 +215,44 @@ func _process(delta: float) -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(_shot_path)
 		get_tree().quit()
+
+
+## Pencere arka plandayken kare hızı düşer (ayarlar.gd)
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		Ayarlar.apply_fps(false)
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		Ayarlar.apply_fps(true)
+
+
+## F11: tam ekran. Esc: ekranın geri düğmesi ("←" ile başlayan ilk görünür düğme) ya da ekranın
+## kendi `go_back` yöntemi.
+func _unhandled_input(event: InputEvent) -> void:
+	var ke := event as InputEventKey
+	if ke == null or not ke.pressed or ke.echo:
+		return
+	if ke.keycode == KEY_F11:
+		Ayarlar.toggle_screen_mode()
+		get_viewport().set_input_as_handled()
+	elif ke.keycode == KEY_ESCAPE and current != null:
+		if current.has_method("go_back"):
+			current.call("go_back")
+			get_viewport().set_input_as_handled()
+			return
+		var b := _find_back(current)
+		if b != null and not b.disabled:
+			b.pressed.emit()
+			get_viewport().set_input_as_handled()
+
+
+func _find_back(n: Node) -> Button:
+	for c in n.get_children():
+		if c is Button and (c as Button).is_visible_in_tree() and String((c as Button).text).strip_edges().begins_with("←"):
+			return c
+		var r := _find_back(c)
+		if r != null:
+			return r
+	return null
 
 
 ## Ekrana geçer. Her ekran `app` alanını ve `open(args)` yöntemini taşır.

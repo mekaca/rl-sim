@@ -59,7 +59,7 @@ func _draw() -> void:
 		lid_rect = Rect2(w * 0.2, h * 0.62 + 10, w * 0.6, h * 0.38 - 10)
 
 	# ---------------------------------------------------------------- kamera
-	draw_rect(cam_rect, Color("0a1017"))
+	draw_rect(cam_rect, Color("08101F"))
 	if has_cam:
 		var cols := int(cam_info[0])
 		var rows := int(cam_info[1])
@@ -138,16 +138,16 @@ func _draw() -> void:
 	# ---------------------------------------------------------------- LIDAR
 	var n_rays := ray_angles.size() if ray_angles.size() > 0 else setup_rays
 	draw_string(font, Vector2(lid_rect.position.x, 13), "LIDAR · %d ışın · %d m" % [n_rays, int(lidar_range)], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UI.MUTED)
-	draw_rect(lid_rect, Color("0a1017"))
+	draw_rect(lid_rect, Color("08101F"))
 	var origin := Vector2(lid_rect.position.x + lid_rect.size.x * 0.5, lid_rect.end.y - 14)
 	var radius := minf(lid_rect.size.x * 0.48, lid_rect.size.y - 22)
 	for q in [0.33, 0.66, 1.0]:
-		draw_arc(origin, radius * q, -PI, 0, 32, Color("1f2b3a"), 1.0)
+		draw_arc(origin, radius * q, -PI, 0, 32, Color("1D3457"), 1.0)
 	var rng_l := maxf(lidar_range, 1.0)
 	for r in mini(ray_angles.size(), lidar.size()):
 		var a := ray_angles[r]
 		var dir := Vector2(-sin(a), -cos(a))
-		draw_line(origin, origin + dir * radius, Color("16212c"), 1.0)
+		draw_line(origin, origin + dir * radius, Color("0E2140"), 1.0)
 		var d := clampf(lidar[r] / rng_l, 0.0, 1.0)
 		var near := d < 0.35
 		var col := Color("fb7a4a") if near else UI.SKY

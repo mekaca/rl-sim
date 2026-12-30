@@ -239,7 +239,7 @@ func open(a: Dictionary) -> void:
 	body.add_child(left)
 
 	var view_panel := PanelContainer.new()
-	view_panel.add_theme_stylebox_override("panel", UI.box(Color("0a1017"), UI.BORDER, 12, 1, 0))
+	view_panel.add_theme_stylebox_override("panel", UI.box(Color("08101F"), UI.BORDER, 12, 1, 0))
 	view_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(view_panel)
 	var stack := Control.new()
@@ -317,7 +317,7 @@ func open(a: Dictionary) -> void:
 	ff_bar = ProgressBar.new()
 	ff_bar.show_percentage = false
 	ff_bar.custom_minimum_size.y = 8
-	ff_bar.add_theme_stylebox_override("background", UI.box(Color("243142"), Color(0, 0, 0, 0), 4, 0, 0))
+	ff_bar.add_theme_stylebox_override("background", UI.box(Color("1D3457"), Color(0, 0, 0, 0), 4, 0, 0))
 	ff_bar.add_theme_stylebox_override("fill", UI.box(UI.ORANGE, Color(0, 0, 0, 0), 4, 0, 0))
 	fv.add_child(ff_bar)
 	ff_note = UI.para("", 13, UI.MUTED)

@@ -246,7 +246,7 @@ class RouteMap extends Control:
 		return to_screen(Yardim.flat(v))
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0a1017"))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("08101F"))
 		if route.is_empty():
 			return
 		_fit()
@@ -257,11 +257,11 @@ class RouteMap extends Control:
 		var step := 100.0 if span < 1600.0 else (250.0 if span < 3500.0 else 500.0)
 		var gx := ceilf(_lo.x / step) * step
 		while gx <= _hi.x:
-			draw_line(to_screen(Vector2(gx, _lo.y)), to_screen(Vector2(gx, _hi.y)), Color("131d28"), 1.0)
+			draw_line(to_screen(Vector2(gx, _lo.y)), to_screen(Vector2(gx, _hi.y)), Color("0B1528"), 1.0)
 			gx += step
 		var gy := ceilf(_lo.y / step) * step
 		while gy <= _hi.y:
-			draw_line(to_screen(Vector2(_lo.x, gy)), to_screen(Vector2(_hi.x, gy)), Color("131d28"), 1.0)
+			draw_line(to_screen(Vector2(_lo.x, gy)), to_screen(Vector2(_hi.x, gy)), Color("0B1528"), 1.0)
 			gy += step
 		var r := Yardim.runway(route)
 		var s: Vector3 = r["start"]
@@ -282,7 +282,7 @@ class RouteMap extends Control:
 		# Pist: asfalt, eşik çizgileri, eksen ve numaralar
 		var poly := PackedVector2Array([_g(s - d * 10.0 + lf * hw), _g(s + d * L + lf * hw), _g(s + d * L - lf * hw), _g(s - d * 10.0 - lf * hw)])
 		draw_colored_polygon(poly, Color("3a434e"))
-		draw_polyline(poly + PackedVector2Array([poly[0]]), Color("8494a8"), 1.0, true)
+		draw_polyline(poly + PackedVector2Array([poly[0]]), Color("9CC0E4"), 1.0, true)
 		draw_dashed_line(_g(s + d * 40.0), _g(s + d * (L - 40.0)), Color(0.9, 0.92, 0.95, 0.8), 1.0, 5.0)
 		var ds := Yardim.designator(float(r["heading"]))
 		var de := Yardim.designator(float(r["heading"]) + PI)
@@ -310,7 +310,7 @@ class RouteMap extends Control:
 			draw_circle(c, rr, Color(0.22, 0.74, 0.97, 0.18))
 			draw_arc(c, rr, 0, TAU, 40, UI.SKY, 2.0)
 			var lab := c + Vector2(rr + 10, -rr * 0.4 - 4)
-			draw_circle(lab, 9.0, Color("1c2734"))
+			draw_circle(lab, 9.0, Color("0E2140"))
 			draw_string(bold, lab + Vector2(-9, 4), str(k + 1), HORIZONTAL_ALIGNMENT_CENTER, 18, 12, UI.TEXT)
 			if show_heights:
 				draw_string(font, lab + Vector2(-30, 21), "%d m" % int(round(float(wps[k][1]))), HORIZONTAL_ALIGNMENT_CENTER, 60, 10, UI.MUTED)
@@ -426,7 +426,7 @@ class Profile extends Control:
 		return Vector2(_plot.position.x + u * _plot.size.x, _plot.end.y - v * _plot.size.y)
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0a1017"))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("08101F"))
 		if route.is_empty():
 			return
 		_fit()
@@ -436,7 +436,7 @@ class Profile extends Control:
 		var a := 0.0
 		while a <= _h:
 			var y := to_screen(Vector2(_x0, a)).y
-			draw_line(Vector2(_plot.position.x, y), Vector2(_plot.end.x, y), Color("131d28"), 1.0)
+			draw_line(Vector2(_plot.position.x, y), Vector2(_plot.end.x, y), Color("0B1528"), 1.0)
 			draw_string(font, Vector2(0, y + 4), "%d m" % int(a), HORIZONTAL_ALIGNMENT_RIGHT, 30, 10, UI.DIM)
 			a += step
 		# Yer
@@ -446,7 +446,7 @@ class Profile extends Control:
 		if _landing():
 			var ld: Dictionary = route["landing"]
 			var L := float(_r["length"])
-			draw_line(to_screen(Vector2(-10.0, 0)), to_screen(Vector2(L, 0)), Color("8494a8"), 5.0)
+			draw_line(to_screen(Vector2(-10.0, 0)), to_screen(Vector2(L, 0)), Color("9CC0E4"), 5.0)
 			var aim_m := float(ld.get("aim_m", 250.0))
 			var glide := deg_to_rad(float(ld.get("glide_deg", 3.0)))
 			var from := Vector2(_x0, (aim_m - _x0) * tan(glide))
@@ -514,7 +514,7 @@ class RoundChart extends Control:
 			_n_cached = rounds.size()
 		for g in 4:
 			var y := bottom - (bottom - top) * g / 3.0
-			draw_line(Vector2(left, y), Vector2(w, y), Color("1f2b3a"), 1.0)
+			draw_line(Vector2(left, y), Vector2(w, y), Color("1D3457"), 1.0)
 			draw_string(font, Vector2(0, y + 4), "★".repeat(g) if g > 0 else "0", HORIZONTAL_ALIGNMENT_RIGHT, left - 5, 10, UI.STAR if g > 0 else UI.DIM)
 		var n := maxi(budget, rounds.size())
 		var slot := (w - left - 4) / float(maxi(n, 1))
@@ -567,7 +567,7 @@ class PlaneBrain extends Control:
 		var w := size.x
 		var lw := 100.0
 		draw_string(font, Vector2(0, y + 11), title, HORIZONTAL_ALIGNMENT_LEFT, lw, 12, UI.MUTED)
-		draw_rect(Rect2(lw, y + 2, w - lw, 10), Color("1c2734"))
+		draw_rect(Rect2(lw, y + 2, w - lw, 10), Color("0E2140"))
 		var mid := lw + (w - lw) * 0.5
 		var x1 := mid + clampf(v, -1.0, 1.0) * (w - lw) * 0.5
 		var col := UI.ORANGE if v >= 0.0 else UI.SKY
@@ -585,7 +585,7 @@ class PlaneBrain extends Control:
 		var thr := clampf(0.5 * (a[3] + 1.0), 0.0, 1.0)
 		var bw := w - lw - 50
 		draw_string(font, Vector2(0, 11), "Gaz kolu", HORIZONTAL_ALIGNMENT_LEFT, lw, 12, UI.MUTED)
-		draw_rect(Rect2(lw, 2, bw, 10), Color("1c2734"))
+		draw_rect(Rect2(lw, 2, bw, 10), Color("0E2140"))
 		draw_rect(Rect2(lw, 2, bw * thr, 10), UI.ORANGE)
 		if engine >= 0.0:
 			var ex := lw + bw * clampf(engine, 0.0, 1.0)
@@ -631,7 +631,7 @@ class PlaneBrain extends Control:
 				c.a = clampf(absf(v), 0.12, 1.0)
 				var p: Vector2 = pos[l][i]
 				var rad := 3.4 if l > 0 else 2.6
-				draw_circle(p, rad + 0.8, Color("0b1118"))
+				draw_circle(p, rad + 0.8, Color("0A1730"))
 				draw_circle(p, rad, c)
 
 
@@ -664,7 +664,7 @@ class Pfd extends Control:
 		var alt := Rect2(w - 112, 0, 62, h - foot)
 		var vsi := Rect2(w - 44, 0, 44, h - foot)
 		var adi := Rect2(64, 0, alt.position.x - 70, h - foot)
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0a1017"))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("08101F"))
 		_adi(adi)
 		_speed(spd)
 		_altitude(alt)
@@ -718,8 +718,8 @@ class Pfd extends Control:
 		var nrm := Vector2(-dirp.y, dirp.x)
 		draw_colored_polygon(PackedVector2Array([tip, tip - dirp * 9 + nrm * 6, tip - dirp * 9 - nrm * 6]), UI.STAR)
 		# Sabit uçak simgesi
-		draw_line(c + Vector2(-52, 0), c + Vector2(-16, 0), Color("0b1118"), 6.0)
-		draw_line(c + Vector2(16, 0), c + Vector2(52, 0), Color("0b1118"), 6.0)
+		draw_line(c + Vector2(-52, 0), c + Vector2(-16, 0), Color("0A1730"), 6.0)
+		draw_line(c + Vector2(16, 0), c + Vector2(52, 0), Color("0A1730"), 6.0)
 		draw_line(c + Vector2(-50, 0), c + Vector2(-17, 0), UI.STAR, 3.0)
 		draw_line(c + Vector2(17, 0), c + Vector2(50, 0), UI.STAR, 3.0)
 		draw_line(c + Vector2(-17, 0), c + Vector2(-17, 7), UI.STAR, 3.0)
@@ -752,7 +752,7 @@ class Pfd extends Control:
 			var ldv := clampf(_v("centerline") / 25.0, -1.0, 1.0)
 			var lp := Vector2(c.x + ldv * (lx1 - lx0) * 0.5, lyy)
 			draw_colored_polygon(PackedVector2Array([lp + Vector2(0, -7), lp + Vector2(6, 0), lp + Vector2(0, 7), lp + Vector2(-6, 0)]), Color("e879f9"))
-		draw_rect(r, Color("2e3d50"), false, 1.0)
+		draw_rect(r, Color("2E4A70"), false, 1.0)
 
 	# ---- hız şeridi
 	func _speed(r: Rect2) -> void:
@@ -760,7 +760,7 @@ class Pfd extends Control:
 		var v := _v("airspeed")
 		var ppm := 4.2
 		var c := r.get_center()
-		draw_rect(r, Color("16212c"))
+		draw_rect(r, Color("0E2140"))
 		# Stall bölgesi kırmızı, uçuş bölgesi yeşil
 		var y_st := c.y - (STALL_SPEED - v) * ppm
 		if y_st > r.position.y:
@@ -780,7 +780,7 @@ class Pfd extends Control:
 			if k % 10 == 0:
 				draw_string(font, Vector2(r.position.x + 2, y + 4), str(k), HORIZONTAL_ALIGNMENT_RIGHT, 36, 11, Color(1, 1, 1, 0.8))
 		var box := Rect2(r.position.x, c.y - 12, r.size.x - 4, 24)
-		draw_rect(box, Color("0b1118"))
+		draw_rect(box, Color("0A1730"))
 		draw_rect(box, Color(1, 1, 1, 0.9), false, 1.5)
 		draw_string(UI.bold(), Vector2(box.position.x + 2, c.y + 6), str(int(round(v))), HORIZONTAL_ALIGNMENT_RIGHT, box.size.x - 8, 16, UI.TEXT)
 		draw_string(font, Vector2(r.position.x + 2, r.position.y + 12), "hava hızı", HORIZONTAL_ALIGNMENT_LEFT, r.size.x, 10, UI.MUTED)
@@ -792,7 +792,7 @@ class Pfd extends Control:
 		var a := _v("altitude")
 		var ppm := 1.6
 		var c := r.get_center()
-		draw_rect(r, Color("16212c"))
+		draw_rect(r, Color("0E2140"))
 		# Yer (0 m) altı kahverengi
 		var yg := c.y + a * ppm
 		if yg < r.end.y:
@@ -806,7 +806,7 @@ class Pfd extends Control:
 			if k % 20 == 0:
 				draw_string(font, Vector2(r.position.x + 10, y + 4), str(k), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 10, 11, Color(1, 1, 1, 0.8))
 		var box := Rect2(r.position.x + 4, c.y - 12, r.size.x - 4, 24)
-		draw_rect(box, Color("0b1118"))
+		draw_rect(box, Color("0A1730"))
 		draw_rect(box, Color(1, 1, 1, 0.9), false, 1.5)
 		draw_string(UI.bold(), Vector2(box.position.x + 4, c.y + 6), str(int(round(a))), HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 6, 16, UI.TEXT)
 		draw_string(font, Vector2(r.position.x + 2, r.position.y + 12), "irtifa", HORIZONTAL_ALIGNMENT_LEFT, r.size.x, 10, UI.MUTED)
@@ -840,7 +840,7 @@ class Pfd extends Control:
 		var hd := _v("heading")
 		var ppd := 2.4
 		var c := r.get_center()
-		draw_rect(r, Color("16212c"))
+		draw_rect(r, Color("0E2140"))
 		var names := {0: "K", 90: "D", 180: "G", 270: "B"}
 		var k0 := int(floor((hd - 80.0) / 5.0)) * 5
 		for k in range(k0, k0 + 165, 5):
@@ -859,7 +859,7 @@ class Pfd extends Control:
 			var tx := clampf(c.x + tb * ppd, r.position.x + 6, r.end.x - 6)
 			draw_colored_polygon(PackedVector2Array([Vector2(tx, r.position.y + 2), Vector2(tx - 6, r.position.y + 12), Vector2(tx + 6, r.position.y + 12)]), UI.GREEN)
 		var box := Rect2(c.x - 22, r.position.y - 2, 44, 18)
-		draw_rect(box, Color("0b1118"))
+		draw_rect(box, Color("0A1730"))
 		draw_rect(box, Color(1, 1, 1, 0.9), false, 1.2)
 		draw_string(UI.bold(), Vector2(box.position.x, box.position.y + 14), "%03d°" % (int(round(hd)) % 360), HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 12, UI.TEXT)
 
@@ -870,7 +870,7 @@ class Pfd extends Control:
 		var e := clampf(raw, 0.0, 1.0)
 		draw_string(font, Vector2(r.position.x, r.position.y + 10), "motor", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.MUTED)
 		var bar := Rect2(r.position.x, r.position.y + 14, r.size.x - 4, 8)
-		draw_rect(bar, Color("1c2734"))
+		draw_rect(bar, Color("0E2140"))
 		if raw < 0.0:
 			# Bilinmiyor (Hızlı ileride kayıttan tekrar)
 			draw_string(UI.bold(), Vector2(r.position.x, r.position.y + 10), "—", HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 4, 10, UI.TEXT)
@@ -887,7 +887,7 @@ class Pfd extends Control:
 			draw_rect(Rect2(r.position.x, r.position.y, 54, 16), Color("7f1d1d"))
 			draw_string(bold, Vector2(r.position.x, y + 1), "STALL", HORIZONTAL_ALIGNMENT_CENTER, 54, 11, Color("fecaca"))
 		elif bool(values.get("on_ground", false)):
-			draw_rect(Rect2(r.position.x, r.position.y, 54, 16), Color("1c2734"))
+			draw_rect(Rect2(r.position.x, r.position.y, 54, 16), Color("0E2140"))
 			draw_string(bold, Vector2(r.position.x, y + 1), "YERDE", HORIZONTAL_ALIGNMENT_CENTER, 54, 11, UI.TEXT2)
 		var td = values.get("sink", null)
 		if td != null:

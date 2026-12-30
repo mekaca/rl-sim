@@ -66,9 +66,9 @@ func open(args: Dictionary) -> void:
 	if label == "":
 		label = UcakCharts.end_text(end)
 	if end == "finished" or end == "landed":
-		h.add_child(UI.chip(label, UI.GREEN, Color("12301F")))
+		h.add_child(UI.chip(label, UI.GREEN, Color("0F3A2A")))
 	elif end == "timeout":
-		h.add_child(UI.chip(label, UI.SKY_L, Color("10202A")))
+		h.add_child(UI.chip(label, UI.SKY_L, Color("10304F")))
 	else:
 		h.add_child(UI.chip(label, UI.RED, Color("3A1616")))
 	fc[1].add_child(h)
@@ -139,7 +139,7 @@ func open(args: Dictionary) -> void:
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(t)
 		var ok: bool = k < flags.size() and bool(flags[k])
-		row.add_child(UI.chip("tamam" if ok else "olmadı", UI.GREEN if ok else UI.RED, Color("12301F") if ok else Color("3A1616")))
+		row.add_child(UI.chip("tamam" if ok else "olmadı", UI.GREEN if ok else UI.RED, Color("0F3A2A") if ok else Color("3A1616")))
 		g[1].add_child(row)
 	right.add_child(g[0])
 	var learn := {"yavas": "yavaş", "orta": "orta", "hizli": "hızlı"}

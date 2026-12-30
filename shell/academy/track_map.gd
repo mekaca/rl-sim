@@ -60,8 +60,8 @@ func _draw() -> void:
 	for i in n + 1:
 		lp.append(to_screen(left[i % n]))
 		rp.append(to_screen(right[i % n]))
-	draw_polyline(lp, Color("6b7c90"), 1.5, true)
-	draw_polyline(rp, Color("6b7c90"), 1.5, true)
+	draw_polyline(lp, Color("7F9CC0"), 1.5, true)
+	draw_polyline(rp, Color("7F9CC0"), 1.5, true)
 
 	# Yeri değişen engellerin bölgeleri
 	if show_zones and pose_at.is_valid():

@@ -190,7 +190,7 @@ class RoundChart extends Control:
 		var nf := flights(rounds)
 		for g in nf + 1:
 			var y := bottom - (bottom - top) * g / float(nf)
-			draw_line(Vector2(left, y), Vector2(w, y), Color("1f2b3a"), 1.0)
+			draw_line(Vector2(left, y), Vector2(w, y), Color("1D3457"), 1.0)
 			draw_string(font, Vector2(0, y + 4), str(g), HORIZONTAL_ALIGNMENT_RIGHT, left - 6, 10, UI.DIM)
 		var n := maxi(budget, rounds.size())
 		var slot := (w - left - 4) / float(maxi(n, 1))
@@ -262,7 +262,7 @@ class Instruments extends Control:
 	func _draw() -> void:
 		var w := size.x
 		var h := size.y
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0a1017"))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("08101F"))
 		var foot_h := 18.0
 		var bars_h := 50.0
 		var top_h := h - foot_h - bars_h
@@ -290,7 +290,7 @@ class Instruments extends Control:
 		draw_string(font, Vector2(r.position.x, r.position.y + 10), "yükseklik", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
 		draw_string(bold, Vector2(r.position.x, r.position.y + 28), "%s m" % UI.num(alt, 1 if alt < 10.0 else 0), HORIZONTAL_ALIGNMENT_LEFT, r.size.x + 10, 15, UI.TEXT)
 		var bar := Rect2(r.position.x + 4, r.position.y + 36, 14, r.size.y - 38)
-		draw_rect(bar, Color("1c2734"))
+		draw_rect(bar, Color("0E2140"))
 		# Ölçek çizgileri: 0, 5, 20, 50, 100, 150 m
 		for m in [0.0, 5.0, 20.0, 50.0, 100.0, 150.0]:
 			var y := bar.end.y - bar.size.y * _alt_frac(m)
@@ -320,7 +320,7 @@ class Instruments extends Control:
 		draw_string(font, Vector2(x, r.position.y + 54), "güvenli düşüş: en çok %s m/s" % UI.num(limit, 1), HORIZONTAL_ALIGNMENT_LEFT, bw, 10, UI.DIM)
 		# Düşüş hızının güvenli sınıra oranı: çubuk
 		var sb := Rect2(x, r.position.y + 60, bw, 5)
-		draw_rect(sb, Color("1c2734"))
+		draw_rect(sb, Color("0E2140"))
 		var k := clampf(down / maxf(limit * 1.6, 0.1), 0.0, 1.0)
 		draw_rect(Rect2(sb.position, Vector2(sb.size.x * k, sb.size.y)), col)
 		var lim_x := sb.position.x + sb.size.x / 1.6
@@ -347,19 +347,19 @@ class Instruments extends Control:
 		var c := r.get_center() + Vector2(0, 4)
 		var rad := r.size.x * 0.5 - 14.0
 		draw_circle(c, rad, Color("111a24"))
-		draw_arc(c, rad, 0, TAU, 48, Color("2e3d50"), 1.5)
-		draw_arc(c, rad * (10.0 / 30.0), 0, TAU, 32, Color("1f2b3a"), 1.0)
-		draw_arc(c, rad * (20.0 / 30.0), 0, TAU, 32, Color("1f2b3a"), 1.0)
-		draw_line(c - Vector2(rad, 0), c + Vector2(rad, 0), Color("1f2b3a"), 1.0)
-		draw_line(c - Vector2(0, rad), c + Vector2(0, rad), Color("1f2b3a"), 1.0)
+		draw_arc(c, rad, 0, TAU, 48, Color("2E4A70"), 1.5)
+		draw_arc(c, rad * (10.0 / 30.0), 0, TAU, 32, Color("1D3457"), 1.0)
+		draw_arc(c, rad * (20.0 / 30.0), 0, TAU, 32, Color("1D3457"), 1.0)
+		draw_line(c - Vector2(rad, 0), c + Vector2(rad, 0), Color("1D3457"), 1.0)
+		draw_line(c - Vector2(0, rad), c + Vector2(0, rad), Color("1D3457"), 1.0)
 		# Ayaklar: 45°'lerde
 		var feet: Array = values.get("feet", [])
 		var at := [Vector2(1, 1), Vector2(-1, 1), Vector2(-1, -1), Vector2(1, -1)]
 		for k in 4:
 			var p := c + (at[k] as Vector2).normalized() * (rad + 7.0)
 			var on := feet.size() == 4 and bool(feet[k])
-			draw_circle(p, 6.0, Color("0b1118"))
-			draw_circle(p, 4.6, UI.GREEN if on else Color("2e3d50"))
+			draw_circle(p, 6.0, Color("0A1730"))
+			draw_circle(p, 4.6, UI.GREEN if on else Color("2E4A70"))
 		# Eğim: burnun yattığı yön, 30° dairenin kenarı
 		var td = values.get("tilt_dir", Vector2.ZERO)
 		var tilt := _v("tilt")
@@ -398,7 +398,7 @@ class Instruments extends Control:
 		draw_string(font, Vector2(fx, r.position.y + 11), "yakıt", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
 		var fcol := UI.GREEN if pct > 30.0 else (UI.CONE if pct > 12.0 else UI.RED)
 		var fb := Rect2(fx, r.position.y + 18, half, 8)
-		draw_rect(fb, Color("1c2734"))
+		draw_rect(fb, Color("0E2140"))
 		if pct < 0.0:
 			# Bilinmiyor (kayıttan tekrar)
 			draw_string(bold, Vector2(fx, r.position.y + 11), "—", HORIZONTAL_ALIGNMENT_RIGHT, half, 12, UI.DIM)
@@ -412,7 +412,7 @@ class Instruments extends Control:
 		draw_string(font, Vector2(gx, r.position.y + 11), "gaz", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.MUTED)
 		draw_string(bold, Vector2(gx, r.position.y + 11), "%%%s" % UI.num(thr * 100.0, 0), HORIZONTAL_ALIGNMENT_RIGHT, half, 12, UI.ORANGE_L)
 		var tb := Rect2(gx, r.position.y + 18, half, 8)
-		draw_rect(tb, Color("1c2734"))
+		draw_rect(tb, Color("0E2140"))
 		draw_rect(Rect2(tb.position, Vector2(tb.size.x * clampf(thr, 0.0, 1.0), tb.size.y)), UI.ORANGE)
 		if hov >= 0.0:
 			var hx := tb.position.x + tb.size.x * clampf(hov, 0.0, 1.0)
@@ -437,7 +437,7 @@ class RocketBrain extends Control:
 		custom_minimum_size = Vector2(300, 190)
 
 	func _bar(r: Rect2, v: float, centered: bool) -> void:
-		draw_rect(r, Color("1c2734"))
+		draw_rect(r, Color("0E2140"))
 		var col := UI.ORANGE if v >= 0.0 else UI.SKY
 		if recorded:
 			col = col.lerp(UI.TEXT2, 0.35)
@@ -496,7 +496,7 @@ class RocketBrain extends Control:
 				c.a = clampf(absf(v), 0.12, 1.0)
 				var p: Vector2 = pos[l][i]
 				var rad := 3.2 if l > 0 else 2.4
-				draw_circle(p, rad + 0.8, Color("0b1118"))
+				draw_circle(p, rad + 0.8, Color("0A1730"))
 				draw_circle(p, rad, c)
 
 
@@ -540,14 +540,14 @@ class SiteMap extends Control:
 		return _c + Vector2(x, z) * _sc
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0a1017"))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("08101F"))
 		_fit()
 		var font := UI.font()
 		var bold := UI.bold()
 		draw_circle(_c, _r * _sc, Color("141d27"))
 		var ring := 10.0
 		while ring < _r:
-			draw_arc(_c, ring * _sc, 0, TAU, 64, Color("1f2b3a") if int(ring) % 50 != 0 else Color("2e3d50"), 1.0)
+			draw_arc(_c, ring * _sc, 0, TAU, 64, Color("1D3457") if int(ring) % 50 != 0 else Color("2E4A70"), 1.0)
 			ring += 10.0 if _r < 90.0 else 25.0
 		# Üs binaları: dairenin içindekiler kare; dışındakilerin yönü dairenin kenarında "üs" yazısıyla
 		var far_dir := Vector2.ZERO
@@ -560,7 +560,7 @@ class SiteMap extends Control:
 			draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), Color("3b4a5e"))
 		if far_dir.length() > 0.5:
 			var e := _c + far_dir.normalized() * (_r * _sc - 2.0)
-			draw_circle(e, 4.0, Color("8494a8"))
+			draw_circle(e, 4.0, Color("9CC0E4"))
 			draw_string(UI.font(), e + far_dir.normalized() * 6.0 + Vector2(-14 if far_dir.x < 0.0 else 2, 4), "üs", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UI.TEXT2)
 		# Eğitimin başlangıç bölgesi
 		if start_offset > 0.0:
@@ -626,7 +626,7 @@ class Profile extends Control:
 
 	func _draw() -> void:
 		var font := UI.font()
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0a1017"))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("08101F"))
 		var left := 34.0
 		var bottom := size.y - 18.0
 		var top := 8.0
@@ -640,7 +640,7 @@ class Profile extends Control:
 		for g in 5:
 			var v := hi * g / 4.0
 			var y := bottom - (bottom - top) * g / 4.0
-			draw_line(Vector2(left, y), Vector2(right, y), Color("1f2b3a"), 1.0)
+			draw_line(Vector2(left, y), Vector2(right, y), Color("1D3457"), 1.0)
 			draw_string(font, Vector2(0, y + 4), "%d m" % int(v), HORIZONTAL_ALIGNMENT_RIGHT, left - 4, 10, UI.DIM)
 		if n < 2:
 			draw_string(font, Vector2(left, size.y - 3), "süre (sn)", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
@@ -685,7 +685,7 @@ class RocketDiagram extends Control:
 		var bold := UI.bold()
 		var w := size.x
 		var h := size.y
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0a1017"))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("08101F"))
 		var ground := h - 18.0
 		var sc := minf((h - 40.0) / 6.2, (w - 170.0) / 5.0)
 		var cx := 64.0 + 2.5 * sc
@@ -695,9 +695,9 @@ class RocketDiagram extends Control:
 		for sx in [-1.0, 1.0]:
 			var hip: Vector2 = p.call(sx * 0.95, -0.4)
 			var foot: Vector2 = p.call(sx * 1.7, -2.1)
-			draw_line(hip, foot, Color("8494a8"), 4.0)
+			draw_line(hip, foot, Color("9CC0E4"), 4.0)
 			draw_line(p.call(sx * 0.95, 0.4), p.call(sx * 1.45, -1.6), Color("5f6f84"), 2.0)
-			draw_rect(Rect2(foot - Vector2(7, 2), Vector2(14, 4)), Color("8494a8"))
+			draw_rect(Rect2(foot - Vector2(7, 2), Vector2(14, 4)), Color("9CC0E4"))
 		# Motor çanı ve alevi; yalpa yayı
 		var bell_top: Vector2 = p.call(0, -0.9)
 		var bl: Vector2 = p.call(-0.42, -1.5)
@@ -710,7 +710,7 @@ class RocketDiagram extends Control:
 		draw_rect(body, Color("c9d3de"))
 		draw_rect(Rect2(p.call(-0.95, 0.9), Vector2(1.9, 0.35) * sc), UI.ORANGE)
 		draw_colored_polygon(PackedVector2Array([p.call(-0.95, 2.4), p.call(0.95, 2.4), p.call(0.45, 3.4), p.call(-0.45, 3.4)]), Color("aeb9c6"))
-		draw_rect(body, Color("2e3d50"), false, 1.0)
+		draw_rect(body, Color("2E4A70"), false, 1.0)
 		# RCS iticileri (üstte iki yanda)
 		for sx in [-1.0, 1.0]:
 			var q: Vector2 = p.call(sx * 1.0, 2.05)
@@ -731,7 +731,7 @@ class RocketDiagram extends Control:
 		var gs: Vector2 = p.call(-0.4, 1.6)
 		var gc := UI.GREEN if gravity else UI.DIM
 		draw_rect(Rect2(gs - Vector2(6, 6), Vector2(12, 12)), gc)
-		draw_string(bold, gs + Vector2(-4, 4), "g", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("0b1118"))
+		draw_string(bold, gs + Vector2(-4, 4), "g", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("0A1730"))
 		if not gravity:
 			draw_line(gs + Vector2(-9, -9), gs + Vector2(9, 9), UI.RED, 2.0)
 		# Etiketler (sağda)
@@ -812,15 +812,15 @@ class NetSketch extends Control:
 					draw_line(a, b, link, 1.0)
 		for e in ins:
 			var p: Vector2 = e[0]
-			draw_circle(p, 3.2, Color("0b1118"))
-			draw_circle(p, 2.4, (e[2] as Color) if bool(e[1]) else Color("2e3d50"))
+			draw_circle(p, 3.2, Color("0A1730"))
+			draw_circle(p, 2.4, (e[2] as Color) if bool(e[1]) else Color("2E4A70"))
 		for l in range(1, cols.size() - 1):
 			for p in cols[l]:
-				draw_circle(p, 4.0, Color("0b1118"))
+				draw_circle(p, 4.0, Color("0A1730"))
 				draw_circle(p, 3.2, UI.TEXT2)
 		for i in no:
 			var p: Vector2 = outs[i]
-			draw_circle(p, 5.0, Color("0b1118"))
+			draw_circle(p, 5.0, Color("0A1730"))
 			draw_circle(p, 4.0, UI.ORANGE_L)
 			draw_string(font, p + Vector2(8, 4), String(outputs[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UI.DIM)
 		var sizes: Array = [str(n_in)]

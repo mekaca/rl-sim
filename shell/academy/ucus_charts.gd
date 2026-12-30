@@ -157,7 +157,7 @@ class CourseMap extends Control:
 		return _off + Vector2(p.x - _lo.x, _hi.y - p.y) * _sc
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0a1017"))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("08101F"))
 		if course.is_empty():
 			return
 		_fit()
@@ -167,11 +167,11 @@ class CourseMap extends Control:
 		var step := 5.0 if (_hi - _lo).x < 60.0 else 10.0
 		var gx := ceilf(_lo.x / step) * step
 		while gx <= _hi.x:
-			draw_line(to_screen(Vector2(gx, _lo.y)), to_screen(Vector2(gx, _hi.y)), Color("131d28"), 1.0)
+			draw_line(to_screen(Vector2(gx, _lo.y)), to_screen(Vector2(gx, _hi.y)), Color("0B1528"), 1.0)
 			gx += step
 		var gy := ceilf(_lo.y / step) * step
 		while gy <= _hi.y:
-			draw_line(to_screen(Vector2(_lo.x, gy)), to_screen(Vector2(_hi.x, gy)), Color("131d28"), 1.0)
+			draw_line(to_screen(Vector2(_lo.x, gy)), to_screen(Vector2(_hi.x, gy)), Color("0B1528"), 1.0)
 			gy += step
 		# Ağaçlar: yeri değişenlerin bölgesi taralı
 		for o in course.get("obstacles", []):
@@ -229,7 +229,7 @@ class CourseMap extends Control:
 			var nrm := Vector2(-side.y, side.x)
 			draw_colored_polygon(PackedVector2Array([tip + side * 4, tip - side * 3 + nrm * 4, tip - side * 3 - nrm * 4]), UI.ORANGE_L)
 			var lab := to_screen(c - d * 1.5 + u * (half + 1.2))
-			draw_circle(lab, 9.0, Color("1c2734"))
+			draw_circle(lab, 9.0, Color("0E2140"))
 			draw_string(bold, lab + Vector2(-9, 4), str(k + 1), HORIZONTAL_ALIGNMENT_CENTER, 18, 12, UI.TEXT)
 			if show_heights:
 				draw_string(font, lab + Vector2(-30, 21), "%s m" % UI.num(float(g["pos"][1])), HORIZONTAL_ALIGNMENT_CENTER, 60, 10, UI.MUTED)
@@ -290,7 +290,7 @@ class RoundChart extends Control:
 		var marks := [0.0, ymax * 0.5 if hover else float(roundi(ymax * 0.5)), ymax]
 		for g: float in marks:
 			var y := bottom - (bottom - top) * g / ymax
-			draw_line(Vector2(left, y), Vector2(w, y), Color("1f2b3a"), 1.0)
+			draw_line(Vector2(left, y), Vector2(w, y), Color("1D3457"), 1.0)
 			var txt := ("%d sn" % int(round(g))) if hover else ("%d" % int(round(g)))
 			draw_string(font, Vector2(0, y + 4), txt, HORIZONTAL_ALIGNMENT_RIGHT, left - 5, 10, UI.DIM)
 		var n := maxi(budget, rounds.size())
@@ -342,7 +342,7 @@ class DroneBrain extends Control:
 		var lw := 86.0
 		draw_string(font, Vector2(0, y + 11), title, HORIZONTAL_ALIGNMENT_LEFT, lw, 12, UI.MUTED)
 		var r := Rect2(lw, y + 2, w - lw, 10)
-		draw_rect(r, Color("1c2734"))
+		draw_rect(r, Color("0E2140"))
 		var mid := lw + (w - lw) * 0.5
 		var x1 := mid + clampf(v, -1.0, 1.0) * (w - lw) * 0.5
 		var col := UI.ORANGE if v >= 0.0 else UI.SKY
@@ -361,7 +361,7 @@ class DroneBrain extends Control:
 		if thrust_now >= 0.0:
 			thr = clampf(thrust_now, 0.0, 1.0)
 		draw_string(font, Vector2(0, 11), "İtki", HORIZONTAL_ALIGNMENT_LEFT, lw, 12, UI.MUTED)
-		draw_rect(Rect2(lw, 2, w - lw - 44, 10), Color("1c2734"))
+		draw_rect(Rect2(lw, 2, w - lw - 44, 10), Color("0E2140"))
 		draw_rect(Rect2(lw, 2, (w - lw - 44) * thr, 10), UI.ORANGE)
 		var hx := lw + (w - lw - 44) / 3.0
 		draw_line(Vector2(hx, 0), Vector2(hx, 14), UI.TEXT2, 1.0)
@@ -406,7 +406,7 @@ class DroneBrain extends Control:
 				c.a = clampf(absf(v), 0.12, 1.0)
 				var p: Vector2 = pos[l][i]
 				var rad := 3.4 if l > 0 else 2.6
-				draw_circle(p, rad + 0.8, Color("0b1118"))
+				draw_circle(p, rad + 0.8, Color("0A1730"))
 				draw_circle(p, rad, c)
 
 
@@ -461,7 +461,7 @@ class DroneEye extends Control:
 		if battery >= 0.0:
 			draw_string(font, Vector2(0, y + 11), "pil", HORIZONTAL_ALIGNMENT_LEFT, 60, 12, UI.MUTED)
 			var r := Rect2(60, y + 3, w - 110, 9)
-			draw_rect(r, Color("1c2734"))
+			draw_rect(r, Color("0E2140"))
 			var col := UI.GREEN if battery > 0.3 else (UI.CONE if battery > 0.15 else UI.RED)
 			draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(battery, 0.0, 1.0), r.size.y)), col)
 			draw_string(bold, Vector2(w - 44, y + 12), "%%%d" % int(round(battery * 100)), HORIZONTAL_ALIGNMENT_RIGHT, 44, 12, UI.TEXT)
@@ -482,7 +482,7 @@ class DroneEye extends Control:
 	func _horizon(r: Rect2) -> void:
 		var font := UI.font()
 		draw_string(font, Vector2(r.position.x, 13), "uçuş bilgisayarı", HORIZONTAL_ALIGNMENT_LEFT, r.size.x, 12, UI.MUTED)
-		draw_rect(r, Color("0a1017"))
+		draw_rect(r, Color("08101F"))
 		var c := r.get_center() + Vector2(0, -10)
 		var rad := minf(r.size.x * 0.5 - 10, r.size.y * 0.5 - 22)
 		var u := up_body.normalized() if up_body.length() > 0.01 else Vector3(0, 0, 1)
@@ -506,7 +506,7 @@ class DroneEye extends Control:
 			draw_colored_polygon(Geometry2D.convex_hull(poly + chord), Color("5a4630"))
 		if chord.size() == 2:
 			draw_line(chord[0], chord[1], Color("e7edf4"), 1.5)
-		draw_arc(c, rad, 0, TAU, 48, Color("2e3d50"), 1.5)
+		draw_arc(c, rad, 0, TAU, 48, Color("2E4A70"), 1.5)
 		# Sabit drone simgesi
 		draw_line(c + Vector2(-rad * 0.5, 0), c + Vector2(-8, 0), UI.STAR, 3.0)
 		draw_line(c + Vector2(8, 0), c + Vector2(rad * 0.5, 0), UI.STAR, 3.0)
@@ -534,18 +534,18 @@ class DroneEye extends Control:
 		var font := UI.font()
 		var n := rays.size() - 1
 		draw_string(font, Vector2(r.position.x, 13), "mesafe sensörü · %d ışın · %d m" % [n, int(ray_range)], HORIZONTAL_ALIGNMENT_LEFT, r.size.x, 12, UI.MUTED)
-		draw_rect(r, Color("0a1017"))
+		draw_rect(r, Color("08101F"))
 		var c := Vector2(r.get_center().x, r.end.y - 22)
 		var rad := minf(r.size.x * 0.5 - 8, r.size.y - 34)
 		var fov := deg_to_rad(fan_deg)
 		for q in [0.5, 1.0]:
-			draw_arc(c, rad * q, -PI * 0.5 - fov * 0.5, -PI * 0.5 + fov * 0.5, 24, Color("1f2b3a"), 1.0)
+			draw_arc(c, rad * q, -PI * 0.5 - fov * 0.5, -PI * 0.5 + fov * 0.5, 24, Color("1D3457"), 1.0)
 		for k in n:
 			# Işın 0 sağda (−60°), sonuncusu solda (+60°)
 			var a := 0.0 if n == 1 else -fov * 0.5 + fov * k / float(n - 1)
 			var dir := Vector2(-sin(a), -cos(a))
 			var d := clampf(rays[k], 0.0, 1.0)
-			draw_line(c, c + dir * rad, Color("16212c"), 1.0)
+			draw_line(c, c + dir * rad, Color("0E2140"), 1.0)
 			var near := d < 0.35
 			var col := Color("fb7a4a") if near else UI.SKY
 			draw_line(c, c + dir * rad * d, col, 2.0)
@@ -560,10 +560,10 @@ class DroneEye extends Control:
 		var font := UI.font()
 		var bold := UI.bold()
 		draw_string(font, Vector2(comp.position.x, 13), "pusula · " + target_name, HORIZONTAL_ALIGNMENT_LEFT, comp.size.x, 12, UI.MUTED)
-		draw_rect(comp, Color("0a1017"))
+		draw_rect(comp, Color("08101F"))
 		var cc := comp.get_center() + Vector2(-14, -6)
 		var cr := minf(comp.size.x - 48, comp.size.y - 34) * 0.5
-		draw_arc(cc, cr, 0, TAU, 48, Color("2e3d50"), 1.5)
+		draw_arc(cc, cr, 0, TAU, 48, Color("2E4A70"), 1.5)
 		for k in 8:
 			var a := TAU * k / 8.0
 			var p := cc + Vector2(sin(a), -cos(a)) * cr
@@ -592,7 +592,7 @@ class DroneEye extends Control:
 			var top := comp.position.y + 10
 			var bot := comp.end.y - 26
 			var mid := (top + bot) * 0.5
-			draw_line(Vector2(bx0, top), Vector2(bx0, bot), Color("2e3d50"), 6.0)
+			draw_line(Vector2(bx0, top), Vector2(bx0, bot), Color("2E4A70"), 6.0)
 			var dz := clampf(bz / 4.0, -1.0, 1.0) * (bot - top) * 0.5
 			draw_line(Vector2(bx0, mid), Vector2(bx0, mid - dz), UI.GREEN if absf(bz) < 0.5 else UI.CONE, 6.0)
 			draw_line(Vector2(bx0 - 6, mid), Vector2(bx0 + 6, mid), UI.TEXT2, 1.0)
@@ -632,11 +632,11 @@ class SensorPreview extends Control:
 
 	func _draw() -> void:
 		var font := UI.font()
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0a1017"))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("08101F"))
 		var c := Vector2(size.x * 0.5, size.y - 26)
 		var scale := (size.y - 60) / 20.0
 		for r in [5, 10, 15, 20]:
-			draw_arc(c, r * scale, PI, TAU, 40, Color("16212c"), 1.0)
+			draw_arc(c, r * scale, PI, TAU, 40, Color("0E2140"), 1.0)
 		for t in TREES:
 			var p: Vector2 = t[0]
 			var q := c + Vector2(p.x, -p.y) * scale

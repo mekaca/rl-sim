@@ -32,7 +32,7 @@ func _init() -> void:
 	var we := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("0a1017")
+	env.background_color = Color("08101F")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.7, 0.76, 0.85)
 	env.ambient_light_energy = 0.7
