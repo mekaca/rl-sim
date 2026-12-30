@@ -1,17 +1,112 @@
-# NN-SIM: Sürüş, Uçuş ve Uçak Akademisi, Robot Laboratuvarı, Uzay Üssü
+# NN-SIM
 
-Oyuncunun kendi yapay zekâ sürücüsünü, pilotunu, robotunu ve roketini tasarlayıp eğittiği bir oyun. Oyuncu aracın sensörlerini, beynini (sinir ağı), ödül kodunu ve eğitim ayarlarını seçer; araçlar aynı anda dener ve öğrenir. Beş akademi var:
+**Kendi yapay zekânızı tasarlayın, eğitin, sınava sokun.** Araba, drone, uçak, robot köpek ve iniş roketi: onları süren beyni siz yetiştirirsiniz.
 
-- **Sürüş Akademisi** (evrimle öğrenme): sekiz seviye; boş pistten yaya geçidine, yağmurlu gece sürüşüne ve şehir turuna. Arabalar pisti bilmez, LIDAR ışınları ve kamerayla görür.
-- **Uçuş Akademisi** (pekiştirmeli öğrenme, PPO): altı seviye; yarış drone'ları havada asılı kalmayı, kapılardan geçmeyi, rüzgârda ve pili idareli kullanarak uçmayı öğrenir.
-- **Uçak Akademisi** (PPO): altı seviye; pervaneli eğitim uçağı pistten kalkmayı, rota uçmayı ve süzülüş yolundan piste inmeyi öğrenir. Dersleri ödül tasarımının tuzakları (taksi yapan, korkak, durmadan tırmanan, acele eden uçak), müfredat ve eğitimde çeşitlilik.
-- **Robot Laboratuvarı** (PPO): altı seviye; dört bacaklı köpek robot yürümeyi öğrenir. Dersleri ödülün davranışı belirlemesi, erken bitirme, beyin büyüklüğü, robotun duyuları (denge ve eklem hızı sensörleri) ve motor gücü; son seviye hepsini birlikte sınar.
-- **Uzay Üssü** (PPO): altı seviye; dikey iniş roketi Ay'da ve Mars'ta iniş alanına yumuşakça inmeyi öğrenir. Dersleri ödülün davranışı belirlemesi (havada asılı kalan roket), ödül istismarı (zıplayan roket), hız sensörü, ufuk ve eğitimin dünyası (Ay'da eğitilen beyin Mars'ta); son seviye hepsini birlikte sınar.
+[In English](#in-english) · [Windows'ta çalıştırma](#windowsta-çalıştırma) · [macOS'ta çalıştırma](#macosta-ve-linuxta-çalıştırma) · [Lisans: MIT](#lisans)
 
-Görünüm gerçekçi: Poly Haven'ın CC0 ağaçları, binaları ve gökyüzleri, Blender'da üretilen araba, drone, uçak, havaalanı, robot, laboratuvar, roket, Ay ve Mars modelleri, seviyeye göre saat ve hava; grafik kalitesi, yazı boyutu, kare hızı ve ses Ayarlar ekranından seçilir.
+![Robot Laboratuvarı'nın eğitim ekranı: solda yürümeyi öğrenen robot ve öğrenme eğrisi, sağda sensörlerden beyne, motorlara ve ödüle giden canlı şema](reports/ekran/tanitim_egitim.jpg)
 
-- **Çekirdek (Rust, `core/`):** simülasyon, fizik, sinir ağı, genetik algoritma, PPO, ödül dili.
+*Eğitim ekranı: 64 robot aynı anda yürümeyi deniyor. Sağdaki canlı şema, izlenen robotun o anda ne hissettiğini, beyninin ne karar verdiğini ve kaç puan aldığını gösteriyor.*
+
+## Nasıl oynanır?
+
+Her seviye beş adımdan oluşur:
+
+1. **Brifing:** görevi ve yeni kavramı okur, ne olacağını tahmin edersiniz.
+2. **Garaj:** sensörleri, beynin (sinir ağı) büyüklüğünü, eğitim ayarlarını ve ödülü seçersiniz. Ödül bir koddur; hazır kartlardan birini alabilir ya da kendiniz yazabilirsiniz.
+3. **Eğitim:** araçlar aynı anda dener, hata yapar ve öğrenir. İzler ya da hızlı ileri sararsınız.
+4. **Sınav:** öğrenme durur; en iyi beyin, hakemin önünde tek başına denenir.
+5. **Sonuç:** yıldızlarınızı ve neyin neden öyle olduğunu görürsünüz.
+
+İşin püf noktası ödülde: ajan, kastettiğinizi değil yazdığınızı yapar. Yanlış ödül, inmek yerine havada asılı kalan roketler ve kalkmak yerine pistte gezinen uçaklar yetiştirir.
+
+## Beş akademi
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="reports/ekran/tanitim_surus.jpg"><img src="reports/ekran/tanitim_surus.jpg" alt="Yaya geçidinde bekleyen sarı araba ve LIDAR ışınları"></a><br>
+      <b>Sürüş Akademisi</b><br>
+      <i>8 seviye · evrim</i><br>
+      Boş pistten yaya geçidine, yağmurlu gece sürüşüne ve şehir turuna. Arabalar pisti bilmez; LIDAR ışınları ve kamerayla görür.
+    </td>
+    <td width="50%" valign="top">
+      <a href="reports/ekran/tanitim_ucus.jpg"><img src="reports/ekran/tanitim_ucus.jpg" alt="Ormanda numaralı bir yarış kapısına uçan drone"></a><br>
+      <b>Uçuş Akademisi</b><br>
+      <i>6 seviye · PPO</i><br>
+      Yarış drone'ları havada kalmayı, kapılardan geçmeyi, rüzgârda uçmayı ve pili idareli kullanmayı öğrenir.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="reports/ekran/tanitim_ucak.jpg"><img src="reports/ekran/tanitim_ucak.jpg" alt="Kalkıştan hemen sonra tırmanan pervaneli uçak ve yerdeki gölgesi"></a><br>
+      <b>Uçak Akademisi</b><br>
+      <i>6 seviye · PPO</i><br>
+      Pervaneli eğitim uçağı pistten kalkmayı, rota uçmayı ve piste inmeyi öğrenir. Dersleri ödül tasarımının tuzakları ve müfredat.
+    </td>
+    <td width="50%" valign="top">
+      <a href="reports/ekran/tanitim_robot.jpg"><img src="reports/ekran/tanitim_robot.jpg" alt="Laboratuvarda birlikte yürümeyi deneyen dört bacaklı robotlar"></a><br>
+      <b>Robot Laboratuvarı</b><br>
+      <i>6 seviye · PPO</i><br>
+      Dört bacaklı robot yürümeyi öğrenir. Beyin büyüklüğü, robotun duyuları ve motor gücü birer ders.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="reports/ekran/tanitim_uzay.jpg"><img src="reports/ekran/tanitim_uzay.jpg" alt="Mars'taki iniş alanına alçalan iniş roketi"></a><br>
+      <b>Uzay Üssü</b><br>
+      <i>6 seviye · PPO</i><br>
+      İniş roketi Ay'a ve Mars'a yumuşakça inmeyi öğrenir. Ay'da eğitilen beyin Mars'ta ne yapar?
+    </td>
+    <td width="50%" valign="top">
+      <a href="reports/ekran/tanitim_odul_kodu.png"><img src="reports/ekran/tanitim_odul_kodu.png" alt="Garaj ekranı: ajan şeması ve boş ödül kodu"></a><br>
+      <b>Ödülü Sen Yaz</b><br>
+      <i>Her akademide 1 seviye, isteğe bağlı</i><br>
+      Son seviyede ödül kodunu boş sayfadan siz yazarsınız. Dil, Python'un küçük bir alt kümesi.
+    </td>
+  </tr>
+</table>
+
+**Evrim:** her nesilde en çok puan toplayanlar seçilir, sonraki nesil onların biraz değiştirilmiş kopyalarıdır. **PPO:** pekiştirmeli öğrenme; beyin, beklenenden iyi sonuç veren kararları sıklaştırır.
+
+**Durum:** oyun geliştirme aşamasında; beş akademi de oynanıyor. Arayüz ve belgeler şimdilik yalnızca Türkçe. Hazır indirme paketi henüz yok, oyun [aşağıdaki adımlarla](#gerekenler) kaynak koddan derleniyor.
+
+## In English
+
+NN-SIM is an open-source game about designing and training AI agents. You pick an agent's sensors, the size of its neural network and its training settings, choose or write its reward function, and watch up to 200 copies learn by trial and error in a 3D world. Then comes an exam that shows what they actually learned, which is not always what you meant.
+
+There are five academies with 37 levels in total:
+
+- **Driving:** cars that see only through LIDAR rays and a camera, from an empty track to pedestrian crossings, night driving and a city tour. They learn by evolution (a genetic algorithm).
+- **Flight:** racing drones that learn to hover, fly through gates, handle wind and save battery (PPO).
+- **Airplane:** a light propeller plane that learns to take off, fly a route and land (PPO).
+- **Robot lab:** a four-legged robot that learns to walk (PPO).
+- **Space base:** a lander that learns to touch down on the Moon and on Mars (PPO).
+
+The last, optional level of each academy gives you a blank reward function to write from scratch.
+
+The neural networks, the genetic algorithm and PPO are written from scratch in Rust. Training runs on your own CPU, with no cloud and no internet connection. The 3D front end is built with Godot 4.7.
+
+**Language:** the game and most of the docs are in Turkish only for now.
+
+**Running it:** there is no prebuilt download yet. You need stable [Rust](https://rustup.rs) and [Godot 4.7.2](https://godotengine.org/download) (the standard build, not .NET). On macOS, with `godot` on your PATH:
+
+```bash
+git clone https://github.com/mekaca/rl-sim.git && cd rl-sim
+cd core && cargo build --release -p nnsim-godot && cd ..
+godot --headless --path shell --import
+godot --path shell
+```
+
+On Windows, use the PowerShell commands under [Windows'ta çalıştırma](#windowsta-çalıştırma). Linux has not been tried yet.
+
+**License:** [MIT](LICENSE). Bundled third-party assets keep their own licenses, listed under [Lisans](#lisans).
+
+## Teknik yapı
+
+- **Çekirdek (Rust, `core/`):** simülasyon, fizik, sinir ağı, genetik algoritma, PPO, ödül dili. Eğitim oyuncunun kendi bilgisayarında, işlemcide yapılır; internet bağlantısı gerekmez.
 - **Kabuk (Godot 4.7, `shell/`):** arayüz ve 3B görüntü; çekirdeği bir GDExtension olarak yükler.
+- **Görünüm:** Poly Haven'ın CC0 ağaçları, binaları ve gökyüzleri, Blender'da üretilen araba, drone, uçak, havaalanı, robot, laboratuvar, roket, Ay ve Mars modelleri, seviyeye göre saat ve hava. Grafik kalitesi, yazı boyutu, kare hızı ve ses Ayarlar ekranından seçilir.
 
 ## Klasörler
 
@@ -76,7 +171,7 @@ Notlar:
 
 ## macOS'ta (ve Linux'ta) çalıştırma
 
-Komutlar Godot'un `godot` adıyla PATH'te olduğunu varsayar.
+Komutlar Godot'un `godot` adıyla PATH'te olduğunu varsayar. Linux'ta henüz denenmedi.
 
 ```bash
 git clone https://github.com/mekaca/rl-sim.git && cd rl-sim
