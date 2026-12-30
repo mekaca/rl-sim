@@ -9,6 +9,7 @@ extends Control
 ## sınavdan sonra açılır (kesif.gd).
 
 const UI := preload("res://academy/ui.gd")
+const Garaj := preload("res://academy/garaj.gd")
 const Kesif := preload("res://academy/kesif.gd")
 const OdulEditoru := preload("res://academy/odul_editoru.gd")
 const RobotCharts := preload("res://academy/robot_charts.gd")
@@ -36,6 +37,8 @@ const MOTORS := [
 ]
 
 var app
+## Atölye ajan şeması (garaj.gd)
+var sema
 var lab
 var setup: Dictionary = {}
 var def: Dictionary = {}
@@ -78,10 +81,11 @@ func open(_args: Dictionary) -> void:
 	setup = JSON.parse_string(lab.setup_json())
 	var lim: Dictionary = def["limits"]
 
-	var root := UI.vbox(14)
-	var m := UI.margin(root, 28, 18, 28, 20)
-	add_child(m)
-	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var gj: Dictionary = Garaj.build(self, app)
+	var root: VBoxContainer = gj["root"]
+	sema = gj["sema"]
+	sema.summary_fn = func() -> Dictionary: return Garaj.summary(self, "robot")
+	sema.locked = app.first_training(app.level_id)
 
 	var top := UI.hbox(18)
 	var back_btn := UI.button("←  Brifing", "Ghost", func() -> void: app.go("briefing"))
@@ -89,22 +93,18 @@ func open(_args: Dictionary) -> void:
 	var tt := UI.vbox(0)
 	tt.add_child(UI.label("Seviye %d · %s" % [int(def["number"]), def["title"]], 13, UI.MUTED))
 	tt.add_child(UI.label("Garaj", 30, UI.TEXT, true))
-	top.add_child(tt)
-	top.add_child(UI.spacer())
+	tt.queue_free()
 	m_neurons = UI.meter("Beyin")
 	m_neurons[0].custom_minimum_size.x = 210
 	top.add_child(m_neurons[0])
-	root.add_child(top)
 
-	var body := UI.hbox(16)
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(body)
+	var body: VBoxContainer = gj["inspector"]
 
 	# ---------------------------------------------------------------- robot ve sensörler
 	var sc := _column(body, "ROBOT VE SENSÖRLER")
 	# Dönen robot (IMU açıksa sırtında modülü) ve donanımın özeti
 	var vp := PanelContainer.new()
-	vp.add_theme_stylebox_override("panel", UI.box(Color("0a1017"), UI.BORDER, 10, 1, 0))
+	vp.add_theme_stylebox_override("panel", UI.box(Color("08101F"), UI.BORDER, 10, 1, 0))
 	vp.clip_contents = true
 	vitrin = RobotVitrin.new()
 	vitrin.custom_minimum_size = Vector2(260, 156)
@@ -251,6 +251,7 @@ func open(_args: Dictionary) -> void:
 
 	# ---------------------------------------------------------------- alt çubuk
 	var bottom := UI.hbox(12)
+	bottom.add_child(top)
 	err_label = UI.label("", 15, UI.RED)
 	err_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(err_label)
@@ -271,17 +272,7 @@ func open(_args: Dictionary) -> void:
 
 
 func _column(parent: Control, title: String) -> VBoxContainer:
-	var p := PanelContainer.new()
-	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(p)
-	var s := ScrollContainer.new()
-	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	p.add_child(s)
-	var v := UI.vbox(10)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	s.add_child(v)
-	v.add_child(UI.label(title, 13, UI.MUTED, true))
-	return v
+	return Garaj.section(parent, title)
 
 
 ## Her zaman açık bir sensörün kartı
@@ -406,6 +397,8 @@ func _changed(rebuild_params: bool = true) -> void:
 	if err == "" and editor.has_error():
 		err_label.text = editor.blocking_error()
 		start_btn.disabled = true
+	if sema != null:
+		sema.refresh()
 
 
 ## Seçenek düğmelerinden seçili olanı işaretler, açıklamasını yazar

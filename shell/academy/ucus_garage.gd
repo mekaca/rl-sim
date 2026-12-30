@@ -8,6 +8,7 @@ extends Control
 ## sınavdan sonra açılır (kesif.gd).
 
 const UI := preload("res://academy/ui.gd")
+const Garaj := preload("res://academy/garaj.gd")
 const Kesif := preload("res://academy/kesif.gd")
 const OdulEditoru := preload("res://academy/odul_editoru.gd")
 const Charts := preload("res://academy/charts.gd")
@@ -21,6 +22,8 @@ const LEARNING := [
 const WIND_TEXT := "Açıksa eğitim uçuşları rüzgârlı ve hamleli havada yapılır: beyin savrulmaya alışır, ama daha zor öğrenir."
 
 var app
+## Atölye ajan şeması (garaj.gd)
+var sema
 var hangar
 var setup: Dictionary = {}
 var def: Dictionary = {}
@@ -52,10 +55,11 @@ func open(_args: Dictionary) -> void:
 	var cj = JSON.parse_string(hangar.course_json(false))
 	var course: Dictionary = cj if cj is Dictionary else {}
 
-	var root := UI.vbox(14)
-	var m := UI.margin(root, 28, 18, 28, 20)
-	add_child(m)
-	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var gj: Dictionary = Garaj.build(self, app)
+	var root: VBoxContainer = gj["root"]
+	sema = gj["sema"]
+	sema.summary_fn = func() -> Dictionary: return Garaj.summary(self, "ucus")
+	sema.locked = app.first_training(app.level_id)
 
 	var top := UI.hbox(18)
 	var back_btn := UI.button("←  Brifing", "Ghost", func() -> void: app.go("briefing"))
@@ -63,8 +67,7 @@ func open(_args: Dictionary) -> void:
 	var tt := UI.vbox(0)
 	tt.add_child(UI.label("Seviye %d · %s" % [int(def["number"]), def["title"]], 13, UI.MUTED))
 	tt.add_child(UI.label("Garaj", 30, UI.TEXT, true))
-	top.add_child(tt)
-	top.add_child(UI.spacer())
+	tt.queue_free()
 	if float(lim.get("sensor_points", 0)) > 0.0:
 		m_points = UI.meter("Sensör puanı")
 		m_points[0].custom_minimum_size.x = 210
@@ -72,11 +75,8 @@ func open(_args: Dictionary) -> void:
 	m_neurons = UI.meter("Beyin")
 	m_neurons[0].custom_minimum_size.x = 210
 	top.add_child(m_neurons[0])
-	root.add_child(top)
 
-	var body := UI.hbox(16)
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(body)
+	var body: VBoxContainer = gj["inspector"]
 
 	# ---------------------------------------------------------------- sensörler
 	var sc := _column(body, "SENSÖRLER")
@@ -186,6 +186,7 @@ func open(_args: Dictionary) -> void:
 
 	# ---------------------------------------------------------------- alt çubuk
 	var bottom := UI.hbox(12)
+	bottom.add_child(top)
 	err_label = UI.label("", 15, UI.RED)
 	err_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(err_label)
@@ -206,17 +207,7 @@ func open(_args: Dictionary) -> void:
 
 
 func _column(parent: Control, title: String) -> VBoxContainer:
-	var p := PanelContainer.new()
-	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(p)
-	var s := ScrollContainer.new()
-	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	p.add_child(s)
-	var v := UI.vbox(10)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	s.add_child(v)
-	v.add_child(UI.label(title, 13, UI.MUTED, true))
-	return v
+	return Garaj.section(parent, title)
 
 
 ## Her zaman açık bir sensörün kartı
@@ -347,6 +338,8 @@ func _changed(rebuild_params: bool = true) -> void:
 	if err == "" and editor.has_error():
 		err_label.text = editor.blocking_error()
 		start_btn.disabled = true
+	if sema != null:
+		sema.refresh()
 
 
 func _set_rays(x: float) -> void:
