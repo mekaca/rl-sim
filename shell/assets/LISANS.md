@@ -100,6 +100,11 @@ Lisans metni: `yazitipi/OFL-Barlow.txt`. Barlow'da olmayan birkaç işaret (★ 
 Arayüz sesleri (tıklama, yıldız, kilit açma…) oyunun içinde kodla üretilir (`academy/ses.gd`); ses
 dosyası yoktur.
 
+## Oyunun simgesi
+
+`simge/` klasöründeki simge bu projede çizildi (`simge.svg`): küçük bir ağın düğümlerinden N harfi. `simge.png` ondan
+Godot'un SVG çizicisiyle, `simge.ico` (Windows; kenar boşluğu yok) ImageMagick ile üretilir.
+
 ## Projede üretilen modeller
 
 Sokak lambası, yedek ağaç, yedek yaya ve yedek sedan modelleri bu projede Blender ile üretilir

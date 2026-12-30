@@ -189,6 +189,12 @@ godot --headless --path shell --import
 godot --path shell
 ```
 
+Mac'te ilk 3B sahne bir dakikaya yakın bekletebilir, çünkü Godot kullanılmayacak gölgelendiricileri de derletir. İlk açılışta şu komut bekleme süresini yaklaşık dörtte bire indirir (hazır pakette bu ayar açıktır):
+
+```bash
+GODOT_MTL_SHADER_LOAD_STRATEGY=lazy godot --path shell
+```
+
 Komut satırı seçenekleri (seviyeye doğrudan gitme, oyuncu botu, ekran görüntüsü): [shell/README.md](shell/README.md).
 
 ## Birlikte geliştirme
@@ -199,6 +205,25 @@ Komut satırı seçenekleri (seviyeye doğrudan gitme, oyuncu botu, ekran görü
 - Satır sonları: `.gitattributes` metin dosyalarını Windows'ta da LF tutar.
 - Yeni bir betik ya da shader eklediğinizde Godot'un yanına ürettiği `.uid` dosyasını da depoya ekleyin; CI bunu denetler. `shell/assets/` klasörünü Godot içe aktarmaz (`.gdignore`); oyun oradaki modelleri ve dokuları kendisi okur.
 - Depoya girmeyenler: `core/target/`, `shell/.godot/`, `python/.venv/` ve logolu özgün `tools/blender/kaynak/CarConcept.glb` (indirme bağlantısı: [tools/blender/kaynak/BENIOKU.md](tools/blender/kaynak/BENIOKU.md)).
+
+## Hazır paket
+
+Rust ve Godot kurmadan açılan Windows ve Mac paketlerini [tools/paket/paketle.py](tools/paket/paketle.py) yapar. Betik oyunu dışa aktarır, zip'ler, zip'i ayrı bir klasöre açıp içindekileri depoyla karşılaştırır ve beş akademiyi oradan çalıştırır; bir sorun bulursa zip'i bırakmaz.
+
+- **GitHub'da:** [Paket iş akışı](.github/workflows/paket.yml) her paketi kendi sisteminde yapar. Paketlemeyi değiştiren Pull Request'lerde kendiliğinden, öteki zamanlarda Actions > Paket > Run workflow ile çalışır. Zip'ler koşunun "Artifacts" bölümünde 30 gün durur.
+- **Kendi bilgisayarınızda:** Godot 4.7.2'nin dışa aktarma şablonları da gerekir (Godot'ta Düzenleyici > Dışa Aktarma Şablonlarını Yönet). Zip `paket/` klasörüne yazılır:
+
+```bash
+python3 tools/paket/paketle.py
+```
+
+Yeni sürüm yayımlamak için:
+
+1. [shell/project.godot](shell/project.godot) içindeki `config/version`ı artırıp `main`e alın.
+2. Paket iş akışını `main`de çalıştırın; Windows ve Mac işlerinin ikisi de yeşil olmalı.
+3. İki zip'i indirip [Releases](https://github.com/mekaca/rl-sim/releases) sayfasında `v` ve sürüm numarasıyla (ör. `v0.1.0`) yayımlayın.
+
+Paketlerde ücretli geliştirici imzası yok; Windows ve macOS ilk açılışta uyarır. Oyuncuya ne yapacağını paketteki `OKUBENI.txt` anlatır.
 
 ## Lisans
 

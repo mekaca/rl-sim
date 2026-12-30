@@ -1,0 +1,109 @@
+# Hazır paketler: Windows ve Mac için indirip açılacak zip'ler (tools/paket/paketle.py).
+# Elle başlatınca (Actions > Paket > Run workflow) ve paketlemeyi değiştiren PR'larda çalışır. Her
+# paketi kendi sisteminde yapar, Türkçe harfli bir klasöre açıp denetler ve oyunu oradan beş akademide
+# çalıştırır (Mac'te hem Apple hem Intel yarısını). Zip'ler koşunun "Artifacts" bölümünde 30 gün durur.
+# Kendiliğinden hiçbir şey yayımlamaz; sürüm çıkarma adımları README.md'de ("Hazır paket").
+name: Paket
+
+on:
+  pull_request:
+    paths:
+      - "tools/paket/**"
+      - "shell/addons/paket/**"
+      - "shell/export_presets.cfg"
+      - "shell/icerik.gd"
+      - ".github/workflows/paket.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: paket-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  PYTHONUTF8: "1"
+  GODOT_VERSION: 4.7.2-stable
+  SABLON_SHA256: f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011
+
+jobs:
+  paket:
+    name: ${{ matrix.ad }} paketi
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ad: Windows
+            os: windows-latest
+            python: python
+            rust: x86_64-pc-windows-msvc
+            godot: win64.exe.zip
+            godot_sha256: 731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953
+            program: Godot_v4.7.2-stable_win64_console.exe
+            sablon: windows_release_x86_64.exe
+          - ad: Mac
+            os: macos-latest
+            python: python3
+            rust: aarch64-apple-darwin x86_64-apple-darwin
+            godot: macos.universal.zip
+            godot_sha256: c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e
+            program: Godot.app/Contents/MacOS/Godot
+            sablon: macos.zip
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust (kararlı sürüm)
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup target add ${{ matrix.rust }}
+          rustc --version
+
+      - name: Cargo önbelleği
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            core/target/paket
+          key: paket-${{ runner.os }}-cargo-${{ hashFiles('core/Cargo.lock') }}
+          restore-keys: paket-${{ runner.os }}-cargo-
+
+      - name: Godot ${{ env.GODOT_VERSION }} ve dışa aktarma şablonu
+        run: |
+          indir() {
+            curl -fsSL --retry 3 -o "$1" "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/$1"
+            local ozet
+            ozet=$(if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -c1-64)
+            test "$ozet" = "$2" || { echo "::error::$1 beklenen dosya değil ($ozet)"; exit 1; }
+          }
+          mkdir _godot && cd _godot
+          indir "Godot_v${GODOT_VERSION}_${{ matrix.godot }}" ${{ matrix.godot_sha256 }}
+          unzip -q "Godot_v${GODOT_VERSION}_${{ matrix.godot }}"
+          indir "Godot_v${GODOT_VERSION}_export_templates.tpz" "$SABLON_SHA256"
+          if [ "$RUNNER_OS" = Windows ]; then veri=$(cygpath -u "$APPDATA"); else veri="$HOME/Library/Application Support"; fi
+          sablonlar="$veri/Godot/export_templates/${GODOT_VERSION/-/.}"
+          mkdir -p "$sablonlar"
+          unzip -q -j -d "$sablonlar" "Godot_v${GODOT_VERSION}_export_templates.tpz" "templates/${{ matrix.sablon }}" templates/version.txt
+          rm "Godot_v${GODOT_VERSION}_export_templates.tpz"
+          ls -l "$sablonlar"
+
+      - name: Paketi yap, denetle ve dene
+        run: ${{ matrix.python }} tools/paket/paketle.py --godot "_godot/${{ matrix.program }}"
+
+      - name: Paketi sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: NN-SIM-${{ matrix.ad }}
+          path: paket/*.zip
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error

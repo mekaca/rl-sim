@@ -1,0 +1,36 @@
+NN-SIM {SURUM} (Mac)
+Kendi yapay zekânı tasarla, eğit, sınava sok.
+
+
+OYUNU AÇMAK
+1. NN-SIM uygulamasını Uygulamalar klasörüne sürükleyip açın.
+2. macOS ilk açılışta "“NN-SIM” Açılmadı" der. "Bitti"ye basın.
+3. Sistem Ayarları > Gizlilik ve Güvenlik sayfasını açın, aşağıdaki Güvenlik bölümünde
+   "Yine de Aç"a basın ve onaylayın. Sonraki açılışlarda sorulmaz.
+Uyarının nedeni: oyun, Apple'ın ücretli geliştirici kaydıyla onaylatılmadı.
+
+İLK 3B SAHNE
+Bir akademinin sahnesi ilk kez açılırken ekran kartınıza göre hazırlanır. Bu, bilgisayara göre yarım
+dakikayı aşabilir ve pencere o sırada yanıt vermez; oyunu kapatmayın. Sonraki açılışlarda beklenmez.
+
+GEREKENLER
+{MIMARI}
+Oyun ağır çalışırsa: Ayarlar > Grafik kalitesi > Düşük.
+
+İLERLEMENİZ
+Uygulamanın içinde değil, şurada durur: ~/Library/Application Support/Godot/app_userdata/NN-SIM
+Yeni sürümü indirdiğinizde eski uygulamayı silebilirsiniz; ilerlemeniz kalır.
+Oyun internete bağlanmaz.
+
+KAYNAK KOD VE HATA BİLDİRİMİ
+https://github.com/mekaca/rl-sim
+
+LİSANS
+Oyun açık kaynaktır (MIT). Modellerin, yazı tiplerinin ve kitaplıkların lisansları: LISANSLAR.txt
+
+
+IN ENGLISH
+Drag NN-SIM to Applications and open it. macOS blocks it the first time because the app is not notarized:
+click "Done", then open System Settings > Privacy & Security, scroll to Security and click "Open Anyway".
+The first 3D scene of each academy is prepared once for your graphics card; the window may freeze meanwhile.
+The interface is in Turkish only.

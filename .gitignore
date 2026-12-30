@@ -4,6 +4,9 @@ core/target/
 # Godot'un içe aktarma önbelleği (shell/.gitignore da dışlar)
 shell/.godot/
 
+# Hazır paketler (tools/paket/paketle.py)
+/paket/
+
 # Python sanal ortamı ve önbellekler
 python/.venv/
 __pycache__/

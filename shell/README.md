@@ -61,6 +61,13 @@ godot --path shell
 
 İlk komut eklentiyi derler. İkincisi yalnızca ilk seferde gerekir; eklentiyi projeye kaydeder. Üçüncüsü oyunu açar (Godot düzenleyicisinde `shell/project.godot` da açılabilir). Windows'taki komutlar ve notlar: [kök README](../README.md).
 
+Hazır paketle ilgili parçalar ([nasıl yapılır](../README.md#hazır-paket)):
+
+- `icerik.gd`: `content/` klasörünün yeri. Kaynaktan çalışırken deponun klasörü; Windows paketinde `.exe`'nin yanı, Mac paketinde uygulamanın içi.
+- `addons/paket`: dışa aktarma eklentisi. Godot `assets/` klasörünü içe aktarmadığından (`.gdignore`) varlıkları pakete olduğu gibi, seviyeleri de ayrı dosyalar olarak ekler. Oyunda çalışmaz.
+- `academy/duman.gd`: `--duman` seçeneği. Açılan eğitim ekranı 3 nesil (tur) bitirince oyun çıkış kodu 0 ile kapanır; paketin ve CI'ın denemesi budur.
+- `academy/gorunum.gd`: bir 3B görünüm bu sürümde ve ekran kartında ilk kez çizilirken "Görüntüler hazırlanıyor" notu gösterir (kaydı `user://cizilen_gorunumler.txt`). `project.godot`'taki `low_priority_thread_ratio` bu sırada arka planda süren derlemeye daha çok çekirdek ayırır; varsayılan değerde ilk sahneden hemen çıkmak pencereyi iki kat uzun donduruyordu.
+
 Eski kabuğu doğrudan açmak için `godot --path shell res://main.tscn`. Eski kabuğun başlangıç seçenekleri:
 
 ```bash
