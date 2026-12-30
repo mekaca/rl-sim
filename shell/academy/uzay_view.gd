@@ -1,4 +1,4 @@
-extends SubViewportContainer
+extends "res://academy/gorunum.gd"
 ## Uzay Üssü'nün 3D görünümü: Ay'da ya da Mars'ta bir iniş sahası, iniş alanı ve roketler.
 ##
 ## Ay: kara gökyüzü ve yıldızlar (uzay_yildizlar.png; yoksa gölgelendiricide yıldızlar), ufkun
@@ -225,13 +225,11 @@ void fragment() {
 }
 """
 
-static var _quality_done := false
 static var _mesh_cache := {}
 static var _info: Dictionary = {}
 static var _info_loaded := false
 static var _flame_shader: Shader
 
-var vp: SubViewport
 var root3: Node3D
 var cam: Camera3D
 var we: WorldEnvironment
@@ -326,17 +324,7 @@ var _sun_flat := Vector3(1, 0, 0)
 
 
 func _init() -> void:
-	stretch = true
-	mouse_filter = Control.MOUSE_FILTER_PASS
-	if not _quality_done:
-		_quality_done = true
-		Atmosfer.apply_render_quality()
-	vp = SubViewport.new()
-	vp.own_world_3d = true
-	vp.msaa_3d = Ayarlar.msaa()
-	vp.handle_input_locally = false
-	vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
-	add_child(vp)
+	make_viewport()
 	root3 = Node3D.new()
 	vp.add_child(root3)
 	we = WorldEnvironment.new()

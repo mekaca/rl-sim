@@ -184,6 +184,7 @@ func foliage(path: String, sway: float, height: float) -> Mesh:
 		sm.set_shader_parameter("sway_height", maxf(height, 0.3))
 		sm.set_shader_parameter("flutter", 0.25 if name.begins_with("cimen") else 0.15)
 		sm.set_shader_parameter("use_color", name.begins_with("yaprak"))
+		sm.set_shader_parameter("near_fade", 6.0 if name.begins_with("yaprak") else 0.0)
 		sm.set_shader_parameter("roughness", 0.8)
 		swaps[name] = sm
 	var out: Mesh = v._variant(mesh, swaps) if not swaps.is_empty() else mesh

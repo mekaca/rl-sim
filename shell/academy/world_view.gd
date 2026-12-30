@@ -1,4 +1,4 @@
-extends SubViewportContainer
+extends "res://academy/gorunum.gd"
 ## Akademinin 3D görünümü: pist (kaldırımlar, yaya geçitleri, şerit çizgileri), çevre (ağaçlar ya
 ## da binalar), engeller, yayalar, arabalar (popülasyon tek MultiMesh, seçili araba ayrı),
 ## seçili arabanın LIDAR ışınları ve kamera görüş alanı, takip ve genel bakış kamerası.
@@ -40,7 +40,6 @@ const FACADE_SHADER := preload("res://academy/cephe.gdshader")
 static var _tex_cache := {}
 static var _mesh_cache := {}
 
-var vp: SubViewport
 var root3: Node3D
 var cam: Camera3D
 var env: Environment
@@ -77,8 +76,6 @@ var _fx_lat := PackedFloat32Array()
 var _fx_v := PackedFloat32Array()
 var _fx_alive := PackedByteArray()
 var hero_brake := false
-## Görünümün kurulduğu kalite düzeyi (Ayarlar'da değişirse yeni görünüm yeniden kurar)
-static var _quality_done := ""
 var rays_mi: MeshInstance3D
 var rays_mesh: ImmediateMesh
 var ped_nodes: Array = []
@@ -130,17 +127,7 @@ var _road_half := 5.0
 
 
 func _init() -> void:
-	stretch = false
-	mouse_filter = Control.MOUSE_FILTER_PASS
-	if _quality_done != Ayarlar.quality:
-		_quality_done = Ayarlar.quality
-		Atmosfer.apply_render_quality()
-	vp = SubViewport.new()
-	vp.own_world_3d = true
-	vp.msaa_3d = Ayarlar.msaa()
-	vp.handle_input_locally = false
-	vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
-	add_child(vp)
+	make_viewport()
 	root3 = Node3D.new()
 	vp.add_child(root3)
 	var we := WorldEnvironment.new()
@@ -1596,36 +1583,3 @@ func _update_camera(delta: float) -> void:
 func cycle_camera() -> int:
 	cam_mode = (cam_mode + 1) % 4
 	return cam_mode
-
-
-## 3D görünüm ekranın gerçek piksel çözünürlüğünde çizilir. Arayüz 1600 × 900 tabanından ölçeklendiği
-## için esneyen kapsayıcı görünümü mantıksal boyutta çizip büyütürdü (büyük ekranda bulanık); bu yüzden
-## kapsayıcı esnemez (stretch = false), görünümün boyutu burada piksel olarak verilir ve kapsayıcı 1/k
-## ölçekle yerine sığar. Çarpan grafik kalitesine bağlı (Ayarlar.render_scale); hiçbir zaman mantıksal
-## boyutun altına inmez.
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_RESIZED or what == NOTIFICATION_VISIBILITY_CHANGED:
-		_fit_pixels.call_deferred()
-	elif what == NOTIFICATION_ENTER_TREE:
-		# Tam ekrana geçişte mantıksal boyut aynı kalabilir; pencere boyutu değişince de yeniden ölç
-		var root := get_tree().root
-		if not root.size_changed.is_connected(_fit_pixels):
-			root.size_changed.connect(_fit_pixels, CONNECT_DEFERRED)
-		_fit_pixels.call_deferred()
-	elif what == NOTIFICATION_EXIT_TREE:
-		var root := get_tree().root
-		if root.size_changed.is_connected(_fit_pixels):
-			root.size_changed.disconnect(_fit_pixels)
-
-
-func _fit_pixels() -> void:
-	if vp == null or not is_inside_tree() or size.x < 2.0 or size.y < 2.0:
-		return
-	var parent := get_parent() as CanvasItem
-	var s := parent.get_global_transform_with_canvas().get_scale() if parent != null else Vector2.ONE
-	var k := maxf(1.0, minf(absf(s.x), absf(s.y)) * Ayarlar.render_scale())
-	var px := Vector2i(roundi(size.x * k), roundi(size.y * k))
-	if vp.size != px:
-		vp.size = px
-	# Kapsayıcı görünümü kendi boyutunda (piksel) çizer; 1/k ölçekle yerine sığar
-	scale = Vector2(size.x / px.x, size.y / px.y)

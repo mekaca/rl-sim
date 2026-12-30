@@ -18,6 +18,9 @@ uniform float roughness = 0.78;
 uniform float tint_var = 0.12;
 // Yaprak kümelerinin içi köşe rengiyle koyulaşır (çimen kartlarında kapalı)
 uniform bool use_color = true;
+// Kameraya bundan yakın yapraklar seyrelip kaybolur (metre; 0 = kapalı): takip kamerası ağacın içinden
+// geçerken görüşü kapatmasınlar. Gölgeleri durur.
+uniform float near_fade = 0.0;
 
 varying float v_tint;
 
@@ -33,6 +36,13 @@ void vertex() {
 }
 
 void fragment() {
+	if (near_fade > 0.0 && !IN_SHADOW_PASS) {
+		float keep = smoothstep(near_fade * 0.5, near_fade, length(VERTEX));
+		float n = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+		if (n >= keep) {
+			discard;
+		}
+	}
 	vec4 a = texture(albedo_tex, UV) * albedo_color;
 	vec3 vc = use_color ? COLOR.rgb : vec3(1.0);
 	ALBEDO = a.rgb * vc * (1.0 - tint_var * 0.5 + tint_var * v_tint);

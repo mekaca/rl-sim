@@ -1,4 +1,4 @@
-extends SubViewportContainer
+extends "res://academy/gorunum.gd"
 ## Robot Laboratuvarı'nın vitrini: garajda yavaşça dönen robot köpek (ayrıntılı model, varsayılan
 ## duruşta, şeridi turuncu). Denge sensörü açıksa sırtında IMU modülü, yük varsa yükü. Duruş
 ## robot_bilgi.json'daki varsayılan duruş pozlarından (yoksa fizikteki varsayılan açılardan: kalça −0,4,
@@ -9,7 +9,6 @@ const WorldView := preload("res://academy/world_view.gd")
 const RobotView := preload("res://academy/robot_view.gd")
 const M := "res://assets/modeller/"
 
-var vp: SubViewport
 var root3: Node3D
 var pivot: Node3D
 var cam: Camera3D
@@ -20,13 +19,8 @@ var _turn := 0.6
 
 
 func _init() -> void:
-	stretch = true
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vp = SubViewport.new()
-	vp.own_world_3d = true
+	make_viewport(Control.MOUSE_FILTER_IGNORE)
 	vp.msaa_3d = Viewport.MSAA_4X
-	vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
-	add_child(vp)
 	root3 = Node3D.new()
 	vp.add_child(root3)
 	var we := WorldEnvironment.new()
