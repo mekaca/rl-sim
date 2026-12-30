@@ -22,7 +22,7 @@ Görünüm gerçekçi: Poly Haven'ın CC0 ağaçları, binaları ve gökyüzleri
 | `content/` | Sürüş seviyeleri (`levels/`), uçuş seviyeleri (`ucus/`), uçak seviyeleri (`ucak/`), robot seviyeleri (`robot/`), uzay üssü seviyeleri (`uzay/`), pistler, parkurlar ve uçak rotaları, görevler, ödül programları (`rewards/*.py`) |
 | `docs/` | [Oyun planı](docs/oyun-plani.md), [yarış tasarımı](docs/yaris-tasarimi.md), [uçuş tasarımı](docs/ucus-tasarimi.md), [uçak tasarımı](docs/ucak-tasarimi.md), [robot tasarımı](docs/robot-tasarimi.md), [uzay tasarımı](docs/uzay-tasarimi.md), [teknik tasarım](docs/teknik-tasarim.md), [prototip brifi](docs/prototip-brifi.md) |
 | `reports/` | Ölçümler ([olcum-faz1.md](reports/olcum-faz1.md)) ve ekran görüntüleri |
-| `research_notes/` | Benzer oyunlar, pazar ve teknik araştırma notları |
+| `research_notes/` | Benzer oyunlar, öğrenme bilimi ve teknik araştırma notları (İngilizce) |
 | `python/` | İlk Python denemeleri (cartpole, PPO, MuJoCo ile dört bacaklı robot) |
 | `tools/blender/` | Araba, drone, uçak, havaalanı, robot, laboratuvar, roket, Ay ve Mars sahası, bitki, bina ve sokak modellerini üreten Blender betikleri |
 
@@ -36,7 +36,7 @@ Görünüm gerçekçi: Poly Haven'ın CC0 ağaçları, binaları ve gökyüzleri
 
 Komutlar PowerShell içindir ve Godot'un `C:\Godot` klasörüne açıldığını varsayar. Depoyu kısa bir yola klonlayın (ör. `C:\dev`); Windows'un 260 karakterlik yol sınırı derlemeyi bozabilir.
 
-1. Depoyu indirin. Depo özel olduğu için önce GitHub'da depoya eklenmiş olmanız gerekir; ilk seferde tarayıcıda GitHub girişi açılır.
+1. Depoyu indirin.
 
    ```powershell
    git clone https://github.com/mekaca/rl-sim.git
@@ -65,7 +65,7 @@ Komutlar PowerShell içindir ve Godot'un `C:\Godot` klasörüne açıldığını
 Notlar:
 
 - Godot açıkken Windows DLL'i kilitler. Rust kodunu değiştirdikten sonra `cargo build`'den önce oyunu ve düzenleyiciyi kapatın.
-- Rust kurmadan denemek için: GitHub'da **Actions → Windows** altındaki son başarılı çalıştırmanın `nnsim_godot-windows` dosyasını indirin, içindeki DLL'i `core\target\release\` klasörüne koyun, sonra 3. ve 4. adımları yapın.
+- Rust kurmadan denemek için: GitHub'a giriş yapın, **Actions → Windows** altındaki son başarılı çalıştırmanın `nnsim_godot-windows` dosyasını indirin (14 gün saklanır), içindeki DLL'i `core\target\release\` klasörüne koyun, sonra 3. ve 4. adımları yapın.
 - Kurulumun çalıştığını hızlıca görmek için duman testi (yarım dakika sürer, sonunda `duman testi tamam` yazmalı):
 
   ```powershell
@@ -75,6 +75,12 @@ Notlar:
 - Oyuncunun ilerlemesi `%APPDATA%\Godot\app_userdata\NN-SIM\akademi_ilerleme.json` dosyasında. Deneme koşularında `--no-save` ilerlemeye dokunmaz: `... --path shell -- --no-save`.
 
 ## macOS'ta (ve Linux'ta) çalıştırma
+
+Komutlar Godot'un `godot` adıyla PATH'te olduğunu varsayar.
+
+```bash
+git clone https://github.com/mekaca/rl-sim.git && cd rl-sim
+```
 
 ```bash
 cd core && cargo build --release -p nnsim-godot && cd ..
@@ -92,13 +98,21 @@ Komut satırı seçenekleri (seviyeye doğrudan gitme, oyuncu botu, ekran görü
 
 ## Birlikte geliştirme
 
-- Önerilen akış: her iş için ayrı bir dal açın, `main`e Pull Request ile birleştirin.
+- Önerilen akış: her iş için ayrı bir dal açın, `main`e Pull Request ile birleştirin. Depoya yazma izniniz yoksa önce kendi hesabınıza fork'layın.
 - Her Pull Request'te ve `main`e her gönderimde GitHub Actions ([.github/workflows/windows.yml](.github/workflows/windows.yml)) Windows'ta eklentiyi derler, oyunu Godot'ta başsız açıp kısa bir eğitim yapar, çekirdek testlerini çalıştırır ve determinizm özetlerini Mac'teki değerlerle karşılaştırır. Yalnızca `core/`, `shell/` ya da `content/` değiştiğinde çalışır.
 - Determinizm: aynı tohum her makinede aynı sonucu vermeli. `cargo run --release -p nnsim-bench -- hash --track circuit_01` komutunun son satırı her yerde `ecca30428a29f3db` olmalı (diğer özetler: [core/README.md](core/README.md)).
 - Satır sonları: `.gitattributes` metin dosyalarını Windows'ta da LF tutar.
 - Yeni bir betik ya da shader eklediğinizde Godot'un yanına ürettiği `.uid` dosyasını da depoya ekleyin; CI bunu denetler. `shell/assets/` klasörünü Godot içe aktarmaz (`.gdignore`); oyun oradaki modelleri ve dokuları kendisi okur.
 - Depoya girmeyenler: `core/target/`, `shell/.godot/`, `python/.venv/` ve logolu özgün `tools/blender/kaynak/CarConcept.glb` (indirme bağlantısı: [tools/blender/kaynak/BENIOKU.md](tools/blender/kaynak/BENIOKU.md)).
 
-## Lisanslar
+## Lisans
 
-Kodun lisansı henüz seçilmedi; depo özel. Üçüncü taraf varlıklar: Poly Haven dokuları ve gökyüzü (CC0) ile Khronos'un "Car Concept" araba modeli (CC BY 4.0). Barlow yazı tipi (SIL Open Font License 1.1) oyunla birlikte gelir. Car Concept'in atıf satırı oyunda Ayarlar ekranının "Hakkında ve emeği geçenler" kartında görünür ve kaldırılmamalı; ayrıntı: [shell/assets/LISANS.md](shell/assets/LISANS.md).
+Kod ve belgeler [MIT lisansıyla](LICENSE) dağıtılır: kullanabilir, değiştirebilir ve dağıtabilirsiniz; lisans metnini ve telif satırını koruyun. Bu projede üretilen modeller ve dokular da MIT'tir.
+
+Üçüncü taraf varlıklar kendi lisanslarıyla gelir ([shell/assets/LISANS.md](shell/assets/LISANS.md)):
+
+- **Poly Haven** dokuları, modelleri ve gökyüzü: CC0.
+- **Car Concept** araba modeli (Khronos): CC BY 4.0. Atıf satırı oyunda Ayarlar ekranının "Hakkında ve emeği geçenler" kartında görünür ve kaldırılmamalı.
+- **Barlow** yazı tipi: SIL Open Font License 1.1.
+
+Derlenen eklenti [godot-rust](https://github.com/godot-rust/gdext) kitaplığını (MPL-2.0) içerir; kaynağı o adrestedir.

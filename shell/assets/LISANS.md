@@ -78,7 +78,7 @@ modelinden türetilmiştir:
   - kalabalık ve park etmiş araçlar için sadeleştirilmiş, dokusuz ayrıntı düzeyleri üretildi;
   - malzemeler yeniden adlandırıldı; oyun boyayı ve camı kendi malzemesiyle değiştirir.
 
-Atıf oyunda da gösterilir (Akademi haritasının altı). Değiştirilmiş model aynı CC BY 4.0
+Atıf oyunda da gösterilir (Ayarlar, "Hakkında ve emeği geçenler"). Değiştirilmiş model aynı CC BY 4.0
 lisansıyla dağıtılır. Özgün dosya yalnızca yeniden üretim için `tools/blender/kaynak/` içinde
 durur; oyuna eklenmez.
 
@@ -104,7 +104,8 @@ dosyası yoktur.
 
 Sokak lambası, yedek ağaç, yedek yaya ve yedek sedan modelleri bu projede Blender ile üretilir
 (`tools/blender/oyun_varliklari.py`); gerçekçi çocuk ve yetişkin yayalar da öyle
-(`tools/blender/insanlar.py`, `modeller/insan_*`). Bunlar dış kaynaklı değildir. Car Concept dosyaları yoksa oyun bu
+(`tools/blender/insanlar.py`, `modeller/insan_*`). Bunlar dış kaynaklı değildir; bu bölümdeki bütün modeller ve
+dokular kod gibi MIT lisanslıdır (depo kökündeki `LICENSE`). Car Concept dosyaları yoksa oyun bu
 sedana döner. Uçuş Akademisi'nin drone'u, pervaneleri, yarış kapıları, kalkış pisti, güvenlik ağı ve
 bayrağı da projede üretilir (`tools/blender/drone_varliklari.py`). Trafik levhaları oyunun içinde
 SVG'den çizilir; yoldaki çatlak, yama, yağ lekesi, rögar ve su birikintisi izleri gürültüden üretilir.
