@@ -4,7 +4,7 @@ extends Control
 ## eğitimin başlangıç bölgesi, sınavın başlangıcı, üs binaları), eğitimin ve sınavın gezegeni,
 ## hedefler, kurallar ve bütçe. Robot Laboratuvarı'nın brifingiyle aynı düzen.
 ## Önce keşif (kesif.gd): tahmin kaydedilir, cevabı ve açıklaması ilk sınavdan sonra gelir; seviyenin
-## kavramı seviye geçilince açılır (o zamana dek "Kavram: seviyeyi geçince açılır").
+## kavramı burada söylenmez, geçen sınavın sonucunda açılır.
 
 const UI := preload("res://academy/ui.gd")
 const Kesif := preload("res://academy/kesif.gd")

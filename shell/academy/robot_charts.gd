@@ -340,7 +340,7 @@ class Gauges extends Control:
 		# Sıra: sağ ön, sol ön, sağ arka, sol arka
 		var at := [Vector2(1, -1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]
 		var names := ["sağ ön", "sol ön", "sağ arka", "sol arka"]
-		var room := r.size.x * 0.5 - 17.0
+		var room := r.size.x * 0.5 - 19.0
 		var fs := UI.fit(font, "sağ arka", 12, room)
 		for k in 4:
 			var p := c + Vector2(at[k].x * (bw * 0.5 + 12), at[k].y * (bh * 0.5 - 8))
@@ -350,7 +350,7 @@ class Gauges extends Control:
 			draw_circle(p, 7.5, UI.GREEN if on else (Color("2E4A70") if known else Color("0E2140")))
 			# Adlar dairelerin altında (sağdakiler sağa, soldakiler sola yaslı)
 			var right: bool = at[k].x > 0.0
-			draw_string(font, Vector2(p.x - (0.0 if right else room) - (6.0 if right else -6.0), p.y + 21), names[k], HORIZONTAL_ALIGNMENT_LEFT if right else HORIZONTAL_ALIGNMENT_RIGHT, room, fs, UI.MUTED)
+			draw_string(font, Vector2(p.x - (0.0 if right else room) - (10.0 if right else -10.0), p.y + 21), names[k], HORIZONTAL_ALIGNMENT_LEFT if right else HORIZONTAL_ALIGNMENT_RIGHT, room, fs, UI.MUTED)
 		if feet.size() == 4:
 			var n := 0
 			for f in feet:

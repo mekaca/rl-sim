@@ -2,7 +2,7 @@ extends Control
 ## Seviye brifingi: hikâye, LIDAR ve kamera ne görür, "araban pisti bilmiyor", tahmin sorusu,
 ## parkur haritası, hedefler, kurallar ve bütçe.
 ## Önce keşif (kesif.gd): tahmin kaydedilir, cevabı ve açıklaması ilk sınavdan sonra gelir; seviyenin
-## kavramı seviye geçilince açılır (o zamana dek "Kavram: seviyeyi geçince açılır").
+## kavramı burada söylenmez, geçen sınavın sonucunda açılır.
 
 const UI := preload("res://academy/ui.gd")
 const Kesif := preload("res://academy/kesif.gd")

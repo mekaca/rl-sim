@@ -4,7 +4,7 @@ extends Control
 ## üstten haritası (başlangıç çizgisi, metre çizgileri, hedeflerin yol eşikleri), hedefler, kurallar
 ## ve bütçe. Uçak Akademisi'nin brifingiyle aynı düzen.
 ## Önce keşif (kesif.gd): tahmin kaydedilir, cevabı ve açıklaması ilk sınavdan sonra gelir; seviyenin
-## kavramı seviye geçilince açılır (o zamana dek "Kavram: seviyeyi geçince açılır").
+## kavramı burada söylenmez, geçen sınavın sonucunda açılır.
 
 const UI := preload("res://academy/ui.gd")
 const Kesif := preload("res://academy/kesif.gd")

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Önce keşif: oyun cevabı söylemeden önce oyuncu denesin, gözlesin, teşhis etsin. Beş akademinin
 ## ekranlarının ortak parçaları (denetim: docs/ogrenme-denetimi.md, öneri 1–3):
-## - Kavram seviye geçilince açılır: haritada ve brifingde o zamana dek "Kavram: seviyeyi geçince
+## - Kavram seviye geçilince açılır: haritanın seviye kartında o zamana dek "Kavram: seviyeyi geçince
 ##   açılır"; geçen sınavın sonucunda "Kavram açıldı".
 ## - Önce tahmin, açıklama sonra: brifingdeki tahmin kaydedilir; doğru cevap ve açıklaması seviyenin
 ##   ilk sınavından sonra sonuç ekranındaki "Tahminin" kartında.
@@ -31,7 +31,7 @@ const FAIL_ENDS := ["fallen", "nose", "wing_tip", "hard_landing", "lost", "off_r
 
 # ------------------------------------------------------------------ kavram
 
-## Haritanın seviye kartında ve brifingde: seviye geçildiyse kavram, geçilmediyse nötr bir not
+## Haritanın seviye kartında: seviye geçildiyse kavram, geçilmediyse nötr bir not
 static func concept_chip(app, id: String) -> Control:
 	var d: Dictionary = app.level_def(id)
 	if app.stars_of(id) >= 1:
@@ -798,7 +798,9 @@ class Histogram extends Control:
 		draw_string(f, Vector2(r.position.x + r.size.x * 0.5 - 60, size.y - 4), "daha iyi →" if better != "lower" else "← daha iyi", HORIZONTAL_ALIGNMENT_CENTER, 120, UI.dz(14), UI.DIM)
 		if not is_nan(limit):
 			var x: float = at.call(limit)
-			draw_dashed_line(Vector2(x, 18), Vector2(x, r.end.y), UI.GREEN, 1.5, 4.0)
+			# Oyuncunun değeri yakındaysa çizgi onun yazısının altından başlar
+			var near := not is_nan(mine) and absf(x - float(at.call(mine))) < 60.0
+			draw_dashed_line(Vector2(x, 36.0 if near else 18.0), Vector2(x, r.end.y), UI.GREEN, 1.5, 4.0)
 			_tag("ustalık %s %s" % ["≤" if better == "lower" else "≥", _amount(limit, _short(limit))], x, 14.0, UI.GREEN)
 		if not is_nan(mine):
 			var x: float = at.call(mine)
