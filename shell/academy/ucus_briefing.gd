@@ -8,6 +8,7 @@ extends Control
 const UI := preload("res://academy/ui.gd")
 const Kesif := preload("res://academy/kesif.gd")
 const UcusCharts := preload("res://academy/ucus_charts.gd")
+const Brifing := preload("res://academy/brifing.gd")
 
 var app
 
@@ -18,136 +19,38 @@ func open(_args: Dictionary) -> void:
 	var lim: Dictionary = d["limits"]
 	var course: Dictionary = JSON.parse_string(hangar.course_json(false))
 	var hover: bool = course.get("gates", []).is_empty()
+	var pts := float(lim.get("sensor_points", 0.0))
 
-	var root := UI.vbox(16)
-	var m := UI.margin(root, 28, 18, 28, 22)
-	add_child(m)
-	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	var top := UI.hbox(14)
-	top.add_child(UI.button("←  Akademi", "Ghost", func() -> void: app.go("map")))
-	var tt := UI.vbox(0)
-	tt.add_child(UI.label("Uçuş Akademisi · Seviye %d / %d · Brifing" % [int(d["number"]), app.flight_levels.size()], 13, UI.MUTED))
-	tt.add_child(UI.label(d["title"], 30, UI.TEXT, true))
-	top.add_child(tt)
-	top.add_child(UI.spacer())
-	top.add_child(Kesif.concept_chip(app, app.level_id))
-	top.add_child(UI.stars(app.stars_of(app.level_id), 20))
-	root.add_child(top)
-
-	var body := UI.hbox(18)
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(body)
-
-	# ---------------------------------------------------------------- sol sütun
-	var ls := ScrollContainer.new()
-	ls.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	ls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ls.size_flags_stretch_ratio = 1.1
-	body.add_child(ls)
-	var left := UI.vbox(14)
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ls.add_child(left)
-	left.add_child(UI.para(d["story"], 18, UI.TEXT))
-	var nf = d.get("new_feature", null)
-	if nf is Dictionary:
-		var c: Array = UI.card("", "Callout", 6)
-		c[1].add_child(UI.label("Yeni: " + String(nf["title"]), 16, UI.ORANGE_L, true))
-		c[1].add_child(UI.para(nf["text"], 14, Color("D9C3AE")))
-		left.add_child(c[0])
-
-	var sensors := UI.hbox(12)
-	var pc: Array = UI.card("PUSULA NE SÖYLER?", "Card2", 6)
-	pc[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if hover:
-		pc[1].add_child(UI.para("Hedef noktanın drone'a göre nerede olduğunu: ileride mi, solda mı, yukarıda mı, ne kadar uzakta. Yerin nerede olduğunu söylemez.", 14))
-	else:
-		pc[1].add_child(UI.para("Sıradaki iki kapının drone'a göre nerede olduğunu ve sıradaki kapıdan hangi yönde geçileceğini. Kapının çerçevesini, ağaçları ya da yeri göstermez.", 14))
-	sensors.add_child(pc[0])
-	var fc: Array
-	if int(lim.get("max_rays", 0)) > 0:
-		fc = UI.card("MESAFE SENSÖRÜ NE GÖRÜR?", "Card2", 6)
-		fc[1].add_child(UI.para("Burnun önünde yelpaze gibi açılan ışınlar en yakın engelin uzaklığını ölçer, bir ışın da yere bakar. Neye çarptığını bilmez: ağaç da çerçeve de yalnızca \"bir şey\".", 14))
-	else:
-		fc = UI.card("UÇUŞ BİLGİSAYARI NE ÖLÇER?", "Card2", 6)
-		fc[1].add_child(UI.para("Drone'un kendi hızını, ne kadar yatık durduğunu ve ne hızla döndüğünü. Yerden yüksekliğini ve rüzgârı ölçmez: rüzgârı ancak savrulunca anlar.", 14))
-	fc[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sensors.add_child(fc[0])
-	left.add_child(sensors)
-
-	var warn: Array = UI.card("", "Callout", 6)
-	warn[1].add_child(UI.label("Drone parkuru bilmiyor", 16, UI.ORANGE_L, true))
-	warn[1].add_child(UI.para("Bu haritayı yalnızca sen görüyorsun. Drone dünyayı pusulası ve uçuş bilgisayarıyla bilir. Neyin iyi olduğunu ona yalnızca ödül söyler: hakem parkuru bilir, ödülü o verir.", 14, Color("D9C3AE")))
-	left.add_child(warn[0])
-
-	# Tahmin: seçim kaydedilir, cevap ve açıklaması ilk sınavdan sonra (kesif.gd)
-	var pred = d.get("prediction", null)
-	if pred is Dictionary:
-		left.add_child(Kesif.prediction_card(app, app.level_id, pred, "TAHMİN ET: EĞİTİMDE NE OLACAK?"))
-
-	# ---------------------------------------------------------------- sağ sütun
-	var right := UI.vbox(14)
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(right)
-	var mapc: Array = UI.card("PARKUR", "", 6)
-	mapc[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(mapc[0])
+	# Üstten parkur haritası
 	var cm := UcusCharts.CourseMap.new()
-	cm.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	cm.custom_minimum_size = Vector2(300, 250)
+	cm.custom_minimum_size = Vector2(300, 260)
 	cm.set_course(course)
-	mapc[1].add_child(cm)
-	var legend := UI.hbox(14)
-	legend.add_child(UI.label(_course_info(course, d), 13, UI.MUTED))
-	legend.add_child(UI.spacer())
+	var extra: Array = [UI.chip(_course_info(course, d), UI.MUTED, UI.PANEL2)]
 	if not course.get("obstacles", []).is_empty():
-		legend.add_child(UI.label("● ağaç", 13, UI.GREEN))
+		extra.append(UI.chip("● ağaç", UI.GREEN, UI.PANEL2))
 	if not hover:
-		legend.add_child(UI.label("▬ kapı, ok geçiş yönü", 13, UI.ORANGE_L))
-	mapc[1].add_child(legend)
+		extra.append(UI.chip("▬ kapı, ok geçiş yönü", UI.ORANGE_L, UI.PANEL2))
 
-	var g: Array = UI.card("HEDEFLER", "Card2", 6)
-	var texts: Array = d["goals"]["texts"]
-	for k in 3:
-		var row := UI.hbox(10)
-		var sl := UI.label(UI.stars_text(k + 1, k + 1), 15, UI.STAR)
-		sl.custom_minimum_size.x = 52
-		row.add_child(sl)
-		var t := UI.para(texts[k], 15, UI.TEXT)
-		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(t)
-		g[1].add_child(row)
-	right.add_child(g[0])
+	var senses: Array = []
+	senses.append(["Pusula ne söyler?", "Hedef noktanın drone'a göre nerede olduğunu: ileride mi, solda mı, yukarıda mı, ne kadar uzakta. Yerin nerede olduğunu söylemez." if hover \
+		else "Sıradaki iki kapının drone'a göre nerede olduğunu ve sıradaki kapıdan hangi yönde geçileceğini. Kapının çerçevesini, ağaçları ya da yeri göstermez."])
+	if int(lim.get("max_rays", 0)) > 0:
+		senses.append(["Mesafe sensörü ne görür?", "Burnun önünde yelpaze gibi açılan ışınlar en yakın engelin uzaklığını ölçer, bir ışın da yere bakar. Neye çarptığını bilmez: ağaç da çerçeve de yalnızca \"bir şey\"."])
+	senses.append(["Uçuş bilgisayarı ne ölçer?", "Drone'un kendi hızını, ne kadar yatık durduğunu ve ne hızla döndüğünü. Yerden yüksekliğini ve rüzgârı ölçmez: rüzgârı ancak savrulunca anlar."])
+	senses.append(["Neyi bilmiyor?", "Bu haritayı yalnızca sen görüyorsun. Drone dünyayı pusulası ve uçuş bilgisayarıyla bilir. Neyin iyi olduğunu ona yalnızca ödül söyler: hakem parkuru bilir, ödülü o verir."])
 
-	var row2 := UI.hbox(12)
-	var rc: Array = UI.card("KURALLAR", "Card2", 4)
-	rc[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rc[0].size_flags_stretch_ratio = 1.6
-	for r in _rules(d, course):
-		rc[1].add_child(UI.para("• " + r, 13))
-	row2.add_child(rc[0])
-	var bc: Array = UI.card("BÜTÇE", "Card2", 4)
-	bc[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var pts := float(lim.get("sensor_points", 0))
-	for item in [["Eğitim", "%d tur" % int(lim["rounds"])],
-			["Sensör puanı", "en çok %s" % UI.num(pts, 0) if pts > 0.0 else "yok"],
-			["Beyin", "en çok %d nöron" % int(lim["max_neurons"])],
-			["Paralel drone", "en çok %d" % int(lim.get("max_drones", 64))]]:
-		var h := UI.hbox(6)
-		var a := UI.label(item[0], 13, UI.MUTED)
-		a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		h.add_child(a)
-		h.add_child(UI.label(item[1], 14, UI.TEXT, true))
-		bc[1].add_child(h)
-	row2.add_child(bc[0])
-	right.add_child(row2)
+	var budget: Array = ["%d TUR" % int(lim["rounds"]), "%d PARALEL DRONE" % int(lim.get("max_drones", 64)),
+		"BEYİN ≤ %d NÖRON" % int(lim["max_neurons"])]
+	budget.append("SENSÖR PUANI ≤ %s" % UI.num(pts, 0) if pts > 0.0 else "SENSÖR PUANI YOK")
 
-	var bottom := UI.hbox(12)
-	bottom.add_child(UI.spacer())
-	var gb := UI.button("Garaja git  →", "Primary", func() -> void: app.go("garage"))
-	gb.custom_minimum_size.x = 220
-	bottom.add_child(gb)
-	root.add_child(bottom)
+	Brifing.build(self, app, {
+		"visual": cm,
+		"visual_title": "Parkur · üstten",
+		"visual_extra": extra,
+		"senses": senses,
+		"rules": _rules(d, course),
+		"budget": budget,
+	})
 
 
 static func _course_info(course: Dictionary, d: Dictionary) -> String:

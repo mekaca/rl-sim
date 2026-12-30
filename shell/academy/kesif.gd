@@ -33,7 +33,7 @@ const TIER_NAMES := ["Gözlem", "Soru", "Çözüm"]
 static func concept_chip(app, id: String) -> Control:
 	var d: Dictionary = app.level_def(id)
 	if app.stars_of(id) >= 1:
-		return UI.chip(String(d.get("concept", "")), UI.SKY_L, Color("10202A"))
+		return UI.chip(String(d.get("concept", "")), UI.SKY_L, Color("10304F"))
 	var c := UI.chip(NEUTRAL_CONCEPT, UI.DIM, UI.PANEL2)
 	c.tooltip_text = "Seviyenin öğrettiği kavram, seviyeyi geçince (en az bir yıldız) burada görünür."
 	return c
@@ -57,7 +57,7 @@ static func concept_card(app, id: String, def: Dictionary, stars: int) -> Contro
 	lc[1].add_child(title)
 	var pred = def.get("prediction", null)
 	if pred is Dictionary and String(pred.get("explain", "")) != "" and not shows_prediction(app, id, def):
-		lc[1].add_child(UI.para(String(pred["explain"]), 14, Color("D9C3AE")))
+		lc[1].add_child(UI.para(String(pred["explain"]), 14, Color("DCEBFA")))
 	return lc[0]
 
 
@@ -67,16 +67,22 @@ static func concept_card(app, id: String, def: Dictionary, stars: int) -> Contro
 ## sınava dek gizli (seçim o zamana dek değiştirilebilir). İlk sınavdan sonra (ya da seviye geçildiyse)
 ## kart cevabı ve açıklamayı da gösterir.
 static func prediction_card(app, id: String, pred: Dictionary, title: String) -> Control:
-	var qc: Array = UI.card(title, "", 8)
-	qc[1].add_child(UI.para(String(pred["question"]), 15, UI.TEXT))
-	var note := UI.para("", 14, UI.TEXT2)
+	# Atölye: brifingin asıl etkileşimi; camgöbeği çerçeve, büyük soru ve seçenekler
+	var qc: Array = UI.card(title, "", 12)
+	qc[0].add_theme_stylebox_override("panel", UI.box(UI.PANEL, UI.LINE, 14, 2, 20))
+	(qc[1].get_child(0) as Label).add_theme_color_override("font_color", UI.LINE)
+	var q := UI.para(String(pred["question"]), 22, Color.WHITE)
+	q.add_theme_font_override("font", UI.bold())
+	qc[1].add_child(q)
+	var note := UI.para("", 14, UI.MUTED)
 	var buttons: Array = []
 	var opts: Array = pred["options"]
 	for k in opts.size():
 		var b := UI.button(String(opts[k]), "Toggle")
 		b.toggle_mode = true
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size.y = 38
+		b.custom_minimum_size.y = 56
+		b.add_theme_font_size_override("font_size", 18)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		buttons.append(b)
 		qc[1].add_child(b)
@@ -153,7 +159,7 @@ static func prediction_result_card(app, id: String, def: Dictionary) -> Control:
 static func first_training_banner() -> Control:
 	var c: Array = UI.card("", "Callout", 4)
 	c[1].add_child(UI.label(FIRST_TITLE, 16, UI.ORANGE_L, true))
-	c[1].add_child(UI.para(FIRST_TEXT, 14, Color("D9C3AE")))
+	c[1].add_child(UI.para(FIRST_TEXT, 14, Color("DCEBFA")))
 	return c[0]
 
 
@@ -173,7 +179,7 @@ static func _lock(n: Node, keep: Array) -> void:
 			var b: BaseButton = c
 			if b.toggle_mode and b.button_pressed and b is Button:
 				# Kapalı düğme Godot'da hep aynı görünür: seçili olan seçili kalsın
-				(b as Button).add_theme_stylebox_override("disabled", UI.box(Color("10202A"), Color(UI.SKY, 0.55), 8, 2, 8))
+				(b as Button).add_theme_stylebox_override("disabled", UI.box(Color("10304F"), Color(UI.SKY, 0.55), 8, 2, 8))
 				(b as Button).add_theme_color_override("font_disabled_color", Color(UI.SKY_L, 0.8))
 			b.disabled = true
 			b.tooltip_text = LOCK_TIP
@@ -616,7 +622,7 @@ class Histogram extends Control:
 
 	func _draw() -> void:
 		var r := Rect2(Vector2(8, 6), size - Vector2(16, 28))
-		draw_rect(Rect2(Vector2.ZERO, size), Color("0a1017"))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("08101F"))
 		if values.is_empty() or r.size.x < 20 or r.size.y < 10:
 			return
 		var lo := INF
