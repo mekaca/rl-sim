@@ -2,11 +2,20 @@
 
 **Kendi yapay zekânızı tasarlayın, eğitin, sınava sokun.** Araba, drone, uçak, robot köpek ve iniş roketi: onları süren beyni siz yetiştirirsiniz.
 
-[In English](#in-english) · [Windows'ta çalıştırma](#windowsta-çalıştırma) · [macOS'ta çalıştırma](#macosta-ve-linuxta-çalıştırma) · [Lisans: MIT](#lisans)
+[Oyunu indirin](#oyunu-indirin) · [In English](#in-english) · [Kaynak koddan çalıştırma](#gerekenler) · [Lisans: MIT](#lisans)
 
 ![Robot Laboratuvarı'nın eğitim ekranı: solda yürümeyi öğrenen robot ve öğrenme eğrisi, sağda sensörlerden beyne, motorlara ve ödüle giden canlı şema](reports/ekran/tanitim_egitim.jpg)
 
 *Eğitim ekranı: 64 robot aynı anda yürümeyi deniyor. Sağdaki canlı şema, izlenen robotun o anda ne hissettiğini, beyninin ne karar verdiğini ve kaç puan aldığını gösteriyor.*
+
+## Oyunu indirin
+
+Windows ve Mac için hazır zip'ler [Releases sayfasında](https://github.com/mekaca/rl-sim/releases). Rust ya da Godot kurmanız gerekmez.
+
+- **Windows 10 ya da 11:** zip'e sağ tıklayıp "Tümünü Ayıkla" deyin, çıkan klasördeki `NN-SIM.exe` dosyasını açın. Mavi uyarı penceresinde "Ek bilgi"ye, sonra "Yine de çalıştır"a basın.
+- **Mac (Apple ya da Intel işlemci):** NN-SIM'i Uygulamalar klasörüne sürükleyip açın. macOS engelleyince Sistem Ayarları > Gizlilik ve Güvenlik sayfasında "Yine de Aç"a basın.
+
+Uyarıların nedeni, oyunun ücretli geliştirici imzasının olmaması. Windows 11'de "Akıllı Uygulama Denetimi" açıksa oyun hiç açılmaz.
 
 ## Nasıl oynanır?
 
@@ -69,7 +78,7 @@ Her seviye beş adımdan oluşur:
 
 **Evrim:** her nesilde en çok puan toplayanlar seçilir, sonraki nesil onların biraz değiştirilmiş kopyalarıdır. **PPO:** pekiştirmeli öğrenme; beyin, beklenenden iyi sonuç veren kararları sıklaştırır.
 
-**Durum:** oyun geliştirme aşamasında; beş akademi de oynanıyor. Arayüz ve belgeler şimdilik yalnızca Türkçe. Hazır indirme paketi henüz yok, oyun [aşağıdaki adımlarla](#gerekenler) kaynak koddan derleniyor.
+**Durum:** oyun geliştirme aşamasında; beş akademi de oynanıyor. Arayüz ve belgeler şimdilik yalnızca Türkçe. [Hazır paketler](#oyunu-indirin) şimdilik ön sürüm: Windows paketinin görüntüsüne gerçek bir bilgisayarda henüz bakılmadı.
 
 ## In English
 
@@ -89,7 +98,9 @@ The neural networks, the genetic algorithm and PPO are written from scratch in R
 
 **Language:** the game and most of the docs are in Turkish only for now.
 
-**Running it:** there is no prebuilt download yet. You need stable [Rust](https://rustup.rs) and [Godot 4.7.2](https://godotengine.org/download) (the standard build, not .NET). On macOS, with `godot` on your PATH:
+**Download:** prebuilt packages for Windows and macOS (Apple silicon and Intel) are on the [Releases](https://github.com/mekaca/rl-sim/releases) page, as a pre-release for now. They are not code-signed. On Windows, choose "More info", then "Run anyway". On macOS, open the app once, then click "Open Anyway" under System Settings > Privacy & Security.
+
+**Building from source:** you need stable [Rust](https://rustup.rs) and [Godot 4.7.2](https://godotengine.org/download) (the standard build, not .NET). On macOS, with `godot` on your PATH:
 
 ```bash
 git clone https://github.com/mekaca/rl-sim.git && cd rl-sim
@@ -122,6 +133,8 @@ On Windows, use the PowerShell commands under [Windows'ta çalıştırma](#windo
 | `tools/blender/` | Araba, drone, uçak, havaalanı, robot, laboratuvar, roket, Ay ve Mars sahası, bitki, bina ve sokak modellerini üreten Blender betikleri |
 
 ## Gerekenler
+
+Bunlar oyunu kaynak koddan çalıştırmak ve geliştirmek içindir. Yalnızca oynamak için [hazır paketi indirin](#oyunu-indirin).
 
 - **Rust**, kararlı sürüm: <https://rustup.rs>. Windows'ta rustup, Visual Studio Build Tools'un "C++ ile masaüstü geliştirme" bileşenini ister; kurulumun önerdiği gibi kurun.
 - **Godot 4.7.2**, standart sürüm (.NET değil): <https://godotengine.org/download>.
