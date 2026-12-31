@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- NN-SIM simgesi: küçük bir ağın düğümlerinden N harfi; son düğüm (ödül) turuncu. Renkler ui.gd'deki gibi. -->
+  <defs>
+    <linearGradient id="zemin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12294d"/><stop offset="1" stop-color="#081327"/></linearGradient>
+    <clipPath id="kart"><rect x="100" y="100" width="824" height="824" rx="184"/></clipPath>
+  </defs>
+  <g clip-path="url(#kart)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#zemin)"/>
+    <path d="M203 100V924M100 203H924M306 100V924M100 306H924M409 100V924M100 409H924M512 100V924M100 512H924M615 100V924M100 615H924M718 100V924M100 718H924M821 100V924M100 821H924" stroke="#7dd3fc" stroke-opacity=".1" stroke-width="4"/>
+  </g>
+  <rect x="106" y="106" width="812" height="812" rx="178" fill="none" stroke="#2f5f96" stroke-width="12"/>
+  <path d="M320 718V306L704 718V306" fill="none" stroke="#7dd3fc" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#0b1a33" stroke="#7dd3fc" stroke-width="36">
+    <circle cx="320" cy="718" r="68"/><circle cx="320" cy="306" r="68"/><circle cx="704" cy="718" r="68"/>
+  </g>
+  <circle cx="704" cy="306" r="86" fill="#fb923c"/>
+</svg>

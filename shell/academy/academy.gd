@@ -28,9 +28,11 @@ extends Control
 ##   --bot=akademi_06|hepsi|hepsi-hazir|ucus_03|ucus-hepsi|ucus-hepsi-hazir|ucak_03|ucak-hepsi|ucak-hepsi-hazir|
 ##         robot_03|robot-hepsi|robot-hepsi-hazir|uzay_03|uzay-hepsi|uzay-hepsi-hazir
 ##     --bot-shots=/klasör (oyuncu botu düğmelere basarak, ipuçlarına uyarak oynar; bot.gd)
+##   --duman (açık seviyenin eğitimi üç nesil ya da tur ilerleyince kapanır; hazır paketi denemek için; duman.gd)
 
 const UI := preload("res://academy/ui.gd")
 const Ayarlar := preload("res://academy/ayarlar.gd")
+const Icerik := preload("res://icerik.gd")
 const SCREENS := {
 	"map": preload("res://academy/screen_map.gd"),
 	"briefing": preload("res://academy/screen_briefing.gd"),
@@ -126,7 +128,7 @@ func _ready() -> void:
 	if opts.has("size"):
 		var wh: PackedStringArray = String(opts["size"]).split("x")
 		DisplayServer.window_set_size(Vector2i(int(wh[0]), int(wh[1])))
-	content_dir = String(opts.get("content", ProjectSettings.globalize_path("res://").path_join("../content")))
+	content_dir = String(opts.get("content", Icerik.klasor()))
 	acad = NnsimAcademy.new()
 	acad.set_content_dir(content_dir)
 	var parsed = JSON.parse_string(acad.levels_json())
@@ -206,6 +208,8 @@ func _ready() -> void:
 		bot.shots_dir = String(opts.get("bot-shots", ""))
 		bot.from_level = int(opts.get("bot-from", "1"))
 		add_child(bot)
+	if opts.has("duman"):
+		add_child(preload("res://academy/duman.gd").new())
 
 
 func _process(delta: float) -> void:

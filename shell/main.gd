@@ -7,6 +7,7 @@ extends Node3D
 ##   --domain=car|drone|robot|plane --track=circuit_01 --reward=ilerleme.py --engine=ga|ppo
 ##   --warmup=20 --tab=0|1|2 --screenshot=/yol/resim.png
 
+const Icerik := preload("res://icerik.gd")
 const TRACKS := ["tuzak_02", "tuzak_01", "circuit_01", "oval_01"]
 const REWARDS := [
 	"hiz.py", "hiz_yamali.py", "ilerleme.py", "kontrol_noktasi.py",
@@ -182,7 +183,7 @@ func _ready() -> void:
 		elif a.begins_with("--tab="):
 			start_tab = int(a.substr(6))
 
-	var content := ProjectSettings.globalize_path("res://").path_join("../content")
+	var content := Icerik.klasor()
 	session = NnsimSession.new()
 	session.set_content_dir(content)
 	arena = NnsimArena.new()

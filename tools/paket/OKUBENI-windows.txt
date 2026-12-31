@@ -1,0 +1,43 @@
+NN-SIM {SURUM} (Windows)
+Kendi yapay zekânı tasarla, eğit, sınava sok.
+
+
+OYUNU AÇMAK
+1. Zip dosyasını bir klasöre çıkarın: sağ tıklayıp "Tümünü Ayıkla" deyin.
+   Zip'in içinden açarsanız oyun kendi dosyalarını bulamaz.
+2. Çıkan klasördeki NN-SIM.exe dosyasını açın. Kurulum yoktur.
+
+WINDOWS UYARIRSA
+Oyunun ücretli bir yazılım imzası yok; Windows imzasız programlarda uyarır.
+- Mavi uyarı penceresinde "Ek bilgi"ye, sonra "Yine de çalıştır"a basın.
+- Windows 11'de "Akıllı Uygulama Denetimi" açıksa imzasız programlar hiç açılmaz ve Windows
+  tek bir program için izin vermeye olanak tanımaz.
+
+İLK 3B SAHNE
+Bir akademinin sahnesi ilk kez açılırken ekran kartınıza göre hazırlanır. Bu, bilgisayara göre yarım
+dakikayı aşabilir ve pencere o sırada "Yanıt vermiyor" diyebilir; oyunu kapatmayın. Sonraki
+açılışlarda beklenmez.
+
+GEREKENLER
+64 bit Windows 10 ya da 11 ve Vulkan destekleyen bir ekran kartı.
+Oyun ağır çalışırsa: Ayarlar > Grafik kalitesi > Düşük.
+
+İLERLEMENİZ
+Bu klasörde değil, şurada durur: %APPDATA%\Godot\app_userdata\NN-SIM
+Yeni sürümü indirdiğinizde eski klasörü silebilirsiniz; ilerlemeniz kalır.
+Oyun internete bağlanmaz.
+
+content KLASÖRÜ
+Seviyeler, pistler ve ödül kartları buradadır; oyun onları buradan okur. Silmeyin, taşımayın.
+
+KAYNAK KOD VE HATA BİLDİRİMİ
+https://github.com/mekaca/rl-sim
+
+LİSANS
+Oyun açık kaynaktır (MIT). Modellerin, yazı tiplerinin ve kitaplıkların lisansları: LISANSLAR.txt
+
+
+IN ENGLISH
+Extract the zip to a folder, then run NN-SIM.exe (no installation). The game is not code-signed: if the
+blue SmartScreen window appears, choose "More info", then "Run anyway". The first 3D scene of each academy
+is prepared once for your graphics card; the window may freeze meanwhile. The interface is in Turkish only.

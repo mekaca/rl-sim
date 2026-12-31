@@ -207,6 +207,11 @@ static func speed_index(speeds: Array, exam: bool) -> int:
 	return best
 
 
+## Bu açılışta oyuncunun dosyalarına yazılıyor mu (--no-save ile yazılmaz)
+static func persistent() -> bool:
+	return _persist
+
+
 static func _save() -> void:
 	if not _persist:
 		return

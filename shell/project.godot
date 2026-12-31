@@ -5,9 +5,12 @@ config_version=5
 [application]
 
 config/name="NN-SIM"
-config/description="Kendi yapay zekânı eğit — Sürüş Akademisi"
+config/description="Kendi yapay zekânı tasarla, eğit, sınava sok"
+config/version="0.1.0"
 run/main_scene="res://academy/academy.tscn"
 config/features=PackedStringArray("4.7")
+config/icon="res://assets/simge/simge.png"
+config/windows_native_icon="res://assets/simge/simge.ico"
 
 [display]
 
@@ -16,6 +19,16 @@ window/size/viewport_height=900
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/paket/plugin.cfg")
+
 [rendering]
 
+textures/vram_compression/import_s3tc_bptc=true
+textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=2
+
+[threading]
+
+worker_pool/low_priority_thread_ratio=0.75
