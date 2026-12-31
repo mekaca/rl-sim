@@ -148,9 +148,10 @@ def denetle(klasor, hedef, izler=()):
                     sorun.append(f"{ikili.name} başka Mac'lerde olmayan {b} dosyasını istiyor")
             ozet.append(f"{ikili.name}: {' ve '.join(mimari)}")
 
-    # Paketi yapan bilgisayarın yolları dışarı çıkmamalı
+    # Paketi yapan bilgisayarın yolları dışarı çıkmamalı. Oyunun programına bakılmaz: Godot'un resmî
+    # şablonudur, içinde onu derleyen GitHub makinesinin yolu (/Users/runner) hazır gelir.
     for d in sorted(klasor.rglob("*")):
-        if d.is_file():
+        if d.is_file() and d != oyun:
             iz = kisisel_iz(d, izler)
             if iz:
                 sorun.append(f"{d.relative_to(klasor)} içinde bu bilgisayarın yolu geçiyor: {iz}")
