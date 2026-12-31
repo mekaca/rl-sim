@@ -87,12 +87,26 @@ jobs:
           }
           mkdir _godot && cd _godot
           indir "Godot_v${GODOT_VERSION}_${{ matrix.godot }}" ${{ matrix.godot_sha256 }}
-          unzip -q "Godot_v${GODOT_VERSION}_${{ matrix.godot }}"
           indir "Godot_v${GODOT_VERSION}_export_templates.tpz" "$SABLON_SHA256"
-          if [ "$RUNNER_OS" = Windows ]; then veri=$(cygpath -u "$APPDATA"); else veri="$HOME/Library/Application Support"; fi
+          if [ "$RUNNER_OS" = Windows ]; then
+            # Git Bash'te unzip yok
+            ${{ matrix.python }} -m zipfile -e "Godot_v${GODOT_VERSION}_${{ matrix.godot }}" .
+            veri=$(cygpath -m "$APPDATA")
+          else
+            # Python'un zipfile'ı Godot.app'in çalıştırma izinlerini korumaz
+            unzip -q "Godot_v${GODOT_VERSION}_${{ matrix.godot }}"
+            veri="$HOME/Library/Application Support"
+          fi
           sablonlar="$veri/Godot/export_templates/${GODOT_VERSION/-/.}"
           mkdir -p "$sablonlar"
-          unzip -q -j -d "$sablonlar" "Godot_v${GODOT_VERSION}_export_templates.tpz" "templates/${{ matrix.sablon }}" templates/version.txt
+          # Arşivin tamamı 1 GB'ı aşar; yalnızca gereken iki dosya
+          ${{ matrix.python }} - "Godot_v${GODOT_VERSION}_export_templates.tpz" "$sablonlar" "${{ matrix.sablon }}" version.txt <<'PY'
+          import pathlib, sys, zipfile
+          arsiv, klasor, *adlar = sys.argv[1:]
+          with zipfile.ZipFile(arsiv) as z:
+              for ad in adlar:
+                  pathlib.Path(klasor, ad).write_bytes(z.read("templates/" + ad))
+          PY
           rm "Godot_v${GODOT_VERSION}_export_templates.tpz"
           ls -l "$sablonlar"
 
