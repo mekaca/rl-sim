@@ -86,6 +86,8 @@ Beklenen etki: seviye başına 2 yerine 3–5 eğitim, ustalık için isteğe ba
 
 - **31 Aralık 2026, eğitimin düzeni:** iki yeni 8. seviye. Robot'ta "Engelli Koşu" (oyuncu ders planını yazar), Uçak'ta "Meydan Turu" (oyuncu eğitim uçuşlarının başlangıç yerlerini seçer). İkisi de aynı kurallara uyuyor: hikâye yanılgıyı laboratuvarın ya da okulun kuralı olarak söylüyor ("antrenman zor olsun", "eğitim sınavın aynısı olsun"), ilk eğitim hazır kurulumla ve kilitli garajla, ipuçları üç katmanlı, üçüncü yıldız ustalık. Neyin ters gittiği eğitim ekranındaki yeni grafikte görülüyor: robotlar ilk derste birikiyor, uçaklar inişe ancak 200. tur dolaylarında varıyor.
 
+- **1 Ocak 2027, genelleme:** Uçuş'un 8. seviyesi "Sık Orman". Uçuş'un önceki seviyelerinde sınav eğitimdeki parkurda yapılıyordu; burada sınav, drone'un hiç görmediği 20 ormanda. Hikâye yanılgıyı eğitmenin planı olarak söylüyor ("tek bir ormanda, orayı kusursuz geçene kadar"); ilk eğitim hazır kurulumla ve kilitli garajla, ipuçları üç katmanlı. Ters giden şey eğitim grafiğinde görülüyor: eğitim ormanındaki başarı %100'e çıkarken görülmemiş ormanlardaki geriliyor. Üçüncü yıldız ustalık: 20 yeni ormanın en az 19'u. Düz çözümle 16 eğitimin 4'ü yetişiyor, 128 drone ile 14'ü.
+
 ## 7. Önerilen sıra
 
 | Adım | İş | Kapsam |

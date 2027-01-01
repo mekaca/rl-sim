@@ -1,0 +1,214 @@
+{
+  "format": "nnsim.ucus/0.1",
+  "id": "ucus_08",
+  "number": 8,
+  "title": "Sık Orman",
+  "concept": "Genelleme: ezber mi, beceri mi?",
+  "story": "Kapılar bu kez ormanın içinde: 80 çam, yolun ortasında bile. Eğitmenin planı hazır: drone tek bir ormanda çalışacak, orayı kusursuz geçene kadar. Sınavda kapılar aynı yerde, ağaçlar başka yerde olacak: 20 yeni orman. Hedef, en az 15'inde parkuru bitirmek. Bütçe 300 tur.",
+  "new_feature": {
+    "title": "Mesafe sensörü ve eğitim ormanları",
+    "text": "Drone'un önünde artık mesafe ışınları var: her ışın, baktığı yönde ağaca kaç metre kaldığını ölçer. Burnu uçuş bilgisayarı çevirir, ışınlar hep sıradaki kapıya bakar. Eğitimin kaç ayrı ormanda yapılacağını da garajda sen seçersin: 1'den 100'e kadar ya da her uçuşta yeni bir orman."
+  },
+  "course": "ucus_sik_orman",
+  "episode_s": 25,
+  "finish_laps": 1,
+  "look": "cayir_sabah",
+  "limits": {
+    "rounds": 300,
+    "sensor_points": 24,
+    "max_neurons": 128,
+    "max_rays": 24,
+    "max_drones": 128,
+    "wind_option": false
+  },
+  "garage": {
+    "rays": 12,
+    "ray_range_m": 12,
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "drones": 64,
+    "learning": "orta",
+    "wind_training": false,
+    "reward": "ucus_orman.py",
+    "forests": 1
+  },
+  "solution": {
+    "rays": 12,
+    "ray_range_m": 12,
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "drones": 64,
+    "learning": "orta",
+    "wind_training": false,
+    "reward": "ucus_orman.py",
+    "forests": 0
+  },
+  "goals": {
+    "texts": [
+      "Yeni ormanların en az 12'sinde parkuru bitir",
+      "En az 15'inde bitir",
+      "Ustalık: en az 19'unda bitir"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "forests_passed",
+          "op": ">=",
+          "value": 12
+        }
+      ],
+      [
+        {
+          "metric": "forests_passed",
+          "op": ">=",
+          "value": 15
+        }
+      ],
+      [
+        {
+          "metric": "forests_passed",
+          "op": ">=",
+          "value": 19
+        }
+      ]
+    ],
+    "histogram": {
+      "metric": "forests_passed",
+      "label": "Başka eğitimlerde geçilen yeni orman",
+      "unit": "orman",
+      "better": "higher",
+      "values": [
+        19,
+        17,
+        17,
+        15,
+        18,
+        15,
+        19,
+        15,
+        14,
+        20,
+        17,
+        15,
+        18,
+        19,
+        18,
+        17
+      ]
+    }
+  },
+  "hints": [
+    {
+      "when": "blind",
+      "observe": "Drone ağaçlara dümdüz uçtu. Sınav uçuşlarını izle: bir ağaca yaklaşırken yolunu değiştiriyor mu?",
+      "question": "Ağaçlar her ormanda başka yerde. Drone önünde bir ağaç olduğunu nereden bilecek?",
+      "text": "Mesafe sensörü kapalı: drone ağaçları göremiyor. Garajda 12 ışın ve 12 metre menzil seç, yeniden eğit."
+    },
+    {
+      "when": "memorised",
+      "max_forests": 1,
+      "observe": "Drone eğitim ormanını her seferinde geçiyor, yeni ormanların çoğunda ağaca çarpıyor. Eğitim grafiğindeki iki çizgiye bak: aralarındaki boşluk ne zaman açıldı, sonra kapandı mı?",
+      "question": "Drone bütün eğitimi aynı ormanda geçirdi. Orada ne öğrendi: ağaçlardan kaçmayı mı, o ormanın yolunu mu?",
+      "text": "Drone tek ormanı ezberledi. Garajda eğitim ormanlarını 'Her uçuşta yeni' yap ve yeniden eğit."
+    },
+    {
+      "when": "memorised",
+      "observe": "Drone eğitim ormanlarında başarılı, yeni ormanlarda daha çok çarpıyor. Eğitim grafiğinde iki çizginin arasındaki boşluğa bak: turlar ilerledikçe büyüyor mu, küçülüyor mu?",
+      "question": "Eğitimdeki orman sayısı, drone'un onları tek tek ezberlemesine yetecek kadar az mı?",
+      "text": "Eğitimdeki orman az geldi: drone onları ezberlemeye başladı. Eğitim ormanlarını 30'a ya da 'Her uçuşta yeni'ye çıkar ve yeniden eğit."
+    },
+    {
+      "when": "obstacle",
+      "observe": "Kalan ormanlarda en sık ağaca çarptı. Sonuç ekranında kırmızı haritalara tıkla: drone hep benzer bir yerde mi çarpıyor, kapıya dönerken mi, düz giderken mi?",
+      "question": "Drone ağacı gördüğünde kaçmaya yetecek zamanı var mı? Bunu hızı, ışınlarının sıklığı ve kaç ormanda çalıştığı belirler.",
+      "text": "Eğitim ormanlarını 'Her uçuşta yeni' yap; 12 ışın, 2 × 64 beyin ve 64 drone ile yeniden eğit. Bunlar zaten öyleyse 'Hız sınırı' kaydırıcısını 5'e indir."
+    },
+    {
+      "when": "frame",
+      "observe": "Kalan ormanlarda en sık kapının çerçevesine çarptı. Kırmızı haritalara tıkla: drone kapıya hangi yönden geliyordu?",
+      "question": "Drone ağacı gördüğünde kaçmaya yetecek zamanı var mı? Bunu hızı, ışınlarının sıklığı ve kaç ormanda çalıştığı belirler.",
+      "text": "Eğitim ormanlarını 'Her uçuşta yeni' yap; 12 ışın, 2 × 64 beyin ve 64 drone ile yeniden eğit. Bunlar zaten öyleyse 'Hız sınırı' kaydırıcısını 5'e indir."
+    },
+    {
+      "when": "ground",
+      "observe": "Kalan ormanlarda en sık yere çarptı. Uçuşları izle: drone ağaçtan kaçarken yüksekliğine ne oluyor?",
+      "question": "Drone ağacı gördüğünde kaçmaya yetecek zamanı var mı? Bunu hızı, ışınlarının sıklığı ve kaç ormanda çalıştığı belirler.",
+      "text": "Eğitim ormanlarını 'Her uçuşta yeni' yap; 12 ışın, 2 × 64 beyin ve 64 drone ile yeniden eğit. Bunlar zaten öyleyse 'Hız sınırı' kaydırıcısını 5'e indir."
+    },
+    {
+      "when": "timeout",
+      "observe": "Kalan ormanlarda en sık süre doldu. Uçuşları izle: drone nerede duruyor ya da geri dönüyor?",
+      "question": "Drone ağacı gördüğünde kaçmaya yetecek zamanı var mı? Bunu hızı, ışınlarının sıklığı ve kaç ormanda çalıştığı belirler.",
+      "text": "Eğitim ormanlarını 'Her uçuşta yeni' yap; 12 ışın, 2 × 64 beyin ve 64 drone ile yeniden eğit. Bunlar zaten öyleyse 'Hız sınırı' kaydırıcısını 5'e indir."
+    },
+    {
+      "when": "lost",
+      "observe": "Kalan ormanlarda en sık parkurdan uzaklaştı. Kırmızı haritalara tıkla: drone hangi kapıdan sonra yolunu kaybediyor?",
+      "question": "Drone ağacı gördüğünde kaçmaya yetecek zamanı var mı? Bunu hızı, ışınlarının sıklığı ve kaç ormanda çalıştığı belirler.",
+      "text": "Eğitim ormanlarını 'Her uçuşta yeni' yap; 12 ışın, 2 × 64 beyin ve 64 drone ile yeniden eğit. Bunlar zaten öyleyse 'Hız sınırı' kaydırıcısını 5'e indir."
+    },
+    {
+      "when": "third",
+      "observe": "Drone yeni ormanların çoğunu geçiyor ama birkaçında hâlâ çarpıyor. Eğitim grafiğindeki mavi çizgiye bak: son 100 turda yükseliyor mu, yoksa düzleşti mi?",
+      "question": "Tur bütçesi aynı kalacak. Beyin her güncellemeden önce kaç ayrı ormandan deneyim topluyor? Bunu hangi ayar belirler?",
+      "text": "Paralel drone sayısını 128 yap ve yeniden eğit: her turda iki kat orman, iki kat deneyim. Zaten 128 ise ışınları 18'e çıkar, 'Hız sınırı'nı 5'e indir."
+    },
+    {
+      "when": "slow",
+      "observe": "Drone yeni ormanların yarısından çoğunu geçiyor ama hedefe birkaç orman kaldı. Kırmızı haritalara tıkla: en sık nerede ve neye çarpıyor?",
+      "question": "Drone ağacı gördüğünde kaçmaya yetecek zamanı var mı? Bunu hızı, ışınlarının sıklığı ve kaç ormanda çalıştığı belirler.",
+      "text": "Eğitim ormanlarını 'Her uçuşta yeni' yap ve yeniden eğit; zaten öyleyse paralel drone sayısını 128 yap."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "ucus_orman.py",
+      "title": "Ormandan geç",
+      "text": "Kapıya yaklaştıkça puan, geçince ve bitirince ödül; çarpmak ve hız sınırını aşmak cezalı."
+    }
+  ],
+  "prediction": {
+    "question": "Bu kurulumla eğitilen drone, görmediği 20 ormanın kaçında parkuru bitirir?",
+    "options": [
+      "Hemen hepsinde",
+      "Yarısı kadarında",
+      "Pek azında"
+    ],
+    "answer": 2,
+    "explain": "Hazır kurulumda drone hep aynı ormanda uçtu ve orayı neredeyse kusursuz öğrendi. Ama öğrendiği ağaçlardan kaçmak değil, o ormanın yoluydu: ağaçlar yer değiştirince ezberlediği yol bir gövdeye çıkıyor. Buna aşırı uyum (overfitting) denir. Bir beynin ne öğrendiği, ancak görmediği bir yerde sınanınca anlaşılır."
+  },
+  "forest": {
+    "x": [
+      -16,
+      16
+    ],
+    "y": [
+      6,
+      56
+    ],
+    "gap_m": 2.8,
+    "radius": [
+      0.2,
+      0.3
+    ],
+    "height": [
+      16,
+      19
+    ],
+    "crown_z": 5.5,
+    "crown_r": 2.2,
+    "clear_m": 3.0,
+    "trees": 80,
+    "nose_gain": 3.0,
+    "practice_forests": 20,
+    "exam_forests": 20,
+    "init_sigma": 0.0,
+    "max_sigma": 1.0,
+    "live_forests": 3
+  },
+  "first_seed": 1
+}

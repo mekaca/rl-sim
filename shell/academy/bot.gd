@@ -772,9 +772,11 @@ func _open_air(kind: String, id: String, tag: String) -> bool:
 	return true
 
 
-## Eğitim ekranının Hızlı ileri'sinin kaç tur eğittiği (ekranın FF_ROUNDS sabiti)
+## Eğitim ekranının Hızlı ileri'sinin kaç tur eğittiği (ekranın `ff_rounds`u, yoksa FF_ROUNDS sabiti)
 func _ff_rounds() -> int:
 	var sc = screen()
+	if sc != null and sc.get("ff_rounds") != null:
+		return int(sc.get("ff_rounds"))
 	if sc != null and sc.get_script() != null:
 		var consts: Dictionary = sc.get_script().get_script_constant_map()
 		if consts.has("FF_ROUNDS"):
@@ -1022,6 +1024,8 @@ func _num_short(x: float) -> String:
 ##   sayı: "paralel drone sayısını N yap" (uçak, robot)
 ##   müfredat: "müfredatı %N yap" (eski dil: "müfredatı aç" → %50)
 ##   ders planı: "1. ders düz, 2. ders 4 cm", "geçme yolunu 3 m yap"
+##   eğitim ormanları: "eğitim ormanlarını 'Her uçuşta yeni' yap", "eğitim ormanlarını 10 yap"
+##   mesafe sensörü: "ışın sayısını 18 yap"
 ##   meydan turu: "'Rotanın ortası' payını 2 yap"
 ##   "Sınava geç" diyen ipucu için garajda bir şey yapılmaz: bot eğitimde yıldızın tur hedefini aşmadan
 ##   sınava girer (rounds_train); "yeniden eğit" diyen ipucu aynı kurulumla yeniden eğitir.
@@ -1109,6 +1113,15 @@ func follow_mastery_hint(hint: String, d: Dictionary) -> bool:
 		if await drag_slider("%s. ders" % m[0], high):
 			_changes.append("%s. ders %d cm" % [m[0], int(high)])
 			did = true
+	# Eğitim ormanları: "eğitim ormanlarını 'Her uçuşta yeni' yap", "eğitim ormanlarını 10 yap"
+	for m in _hint_find(hint, "eğitim ormanlarını '?(Her uçuşta yeni|[0-9]+)'? yap"):
+		if await _press_forests(g, 0 if String(m[0]).to_lower().begins_with("her") else int(m[0])):
+			did = true
+	# Mesafe sensörü: "ışın sayısını 18 yap"
+	for m in _hint_find(hint, "ışın sayısını ([0-9]+) yap"):
+		if await drag_slider("Işın sayısı", float(m[0])):
+			_changes.append("%s ışın" % m[0])
+			did = true
 	# Meydan turu: "'Rotanın ortası' payını 2 yap"
 	for m in _hint_find(hint, "'([^']+)' payını ([0-4]) yap"):
 		if await drag_slider(String(m[0]), float(m[1])):
@@ -1169,6 +1182,8 @@ func _set_flight_solution(d: Dictionary) -> void:
 		_changes.append("%d drone" % int(sol.get("drones", 64)))
 	await _press_choice(g, "learn_buttons", "learning", String(sol.get("learning", "orta")))
 	await _press_toggle(g, "wind_btn", "wind_training", bool(sol.get("wind_training", false)), false)
+	if d.get("forest", null) is Dictionary:
+		await _press_forests(g, int(sol.get("forests", 0)))
 	if int(lim.get("max_rays", 0)) > 0:
 		if await drag_slider("Işın sayısı", float(sol.get("rays", 0))):
 			_changes.append("%d ışın" % int(sol.get("rays", 0)))
@@ -1198,6 +1213,19 @@ func _set_flight_solution(d: Dictionary) -> void:
 		g.call("_changed")
 
 
+## "Eğitim ormanları" bölümünde `n` düğmesine basar (0: her uçuşta yeni). Dönüş: değişti mi
+func _press_forests(g, n: int) -> bool:
+	if int(g.get("setup").get("forests", 0)) == n:
+		return false
+	for pair in g.get("forest_buttons"):
+		if int(pair[0]) == n:
+			if await click_button(pair[1]):
+				_changes.append("her uçuşta yeni orman" if n == 0 else "%d eğitim ormanı" % n)
+				return true
+	say("ORMAN DÜĞMESİ YOK: %d" % n)
+	return false
+
+
 ## Çözümle aynı mı (seviyenin göstermediği seçenekler sayılmaz)
 func _same_flight_setup(a: Dictionary, b: Dictionary, d: Dictionary) -> bool:
 	var lim: Dictionary = d.get("limits", {})
@@ -1206,6 +1234,8 @@ func _same_flight_setup(a: Dictionary, b: Dictionary, d: Dictionary) -> bool:
 		keys.append("wind_training")
 	if int(lim.get("max_rays", 0)) > 0:
 		keys.append_array(["rays", "ray_range_m"])
+	if d.get("forest", null) is Dictionary and int(a.get("forests", 0)) != int(b.get("forests", 0)):
+		return false
 	for k in keys:
 		if str(a.get(k)) != str(b.get(k)):
 			return false
@@ -1226,6 +1256,9 @@ func _flight_text() -> String:
 	var end := String(_last.get("end", "?"))
 	var st := int(_last.get("stars", 0))
 	var out := ""
+	if int(ev.get("forests", 0)) > 0:
+		return "%d ★, %d/%d yeni orman, eğitim ormanları %d/%d, ortalama %.1f sn, en sık: %s" % [st, int(ev["forests_passed"]), int(ev["forests"]),
+			int(ev.get("seen_passed", 0)), int(ev.get("seen", 0)), float(ev.get("time_s", 0.0)), end] + _air_tail()
 	if end == "finished":
 		out = "%d ★, parkur %.1f sn" % [st, float(ev.get("time_s", 0.0))]
 		if ev.get("lap_time", null) != null:

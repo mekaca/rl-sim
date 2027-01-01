@@ -1,0 +1,40 @@
+{
+  "format": "nnsim.course/0.1",
+  "name": "ucus_sik_orman",
+  "start": {
+    "pos": [
+      0,
+      0,
+      1.8
+    ],
+    "yaw_deg": 90
+  },
+  "gate_half_m": 1.8,
+  "frame_m": 0.12,
+  "gates": [
+    {
+      "pos": [
+        3,
+        20,
+        2.0
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "pos": [
+        -3,
+        40,
+        2.0
+      ],
+      "yaw_deg": 90
+    },
+    {
+      "pos": [
+        0,
+        60,
+        2.0
+      ],
+      "yaw_deg": 90
+    }
+  ]
+}

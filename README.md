@@ -42,8 +42,8 @@ Her seviye beş adımdan oluşur:
     <td width="50%" valign="top">
       <a href="reports/ekran/tanitim_ucus.jpg"><img src="reports/ekran/tanitim_ucus.jpg" alt="Ormanda numaralı bir yarış kapısına uçan drone"></a><br>
       <b>Uçuş Akademisi</b><br>
-      <i>6 seviye · PPO</i><br>
-      Yarış drone'ları havada kalmayı, kapılardan geçmeyi, rüzgârda uçmayı ve pili idareli kullanmayı öğrenir.
+      <i>7 seviye · PPO</i><br>
+      Yarış drone'ları havada kalmayı, kapılardan geçmeyi, rüzgârda uçmayı ve pili idareli kullanmayı öğrenir. Son seviyede sınav, hiç görmedikleri 20 ormanda.
     </td>
   </tr>
   <tr>
@@ -84,10 +84,10 @@ Her seviye beş adımdan oluşur:
 
 NN-SIM is an open-source game about designing and training AI agents. You pick an agent's sensors, the size of its neural network and its training settings, choose or write its reward function, and watch up to 200 copies learn by trial and error in a 3D world. Then comes an exam that shows what they actually learned, which is not always what you meant.
 
-There are five academies with 39 levels in total:
+There are five academies with 40 levels in total:
 
 - **Driving:** cars that see only through LIDAR rays and a camera, from an empty track to pedestrian crossings, night driving and a city tour. They learn by evolution (a genetic algorithm).
-- **Flight:** racing drones that learn to hover, fly through gates, handle wind and save battery (PPO).
+- **Flight:** racing drones that learn to hover, fly through gates, handle wind and save battery, then dodge trees in forests they have never seen (PPO).
 - **Airplane:** a light propeller plane that learns to take off, fly a route and land, and finally to do all three in one circuit (PPO).
 - **Robot lab:** a four-legged robot that learns to walk, then to cross planks with a lesson plan you design (PPO).
 - **Space base:** a lander that learns to touch down on the Moon and on Mars (PPO).

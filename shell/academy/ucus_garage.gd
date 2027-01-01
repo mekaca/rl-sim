@@ -4,6 +4,7 @@ extends Control
 ## rüzgâr": eğitim uçuşları seviyenin rüzgârlı ve hamleli havasında yapılır; sınav sakin havadaysa bu
 ## bir takastır, çözüm değil), beyin ve öğrenme (katman, nöron, öğrenme hızı, paralel drone sayısı),
 ## ödül (seviyenin ödül kartları, kaydırıcılar, "Kodu göster"). Bütçe göstergeleri canlı.
+## Orman seviyesinde en üstte eğitimin kaç ayrı ormanda yapılacağı ve o ormanların küçük haritaları.
 ## İlk eğitim (seviye hiç sınanmadıysa): bütün denetimler kapalı, hazır kurulum eğitilir; garaj ilk
 ## sınavdan sonra açılır (kesif.gd).
 
@@ -19,6 +20,10 @@ const LEARNING := [
 	["orta", "Orta", "Orta büyüklükte adımlar."],
 	["hizli", "Hızlı", "Büyük adımlar: çabuk öğrenir, ama beyin bazen zıplar ve unutur."],
 ]
+## Eğitimdeki ayrı orman sayısının seçenekleri (0 = her uçuşta yeni orman)
+const FORESTS := [1, 3, 10, 30, 100, 0]
+## Garajda en çok bu kadar ormanın haritası çizilir
+const FOREST_MAPS := 10
 const WIND_TEXT := "Açıksa eğitim uçuşları rüzgârlı ve hamleli havada yapılır: beyin savrulmaya alışır, ama daha zor öğrenir."
 
 var app
@@ -35,6 +40,12 @@ var inputs_label: Label
 var learn_buttons: Array = []
 var learn_text: Label
 var wind_btn: Button
+## Eğitim ormanları: seçenek düğmeleri ([sayı, düğme]), haritalar ve açıklama
+var forest_buttons: Array = []
+var forest_maps: HBoxContainer
+var forest_text: Label
+var _forest_shown := -1
+var _course: Dictionary = {}
 var err_label: Label
 var start_btn: Button
 var reward_box: VBoxContainer
@@ -54,6 +65,7 @@ func open(_args: Dictionary) -> void:
 	var lim: Dictionary = def["limits"]
 	var cj = JSON.parse_string(hangar.course_json(false))
 	var course: Dictionary = cj if cj is Dictionary else {}
+	_course = course
 
 	var gj: Dictionary = Garaj.build(self, app)
 	var root: VBoxContainer = gj["root"]
@@ -78,6 +90,9 @@ func open(_args: Dictionary) -> void:
 
 	var body: VBoxContainer = gj["inspector"]
 
+	if def.get("forest", null) is Dictionary:
+		_forest_section(_column(body, "EĞİTİM ORMANLARI"))
+
 	# ---------------------------------------------------------------- sensörler
 	var sc := _column(body, "SENSÖRLER")
 	var hover: bool = course.get("gates", []).is_empty()
@@ -85,7 +100,8 @@ func open(_args: Dictionary) -> void:
 		"Sıradaki hedefin yeri (drone'a göre ileri, sol, yukarı)." if hover else
 		"Sıradaki iki kapının yeri ve sıradakinden hangi yönde geçileceği, drone'a göre (ileri, sol, yukarı)."))
 	sc.add_child(_fixed_sensor("Uçuş bilgisayarı", UI.SKY_L,
-		"Kendi hızı, ne kadar yatık ve eğik durduğu, ne hızla döndüğü. Yerden yüksekliğini ve rüzgârı ölçmez."))
+		"Kendi hızı, ne kadar yatık ve eğik durduğu, ne hızla döndüğü. Yerden yüksekliğini ve rüzgârı ölçmez."
+		+ (" Burada burnu da o çevirir: drone hep sıradaki kapıya bakar." if _nose() else "")))
 	sc.add_child(HSeparator.new())
 	sc.add_child(UI.label("Mesafe sensörü", 16, UI.ORANGE_L, true))
 	if int(lim.get("max_rays", 0)) > 0:
@@ -210,6 +226,71 @@ func _column(parent: Control, title: String) -> VBoxContainer:
 	return Garaj.section(parent, title)
 
 
+## Orman seviyesinde burnu uçuş bilgisayarı mı çeviriyor (beynin sapma komutu kullanılmaz)
+func _nose() -> bool:
+	var f = def.get("forest", null)
+	return f is Dictionary and float(f.get("nose_gain", 0.0)) > 0.0
+
+
+## Eğitim kaç ayrı ormanda yapılacak: seçenekler, ilk on ormanın haritası ve ne demek olduğu
+func _forest_section(col: VBoxContainer) -> void:
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 6)
+	row.add_theme_constant_override("v_separation", 6)
+	for n: int in FORESTS:
+		var b := UI.button("Her uçuşta yeni" if n == 0 else str(n), "Toggle", _set_forests.bind(n))
+		b.toggle_mode = true
+		b.custom_minimum_size = Vector2(54, 38)
+		b.tooltip_text = UcusCharts.forest_count_text(n)
+		forest_buttons.append([n, b])
+		row.add_child(b)
+	col.add_child(row)
+	forest_maps = UI.hbox(5)
+	col.add_child(forest_maps)
+	forest_text = UI.para("", 14, UI.MUTED)
+	col.add_child(forest_text)
+
+
+## Seçilen sayıya göre düğmeler, haritalar ve açıklama
+func _show_forests() -> void:
+	var n := int(setup.get("forests", 0))
+	for fb in forest_buttons:
+		(fb[1] as Button).button_pressed = fb[0] == n
+	if n == _forest_shown:
+		return
+	_forest_shown = n
+	for c in forest_maps.get_children():
+		forest_maps.remove_child(c)
+		c.queue_free()
+	var shown := FOREST_MAPS if n == 0 else mini(n, FOREST_MAPS)
+	var area: Dictionary = def["forest"]
+	for k in FOREST_MAPS:
+		var mp := UcusCharts.ForestMap.new()
+		mp.course = _course
+		mp.area = area
+		if k < shown:
+			mp.trees = UcusCharts.map_trees(hangar.forest_preview(k))
+		else:
+			mp.modulate.a = 0.0
+		mp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mp.custom_minimum_size.y = 92
+		forest_maps.add_child(mp)
+	var total := int(area.get("exam_forests", 20))
+	var text := "Her uçuş, ağaçları yeniden dizilmiş bir ormanda başlar."
+	if n == 1:
+		text = "Bütün drone'lar hep aynı ormanda uçar."
+	elif n > 1:
+		text = "Uçuşlar %d ayrı ormana dağılır." % n
+	if n == 0 or n > FOREST_MAPS:
+		text += " Burada ilk %d orman görünüyor." % FOREST_MAPS
+	forest_text.text = text + " Kapıların yeri hep aynı, ağaçlarınki değil. Sınavın %d ormanı eğitimdekilerden farklı." % total
+
+
+func _set_forests(n: int) -> void:
+	setup["forests"] = n
+	_changed(false)
+
+
 ## Her zaman açık bir sensörün kartı
 func _fixed_sensor(title: String, col: Color, text: String) -> Control:
 	var c: Array = UI.card("", "Card2", 4)
@@ -321,7 +402,8 @@ func _changed(rebuild_params: bool = true) -> void:
 	if rays > 0:
 		parts.append("mesafe sensörü %d + yükseklik 1" % rays)
 	var hidden := Array(sizes.slice(1, sizes.size() - 1)).map(func(x): return str(x))
-	inputs_label.text = "%d giriş (%s) → %s → 4 çıkış: itki, yatış, yunuslama, sapma" % [int(cost.get("inputs", 18)), ", ".join(parts), " → ".join(hidden)]
+	inputs_label.text = "%d giriş (%s) → %s → 4 çıkış: itki, yatış, yunuslama, sapma%s" % [int(cost.get("inputs", 18)), ", ".join(parts), " → ".join(hidden),
+		" (sapmayı burada uçuş bilgisayarı yapar)" if _nose() else ""]
 	var lr := String(setup.get("learning", "orta"))
 	for lb in learn_buttons:
 		(lb[1] as Button).button_pressed = lb[0] == lr
@@ -330,6 +412,8 @@ func _changed(rebuild_params: bool = true) -> void:
 			learn_text.text = opt[2]
 	if wind_btn != null:
 		wind_btn.button_pressed = bool(setup.get("wind_training", false))
+	if forest_maps != null:
+		_show_forests()
 	if rebuild_params or _last_reward != setup["reward"]:
 		_last_reward = setup["reward"]
 		_build_params()
