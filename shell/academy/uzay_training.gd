@@ -1568,7 +1568,7 @@ func _swarm_text(ends: Dictionary) -> String:
 
 
 func _short(r: Dictionary) -> String:
-	var e: Dictionary = r.get("eval", {})
+	var e := UzayCharts.round_descent(r)
 	var stars := UzayCharts.stars_of(e, def.get("goals", {}), _setup)
 	var st := " · " + "★".repeat(stars) if stars > 0 else ""
 	return "%s · %d/%d indi%s" % [_round_end_text(e), int(r.get("landed", 0)), int(r.get("practice_flights", 3)), st]
@@ -1576,7 +1576,7 @@ func _short(r: Dictionary) -> String:
 
 ## Bir turun deneme inişi için anlatıcı cümlesi
 func _narrate(r: Dictionary) -> String:
-	var e: Dictionary = r.get("eval", {})
+	var e := UzayCharts.round_descent(r)
 	var end := String(e.get("end", ""))
 	var t := float(e.get("time_s", 0.0))
 	var ts := float(e.get("touchdown_speed", -1.0))

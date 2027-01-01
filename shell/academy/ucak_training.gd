@@ -1475,7 +1475,7 @@ func _swarm_text(ends: Dictionary) -> String:
 
 
 func _short(r: Dictionary) -> String:
-	var e: Dictionary = r.get("eval", {})
+	var e := UcakCharts.round_flight(r)
 	var end := String(e.get("end", ""))
 	var stars := UcakCharts.stars_of(e, def.get("goals", {}), _setup)
 	var st := " · " + "★".repeat(stars) if stars > 0 else ""

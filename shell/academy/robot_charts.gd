@@ -78,13 +78,14 @@ class Yardim:
 		return "düz" if cm < 0.05 else "%s cm" % UI.num(cm, 0)
 
 	## Bir turun deneme yürüyüşü: beyin birkaç dizilişte denendiyse (ders planı) yolu ortalamaları,
-	## bitişi çoğunluğun bitişi; tek yürüyüşte `eval`'in kendisi
+	## bitişi çoğunluğun bitişi. `rounds_used` turun kendisi: sınava o turda girilseydi ("en çok N
+	## tur" yıldızı sınırdan sonraki denemelerde görünmesin)
 	static func round_walk(r: Dictionary) -> Dictionary:
-		var e: Dictionary = r.get("eval", {})
+		var out: Dictionary = (r.get("eval", {}) as Dictionary).duplicate()
+		out["rounds_used"] = int(r.get("round", 0))
 		var walks := int(r.get("practice_walks", 1))
 		if walks <= 1:
-			return e
-		var out := e.duplicate()
+			return out
 		out["distance"] = float(r.get("practice_distance", 0.0))
 		out["end"] = "fallen" if int(r.get("practice_falls", 0)) * 2 > walks else "timeout"
 		return out
@@ -126,6 +127,12 @@ class Yardim:
 			"neurons":
 				var br: Dictionary = setup.get("brain", {})
 				return float(int(br.get("layers", 0)) * int(br.get("neurons", 0)))
+			"rounds":
+				return float(e.get("rounds_used", 0))
+			"torque":
+				return {"zayif": 8.0, "orta": 15.0}.get(String(setup.get("motors", "")), 25.0)
+			"sensors":
+				return b.call(bool(setup.get("imu", true))) + b.call(bool(setup.get("joint_speed", true)))
 		return 0.0
 
 	## Yürüyüşün seviyenin hedeflerine göre yıldızı (sırayla kazanılır)

@@ -49,6 +49,11 @@ static func stars_of(e: Dictionary, goals: Dictionary, setup: Dictionary) -> int
 	return Yardim.stars_of(e, goals, setup)
 
 
+## Bir turun deneme uçuşu, sınava o turda girilmiş gibi
+static func round_flight(r: Dictionary) -> Dictionary:
+	return Yardim.round_flight(r)
+
+
 static func metric(e: Dictionary, name: String, setup: Dictionary) -> float:
 	return Yardim.metric(e, name, setup)
 
@@ -153,7 +158,16 @@ class Yardim:
 				return float(setup.get("curriculum", 0.0))
 			"start_places":
 				return float((setup.get("starts", [1, 0, 0]) as Array).filter(func(x) -> bool: return float(x) > 0.0).size())
+			"rounds":
+				return float(e.get("rounds_used", 0))
 		return 0.0
+
+	## Bir turun deneme uçuşu; `rounds_used` turun kendisi: sınava o turda girilseydi ("en çok N tur"
+	## yıldızı sınırdan sonraki denemelerde görünmesin)
+	static func round_flight(r: Dictionary) -> Dictionary:
+		var out: Dictionary = (r.get("eval", {}) as Dictionary).duplicate()
+		out["rounds_used"] = int(r.get("round", 0))
+		return out
 
 	## Uçuşun seviyenin hedeflerine göre yıldızı (çekirdekteki `grade_plane` gibi: sırayla)
 	static func stars_of(e: Dictionary, goals: Dictionary, setup: Dictionary) -> int:
@@ -588,7 +602,7 @@ class RoundChart extends Control:
 		if _n_cached != rounds.size():
 			_stars.clear()
 			for r in rounds:
-				_stars.append(Yardim.stars_of(r.get("eval", {}), goals, setup))
+				_stars.append(Yardim.stars_of(Yardim.round_flight(r), goals, setup))
 			_n_cached = rounds.size()
 		for g in 4:
 			var y := bottom - (bottom - top) * g / 3.0
