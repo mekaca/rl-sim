@@ -84,6 +84,8 @@ Beklenen etki: seviye başına 2 yerine 3–5 eğitim, ustalık için isteğe ba
 
 - **22 Kasım 2026, ödül editörü (adım 3):** ödül kodu beş garajda düzenlenebilir. Kod canlı derleniyor, hatalı satır işaretleniyor ve hatalı kodla eğitim başlamıyor. Garajda alanların açıklamalı listesi ve "Kartın koduna dön" düğmesi var. İki kod düzeltme seviyesi var: Sürüş 3, Uzay 2 (üç adımlı hata ayıklama). Her akademinin sonunda isteğe bağlı bir "Ödülü Sen Yaz" seviyesi var. Ayrıntı: [ödül editörü](odul-editoru.md).
 
+- **31 Aralık 2026, eğitimin düzeni:** iki yeni 8. seviye. Robot'ta "Engelli Koşu" (oyuncu ders planını yazar), Uçak'ta "Meydan Turu" (oyuncu eğitim uçuşlarının başlangıç yerlerini seçer). İkisi de aynı kurallara uyuyor: hikâye yanılgıyı laboratuvarın ya da okulun kuralı olarak söylüyor ("antrenman zor olsun", "eğitim sınavın aynısı olsun"), ilk eğitim hazır kurulumla ve kilitli garajla, ipuçları üç katmanlı, üçüncü yıldız ustalık. Neyin ters gittiği eğitim ekranındaki yeni grafikte görülüyor: robotlar ilk derste birikiyor, uçaklar inişe ancak 200. tur dolaylarında varıyor.
+
 ## 7. Önerilen sıra
 
 | Adım | İş | Kapsam |

@@ -39,6 +39,10 @@ pub struct PpoConfig {
     pub norm_reward: bool,
     pub hidden: Vec<usize>,
     pub init_log_std: f32,
+    /// Keşif gürültüsünün üst sınırı (ln σ; `None` = sınırsız). Komutlar −1…1'e kırpıldığı için uzun
+    /// eğitimde entropi primi σ'yı durmadan büyütebilir: o zaman eğitimde yalnızca uç komutlar denenir ve
+    /// gürültüsüz beyin eğitimdekinden bambaşka davranır.
+    pub max_log_std: Option<f32>,
     pub seed: u64,
 }
 
@@ -63,6 +67,7 @@ impl PpoConfig {
             norm_reward: false,
             hidden: vec![64, 64],
             init_log_std: 0.0,
+            max_log_std: None,
             seed: 1,
         }
     }
@@ -570,6 +575,11 @@ impl Ppo {
                 self.critic_params.copy_from_slice(&all[na..na + nc]);
                 let ls = self.log_std.len();
                 self.log_std.copy_from_slice(&all[na + nc..na + nc + ls]);
+                if let Some(m) = self.cfg.max_log_std {
+                    for x in self.log_std.iter_mut() {
+                        *x = x.min(m);
+                    }
+                }
                 if epoch + 1 == self.cfg.update_epochs {
                     last.pg_loss += sums.pg_loss;
                     last.v_loss += sums.v_loss;
@@ -839,5 +849,42 @@ mod tests {
         // 10 adımlık denemede en fazla 10 puan; öğrenen politika neredeyse hep 1'i seçer
         assert!(ret > 9.0, "ortalama getiri {ret}");
         assert_eq!(params1, params4, "sonuç iş parçacığı sayısına bağlı olmamalı");
+    }
+
+    #[test]
+    fn exploration_noise_can_be_capped() {
+        // Ödül hep 0 ve komut sürekli: entropi primi σ'yı durmadan büyütür
+        struct Nothing;
+        impl RewardFn for Nothing {
+            fn name(&self) -> &str {
+                "hiç"
+            }
+            fn compute(&mut self, _fields: &FieldTable, out: &mut [f32]) {
+                out.fill(0.0);
+            }
+        }
+        let sigma = |cap: Option<f32>| {
+            let mut env = Bandit::new(8);
+            env.spec.discrete_actions = 0;
+            let cfg = PpoConfig {
+                num_steps: 32,
+                learning_rate: 1e-2,
+                anneal_lr: false,
+                norm_adv: false,
+                init_log_std: (0.5f32).ln(),
+                max_log_std: cap,
+                ..PpoConfig::continuous_defaults()
+            };
+            let mut ppo = Ppo::new(cfg, env.spec(), 8);
+            ppo.start(&mut env);
+            for _ in 0..10 {
+                ppo.train_update(&mut env, &mut Nothing);
+            }
+            ppo.log_std[0].exp()
+        };
+        let free = sigma(None);
+        assert!(free > 1.0, "sınırsız σ büyür: {free}");
+        let capped = sigma(Some((0.6f32).ln()));
+        assert!((capped - 0.6).abs() < 1e-3, "sınırlı σ: {capped}");
     }
 }

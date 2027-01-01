@@ -7,7 +7,7 @@
   "story": "Laboratuvarın ilk robotu: 8 kg'lık, dört bacaklı bir köpek robot. Başlangıç çizgisinde duruyor; ne ayakta durmayı ne yürümeyi biliyor. Hedef: 20 saniyede düşmeden 8 metre yürümek. Hazır ödül kartı 'Ayakta dur'.",
   "new_feature": {
     "title": "Dört bacaklı robot",
-    "text": "Her bacağında kalça ve diz olmak üzere 8 eklemli bir robot. Beyin her eklemin hedef açısını seçer, eklemlerdeki motorlar o açıya döner. Bacaklar yalnızca ileri geri sallanır, robot dönemez. Tek beyin, aynı anda yürüyen 64 robotun deneyiminden pekiştirmeli öğrenmeyle (PPO) öğrenir; bir tur, her robotun 2,5 saniyelik denemesidir. Garajdaki 'Düşünce denemeyi bitir' anahtarı eğitimde denemenin ne zaman biteceğini seçer: açıkken devrilen ya da gövdesi yere değen robot başlangıç çizgisinden yeniden başlar, kapalıyken yerde devam eder ve deneme 20 saniye dolunca biter. Sınavda düşen robotun denemesi her zaman biter."
+    "text": "Her bacağında kalça ve diz olmak üzere 8 eklemli bir robot. Beyin her eklemin hedef açısını seçer, eklemlerdeki motorlar o açıya döner. Bacaklar yalnızca ileri geri sallanır, robot yana adım atamaz. Tek beyin, aynı anda yürüyen 64 robotun deneyiminden pekiştirmeli öğrenmeyle (PPO) öğrenir; bir tur, her robotun 2,5 saniyelik denemesidir. Garajdaki 'Düşünce denemeyi bitir' anahtarı eğitimde denemenin ne zaman biteceğini seçer: açıkken devrilen ya da gövdesi yere değen robot başlangıç çizgisinden yeniden başlar, kapalıyken yerde devam eder ve deneme 20 saniye dolunca biter. Sınavda düşen robotun denemesi her zaman biter."
   },
   "episode_s": 20,
   "look": "cayir_sabah",

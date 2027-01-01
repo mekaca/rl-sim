@@ -1,0 +1,19 @@
+ucak_08 · Meydan Turu — kurulum solution: beyin 2×64, 64 uçak, öğrenme hizli, keşif orta, müfredat 0,00, rüzgârla eğitim kapalı, çeşitli yaklaşma açık, başlangıçlar [1.0, 0.0, 1.0], ödül ucak_tur.py {"HAVADA": 0.0, "YAKLASMA": 2.0}, bütçe 500 tur
+      t1  200. turda sınav: 1 yıldız │ off_runway 183,6 sn │ nokta 6 │ teker 2,39 m/s, 173 m, eksen 2,7 m │ en iyi tur 159
+      t1  300. turda sınav: 3 yıldız │ landed 153,9 sn │ nokta 6 │ teker 1,23 m/s, 326 m, eksen 0,1 m │ en iyi tur 299
+      t1  400. turda sınav: 2 yıldız │ landed 153,9 sn │ nokta 6 │ teker 1,23 m/s, 326 m, eksen 0,1 m │ en iyi tur 299
+  tohum 1: 2 yıldız │ sınav landed 153,9 sn │ kalkış 16,4 sn 348 m │ nokta 6 │ en yüksek 126 m │ yol 1287 m │ teker 1,23 m/s, 326 m, eksen 0,1 m, durdu 605 m │ en iyi tur 299 │ eğitim 239,1 sn │ deneyim % 30/9/7/13/3/3/36 │ inen deneme 70, ilki tur 270 │ ipucu (third): Rota tamam, iniş zayıf. 'Son yaklaşma' payını 2 yap ya da aynı kurulumla yeniden eğit: her eğitim farklı başlar.
+      t2  200. turda sınav: 0 yıldız │ nose 86,7 sn │ nokta 2 │ teker - │ en iyi tur 185
+      t2  300. turda sınav: 1 yıldız │ lost 150,8 sn │ nokta 4 │ teker - │ en iyi tur 257
+      t2  400. turda sınav: 2 yıldız │ landed 149,7 sn │ nokta 6 │ teker 1,02 m/s, 200 m, eksen 0,5 m │ en iyi tur 362
+  tohum 2: 2 yıldız │ sınav landed 149,7 sn │ kalkış 15,2 sn 303 m │ nokta 6 │ en yüksek 126 m │ yol 1275 m │ teker 1,02 m/s, 200 m, eksen 0,5 m, durdu 358 m │ en iyi tur 362 │ eğitim 239,1 sn │ deneyim % 31/12/5/11/3/2/36 │ inen deneme 118, ilki tur 324 │ ipucu (third): Rota tamam, iniş zayıf. 'Son yaklaşma' payını 2 yap ya da aynı kurulumla yeniden eğit: her eğitim farklı başlar.
+      t3  200. turda sınav: 1 yıldız │ hard_landing 169,7 sn │ nokta 6 │ teker 15,50 m/s, 958 m, eksen 9,3 m │ en iyi tur 194
+      t3  300. turda sınav: 3 yıldız │ landed 150,8 sn │ nokta 6 │ teker 2,38 m/s, 282 m, eksen 1,1 m │ en iyi tur 286
+      t3  400. turda sınav: 2 yıldız │ landed 147,1 sn │ nokta 6 │ teker 1,02 m/s, 178 m, eksen 2,0 m │ en iyi tur 387
+  tohum 3: 2 yıldız │ sınav landed 147,1 sn │ kalkış 14,5 sn 248 m │ nokta 6 │ en yüksek 108 m │ yol 1282 m │ teker 1,02 m/s, 178 m, eksen 2,0 m, durdu 385 m │ en iyi tur 387 │ eğitim 239,8 sn │ deneyim % 28/10/6/19/3/3/30 │ inen deneme 76, ilki tur 286 │ ipucu (third): Rota tamam, iniş zayıf. 'Son yaklaşma' payını 2 yap ya da aynı kurulumla yeniden eğit: her eğitim farklı başlar.
+      t4  200. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 4 │ teker - │ en iyi tur 166
+      t4  300. turda sınav: 3 yıldız │ landed 150,7 sn │ nokta 6 │ teker 1,80 m/s, 66 m, eksen 1,6 m │ en iyi tur 296
+      t4  400. turda sınav: 2 yıldız │ landed 150,7 sn │ nokta 6 │ teker 1,80 m/s, 66 m, eksen 1,6 m │ en iyi tur 296
+  tohum 4: 2 yıldız │ sınav landed 150,7 sn │ kalkış 15,6 sn 306 m │ nokta 6 │ en yüksek 116 m │ yol 1338 m │ teker 1,80 m/s, 66 m, eksen 1,6 m, durdu 301 m │ en iyi tur 296 │ eğitim 240,0 sn │ deneyim % 30/9/5/15/4/4/34 │ inen deneme 157, ilki tur 253 │ ipucu (third): Rota tamam, iniş zayıf. 'Son yaklaşma' payını 2 yap ya da aynı kurulumla yeniden eğit: her eğitim farklı başlar.
+özet: 0★ 0 · 1★ 0 · 2★ 4 · 3★ 0 │ medyan eğitim 239,4 sn
+

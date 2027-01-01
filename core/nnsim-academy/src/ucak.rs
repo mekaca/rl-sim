@@ -7,14 +7,16 @@
 //! güncellenir. Turdan sonra beyin gürültüsüz (ortalama eylemle) bir kez uçurulur: bu deneme uçuşu
 //! ilerlemeyi gösterir ve en iyi beyni seçer; sınavda en iyi beyin uçar.
 //!
-//! İki görev var: **rota** (pistten kalk, rota noktalarına var) ve **iniş** (son yaklaşmadan piste in,
-//! pistte dur). Uçağın fiziği ve görevler `nnsim_envs::plane_env` içinde.
+//! Üç görev var: **rota** (pistten kalk, rota noktalarına var), **iniş** (son yaklaşmadan piste in,
+//! pistte dur) ve **meydan turu** (pistten kalk, rotayı tamamla, aynı piste in). Uçağın fiziği ve
+//! görevler `nnsim_envs::plane_env` içinde.
 
 use crate::level::{de_usize, BrainSetup, Feature, Prediction, RewardChoice};
 use crate::ucus::{FlightGoals, WindDef};
 use nnsim_algos::{Ppo, PpoConfig};
 use nnsim_core::BatchEnv;
 use nnsim_dsl::{ProgramReward, RewardProgram};
+use nnsim_envs::plane_env::CircuitConfig;
 use nnsim_envs::{LandingConfig, PlaneEnd, PlaneEnv, PlaneEnvConfig, Route};
 use nnsim_nn::Mlp;
 use serde::{Deserialize, Serialize};
@@ -34,6 +36,14 @@ fn exploration_default() -> String {
 
 fn variety_default() -> bool {
     true
+}
+
+fn starts_default() -> [f32; 3] {
+    [1.0, 0.0, 0.0]
+}
+
+fn is_starts_default(s: &[f32; 3]) -> bool {
+    *s == starts_default()
 }
 
 #[derive(Deserialize, Serialize, Clone, Debug, PartialEq)]
@@ -58,6 +68,10 @@ pub struct PlaneSetup {
     /// yalnızca seviyede seçenek açıksa bir anlamı var, yoksa çeşitlilik hep açık
     #[serde(default = "variety_default")]
     pub variety: bool,
+    /// Meydan turunda eğitim uçuşlarının başladığı yerlerin payları: pist başı, rota (her nokta eşit),
+    /// son yaklaşma; toplamı 1 olmak zorunda değil. Deneme uçuşu ve sınav hep pist başından.
+    #[serde(default = "starts_default", skip_serializing_if = "is_starts_default")]
+    pub starts: [f32; 3],
     pub reward: String,
     #[serde(default)]
     pub params: BTreeMap<String, f32>,
@@ -93,12 +107,14 @@ impl PlaneSetup {
         }
     }
 
-    /// Gözlemin boyu (iniş görevinde 22, rotada 20)
-    pub fn obs_dim(&self, landing: bool) -> usize {
-        if landing {
-            nnsim_envs::plane_env::PLANE_OBS_LANDING
+    /// Eğitim uçuşlarının payları, toplamı 1 (hepsi 0 ise pist başı)
+    pub fn start_shares(&self) -> [f32; 3] {
+        let s = self.starts.map(|x| x.max(0.0));
+        let total: f32 = s.iter().sum();
+        if total > 0.0 {
+            s.map(|x| x / total)
         } else {
-            nnsim_envs::plane_env::PLANE_OBS
+            starts_default()
         }
     }
 }
@@ -119,6 +135,9 @@ pub struct PlaneLimits {
     /// İniş görevinde "çeşitli yaklaşmalar" seçeneği
     #[serde(default)]
     pub variety_option: bool,
+    /// Meydan turunda eğitim uçuşlarının nereden başlayacağı garajda seçilir (`PlaneSetup::starts`)
+    #[serde(default)]
+    pub starts_option: bool,
 }
 
 fn approach_dist_default() -> f32 {
@@ -168,6 +187,27 @@ impl Default for ApproachDef {
     }
 }
 
+/// Meydan turu: rotanın ortasından başlayan eğitim uçuşları
+#[derive(Deserialize, Serialize, Clone, Debug)]
+pub struct CircuitDef {
+    /// Rota noktasından başlayan uçuşların hızı (m/s) ve rastgele sapmanın genliği: yana (m), irtifa
+    /// (m), yön (derece)
+    pub leg_speed: f32,
+    pub jitter: [f32; 3],
+    /// Uçuş bacağın neresinden başlar: 0 hep başından, 0,8 bacağın ilk %80'inde rastgele bir yerden
+    pub spread: f32,
+    /// Sıradaki hedeften, bacağın başındaki uzaklıktan bu kadar daha uzağa giden uçak rotadan
+    /// uzaklaşmış sayılır (m; 0 = yok)
+    pub stray_m: f32,
+    /// Son yaklaşmadan başlayan uçuşların bu kadarı piste daha yakın başlar (0..1)
+    pub near: f32,
+    /// Öğrenmenin ufku (PPO'nun γ'sı): tur uzun, ödülü geç gelir
+    pub gamma: f32,
+    /// Keşif gürültüsünün (σ) üst sınırı (0 = yok; bkz. `PpoConfig::max_log_std`)
+    #[serde(default)]
+    pub max_sigma: f32,
+}
+
 #[derive(Deserialize, Serialize, Clone, Debug)]
 pub struct PlaneHint {
     /// Bitiş nedeni ("nose", "wing_tip", "hard_landing", "lost", "off_runway", "timeout") ya da
@@ -195,6 +235,14 @@ pub struct PlaneHint {
     /// Yalnızca çeşitli yaklaşmalar açıkken (true) ya da kapalıyken (false)
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub variety: Option<bool>,
+    /// Meydan turunda: pist başından, rotadan ve son yaklaşmadan başlayan eğitim uçuşu varken (true)
+    /// ya da yokken (false)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_runway: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_route: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from_final: Option<bool>,
 }
 
 impl PlaneHint {
@@ -205,7 +253,15 @@ impl PlaneHint {
             && self.reward.as_ref().is_none_or(|r| *r == setup.reward)
             && self.exploration.as_ref().is_none_or(|e| *e == setup.exploration)
             && self.variety.is_none_or(|v| v == setup.variety)
+            && [self.from_runway, self.from_route, self.from_final]
+                .iter()
+                .zip(setup.start_shares())
+                .all(|(want, share)| want.is_none_or(|v| v == (share > 0.0)))
     }
+}
+
+fn first_seed_default() -> u64 {
+    1
 }
 
 fn exam_seed_default() -> u64 {
@@ -226,7 +282,7 @@ pub struct PlaneLevelDef {
     pub route: String,
     #[serde(default)]
     pub exam_route: Option<String>,
-    /// "route" (kalkış ve rota) ya da "landing" (iniş)
+    /// "route" (kalkış ve rota), "landing" (iniş) ya da "circuit" (meydan turu)
     pub task: String,
     pub episode_s: f32,
     /// Rota görevinde bu kadar noktaya varınca uçuş başarıyla biter (0 = süre dolana kadar)
@@ -237,6 +293,9 @@ pub struct PlaneLevelDef {
     pub approach: Option<ApproachDef>,
     #[serde(default)]
     pub exam_approach: Option<ApproachDef>,
+    /// Meydan turu: rotanın ortasından başlayan eğitim uçuşları (iniş `approach`'tan)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub circuit: Option<CircuitDef>,
     /// Eğitim rüzgârı ("eğitimde rüzgâr" seçilince ya da `always_wind`)
     #[serde(default)]
     pub wind: Option<WindDef>,
@@ -264,6 +323,10 @@ pub struct PlaneLevelDef {
     /// Sınavın tohumu (rüzgârın evresi)
     #[serde(default = "exam_seed_default")]
     pub exam_seed: u64,
+    /// Oyuncunun ilk eğitiminin tohumu; sonrakiler birer artar (kabuk, `attempt_seed`). İlk eğitim
+    /// seviyenin anlattığı davranışı göstersin diye, ölçülen tohumlardan tipik biri seçilir.
+    #[serde(default = "first_seed_default")]
+    pub first_seed: u64,
 }
 
 /// Hangi uçuş: eğitim (paralel uçaklar), deneme (her turdan sonra) ya da sınav
@@ -292,8 +355,11 @@ impl PlaneLevel {
         if def.format != PLANE_FORMAT {
             return Err(format!("bilinmeyen uçak seviyesi biçimi: {}", def.format));
         }
-        if def.task != "route" && def.task != "landing" {
-            return Err(format!("{}: görev 'route' ya da 'landing' olmalı", def.id));
+        if !matches!(def.task.as_str(), "route" | "landing" | "circuit") {
+            return Err(format!("{}: görev 'route', 'landing' ya da 'circuit' olmalı", def.id));
+        }
+        if def.task == "circuit" && (def.circuit.is_none() || def.approach.is_none()) {
+            return Err(format!("{}: meydan turunda 'circuit' ve 'approach' verilmeli", def.id));
         }
         let load = |name: &str| -> Result<Arc<Route>, String> {
             Ok(Arc::new(Route::load(&content.join("routes").join(format!("{name}.json")))?))
@@ -303,7 +369,7 @@ impl PlaneLevel {
             Some(n) => load(n)?,
             None => route.clone(),
         };
-        if def.task == "route" && (route.waypoints.is_empty() || exam_route.waypoints.is_empty()) {
+        if def.task != "landing" && (route.waypoints.is_empty() || exam_route.waypoints.is_empty()) {
             return Err(format!("{}: rota görevinde rota noktası olmalı", def.id));
         }
         let lvl = PlaneLevel { def, route, exam_route };
@@ -314,6 +380,16 @@ impl PlaneLevel {
 
     pub fn is_landing(&self) -> bool {
         self.def.task == "landing"
+    }
+
+    /// Meydan turu: kalkış, rota ve iniş bir arada
+    pub fn is_circuit(&self) -> bool {
+        self.def.task == "circuit"
+    }
+
+    /// Beynin giriş sayısı (rotada 20, inişte 25, meydan turunda 26)
+    pub fn obs_dim(&self, setup: &PlaneSetup) -> usize {
+        self.env_config(setup, false).obs_dim()
     }
 
     /// Kurulum seviyenin sınırlarına uyuyor mu?
@@ -333,6 +409,9 @@ impl PlaneLevel {
         }
         if !matches!(s.exploration.as_str(), "az" | "orta" | "cok") {
             return Err("keşif 'az', 'orta' ya da 'cok' olmalı".into());
+        }
+        if self.is_circuit() && !s.starts.iter().any(|x| *x > 0.0) {
+            return Err("en az bir başlangıç yerine pay ver".into());
         }
         Ok(())
     }
@@ -361,7 +440,7 @@ impl PlaneLevel {
         } else {
             self.training_wind(setup)
         };
-        let landing = if self.is_landing() {
+        let landing = if self.is_landing() || self.is_circuit() {
             let a = if exam {
                 self.def.exam_approach.clone().or_else(|| self.def.approach.clone())
             } else {
@@ -379,18 +458,39 @@ impl PlaneLevel {
                 } else {
                     [a.jitter[0], a.jitter[1], a.jitter[2].to_radians()]
                 },
-                near_start: if fixed { 0.0 } else { setup.curriculum },
+                near_start: match &self.def.circuit {
+                    _ if fixed => 0.0,
+                    Some(c) => c.near,
+                    None => setup.curriculum,
+                },
                 ..LandingConfig::default()
             })
         } else {
             None
         };
+        // Meydan turunda eğitim uçuşları oyuncunun paylarıyla pist başından, rotadan ya da son
+        // yaklaşmadan başlar; deneme uçuşu ve sınav hep pist başından
+        let circuit = self.def.circuit.as_ref().filter(|_| self.is_circuit()).map(|c| {
+            let legs = if exam { &self.exam_route } else { &self.route }.waypoints.len();
+            let [runway, path, last] = if fixed { starts_default() } else { setup.start_shares() };
+            let mut starts = vec![path / (legs.max(2) - 1) as f32; legs + 1];
+            starts[0] = runway;
+            starts[legs] = last;
+            CircuitConfig {
+                starts,
+                leg_speed: c.leg_speed,
+                jitter: if fixed { [0.0; 3] } else { [c.jitter[0], c.jitter[1], c.jitter[2].to_radians()] },
+                spread: if fixed { 0.0 } else { c.spread },
+                stray_m: c.stray_m,
+            }
+        });
         PlaneEnvConfig {
             episode_s: self.def.episode_s,
-            airborne_start: if fixed || self.is_landing() { 0.0 } else { setup.curriculum },
+            airborne_start: if fixed || landing.is_some() { 0.0 } else { setup.curriculum },
             wind,
             finish_waypoints: self.def.finish_waypoints,
             landing,
+            circuit,
             ..PlaneEnvConfig::default()
         }
     }
@@ -518,14 +618,29 @@ impl PlaneEval {
             "rounds" => self.rounds_used as f32,
             // Müfredatın payı (havada başlayan eğitim uçuşları, 0–1)
             "curriculum" => setup.curriculum,
+            // Meydan turunda eğitim uçuşlarının başladığı yerlerin sayısı (payı 0 olmayanlar)
+            "start_places" => setup.start_shares().iter().filter(|x| **x > 0.0).count() as f32,
             _ => 0.0,
         }
     }
 }
 
 /// Puan: en iyi beyni seçmek için (rotada nokta, bitiş ve süre; inişte durmak, yumuşak ve doğru
-/// yere teker koymak)
-fn score(e: &PlaneEval, landing: bool) -> f32 {
+/// yere teker koymak; meydan turunda nokta, sonra iniş)
+fn score(e: &PlaneEval, landing: bool, circuit: bool) -> f32 {
+    if circuit {
+        let mut s = e.waypoints as f32 * 20.0;
+        if e.liftoff_on_runway() {
+            s += 5.0;
+        }
+        if let (Some(sink), Some(off)) = (e.touchdown_sink, e.touchdown_offset) {
+            s += 60.0 - 10.0 * sink.min(5.0) - off.min(30.0);
+        }
+        if e.end == "landed" {
+            s += 200.0;
+        }
+        return s;
+    }
     if landing {
         let mut s = 0.0;
         if e.end == "landed" {
@@ -620,10 +735,12 @@ impl Track {
 /// Bitmiş (ya da süren) tek uçaklı uçuşun ölçüleri
 pub fn finish_plane_eval(env: &PlaneEnv, track: &Track, mut out: PlaneEval) -> PlaneEval {
     let landing = env.config().landing.as_ref();
+    let circuit = env.config().circuit.is_some();
+    let takeoff = landing.is_none() || circuit;
     out.end = env.end_reason(0).id().to_string();
     out.time_s = env.time_s(0);
-    out.liftoff_s = if landing.is_some() { None } else { env.liftoff_time(0) };
-    out.liftoff_along = if landing.is_some() { None } else { track.liftoff_along };
+    out.liftoff_s = if takeoff { env.liftoff_time(0) } else { None };
+    out.liftoff_along = if takeoff { track.liftoff_along } else { None };
     out.runway_m = env.route().runway_length;
     out.waypoints = env.waypoints_reached(0);
     out.max_alt = track.max_alt;
@@ -640,7 +757,7 @@ pub fn finish_plane_eval(env: &PlaneEnv, track: &Track, mut out: PlaneEval) -> P
         let p = env.plane(0).pos;
         out.stop_along = Some(env.route().runway_coords(p.x, p.y).0);
     }
-    out.score = score(&out, landing.is_some());
+    out.score = score(&out, landing.is_some(), circuit);
     out
 }
 
@@ -653,6 +770,10 @@ pub struct PlaneRound {
     pub mean_return: f32,
     pub eval: PlaneEval,
     pub best_score: f32,
+    /// Meydan turunda: eğitimin başından beri turun her parçasında geçen uçak adımı (k. sayı: k+1.
+    /// noktaya giderken; sonuncusu son yaklaşma). Beyin turun neresini ne kadar çalıştı?
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub legs: Vec<u32>,
 }
 
 /// PPO ile eğitim: paralel uçaklar, tek beyin
@@ -669,6 +790,8 @@ pub struct PlaneTrainer {
     pub seed: u64,
     /// Görünüm için: her uçağın bu denemedeki ödül terimleri toplamı (uçak × terim)
     pub terms: Vec<f32>,
+    /// Meydan turunda turun parçalarında geçen uçak adımları (`PlaneRound::legs`)
+    legs: Vec<u32>,
 }
 
 impl PlaneTrainer {
@@ -703,9 +826,16 @@ impl PlaneTrainer {
             ..PpoConfig::continuous_defaults()
         };
         let mut cfg = cfg;
+        if let Some(c) = &level.def.circuit {
+            cfg.gamma = c.gamma;
+            if c.max_sigma > 0.0 {
+                cfg.max_log_std = Some(c.max_sigma.ln());
+            }
+        }
         tweak(&mut cfg);
         let mut ppo = Ppo::new(cfg, env.spec(), n);
         ppo.start(&mut env);
+        let legs = vec![0; if level.is_circuit() { level.route.waypoints.len() + 1 } else { 0 }];
         PlaneTrainer {
             level,
             setup,
@@ -717,6 +847,7 @@ impl PlaneTrainer {
             last_path: Vec::new(),
             seed,
             terms: Vec::new(),
+            legs,
         }
     }
 
@@ -739,6 +870,12 @@ impl PlaneTrainer {
         }
         let full = self.ppo.collect_step(&mut self.env, &mut self.reward);
         self.accumulate_terms();
+        if let Some(last) = self.legs.len().checked_sub(1) {
+            for i in 0..self.env.num_agents() {
+                let k = if self.env.on_final(i) { last } else { self.env.next_waypoint(i).min(last) };
+                self.legs[k] += 1;
+            }
+        }
         if full {
             self.ppo.compute_advantages();
             self.ppo.update();
@@ -789,6 +926,7 @@ impl PlaneTrainer {
             mean_return: self.ppo.stats.recent_return,
             best_score: self.best.as_ref().map_or(eval.score, |b| b.0),
             eval,
+            legs: self.legs.clone(),
         });
     }
 
@@ -851,7 +989,13 @@ pub fn grade_plane(level: &PlaneLevel, setup: &PlaneSetup, eval: PlaneEval, best
     if stars == 2 {
         whens.push("third".into());
     }
-    if level.is_landing() {
+    // Meydan turunda önce rota, bütün noktalar tamamsa iniş
+    let need = if level.is_circuit() {
+        level.exam_route.waypoints.len() as u32
+    } else {
+        level.def.finish_waypoints.max(1)
+    };
+    if level.is_landing() || (level.is_circuit() && eval.waypoints >= need) {
         if eval.touchdown_s.is_none() && !eval.failed() {
             whens.push("no_touchdown".into());
         }
@@ -869,7 +1013,6 @@ pub fn grade_plane(level: &PlaneLevel, setup: &PlaneSetup, eval: PlaneEval, best
             whens.push("offset".into());
         }
     } else {
-        let need = level.def.finish_waypoints.max(1);
         if eval.liftoff_s.is_none() && eval.travel_m < 60.0 {
             whens.push("coward".into());
         } else if !eval.liftoff_on_runway() {
@@ -963,6 +1106,121 @@ mod tests {
                 load_plane_reward(&content(), &lvl, &s).unwrap();
             }
         }
+    }
+
+    /// İlk rota seviyesinin meydan turuna çevrilmiş hâli
+    fn circuit_level() -> PlaneLevel {
+        let mut def = PlaneLevel::load(&content(), "ucak_03").unwrap().def;
+        def.task = "circuit".into();
+        def.finish_waypoints = 0;
+        def.limits.starts_option = true;
+        def.approach = Some(ApproachDef {
+            jitter: [25.0, 8.0, 6.0],
+            ..ApproachDef::default()
+        });
+        def.circuit = Some(CircuitDef {
+            leg_speed: 40.0,
+            jitter: [20.0, 8.0, 8.0],
+            spread: 0.8,
+            stray_m: 250.0,
+            near: 0.5,
+            gamma: 0.995,
+            max_sigma: 1.0,
+        });
+        PlaneLevel::from_def(&content(), def).unwrap()
+    }
+
+    #[test]
+    fn circuit_flights_start_by_the_players_shares() {
+        let lvl = circuit_level();
+        let legs = lvl.route.waypoints.len();
+        let mut s = lvl.def.garage.clone();
+        assert_eq!(s.starts, [1.0, 0.0, 0.0], "eski kurulumlar pist başından");
+        s.starts = [1.0, 2.0, 1.0];
+        let cfg = lvl.env_config(&s, false);
+        assert_eq!(cfg.obs_dim(), nnsim_envs::plane_env::PLANE_OBS_CIRCUIT);
+        let w = cfg.circuit.unwrap().starts;
+        assert_eq!((w[0], w[legs]), (0.25, 0.25));
+        assert!(w[1..legs].iter().all(|x| (x - 0.5 / (legs - 1) as f32).abs() < 1e-6));
+        // Deneme uçuşu ve sınav hep pist başından, sapmasız
+        for f in [Flight::Practice, Flight::Exam] {
+            let c = lvl.env_config_for(&s, f);
+            let l = c.landing.unwrap();
+            assert_eq!((l.near_start, l.jitter), (0.0, [0.0; 3]));
+            let c = c.circuit.unwrap();
+            assert_eq!((c.starts[0], c.starts[1..].iter().sum::<f32>(), c.jitter), (1.0, 0.0, [0.0; 3]));
+        }
+        // Ustalık ölçüsü: kaç başlangıç yerine pay verildi
+        let e = PlaneEval::default();
+        for (starts, n) in [([1.0, 2.0, 1.0], 3.0), ([1.0, 0.0, 2.0], 2.0), ([4.0, 0.0, 0.0], 1.0)] {
+            s.starts = starts;
+            assert_eq!(e.metric("start_places", &s), n);
+        }
+        s.starts = [0.0; 3];
+        assert!(lvl.check_setup(&s).is_err());
+    }
+
+    #[test]
+    fn circuit_rounds_tell_where_the_brain_practised() {
+        let mut lvl = circuit_level();
+        lvl.def.garage.planes = 16;
+        let prog = load_plane_reward(&content(), &lvl, &lvl.def.garage).unwrap();
+        let lvl = Arc::new(lvl);
+        let legs = |starts: [f32; 3]| {
+            let mut s = lvl.def.garage.clone();
+            s.starts = starts;
+            let mut t = PlaneTrainer::new(lvl.clone(), s, prog.clone(), 3);
+            t.train_round();
+            t.train_round();
+            let l = t.rounds.last().unwrap().legs.clone();
+            assert_eq!(l.len(), lvl.route.waypoints.len() + 1);
+            assert_eq!(l.iter().sum::<u32>() as usize, 2 * PLANE_ROLLOUT_STEPS * 16, "her uçak adımı bir parçada");
+            l
+        };
+        let only_runway = legs([1.0, 0.0, 0.0]);
+        assert_eq!(only_runway[0] as usize, 2 * PLANE_ROLLOUT_STEPS * 16, "ilk 10 saniyede kimse 1. noktaya varamaz");
+        let mixed = legs([1.0, 2.0, 1.0]);
+        assert!(mixed.iter().all(|&c| c > 0), "karışık başlangıçta her parça çalışılır: {mixed:?}");
+    }
+
+    #[test]
+    fn circuit_hints_follow_the_route_then_the_landing() {
+        let mut lvl = circuit_level();
+        let hint = |when: &str, from_route: Option<bool>| PlaneHint {
+            when: when.into(),
+            text: when.into(),
+            observe: None,
+            question: None,
+            curriculum: None,
+            wind: None,
+            reward: None,
+            exploration: None,
+            variety: None,
+            from_runway: None,
+            from_route,
+            from_final: None,
+        };
+        lvl.def.hints = vec![
+            hint("few_waypoints", Some(false)),
+            hint("few_waypoints", None),
+            hint("no_touchdown", None),
+        ];
+        lvl.def.hints[1].text = "rota var".into();
+        let need = lvl.exam_route.waypoints.len() as u32;
+        let eval = |waypoints: u32| PlaneEval {
+            end: "timeout".into(),
+            liftoff_s: Some(10.0),
+            liftoff_along: Some(300.0),
+            runway_m: 800.0,
+            waypoints,
+            ..PlaneEval::default()
+        };
+        let mut s = lvl.def.garage.clone();
+        let say = |lvl: &PlaneLevel, s: &PlaneSetup, w: u32| grade_plane(lvl, s, eval(w), 1).hint.unwrap();
+        assert_eq!(say(&lvl, &s, 1), "few_waypoints", "rotadan başlayan uçuş yokken");
+        s.starts = [1.0, 1.0, 0.0];
+        assert_eq!(say(&lvl, &s, 1), "rota var");
+        assert_eq!(say(&lvl, &s, need), "no_touchdown", "rota tamamsa iniş");
     }
 
     #[test]

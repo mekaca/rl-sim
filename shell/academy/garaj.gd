@@ -3,6 +3,7 @@ extends RefCounted
 ## - üstte seviye çubuğu (ust_cubuk.gd);
 ## - solda ajan şeması (Sema): Sensörler → Beyin → Motorlar → Dünya → Hakem, hakemden beyne turuncu
 ##   "puan" oku; bloklara tıklayınca sağdaki panel o bölüme kayar; seviyenin işi "Görev" ile işaretli;
+##   seviyede ders planı varsa Dünya bloğu da dersleri yazar ve tıklanır;
 ## - sağda bütün ayarlar tek bir kayan panelde, bölüm bölüm (`section`): hiçbir ayar gizlenmez;
 ## - altta garajın kendi alt çubuğu (geri, bütçe göstergesi, hata, "Eğitime başla").
 ##
@@ -11,10 +12,13 @@ extends RefCounted
 
 const UI := preload("res://academy/ui.gd")
 const UstCubuk := preload("res://academy/ust_cubuk.gd")
+const RobotCharts := preload("res://academy/robot_charts.gd")
 
 ## Bölüm başlığından şema anahtarı
 static func key_of(title: String) -> String:
 	var t := UI.upper(title)
+	if t.contains("DERS") or t.contains("BAŞLANGIÇ"):
+		return "world"
 	if t.contains("ÖDÜL") or t.contains("HAKEM"):
 		return "reward"
 	if t.contains("BEYİN") or t.contains("ÖĞRENME"):
@@ -35,6 +39,8 @@ static func task_of(d: Dictionary) -> String:
 	if not nf is Dictionary:
 		return ""
 	var t := String(nf.get("title", "")).to_lower()
+	if t.contains("ders plan") or t.contains("başlangıç yer"):
+		return "world"
 	for w in ["kod", "ödül", "ceza", "puan"]:
 		if t.contains(w):
 			return "reward"
@@ -131,7 +137,8 @@ class Sema extends Control:
 	var _sum := {}
 	var _rects := {}
 
-	const TITLES := {"sensors": "SENSÖRLER", "brain": "BEYİN", "motors": "MOTORLAR", "reward": "HAKEM · ÖDÜL"}
+	const TITLES := {"sensors": "SENSÖRLER", "brain": "BEYİN", "motors": "MOTORLAR", "reward": "HAKEM · ÖDÜL",
+		"world": "DÜNYA · DERSLER"}
 	const WORLD := {"surus": "DÜNYA · cadde ve pist", "ucus": "DÜNYA · parkur", "ucak": "DÜNYA · hava ve pist",
 		"robot": "DÜNYA · laboratuvar", "uzay": "DÜNYA · gezegen"}
 
@@ -200,13 +207,19 @@ class Sema extends Control:
 		draw_line(Vector2(xm, yb), Vector2(xs, yb), cyan, 2.0, true)
 		_arrow(Vector2(xs, yb), Vector2(xs, rs.end.y + 2), cyan)
 		_label(Vector2(xs + 12, (rs.end.y + yb) * 0.5 + 5), "ölçümler", UI.MUTED)
-		# Dünya: akademinin simgesi
-		draw_rect(rw, Color(0.03, 0.08, 0.16, 0.6), true)
-		draw_rect(rw, Color(0.49, 0.83, 0.99, 0.35), false, 1.5)
+		# Dünya: akademinin simgesi. Seviyede ders planı varsa ("world" özeti) dersler de yazar, tıklanır
+		var plan: Array = _sum.get("world", [])
+		if plan.is_empty():
+			draw_rect(rw, Color(0.03, 0.08, 0.16, 0.6), true)
+			draw_rect(rw, Color(0.49, 0.83, 0.99, 0.35), false, 1.5)
+		else:
+			_block("world", rw)
 		var icon: String = UI.ACADEMY_ICON.get(academy, "araba")
-		var isz := minf(rw.size.x * 0.45, 72.0)
-		UI.Ikon.draw(self, icon, Rect2(rw.get_center() - Vector2(isz, isz) * 0.5 - Vector2(0, 10), Vector2(isz, isz)), UI.LINE)
-		draw_string(UI.caps(), Vector2(rw.position.x, rw.end.y - 14), String(WORLD.get(academy, "DÜNYA")), HORIZONTAL_ALIGNMENT_CENTER, rw.size.x, UI.dz(14), UI.MUTED)
+		var isz := minf(rw.size.x * 0.45, 72.0) if plan.is_empty() else 40.0
+		var ic := rw.get_center() - Vector2(0, 10) if plan.is_empty() else Vector2(rw.end.x - 36.0, rw.end.y - 34.0)
+		UI.Ikon.draw(self, icon, Rect2(ic - Vector2(isz, isz) * 0.5, Vector2(isz, isz)), UI.LINE)
+		if plan.is_empty():
+			draw_string(UI.caps(), Vector2(rw.position.x, rw.end.y - 14), String(WORLD.get(academy, "DÜNYA")), HORIZONTAL_ALIGNMENT_CENTER, rw.size.x, UI.dz(14), UI.MUTED)
 		# Bloklar
 		for key in ["sensors", "brain", "motors", "reward"]:
 			_block(key, _rects[key])
@@ -228,9 +241,11 @@ class Sema extends Control:
 		draw_style_box(sb, r)
 		var x := r.position.x + 16.0
 		var w := r.size.x - 32.0
-		var title: String = TITLES[key]
+		var title: String = "DÜNYA · BAŞLANGIÇ" if key == "world" and academy == "ucak" else TITLES[key]
 		var tcol := UI.ORANGE_L if is_task else UI.MUTED
-		draw_string(UI.caps(), Vector2(x, r.position.y + 28), title, HORIZONTAL_ALIGNMENT_LEFT, w, UI.dz(14), tcol)
+		# "GÖREV" yazısına yer kalsın: uzun başlık ("DÜNYA · DERSLER") sığmazsa küçülür
+		var tw := w - (UI.caps().get_string_size("GÖREV", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14)).x + 10.0 if is_task else 0.0)
+		draw_string(UI.caps(), Vector2(x, r.position.y + 28), title, HORIZONTAL_ALIGNMENT_LEFT, w, UI.fit(UI.caps(), title, 14, tw), tcol)
 		if is_task:
 			draw_string(UI.caps(), Vector2(x, r.position.y + 28), "GÖREV", HORIZONTAL_ALIGNMENT_RIGHT, w, UI.dz(14), UI.ORANGE)
 		var lines: Array = _sum.get(key, [])
@@ -243,7 +258,7 @@ class Sema extends Control:
 
 	func _gui_input(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			for key in ["sensors", "brain", "motors", "reward"]:
+			for key in ["sensors", "brain", "motors", "reward"] + (["world"] if _sum.has("world") else []):
 				if (_rects.get(key, Rect2()) as Rect2).has_point(ev.position):
 					block_picked.emit(key)
 					accept_event()
@@ -289,16 +304,25 @@ static func summary(garage, academy: String) -> Dictionary:
 			motors = ["irtifa · kanatçık", "istikamet · gaz"]
 		"robot":
 			sens = "gövde · eklemler|IMU %s" % ("açık" if bool(cost.get("imu", true)) else "kapalı")
+			if bool(cost.get("compass", false)):
+				sens = "gövde · eklemler|" + ("IMU · pusula" if bool(cost.get("imu", true)) else "yalnızca pusula")
 			motors = ["8 eklem motoru", "en çok %d Nm" % int(cost.get("max_torque", 25))]
 		"uzay":
 			sens = "konum · hız%s · duruş" % ("" if bool(cost.get("velocity_sensor", true)) else " (kapalı)")
 			motors = ["gaz · yan x · yan z" if String(cost.get("control", "bilgisayar")) != "elle" else "gaz · iki yalpa açısı", "18 kN motor · RCS"]
-	return {
+	var out := {
 		"sensors": ["%d giriş" % inputs] + Array(sens.split("|")),
 		"brain": ["%d → %s → %d" % [inputs, " → ".join(PackedStringArray(hs)), outputs], method],
 		"motors": motors,
 		"reward": reward_line(garage),
 	}
+	if academy == "ucak" and bool(garage.def.get("limits", {}).get("starts_option", false)):
+		var pc: Array = garage.start_percents(cost.get("starts", []))
+		out["world"] = ["3 başlangıç yeri", "pist %%%d · rota %%%d" % [pc[0], pc[1]], "yaklaşma %%%d" % pc[2]]
+	var lessons: Array = setup.get("lessons", [])
+	if not lessons.is_empty():
+		out["world"] = ["%d ders" % lessons.size(), RobotCharts.lessons_text(lessons), "geçme: %s m" % UI.num(float(setup.get("pass_m", 4.0)), 0)]
+	return out
 
 
 ## Ödül bloğu: seçili kartın adı ve kodun durumu

@@ -1,7 +1,8 @@
 extends Control
 ## Uçak Akademisi'nin garajı: uçağın bildikleri (pusula ve uçuş göstergeleri her zaman açık, inişte
 ## radar irtifa ve ILS; başlangıçtaki göstergelerin önizlemesi) ve eğitim seçenekleri (seviye izin
-## veriyorsa müfredat, "Çeşitli yaklaşmalar" ve "Eğitimde rüzgâr"), beyin ve öğrenme (katman, nöron,
+## veriyorsa müfredat, "Çeşitli yaklaşmalar" ve "Eğitimde rüzgâr"; meydan turunda eğitim uçuşlarının
+## başladığı yerlerin payları), beyin ve öğrenme (katman, nöron,
 ## öğrenme hızı, seviye izin veriyorsa keşif, paralel uçak sayısı), ödül (seviyenin ödül kartları,
 ## kaydırıcılar, "Kodu göster"). Bütçe göstergesi canlı.
 ## İlk eğitim (seviye hiç sınanmadıysa): bütün denetimler kapalı, hazır kurulum eğitilir; garaj ilk
@@ -25,6 +26,9 @@ const EXPLORATION := [
 	["cok", "Çok", "σ 1: her kararı büyük bir rastgelelikle dener. Başta uçaklar savrulur; ama tek başına bulamayacağı yolları bulabilir."],
 ]
 
+## Meydan turunda eğitim uçuşlarının başlayabildiği yerler (`setup.starts` sırasıyla)
+const STARTS := ["Pist başı", "Rotanın ortası", "Son yaklaşma"]
+
 var app
 ## Atölye ajan şeması (garaj.gd)
 var sema
@@ -44,6 +48,10 @@ var wind_btn: Button
 var variety_btn: Button
 var variety_label: Label
 var curr_label: Label
+## Meydan turu: eğitim uçuşlarının nereden başlayacağı (pist başı, rota, son yaklaşma)
+var circuit := false
+var start_values: Array = []
+var start_label: Label
 var err_label: Label
 var start_btn: Button
 var reward_box: VBoxContainer
@@ -62,6 +70,7 @@ func open(_args: Dictionary) -> void:
 	setup = JSON.parse_string(airfield.setup_json())
 	route = JSON.parse_string(airfield.route_json(false))
 	landing = String(def.get("task", "route")) == "landing"
+	circuit = String(def.get("task", "route")) == "circuit"
 	var lim: Dictionary = def["limits"]
 
 	var gj: Dictionary = Garaj.build(self, app)
@@ -87,12 +96,14 @@ func open(_args: Dictionary) -> void:
 	var sc := _column(body, "UÇAK VE EĞİTİM")
 	sc.add_child(_fixed_sensor("Pusula", UI.GREEN,
 		"Pistteki nişan noktasının ve pistin sonunun yeri, uçağa göre (ileri, sol, yukarı) ve uzaklığı." if landing else
-		"Sıradaki iki rota noktasının yeri, uçağa göre (ileri, sol, yukarı) ve uzaklığı."))
+		"Sıradaki iki rota noktasının yeri, uçağa göre (ileri, sol, yukarı) ve uzaklığı." + (" Son noktadan sonra nişan noktası ve pistin sonu." if circuit else "")))
 	sc.add_child(_fixed_sensor("Uçuş göstergeleri", UI.SKY_L,
 		"Kendi hızı, ne kadar yatık ve eğik durduğu, ne hızla döndüğü, irtifa, motorun gücü, tekerlekler yerde mi. Rüzgârı ölçmez."))
-	if landing:
+	if landing or circuit:
 		sc.add_child(_fixed_sensor("İniş göstergeleri (ILS)", UI.ORANGE_L,
-			"Radar irtifa (yere yakınken hassas) ve dikey hız; pist ekseninden sapma, süzülüş yolundan sapma ve burnun pist yönünden sapması."))
+			"Radar irtifa (yere yakınken hassas) ve dikey hız; pist ekseninden sapma, süzülüş yolundan sapma ve burnun pist yönünden sapması."
+			+ (" Üç sapma göstergesi yalnızca son noktadan sonra çalışır." if circuit else ""),
+			"son yaklaşmada" if circuit else "her zaman açık"))
 	if bool(lim.get("curriculum_option", false)):
 		sc.add_child(HSeparator.new())
 		var cr: Array = UI.slider_row("Müfredat", 0, 100, 5, roundf(float(setup.get("curriculum", 0.0)) * 100.0),
@@ -127,6 +138,20 @@ func open(_args: Dictionary) -> void:
 		demo.landing = landing
 		demo.values = _start_values()
 		sc.add_child(demo)
+
+	# ---------------------------------------------------------------- dünya: başlangıç yerleri
+	if bool(lim.get("starts_option", false)):
+		var wc := _column(body, "DÜNYA · BAŞLANGIÇ YERLERİ")
+		wc.add_child(UI.para("Eğitim uçuşlarının ne kadarı nereden başlasın? Her yere 0–4 pay ver: ikisine eşit pay verirsen uçuşlar yarı yarıya bölünür; payı 0 olan yerden hiçbir uçuş başlamaz.", 14, UI.TEXT2))
+		var shares: Array = setup.get("starts", [1, 0, 0])
+		for k in STARTS.size():
+			var row: Array = UI.slider_row(STARTS[k], 0, 4, 1, float(shares[k]),
+				func(_x: float) -> String: return "",
+				_set_start.bind(k))
+			start_values.append(row[2])
+			wc.add_child(row[0])
+		start_label = UI.para("", 13, UI.MUTED)
+		wc.add_child(start_label)
 
 	# ---------------------------------------------------------------- beyin ve öğrenme
 	var bcol := _column(body, "BEYİN VE ÖĞRENME")
@@ -239,13 +264,13 @@ func _column(parent: Control, title: String) -> VBoxContainer:
 
 
 ## Her zaman açık bir sensörün kartı
-func _fixed_sensor(title: String, col: Color, text: String) -> Control:
+func _fixed_sensor(title: String, col: Color, text: String, when := "her zaman açık") -> Control:
 	var c: Array = UI.card("", "Card2", 4)
 	var h := UI.hbox(8)
 	var t := UI.label(title, 15, col, true)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(t)
-	h.add_child(UI.chip("her zaman açık", UI.MUTED))
+	h.add_child(UI.chip(when, UI.MUTED))
 	c[1].add_child(h)
 	c[1].add_child(UI.para(text, 13))
 	return c[0]
@@ -257,7 +282,7 @@ func _start_values() -> Dictionary:
 	var compass := fposmod(90.0 - rad_to_deg(hd), 360.0)
 	var v := {"heading": compass, "engine": 0.0, "pitch": 0.0, "roll": 0.0, "vs": 0.0, "airspeed": 0.0, "altitude": 0.0, "on_ground": true}
 	var ld = route.get("landing", null)
-	if ld is Dictionary:
+	if ld is Dictionary and not circuit:
 		var glide := deg_to_rad(float(ld.get("glide_deg", 3.0)))
 		var spd := float(ld.get("speed", 33.0))
 		v = {"heading": compass, "engine": 0.15, "pitch": 4.0, "roll": 0.0, "vs": -spd * sin(glide), "airspeed": spd,
@@ -342,7 +367,9 @@ func _changed(rebuild_params: bool = true) -> void:
 	var parts := "pusula 8, uçuş göstergeleri 12"
 	if inputs > 20:
 		# İnişte: radar irtifa, dikey hız ve ILS (eksenden ve süzülüş yolundan sapma, pist yönünden sapma)
-		parts += ", iniş %d: radar irtifa, dikey hız, ILS: eksenden sapma, ILS: süzülüş yolundan sapma, pist yönünden sapma" % (inputs - 20)
+		parts += ", iniş 5: radar irtifa, dikey hız, ILS: eksenden sapma, ILS: süzülüş yolundan sapma, pist yönünden sapma"
+	if inputs > 25:
+		parts += ", sıra inişte mi 1"
 	inputs_label.text = "%d giriş (%s) → %s → 4 çıkış: irtifa dümeni, kanatçık, istikamet dümeni, gaz" % [inputs, parts, " → ".join(hidden)]
 	var lr := String(setup.get("learning", "orta"))
 	for lb in learn_buttons:
@@ -365,6 +392,15 @@ func _changed(rebuild_params: bool = true) -> void:
 			curr_label.text = "Eğitim uçuşlarının %%%d'i pistte değil, kalkıştan hemen sonra havada başlar (pistin 350 m ilerisinde, 25 m yükseklikte). Sınav her zaman pistten başlar." % pc
 		if pc == 0:
 			curr_label.text = "Kapalı: bütün eğitim uçuşları sınavdaki gibi %s başlar." % ("yaklaşmanın başından" if landing else "pistin başından")
+	if start_label != null:
+		var pc: Array = start_percents(cost.get("starts", []))
+		var own: Array = setup.get("starts", [1, 0, 0])
+		for k in start_values.size():
+			(start_values[k] as Label).text = "%d pay · %%%d" % [int(own[k]), int(pc[k])]
+		if int(pc[0]) == 100:
+			start_label.text = "Bütün eğitim uçuşları pist başından başlar, sınavdaki gibi."
+		else:
+			start_label.text = "Rotadan başlayan uçuş, noktalardan birinin yakınında ve havada başlar; son yaklaşmadan başlayan, pistin 1 km kadar gerisinde. Deneme uçuşları ve sınav her zaman pist başından."
 	if wind_btn != null:
 		wind_btn.button_pressed = bool(setup.get("wind_training", false))
 	if variety_btn != null:
@@ -409,6 +445,22 @@ func _set_exploration(which: String) -> void:
 func _set_curriculum(x: float) -> void:
 	setup["curriculum"] = x / 100.0
 	_changed(false)
+
+
+func _set_start(x: float, k: int) -> void:
+	var s: Array = (setup.get("starts", [1, 0, 0]) as Array).duplicate()
+	s[k] = x
+	setup["starts"] = s
+	_changed(false)
+
+
+## Başlangıç payları (toplamı 1) → yüzdeler; toplamı 100 kalsın diye fark en büyüğe eklenir
+static func start_percents(shares: Array) -> Array:
+	if shares.size() != 3:
+		return [100, 0, 0]
+	var out: Array = shares.map(func(x) -> int: return int(round(float(x) * 100.0)))
+	out[out.find(out.max())] += 100 - (out[0] + out[1] + out[2])
+	return out
 
 
 func _toggle_variety() -> void:

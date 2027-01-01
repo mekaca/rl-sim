@@ -1,0 +1,19 @@
+ucak_08 · Meydan Turu — kurulum solution: beyin 2×64, 64 uçak, öğrenme hizli, keşif orta, müfredat 0,00, rüzgârla eğitim kapalı, çeşitli yaklaşma açık, başlangıçlar [1.0, 1.0, 0.0], ödül ucak_tur.py {}, bütçe 500 tur
+      t1  200. turda sınav: 1 yıldız │ lost 192,6 sn │ nokta 6 │ teker - │ en iyi tur 189
+      t1  300. turda sınav: 1 yıldız │ lost 192,6 sn │ nokta 6 │ teker - │ en iyi tur 189
+      t1  400. turda sınav: 1 yıldız │ lost 192,6 sn │ nokta 6 │ teker - │ en iyi tur 189
+  tohum 1: 1 yıldız │ sınav lost 192,6 sn │ kalkış 14,1 sn 262 m │ nokta 6 │ en yüksek 113 m │ yol 1443 m │ teker - │ en iyi tur 189 │ eğitim 356,0 sn │ deneyim % 38/5/9/26/6/9/7 │ inen deneme 0, ilki tur - │ ipucu (lost): Uçak bir noktayı ıskaladı ve geri dönemedi. 'Rotanın ortası' payı küçükse büyüt; değilse yeniden eğit: her eğitim farklı başlar.
+      t2  200. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 6 │ teker - │ en iyi tur 98
+      t2  300. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 6 │ teker - │ en iyi tur 98
+      t2  400. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 6 │ teker - │ en iyi tur 98
+  tohum 2: 1 yıldız │ sınav timeout 200,0 sn │ kalkış 15,7 sn 316 m │ nokta 6 │ en yüksek 148 m │ yol 1284 m │ teker - │ en iyi tur 98 │ eğitim 135,3 sn │ deneyim % 16/5/6/20/6/8/38 │ inen deneme 0, ilki tur - │ ipucu (no_touchdown): Uçak rotayı öğrendi ama son yaklaşmayı pek az gördü. Garajda Dünya bloğunu aç: 'Son yaklaşma' payını 1 yap.
+      t3  200. turda sınav: 1 yıldız │ nose 156,5 sn │ nokta 6 │ teker - │ en iyi tur 114
+      t3  300. turda sınav: 1 yıldız │ nose 156,5 sn │ nokta 6 │ teker - │ en iyi tur 114
+      t3  400. turda sınav: 1 yıldız │ nose 156,5 sn │ nokta 6 │ teker - │ en iyi tur 114
+  tohum 3: 1 yıldız │ sınav nose 156,5 sn │ kalkış 16,5 sn 347 m │ nokta 6 │ en yüksek 138 m │ yol 1313 m │ teker - │ en iyi tur 114 │ eğitim 357,5 sn │ deneyim % 19/5/6/22/7/7/35 │ inen deneme 0, ilki tur - │ ipucu (nose): Uçak rotayı öğrendi ama son yaklaşmayı pek az gördü. Garajda Dünya bloğunu aç: 'Son yaklaşma' payını 1 yap.
+      t4  200. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 6 │ teker - │ en iyi tur 108
+      t4  300. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 6 │ teker - │ en iyi tur 108
+      t4  400. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 6 │ teker - │ en iyi tur 108
+  tohum 4: 1 yıldız │ sınav timeout 200,0 sn │ kalkış 13,2 sn 216 m │ nokta 6 │ en yüksek 161 m │ yol 1302 m │ teker - │ en iyi tur 108 │ eğitim 358,0 sn │ deneyim % 21/5/8/22/5/8/31 │ inen deneme 0, ilki tur - │ ipucu (no_touchdown): Uçak rotayı öğrendi ama son yaklaşmayı pek az gördü. Garajda Dünya bloğunu aç: 'Son yaklaşma' payını 1 yap.
+özet: 0★ 0 · 1★ 4 · 2★ 0 · 3★ 0 │ medyan eğitim 356,7 sn
+

@@ -1,0 +1,19 @@
+ucak_08 · Meydan Turu — kurulum solution: beyin 2×64, 64 uçak, öğrenme hizli, keşif orta, müfredat 0,00, rüzgârla eğitim kapalı, çeşitli yaklaşma açık, başlangıçlar [1.0, 0.0, 0.0], ödül ucak_tur.py {"HAVADA": 0.0, "YAKLASMA": 2.0}, bütçe 500 tur
+      t1  200. turda sınav: 0 yıldız │ lost 100,2 sn │ nokta 0 │ teker - │ en iyi tur 1
+      t1  300. turda sınav: 0 yıldız │ nose 35,2 sn │ nokta 1 │ teker - │ en iyi tur 219
+      t1  400. turda sınav: 0 yıldız │ nose 35,2 sn │ nokta 1 │ teker - │ en iyi tur 219
+  tohum 1: 0 yıldız │ sınav nose 84,6 sn │ kalkış 26,4 sn 773 m │ nokta 2 │ en yüksek 160 m │ yol 1493 m │ teker - │ en iyi tur 483 │ eğitim 227,0 sn │ deneyim % 81/18/0/0/0/0/0 │ inen deneme 0, ilki tur - │ ipucu (nose): Uçakların hepsi pist başından başlıyor ve çoğu daha ilk noktalara varamadan düşüyor: beyin rotanın devamını ve inişi neredeyse hiç görmüyor, görmediği yeri de öğrenemiyor. Garajda Dünya bloğunu aç: 'Rotanın ortası' payını 2 yap, 'Son yaklaşma' payını 1 yap.
+      t2  200. turda sınav: 0 yıldız │ wing_tip 32,4 sn │ nokta 1 │ teker - │ en iyi tur 38
+      t2  300. turda sınav: 0 yıldız │ wing_tip 32,4 sn │ nokta 1 │ teker - │ en iyi tur 38
+      t2  400. turda sınav: 0 yıldız │ wing_tip 44,0 sn │ nokta 2 │ teker - │ en iyi tur 396
+  tohum 2: 0 yıldız │ sınav wing_tip 44,0 sn │ kalkış 17,2 sn 377 m │ nokta 2 │ en yüksek 78 m │ yol 1271 m │ teker - │ en iyi tur 396 │ eğitim 226,0 sn │ deneyim % 93/7/0/0/0/0/0 │ inen deneme 0, ilki tur - │ ipucu (wing_tip): Uçakların hepsi pist başından başlıyor ve çoğu daha ilk noktalara varamadan düşüyor: beyin rotanın devamını ve inişi neredeyse hiç görmüyor, görmediği yeri de öğrenemiyor. Garajda Dünya bloğunu aç: 'Rotanın ortası' payını 2 yap, 'Son yaklaşma' payını 1 yap.
+      t3  200. turda sınav: 0 yıldız │ wing_tip 17,9 sn │ nokta 0 │ teker - │ en iyi tur 97
+      t3  300. turda sınav: 0 yıldız │ wing_tip 17,9 sn │ nokta 0 │ teker - │ en iyi tur 97
+      t3  400. turda sınav: 0 yıldız │ wing_tip 17,9 sn │ nokta 0 │ teker - │ en iyi tur 97
+  tohum 3: 0 yıldız │ sınav wing_tip 17,9 sn │ kalkış 14,7 sn 276 m │ nokta 0 │ en yüksek 2 m │ yol 383 m │ teker - │ en iyi tur 97 │ eğitim 232,0 sn │ deneyim % 100/0/0/0/0/0/0 │ inen deneme 0, ilki tur - │ ipucu (wing_tip): Uçakların hepsi pist başından başlıyor ve çoğu daha ilk noktalara varamadan düşüyor: beyin rotanın devamını ve inişi neredeyse hiç görmüyor, görmediği yeri de öğrenemiyor. Garajda Dünya bloğunu aç: 'Rotanın ortası' payını 2 yap, 'Son yaklaşma' payını 1 yap.
+      t4  200. turda sınav: 0 yıldız │ wing_tip 45,8 sn │ nokta 1 │ teker - │ en iyi tur 24
+      t4  300. turda sınav: 0 yıldız │ wing_tip 45,8 sn │ nokta 1 │ teker - │ en iyi tur 24
+      t4  400. turda sınav: 0 yıldız │ wing_tip 45,8 sn │ nokta 1 │ teker - │ en iyi tur 24
+  tohum 4: 0 yıldız │ sınav wing_tip 45,8 sn │ kalkış 35,6 sn 730 m │ nokta 1 │ en yüksek 38 m │ yol 941 m │ teker - │ en iyi tur 24 │ eğitim 231,2 sn │ deneyim % 100/0/0/0/0/0/0 │ inen deneme 0, ilki tur - │ ipucu (wing_tip): Uçakların hepsi pist başından başlıyor ve çoğu daha ilk noktalara varamadan düşüyor: beyin rotanın devamını ve inişi neredeyse hiç görmüyor, görmediği yeri de öğrenemiyor. Garajda Dünya bloğunu aç: 'Rotanın ortası' payını 2 yap, 'Son yaklaşma' payını 1 yap.
+özet: 0★ 4 · 1★ 0 · 2★ 0 · 3★ 0 │ medyan eğitim 229,1 sn
+

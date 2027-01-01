@@ -74,6 +74,7 @@
     "heading_error": "Burnun pist yönünden sapması (rad); sola dönükse artı, sağa dönükse eksi",
     "aim_distance": "İnişte pist ekseni boyunca nişan noktasına kalan yol (m); geçince eksi, rotada 0",
     "glide_error": "İnişte süzülüş yolundan yükseklik farkı (m); üstündeyse artı, altındaysa eksi; rotada 0",
+    "on_final": "1 ya da 0: sıra inişteyken her adım 1 (meydan turunda son rota noktasından sonra); rotada 0",
     "touchdown": "1 ya da 0: uçuştan sonra tekerlekler yere ilk değdiği adımda 1 (denemede bir kez)",
     "touchdown_sink": "İlk teker koymadaki alçalma hızı (m/s); teker koymadan önce 0",
     "landed": "1 ya da 0: inişte pistte durduğu adımda 1 (üç teker yerde, yer hızı 3 m/s'nin altında)",

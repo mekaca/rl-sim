@@ -239,13 +239,17 @@ impl NnsimAirfield {
         let start = r.runway_point(0.0, 0.0);
         let end = r.runway_point(r.runway_length, 0.0);
         let landing = cfg.landing.as_ref().map(|ld| {
-            let env = PlaneEnv::new(if exam { l.exam_route.clone() } else { l.route.clone() }, cfg.clone(), 1);
-            let st = env.plane(0);
+            // Yaklaşmanın başı: inişte uçağın başladığı yer, meydan turunda süzülüş yolunun aynı uzaklığı
+            let start = if cfg.circuit.is_some() {
+                r.runway_point(ld.aim_m - ld.start_dist, rest + ld.start_dist * ld.glide.tan())
+            } else {
+                PlaneEnv::new(if exam { l.exam_route.clone() } else { l.route.clone() }, cfg.clone(), 1).plane(0).pos
+            };
             json!({
                 "aim": g3(r.runway_point(ld.aim_m, 0.0)),
                 "aim_m": ld.aim_m,
                 "glide_deg": ld.glide.to_degrees(),
-                "start": g3(st.pos),
+                "start": g3(start),
                 "start_dist": ld.start_dist,
                 "speed": ld.start_speed,
             })
@@ -266,6 +270,9 @@ impl NnsimAirfield {
             "radius": r.radius,
             "finish_waypoints": l.def.finish_waypoints,
             "landing": landing,
+            // Meydan turu: önce rota noktaları, sonra aynı piste iniş
+            "circuit": cfg.circuit.is_some(),
+            "stray_m": cfg.circuit.as_ref().map(|c| c.stray_m),
             "rest_height": rest,
             "look": l.def.look,
             "wind": l.def.wind.is_some() || l.def.exam_wind.is_some(),
@@ -302,7 +309,8 @@ impl NnsimAirfield {
             Ok(s) => gs(&json!({
                 "neurons": s.neurons(),
                 "max_neurons": l.max_neurons,
-                "inputs": s.obs_dim(lvl.is_landing()),
+                "inputs": lvl.obs_dim(&s),
+                "starts": s.start_shares(),
                 "sigma": s.init_log_std().exp(),
                 "learning_rate": s.learning_rate(),
                 "error": lvl.check_setup(&s).err().unwrap_or_default(),
@@ -538,6 +546,7 @@ impl NnsimAirfield {
             "time": env.time_s(i),
             "waypoints": env.waypoints_reached(i),
             "next": env.next_waypoint(i),
+            "on_final": env.on_final(i),
             "alive": env.alive()[i],
             "end": end,
             "end_label": plane_end_label(end),

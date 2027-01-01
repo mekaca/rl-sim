@@ -1,0 +1,399 @@
+{
+  "format": "nnsim.ucak/0.1",
+  "id": "ucak_08",
+  "number": 8,
+  "title": "Meydan Turu",
+  "concept": "Başlangıç yerleri: ajan varamadığı yeri öğrenemez",
+  "story": "Her pilot okulunun klasiği: pistten kalk, altı noktadan geçip meydanın çevresini dolaş, aynı piste in ve dur. Kalkışı, rotayı ve inişi ayrı ayrı öğrettin; bu kez üçünü tek bir beyin yapacak. Okulun kuralı: eğitim, sınavın aynısı olsun. Bütçe 500 tur.",
+  "new_feature": {
+    "title": "Başlangıç yerleri",
+    "text": "Garajda Dünya bloğu artık açılıyor: eğitim uçuşlarının ne kadarı pist başından, ne kadarı rotanın ortasından, ne kadarı son yaklaşmadan başlasın? Deneme uçuşları ve sınav her zaman pist başından. Son noktayı geçince pusula pistteki nişan noktasını gösterir, iniş göstergeleri de o anda çalışmaya başlar."
+  },
+  "route": "ucak_tur",
+  "task": "circuit",
+  "episode_s": 200,
+  "finish_waypoints": 0,
+  "look": "cayir_sabah",
+  "first_seed": 2,
+  "approach": {
+    "dist_m": 1200,
+    "speed": 33,
+    "glide_deg": 3,
+    "aim_m": 250,
+    "offset": [
+      0,
+      0,
+      0
+    ],
+    "jitter": [
+      25,
+      8,
+      6
+    ]
+  },
+  "circuit": {
+    "leg_speed": 40,
+    "jitter": [
+      20,
+      8,
+      8
+    ],
+    "spread": 0.8,
+    "stray_m": 250,
+    "near": 0.5,
+    "gamma": 0.995,
+    "max_sigma": 1.0
+  },
+  "limits": {
+    "rounds": 500,
+    "max_neurons": 128,
+    "max_planes": 64,
+    "exploration_option": true,
+    "starts_option": true
+  },
+  "garage": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "planes": 64,
+    "learning": "hizli",
+    "exploration": "orta",
+    "curriculum": 0,
+    "wind_training": false,
+    "variety": true,
+    "reward": "ucak_tur.py",
+    "params": {},
+    "starts": [
+      1,
+      0,
+      0
+    ]
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "planes": 64,
+    "learning": "hizli",
+    "exploration": "orta",
+    "curriculum": 0,
+    "wind_training": false,
+    "variety": true,
+    "reward": "ucak_tur.py",
+    "params": {},
+    "starts": [
+      1,
+      2,
+      1
+    ]
+  },
+  "goals": {
+    "texts": [
+      "Üç rota noktasına var",
+      "Turu tamamla: piste in ve dur",
+      "Ustalık: aynısını en çok iki başlangıç yeriyle yap"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "waypoints",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      [
+        {
+          "metric": "landed",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "metric": "landed",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "metric": "start_places",
+          "op": "<=",
+          "value": 2
+        }
+      ]
+    ]
+  },
+  "hints": [
+    {
+      "when": "nose",
+      "from_route": false,
+      "from_final": false,
+      "observe": "Uçak burnunu yere vurdu; haritada turun neresinde düştüğüne bak. Eğitimde Deneyim grafiğine de bak: 'iniş' sütununa ilk uçaklar kaçıncı turda vardı?",
+      "question": "Beyin inişi kaç tur çalışabildi? Oraya varamayan uçuşlar ona ne öğretebilir?",
+      "text": "Bütün uçuşlar pist başından başlıyor. Eğitimin ilk yarısında son yaklaşmaya neredeyse hiç uçuş varamadı; kalan turlar inişi öğrenmeye yetmedi. Garajda Dünya bloğunu aç: 'Rotanın ortası' payını 2 yap, 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "wing_tip",
+      "from_route": false,
+      "from_final": false,
+      "observe": "Uçak kanat ucunu yere vurdu; haritada turun neresinde düştüğüne bak. Eğitimde Deneyim grafiğine de bak: 'iniş' sütununa ilk uçaklar kaçıncı turda vardı?",
+      "question": "Beyin inişi kaç tur çalışabildi? Oraya varamayan uçuşlar ona ne öğretebilir?",
+      "text": "Bütün uçuşlar pist başından başlıyor. Eğitimin ilk yarısında son yaklaşmaya neredeyse hiç uçuş varamadı; kalan turlar inişi öğrenmeye yetmedi. Garajda Dünya bloğunu aç: 'Rotanın ortası' payını 2 yap, 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "hard_landing",
+      "from_route": false,
+      "from_final": false,
+      "observe": "Uçak yere çok sert vurdu; yandan profilde son metrelerde ne kadar hızlı alçaldığına bak. Eğitimde Deneyim grafiğine de bak: 'iniş' sütununa ilk uçaklar kaçıncı turda vardı?",
+      "question": "Beyin inişi kaç tur çalışabildi? Oraya varamayan uçuşlar ona ne öğretebilir?",
+      "text": "Bütün uçuşlar pist başından başlıyor. Eğitimin ilk yarısında son yaklaşmaya neredeyse hiç uçuş varamadı; kalan turlar inişi öğrenmeye yetmedi. Garajda Dünya bloğunu aç: 'Rotanın ortası' payını 2 yap, 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "off_runway",
+      "from_route": false,
+      "from_final": false,
+      "observe": "Uçak pistin dışına değdi; haritada piste göre nerede olduğuna bak. Eğitimde Deneyim grafiğine de bak: 'iniş' sütununa ilk uçaklar kaçıncı turda vardı?",
+      "question": "Beyin inişi kaç tur çalışabildi? Oraya varamayan uçuşlar ona ne öğretebilir?",
+      "text": "Bütün uçuşlar pist başından başlıyor. Eğitimin ilk yarısında son yaklaşmaya neredeyse hiç uçuş varamadı; kalan turlar inişi öğrenmeye yetmedi. Garajda Dünya bloğunu aç: 'Rotanın ortası' payını 2 yap, 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "lost",
+      "from_route": false,
+      "from_final": false,
+      "observe": "Uçak sıradaki noktaya döneceğine uzaklaştı; haritada nereden saptığına bak. Eğitimde Deneyim grafiğine de bak: 'iniş' sütununa ilk uçaklar kaçıncı turda vardı?",
+      "question": "Beyin inişi kaç tur çalışabildi? Oraya varamayan uçuşlar ona ne öğretebilir?",
+      "text": "Bütün uçuşlar pist başından başlıyor. Eğitimin ilk yarısında son yaklaşmaya neredeyse hiç uçuş varamadı; kalan turlar inişi öğrenmeye yetmedi. Garajda Dünya bloğunu aç: 'Rotanın ortası' payını 2 yap, 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "coward",
+      "from_route": false,
+      "from_final": false,
+      "observe": "Uçak pistin başında bekledi, kalkmayı bile denemedi. Eğitimde Deneyim grafiğine de bak: 'iniş' sütununa ilk uçaklar kaçıncı turda vardı?",
+      "question": "Beyin inişi kaç tur çalışabildi? Oraya varamayan uçuşlar ona ne öğretebilir?",
+      "text": "Bütün uçuşlar pist başından başlıyor. Eğitimin ilk yarısında son yaklaşmaya neredeyse hiç uçuş varamadı; kalan turlar inişi öğrenmeye yetmedi. Garajda Dünya bloğunu aç: 'Rotanın ortası' payını 2 yap, 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "taxi",
+      "from_route": false,
+      "from_final": false,
+      "observe": "Uçak pistten kalkamadı; sonuçta 'Kalkış' satırına bak. Eğitimde Deneyim grafiğine de bak: 'iniş' sütununa ilk uçaklar kaçıncı turda vardı?",
+      "question": "Beyin inişi kaç tur çalışabildi? Oraya varamayan uçuşlar ona ne öğretebilir?",
+      "text": "Bütün uçuşlar pist başından başlıyor. Eğitimin ilk yarısında son yaklaşmaya neredeyse hiç uçuş varamadı; kalan turlar inişi öğrenmeye yetmedi. Garajda Dünya bloğunu aç: 'Rotanın ortası' payını 2 yap, 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "few_waypoints",
+      "from_route": false,
+      "from_final": false,
+      "observe": "Uçak turu tamamlayamadı; haritada hangi noktada kaldığına bak. Eğitimde Deneyim grafiğine de bak: 'iniş' sütununa ilk uçaklar kaçıncı turda vardı?",
+      "question": "Beyin inişi kaç tur çalışabildi? Oraya varamayan uçuşlar ona ne öğretebilir?",
+      "text": "Bütün uçuşlar pist başından başlıyor. Eğitimin ilk yarısında son yaklaşmaya neredeyse hiç uçuş varamadı; kalan turlar inişi öğrenmeye yetmedi. Garajda Dünya bloğunu aç: 'Rotanın ortası' payını 2 yap, 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "no_touchdown",
+      "from_route": false,
+      "from_final": false,
+      "observe": "Uçak altı noktanın hepsinden geçti ama teker koymadı; yandan profilde son noktadan sonrasına bak. Eğitimde Deneyim grafiğine de bak: 'iniş' sütununa ilk uçaklar kaçıncı turda vardı?",
+      "question": "Beyin inişi kaç tur çalışabildi? Oraya varamayan uçuşlar ona ne öğretebilir?",
+      "text": "Bütün uçuşlar pist başından başlıyor. Eğitimin ilk yarısında son yaklaşmaya neredeyse hiç uçuş varamadı; kalan turlar inişi öğrenmeye yetmedi. Garajda Dünya bloğunu aç: 'Rotanın ortası' payını 2 yap, 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "coward",
+      "from_runway": false,
+      "observe": "Uçak pistin başında bekledi, kalkmayı bile denemedi. Eğitimde pistin başında duran bir uçak görmüş müydün?",
+      "question": "Eğitim uçuşlarının hepsi havada başlıyorsa beyin kalkmayı ne zaman öğrenir?",
+      "text": "Beyin kalkışı hiç çalışmadı: bütün uçuşlar havada başlıyor. Garajda 'Pist başı' payını 1 yap."
+    },
+    {
+      "when": "taxi",
+      "from_runway": false,
+      "observe": "Uçak pistten kalkamadı; sonuçta 'Kalkış' satırına bak. Eğitimde pistin başında duran bir uçak görmüş müydün?",
+      "question": "Eğitim uçuşlarının hepsi havada başlıyorsa beyin kalkmayı ne zaman öğrenir?",
+      "text": "Beyin kalkışı hiç çalışmadı: bütün uçuşlar havada başlıyor. Garajda 'Pist başı' payını 1 yap."
+    },
+    {
+      "when": "nose",
+      "from_runway": false,
+      "observe": "Uçak burnunu yere vurdu; haritada turun neresinde düştüğüne bak. Eğitimde pistin başında duran bir uçak görmüş müydün?",
+      "question": "Eğitim uçuşlarının hepsi havada başlıyorsa beyin kalkmayı ne zaman öğrenir?",
+      "text": "Beyin kalkışı hiç çalışmadı: bütün uçuşlar havada başlıyor. Garajda 'Pist başı' payını 1 yap."
+    },
+    {
+      "when": "wing_tip",
+      "from_runway": false,
+      "observe": "Uçak kanat ucunu yere vurdu; haritada turun neresinde düştüğüne bak. Eğitimde pistin başında duran bir uçak görmüş müydün?",
+      "question": "Eğitim uçuşlarının hepsi havada başlıyorsa beyin kalkmayı ne zaman öğrenir?",
+      "text": "Beyin kalkışı hiç çalışmadı: bütün uçuşlar havada başlıyor. Garajda 'Pist başı' payını 1 yap."
+    },
+    {
+      "when": "off_runway",
+      "from_runway": false,
+      "observe": "Uçak pistin dışına değdi; haritada piste göre nerede olduğuna bak. Eğitimde pistin başında duran bir uçak görmüş müydün?",
+      "question": "Eğitim uçuşlarının hepsi havada başlıyorsa beyin kalkmayı ne zaman öğrenir?",
+      "text": "Beyin kalkışı hiç çalışmadı: bütün uçuşlar havada başlıyor. Garajda 'Pist başı' payını 1 yap."
+    },
+    {
+      "when": "nose",
+      "from_final": false,
+      "observe": "Uçak burnunu yere vurdu; haritada turun neresinde düştüğüne bak.",
+      "question": "Beyin düz bir yaklaşmayı ne zaman görecek? İnişe pistin tam karşısından başlayan uçuş var mı?",
+      "text": "Rotadan gelen uçuşlar son yaklaşmaya dönüşün içinden, piste çapraz giriyor; hiçbir uçuş inişe pistin tam karşısından başlamıyor. Garajda Dünya bloğunu aç: 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "wing_tip",
+      "from_final": false,
+      "observe": "Uçak kanat ucunu yere vurdu; haritada turun neresinde düştüğüne bak.",
+      "question": "Beyin düz bir yaklaşmayı ne zaman görecek? İnişe pistin tam karşısından başlayan uçuş var mı?",
+      "text": "Rotadan gelen uçuşlar son yaklaşmaya dönüşün içinden, piste çapraz giriyor; hiçbir uçuş inişe pistin tam karşısından başlamıyor. Garajda Dünya bloğunu aç: 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "hard_landing",
+      "from_final": false,
+      "observe": "Uçak yere çok sert vurdu; yandan profilde son metrelerde ne kadar hızlı alçaldığına bak.",
+      "question": "Beyin düz bir yaklaşmayı ne zaman görecek? İnişe pistin tam karşısından başlayan uçuş var mı?",
+      "text": "Rotadan gelen uçuşlar son yaklaşmaya dönüşün içinden, piste çapraz giriyor; hiçbir uçuş inişe pistin tam karşısından başlamıyor. Garajda Dünya bloğunu aç: 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "off_runway",
+      "from_final": false,
+      "observe": "Uçak pistin dışına değdi; haritada piste göre nerede olduğuna bak.",
+      "question": "Beyin düz bir yaklaşmayı ne zaman görecek? İnişe pistin tam karşısından başlayan uçuş var mı?",
+      "text": "Rotadan gelen uçuşlar son yaklaşmaya dönüşün içinden, piste çapraz giriyor; hiçbir uçuş inişe pistin tam karşısından başlamıyor. Garajda Dünya bloğunu aç: 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "lost",
+      "from_final": false,
+      "observe": "Uçak sıradaki noktaya döneceğine uzaklaştı; haritada nereden saptığına bak.",
+      "question": "Beyin düz bir yaklaşmayı ne zaman görecek? İnişe pistin tam karşısından başlayan uçuş var mı?",
+      "text": "Rotadan gelen uçuşlar son yaklaşmaya dönüşün içinden, piste çapraz giriyor; hiçbir uçuş inişe pistin tam karşısından başlamıyor. Garajda Dünya bloğunu aç: 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "coward",
+      "from_final": false,
+      "observe": "Uçak pistin başında bekledi, kalkmayı bile denemedi.",
+      "question": "Beyin düz bir yaklaşmayı ne zaman görecek? İnişe pistin tam karşısından başlayan uçuş var mı?",
+      "text": "Rotadan gelen uçuşlar son yaklaşmaya dönüşün içinden, piste çapraz giriyor; hiçbir uçuş inişe pistin tam karşısından başlamıyor. Garajda Dünya bloğunu aç: 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "taxi",
+      "from_final": false,
+      "observe": "Uçak pistten kalkamadı; sonuçta 'Kalkış' satırına bak.",
+      "question": "Beyin düz bir yaklaşmayı ne zaman görecek? İnişe pistin tam karşısından başlayan uçuş var mı?",
+      "text": "Rotadan gelen uçuşlar son yaklaşmaya dönüşün içinden, piste çapraz giriyor; hiçbir uçuş inişe pistin tam karşısından başlamıyor. Garajda Dünya bloğunu aç: 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "few_waypoints",
+      "from_final": false,
+      "observe": "Uçak turu tamamlayamadı; haritada hangi noktada kaldığına bak.",
+      "question": "Beyin düz bir yaklaşmayı ne zaman görecek? İnişe pistin tam karşısından başlayan uçuş var mı?",
+      "text": "Rotadan gelen uçuşlar son yaklaşmaya dönüşün içinden, piste çapraz giriyor; hiçbir uçuş inişe pistin tam karşısından başlamıyor. Garajda Dünya bloğunu aç: 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "no_touchdown",
+      "from_final": false,
+      "observe": "Uçak altı noktanın hepsinden geçti ama teker koymadı; yandan profilde son noktadan sonrasına bak.",
+      "question": "Beyin düz bir yaklaşmayı ne zaman görecek? İnişe pistin tam karşısından başlayan uçuş var mı?",
+      "text": "Rotadan gelen uçuşlar son yaklaşmaya dönüşün içinden, piste çapraz giriyor; hiçbir uçuş inişe pistin tam karşısından başlamıyor. Garajda Dünya bloğunu aç: 'Son yaklaşma' payını 1 yap."
+    },
+    {
+      "when": "nose",
+      "from_route": false,
+      "observe": "Uçak burnunu yere vurdu; haritada turun neresinde düştüğüne bak.",
+      "question": "Dönüşleri yalnızca kalkmayı başaran uçuşlar çalışıyor. Deneyim grafiğine göre eğitimin yüzde kaçı orada geçti?",
+      "text": "Beyin turu iki başlangıç yeriyle de öğrenebilir ama daha uzun sürer; bu eğitime yetmedi. Aynı kurulumla yeniden eğit (her eğitim farklı başlar) ya da garajda 'Rotanın ortası' payını 2 yap."
+    },
+    {
+      "when": "wing_tip",
+      "from_route": false,
+      "observe": "Uçak kanat ucunu yere vurdu; haritada turun neresinde düştüğüne bak.",
+      "question": "Dönüşleri yalnızca kalkmayı başaran uçuşlar çalışıyor. Deneyim grafiğine göre eğitimin yüzde kaçı orada geçti?",
+      "text": "Beyin turu iki başlangıç yeriyle de öğrenebilir ama daha uzun sürer; bu eğitime yetmedi. Aynı kurulumla yeniden eğit (her eğitim farklı başlar) ya da garajda 'Rotanın ortası' payını 2 yap."
+    },
+    {
+      "when": "lost",
+      "from_route": false,
+      "observe": "Uçak sıradaki noktaya döneceğine uzaklaştı; haritada nereden saptığına bak.",
+      "question": "Dönüşleri yalnızca kalkmayı başaran uçuşlar çalışıyor. Deneyim grafiğine göre eğitimin yüzde kaçı orada geçti?",
+      "text": "Beyin turu iki başlangıç yeriyle de öğrenebilir ama daha uzun sürer; bu eğitime yetmedi. Aynı kurulumla yeniden eğit (her eğitim farklı başlar) ya da garajda 'Rotanın ortası' payını 2 yap."
+    },
+    {
+      "when": "few_waypoints",
+      "from_route": false,
+      "observe": "Uçak turu tamamlayamadı; haritada hangi noktada kaldığına bak.",
+      "question": "Dönüşleri yalnızca kalkmayı başaran uçuşlar çalışıyor. Deneyim grafiğine göre eğitimin yüzde kaçı orada geçti?",
+      "text": "Beyin turu iki başlangıç yeriyle de öğrenebilir ama daha uzun sürer; bu eğitime yetmedi. Aynı kurulumla yeniden eğit (her eğitim farklı başlar) ya da garajda 'Rotanın ortası' payını 2 yap."
+    },
+    {
+      "when": "nose",
+      "observe": "Uçak burnunu yere vurdu; haritada turun neresinde düştüğüne bak.",
+      "text": "Üç başlangıç yeri de var, ama beyin turun bir parçasında hâlâ düşüyor. Düştüğü parçanın payını biraz artırabilir ya da aynı kurulumla yeniden eğitebilirsin: her eğitim farklı başlar."
+    },
+    {
+      "when": "wing_tip",
+      "observe": "Uçak kanat ucunu yere vurdu; haritada turun neresinde düştüğüne bak.",
+      "text": "Üç başlangıç yeri de var, ama beyin turun bir parçasında hâlâ düşüyor. Düştüğü parçanın payını biraz artırabilir ya da aynı kurulumla yeniden eğitebilirsin: her eğitim farklı başlar."
+    },
+    {
+      "when": "hard_landing",
+      "observe": "Uçak yere çok sert vurdu; yandan profilde son metrelerde ne kadar hızlı alçaldığına bak.",
+      "text": "Uçak son metrelerde alçalmayı yavaşlatamadı. Yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "off_runway",
+      "observe": "Uçak pistin dışına değdi; haritada piste göre nerede olduğuna bak.",
+      "text": "Uçak pistin hizasına giremeden yere değdi. Yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "lost",
+      "observe": "Uçak sıradaki noktaya döneceğine uzaklaştı; haritada nereden saptığına bak.",
+      "text": "Uçak bir noktayı ıskaladı ve geri dönemedi. 'Rotanın ortası' payı küçükse büyüt; değilse yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "third",
+      "observe": "Uçak turu tamamlayıp indi. İlk eğitimini hatırla: bütün uçuşlar pist başından başlıyordu. O eğitimin sonunda uçak turun hangi bölümünü yapabiliyor, hangisini yapamıyordu?",
+      "question": "Başlangıç yerlerinden hangisi olmasa da beyin turun her parçasını öğrenebilir?",
+      "text": "Pist başından kalkan uçuşlar rotayı kendileri de öğrenebiliyor; öğrenemedikleri iniş. 'Rotanın ortası' payını 0 yap ve yeniden eğit. İlk iniş daha geç gelir: bütçenin hepsini kullan."
+    },
+    {
+      "when": "no_touchdown",
+      "observe": "Uçak altı noktanın hepsinden geçti ama teker koymadı; yandan profilde son noktadan sonrasına bak.",
+      "question": "Beyin inişi kaç tur çalışabildi? Oraya varamayan uçuşlar ona ne öğretebilir?",
+      "text": "Rota tamam, iniş zayıf. 'Son yaklaşma' payını 2 yap ya da aynı kurulumla yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "taxi",
+      "observe": "Uçak pistten kalkamadı; sonuçta 'Kalkış' satırına bak.",
+      "question": "Eğitim uçuşlarının ne kadarı pist başından başlıyor?",
+      "text": "Kalkış zayıf. 'Pist başı' payı küçükse büyüt; değilse yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "coward",
+      "observe": "Uçak pistin başında bekledi, kalkmayı bile denemedi.",
+      "question": "Eğitim uçuşlarının ne kadarı pist başından başlıyor?",
+      "text": "Kalkış zayıf. 'Pist başı' payı küçükse büyüt; değilse yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "few_waypoints",
+      "observe": "Uçak turu tamamlayamadı; haritada hangi noktada kaldığına bak.",
+      "question": "Turun hangi parçası hâlâ zayıf? O parçayı eğitimde kaç uçuş çalışıyor?",
+      "text": "Üç başlangıç yeri de var ama beyin rotayı tam oturtamadı. Yeniden eğit: her eğitim farklı başlar."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "ucak_tur.py",
+      "title": "Tam tur",
+      "text": "Rotada yaklaşma, havada kalma, yükseklik ve varış; son yaklaşmada süzülüş yolu, eksen ve hız, yumuşak teker ve pistte durma ödüllü; kaza cezalı."
+    }
+  ],
+  "prediction": {
+    "question": "Bu kurulumda her eğitim uçuşu, sınavdaki gibi pist başından başlıyor. Uçak sınavda turu nasıl bitirir?",
+    "options": [
+      "Altı noktadan geçer, piste iner ve durur",
+      "Rotada ilerler ama piste inemez",
+      "Pistten hiç kalkamaz"
+    ],
+    "answer": 1,
+    "explain": "Eğitim sınavın aynısıydı ve sorun tam da buydu: her uçuş pistten başladığı için beyin kalkışı yüzlerce kez yaşadı, son yaklaşmaya ise eğitimin ilk yarısında neredeyse hiç varamadı; kalan turlar inişi öğrenmeye yetmedi. Ajan varamadığı yeri öğrenemez. Uçuşların bir kısmını rotanın ortasından ve son yaklaşmadan başlatınca beyin bütün parçaları aynı anda çalışır; kalkışı öğrenen uçak tanıdığı bir rotaya, rotayı bitiren uçak tanıdığı bir inişe varır."
+  }
+}

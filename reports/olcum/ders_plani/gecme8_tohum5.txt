@@ -1,0 +1,20 @@
+robot_08 · Engelli Koşu — kurulum solution: beyin 2×64, 64 robot, öğrenme yavas, keşif cok, ufuk uzun, düşünce bitir true, engelle eğitim false, itmeyle false, yükle false, tarayıcı false, IMU true, eklem hızı true, motor guclu, ödül robot_yuru.py {"DUSME": 10.0, "ILERI": 2.0}, bütçe 300 tur
+  ders planı (cm): [0.0, 2.0, 3.0, 4.0], geçmek için 8,0 m
+      t5 tur   50: timeout 20,0 sn │ yol 0,22 m │ gövde 0,39 m (en düşük 0,38) │ 64 J/m │ düşüş 0 │ getiri 1,24 │ σ 1,14 │ 5 dizilişte ort. 0,2 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t5 tur  100: timeout 20,0 sn │ yol 0,23 m │ gövde 0,38 m (en düşük 0,38) │ 191 J/m │ düşüş 0 │ getiri 13,03 │ σ 1,26 │ 5 dizilişte ort. 0,3 m, 0 düştü │ dersler [38, 24, 2, 0]
+      t5 tur  150: timeout 20,0 sn │ yol 5,12 m │ gövde 0,39 m (en düşük 0,36) │ 791 J/m │ düşüş 0 │ getiri 15,93 │ σ 1,37 │ 5 dizilişte ort. 5,2 m, 0 düştü │ dersler [3, 12, 32, 17]
+      t5 tur  200: timeout 20,0 sn │ yol 3,07 m │ gövde 0,39 m (en düşük 0,37) │ 1475 J/m │ düşüş 0 │ getiri 11,20 │ σ 1,48 │ 5 dizilişte ort. 6,3 m, 0 düştü │ dersler [0, 5, 22, 37]
+      t5 tur  250: timeout 20,0 sn │ yol 4,93 m │ gövde 0,39 m (en düşük 0,35) │ 968 J/m │ düşüş 0 │ getiri 19,81 │ σ 1,55 │ 5 dizilişte ort. 5,2 m, 0 düştü │ dersler [0, 2, 14, 48]
+      t5 tur  300: timeout 20,0 sn │ yol 12,97 m │ gövde 0,40 m (en düşük 0,36) │ 405 J/m │ düşüş 0 │ getiri 19,21 │ σ 1,57 │ 5 dizilişte ort. 10,1 m, 0 düştü │ dersler [0, 4, 12, 48]
+  tohum 5: 1 yıldız │ sınav timeout 20,0 sn │ yol 5,74 m │ gövde 0,39 m (en düşük 0,36) │ 816 J/m │ hız 0,29 m/s │ yana 0,73 m │ tahta 4 │ itme 0 │ yük 0,0 kg │ en iyi tur 289 │ eğitim 303,3 sn │ ipucu (slow): Dersi geçmek fazla kolay: robotlar yürüyüşleri oturmadan üst derse çıkıyor ve orada takılıyor. Garajda geçme yolunu 8 m yap.
+      t5 deneme 7 m'yi ilk geçtiği tur: 182
+      t6 tur   50: timeout 20,0 sn │ yol 0,13 m │ gövde 0,39 m (en düşük 0,39) │ 97 J/m │ düşüş 0 │ getiri 1,83 │ σ 1,12 │ 5 dizilişte ort. 0,1 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t6 tur  100: timeout 20,0 sn │ yol 0,84 m │ gövde 0,38 m (en düşük 0,38) │ 246 J/m │ düşüş 0 │ getiri 14,29 │ σ 1,23 │ 5 dizilişte ort. 0,8 m, 0 düştü │ dersler [41, 23, 0, 0]
+      t6 tur  150: timeout 20,0 sn │ yol 2,86 m │ gövde 0,39 m (en düşük 0,36) │ 1421 J/m │ düşüş 0 │ getiri 18,37 │ σ 1,35 │ 5 dizilişte ort. 5,3 m, 0 düştü │ dersler [7, 18, 28, 11]
+      t6 tur  200: timeout 20,0 sn │ yol 15,55 m │ gövde 0,42 m (en düşük 0,37) │ 545 J/m │ düşüş 0 │ getiri 14,76 │ σ 1,43 │ 5 dizilişte ort. 11,5 m, 1 düştü │ dersler [2, 0, 24, 38]
+      t6 tur  250: timeout 20,0 sn │ yol 20,29 m │ gövde 0,43 m (en düşük 0,37) │ 469 J/m │ düşüş 0 │ getiri 13,54 │ σ 1,47 │ 5 dizilişte ort. 19,9 m, 1 düştü │ dersler [0, 1, 10, 53]
+      t6 tur  300: timeout 20,0 sn │ yol 24,15 m │ gövde 0,42 m (en düşük 0,37) │ 398 J/m │ düşüş 0 │ getiri 24,25 │ σ 1,49 │ 5 dizilişte ort. 20,5 m, 1 düştü │ dersler [0, 1, 9, 54]
+  tohum 6: 2 yıldız │ sınav timeout 20,0 sn │ yol 16,91 m │ gövde 0,43 m (en düşük 0,36) │ 534 J/m │ hız 0,85 m/s │ yana 4,32 m │ tahta 13 │ itme 0 │ yük 0,0 kg │ en iyi tur 282 │ eğitim 318,8 sn │ ipucu (third): Dersi geçmek kolay olunca robotlar, yürüyüşleri oturmadan son derse çıkıyor ve orada oyalanıyor. Geçme yolunu 8 m yap ve yeniden eğit; deneme yürüyüşü 7 metreyi geçince 'Sınava geç'e bas: en çok 180. turda.
+      t6 deneme 7 m'yi ilk geçtiği tur: 156
+özet: 0★ 0 · 1★ 1 · 2★ 1 · 3★ 0 │ medyan eğitim 311,1 sn
+

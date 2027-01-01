@@ -1,0 +1,48 @@
+robot_08 · Engelli Koşu — kurulum solution: beyin 2×64, 64 robot, öğrenme yavas, keşif cok, ufuk uzun, düşünce bitir true, engelle eğitim false, itmeyle false, yükle false, tarayıcı false, IMU true, eklem hızı true, motor guclu, ödül robot_yuru.py {"DUSME": 10.0, "ILERI": 2.0}, bütçe 300 tur
+  ders planı (cm): [0.0, 2.0, 3.0, 4.0], geçmek için 8,0 m
+      t1 tur   50: timeout 20,0 sn │ yol 0,61 m │ gövde 0,39 m (en düşük 0,38) │ 512 J/m │ düşüş 0 │ getiri -1,85 │ σ 1,15 │ 5 dizilişte ort. 0,6 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t1 tur  100: timeout 20,0 sn │ yol 0,84 m │ gövde 0,38 m (en düşük 0,38) │ 225 J/m │ düşüş 0 │ getiri 10,04 │ σ 1,28 │ 5 dizilişte ort. 0,7 m, 0 düştü │ dersler [47, 17, 0, 0]
+      t1  120. turda sınav: 0 yıldız │ timeout 20,0 sn │ yol 1,82 m │ en iyi tur 118
+      t1  140. turda sınav: 2 yıldız │ timeout 20,0 sn │ yol 8,42 m │ en iyi tur 140
+      t1 tur  150: timeout 20,0 sn │ yol 4,10 m │ gövde 0,40 m (en düşük 0,37) │ 1131 J/m │ düşüş 0 │ getiri 19,07 │ σ 1,40 │ 5 dizilişte ort. 9,2 m, 1 düştü │ dersler [4, 17, 30, 13]
+      t1  160. turda sınav: 2 yıldız │ timeout 20,0 sn │ yol 9,16 m │ en iyi tur 152
+      t1  180. turda sınav: 3 yıldız │ timeout 20,0 sn │ yol 19,20 m │ en iyi tur 174
+      t1 tur  200: timeout 20,0 sn │ yol 21,09 m │ gövde 0,43 m (en düşük 0,37) │ 380 J/m │ düşüş 0 │ getiri 13,78 │ σ 1,49 │ 5 dizilişte ort. 12,4 m, 3 düştü │ dersler [0, 8, 19, 37]
+      t1  200. turda sınav: 3 yıldız │ timeout 20,0 sn │ yol 22,39 m │ en iyi tur 192
+  tohum 1: 3 yıldız │ sınav timeout 20,0 sn │ yol 22,39 m │ gövde 0,43 m (en düşük 0,37) │ 324 J/m │ hız 1,12 m/s │ yana -4,73 m │ tahta 18 │ itme 0 │ yük 0,0 kg │ en iyi tur 192 │ eğitim 435,0 sn
+      t1 deneme 7 m'yi ilk geçtiği tur: 138
+      t2 tur   50: timeout 20,0 sn │ yol 0,24 m │ gövde 0,37 m (en düşük 0,37) │ 68 J/m │ düşüş 0 │ getiri -0,83 │ σ 1,14 │ 5 dizilişte ort. 0,2 m, 0 düştü │ dersler [63, 1, 0, 0]
+      t2 tur  100: timeout 20,0 sn │ yol 2,84 m │ gövde 0,38 m (en düşük 0,37) │ 297 J/m │ düşüş 0 │ getiri 14,93 │ σ 1,24 │ 5 dizilişte ort. 2,8 m, 0 düştü │ dersler [12, 31, 20, 1]
+      t2  120. turda sınav: 1 yıldız │ timeout 20,0 sn │ yol 4,44 m │ en iyi tur 114
+      t2  140. turda sınav: 1 yıldız │ timeout 20,0 sn │ yol 6,73 m │ en iyi tur 135
+      t2 tur  150: timeout 20,0 sn │ yol 12,67 m │ gövde 0,40 m (en düşük 0,37) │ 435 J/m │ düşüş 0 │ getiri 16,30 │ σ 1,34 │ 5 dizilişte ort. 11,7 m, 0 düştü │ dersler [0, 3, 19, 42]
+      t2  160. turda sınav: 2 yıldız │ timeout 20,0 sn │ yol 14,81 m │ en iyi tur 159
+      t2  180. turda sınav: 3 yıldız │ timeout 20,0 sn │ yol 18,08 m │ en iyi tur 180
+      t2 tur  200: timeout 20,0 sn │ yol 19,95 m │ gövde 0,41 m (en düşük 0,36) │ 372 J/m │ düşüş 0 │ getiri 19,68 │ σ 1,41 │ 5 dizilişte ort. 17,5 m, 1 düştü │ dersler [0, 0, 13, 51]
+      t2  200. turda sınav: 3 yıldız │ timeout 20,0 sn │ yol 22,81 m │ en iyi tur 189
+  tohum 2: 3 yıldız │ sınav timeout 20,0 sn │ yol 22,81 m │ gövde 0,41 m (en düşük 0,35) │ 313 J/m │ hız 1,14 m/s │ yana -9,19 m │ tahta 18 │ itme 0 │ yük 0,0 kg │ en iyi tur 189 │ eğitim 426,7 sn
+      t2 deneme 7 m'yi ilk geçtiği tur: 125
+      t3 tur   50: timeout 20,0 sn │ yol 0,20 m │ gövde 0,37 m (en düşük 0,36) │ 77 J/m │ düşüş 0 │ getiri -1,30 │ σ 1,13 │ 5 dizilişte ort. 0,2 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t3 tur  100: timeout 20,0 sn │ yol 1,80 m │ gövde 0,39 m (en düşük 0,37) │ 1809 J/m │ düşüş 0 │ getiri 11,07 │ σ 1,23 │ 5 dizilişte ort. 1,5 m, 0 düştü │ dersler [37, 26, 1, 0]
+      t3  120. turda sınav: 1 yıldız │ timeout 20,0 sn │ yol 3,20 m │ en iyi tur 118
+      t3  140. turda sınav: 1 yıldız │ timeout 20,0 sn │ yol 5,78 m │ en iyi tur 131
+      t3 tur  150: fallen 4,1 sn │ yol 3,91 m │ gövde 0,42 m (en düşük 0,32) │ 392 J/m │ düşüş 1 │ getiri 7,18 │ σ 1,33 │ 5 dizilişte ort. 4,9 m, 2 düştü │ dersler [4, 22, 31, 7]
+      t3  160. turda sınav: 2 yıldız │ fallen 15,7 sn │ yol 8,06 m │ en iyi tur 151
+      t3  180. turda sınav: 1 yıldız │ timeout 20,0 sn │ yol 6,72 m │ en iyi tur 179
+      t3 tur  200: timeout 20,0 sn │ yol 6,98 m │ gövde 0,39 m (en düşük 0,35) │ 716 J/m │ düşüş 0 │ getiri 13,35 │ σ 1,41 │ 5 dizilişte ort. 7,7 m, 0 düştü │ dersler [1, 2, 19, 42]
+      t3  200. turda sınav: 1 yıldız │ timeout 20,0 sn │ yol 6,72 m │ en iyi tur 179
+  tohum 3: 1 yıldız │ sınav timeout 20,0 sn │ yol 6,72 m │ gövde 0,39 m (en düşük 0,36) │ 838 J/m │ hız 0,34 m/s │ yana -0,29 m │ tahta 5 │ itme 0 │ yük 0,0 kg │ en iyi tur 179 │ eğitim 433,1 sn │ ipucu (slow): Dersi geçme yolu uzun: robotlar üst derslere geç çıkıyor, sınavdaki tahtalara az zaman kalıyor. Garajda geçme yolunu 4 m yap.
+      t3 deneme 7 m'yi ilk geçtiği tur: 148
+      t4 tur   50: timeout 20,0 sn │ yol 0,23 m │ gövde 0,40 m (en düşük 0,40) │ 115 J/m │ düşüş 0 │ getiri -0,20 │ σ 1,13 │ 5 dizilişte ort. 0,3 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t4 tur  100: timeout 20,0 sn │ yol 2,61 m │ gövde 0,41 m (en düşük 0,39) │ 1710 J/m │ düşüş 0 │ getiri 15,61 │ σ 1,22 │ 5 dizilişte ort. 2,5 m, 0 düştü │ dersler [51, 13, 0, 0]
+      t4  120. turda sınav: 0 yıldız │ timeout 20,0 sn │ yol 1,61 m │ en iyi tur 119
+      t4  140. turda sınav: 0 yıldız │ timeout 20,0 sn │ yol 2,97 m │ en iyi tur 140
+      t4 tur  150: timeout 20,0 sn │ yol 6,47 m │ gövde 0,41 m (en düşük 0,37) │ 1035 J/m │ düşüş 0 │ getiri 13,51 │ σ 1,33 │ 5 dizilişte ort. 9,0 m, 1 düştü │ dersler [3, 12, 31, 18]
+      t4  160. turda sınav: 2 yıldız │ timeout 20,0 sn │ yol 10,21 m │ en iyi tur 157
+      t4  180. turda sınav: 1 yıldız │ fallen 3,6 sn │ yol 3,28 m │ en iyi tur 162
+      t4 tur  200: timeout 20,0 sn │ yol 30,74 m │ gövde 0,42 m (en düşük 0,37) │ 253 J/m │ düşüş 0 │ getiri 23,98 │ σ 1,39 │ 5 dizilişte ort. 19,4 m, 1 düştü │ dersler [0, 3, 10, 51]
+      t4  200. turda sınav: 2 yıldız │ fallen 13,5 sn │ yol 15,94 m │ en iyi tur 198
+  tohum 4: 2 yıldız │ sınav fallen 13,5 sn │ yol 15,94 m │ gövde 0,42 m (en düşük 0,36) │ 322 J/m │ hız 1,18 m/s │ yana -7,94 m │ tahta 12 │ itme 0 │ yük 0,0 kg │ en iyi tur 198 │ eğitim 429,9 sn │ ipucu (trip): Dersi geçme yolu uzun: robotlar üst derslere geç çıkıyor, sınavdaki tahtalara az zaman kalıyor. Garajda geçme yolunu 4 m yap.
+      t4 deneme 7 m'yi ilk geçtiği tur: 136
+özet: 0★ 0 · 1★ 1 · 2★ 1 · 3★ 2 │ medyan eğitim 431,5 sn
+

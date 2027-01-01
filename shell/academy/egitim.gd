@@ -407,6 +407,27 @@ static func put_chart(c: Cerceve, chart: Control) -> void:
 	c.chart_box.move_child(chart, 1)
 
 
+## Öğrenme eğrisinin sağına başlıklı bir kutu koyar (ör. ders merdiveni). Dönüş: [kutu, sağdaki not]
+static func beside_chart(c: Cerceve, title: String, width: float) -> Array:
+	var p := c.chart_box.get_parent()
+	p.remove_child(c.chart_box)
+	var row := UI.hbox(26)
+	p.add_child(row)
+	c.chart_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(c.chart_box)
+	var v := UI.vbox(6)
+	v.custom_minimum_size.x = width
+	var h := UI.hbox(10)
+	h.add_child(UI.caps_label(title, UI.MUTED, 14))
+	h.add_child(UI.spacer())
+	var note := UI.label("", 14, UI.TEXT)
+	note.add_theme_font_override("font", UI.semi())
+	h.add_child(note)
+	v.add_child(h)
+	row.add_child(v)
+	return [v, note]
+
+
 ## Alt çubuk: geri, sayaç, hız; ekran kendi düğmelerini `c.controls`a ekler
 static func _control_bar(c: Cerceve, left: VBoxContainer, o: Dictionary) -> void:
 	var p := PanelContainer.new()

@@ -50,14 +50,14 @@ Her seviye beş adımdan oluşur:
     <td width="50%" valign="top">
       <a href="reports/ekran/tanitim_ucak.jpg"><img src="reports/ekran/tanitim_ucak.jpg" alt="Kalkıştan hemen sonra tırmanan pervaneli uçak ve yerdeki gölgesi"></a><br>
       <b>Uçak Akademisi</b><br>
-      <i>6 seviye · PPO</i><br>
-      Pervaneli eğitim uçağı pistten kalkmayı, rota uçmayı ve piste inmeyi öğrenir. Dersleri ödül tasarımının tuzakları ve müfredat.
+      <i>7 seviye · PPO</i><br>
+      Pervaneli eğitim uçağı pistten kalkmayı, rota uçmayı ve piste inmeyi, sonunda üçünü tek bir meydan turunda yapmayı öğrenir. Dersleri ödül tasarımının tuzakları ve müfredat.
     </td>
     <td width="50%" valign="top">
       <a href="reports/ekran/tanitim_robot.jpg"><img src="reports/ekran/tanitim_robot.jpg" alt="Laboratuvarda birlikte yürümeyi deneyen dört bacaklı robotlar"></a><br>
       <b>Robot Laboratuvarı</b><br>
-      <i>6 seviye · PPO</i><br>
-      Dört bacaklı robot yürümeyi öğrenir. Beyin büyüklüğü, robotun duyuları ve motor gücü birer ders.
+      <i>7 seviye · PPO</i><br>
+      Dört bacaklı robot önce yürümeyi, sonra yoldaki tahtaları aşmayı öğrenir. Beyin büyüklüğü, robotun duyuları, motor gücü ve sizin yazdığınız ders planı birer ders.
     </td>
   </tr>
   <tr>
@@ -71,7 +71,7 @@ Her seviye beş adımdan oluşur:
       <a href="reports/ekran/tanitim_odul_kodu.png"><img src="reports/ekran/tanitim_odul_kodu.png" alt="Garaj ekranı: ajan şeması ve boş ödül kodu"></a><br>
       <b>Ödülü Sen Yaz</b><br>
       <i>Her akademide 1 seviye, isteğe bağlı</i><br>
-      Son seviyede ödül kodunu boş sayfadan siz yazarsınız. Dil, Python'un küçük bir alt kümesi.
+      Bu seviyede ödül kodunu boş sayfadan siz yazarsınız. Dil, Python'un küçük bir alt kümesi.
     </td>
   </tr>
 </table>
@@ -84,15 +84,15 @@ Her seviye beş adımdan oluşur:
 
 NN-SIM is an open-source game about designing and training AI agents. You pick an agent's sensors, the size of its neural network and its training settings, choose or write its reward function, and watch up to 200 copies learn by trial and error in a 3D world. Then comes an exam that shows what they actually learned, which is not always what you meant.
 
-There are five academies with 37 levels in total:
+There are five academies with 39 levels in total:
 
 - **Driving:** cars that see only through LIDAR rays and a camera, from an empty track to pedestrian crossings, night driving and a city tour. They learn by evolution (a genetic algorithm).
 - **Flight:** racing drones that learn to hover, fly through gates, handle wind and save battery (PPO).
-- **Airplane:** a light propeller plane that learns to take off, fly a route and land (PPO).
-- **Robot lab:** a four-legged robot that learns to walk (PPO).
+- **Airplane:** a light propeller plane that learns to take off, fly a route and land, and finally to do all three in one circuit (PPO).
+- **Robot lab:** a four-legged robot that learns to walk, then to cross planks with a lesson plan you design (PPO).
 - **Space base:** a lander that learns to touch down on the Moon and on Mars (PPO).
 
-The last, optional level of each academy gives you a blank reward function to write from scratch.
+Each academy also has an optional level that gives you a blank reward function to write from scratch.
 
 The neural networks, the genetic algorithm and PPO are written from scratch in Rust. Training runs on your own CPU, with no cloud and no internet connection. The 3D front end is built with Godot 4.7.
 

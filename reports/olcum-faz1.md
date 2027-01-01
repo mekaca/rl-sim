@@ -892,3 +892,50 @@ cargo run --release -p nnsim-bench -- uzay --level uzay_02 --setup solution --se
 cargo run --release -p nnsim-bench -- uzay --level uzay_02 --setup solution --seeds 8 --reward roket_temas.py --reward-code ../reports/olcum/odul_editoru/kod/roket_temas_merkez.py
 cargo run --release -p nnsim-bench -- robot --level robot_07 --setup solution --seeds 8
 ```
+
+## Ders planı ve meydan turu: Robot 8 ve Uçak 8 (31 Aralık 2026)
+
+İki yeni seviye, iki yeni eğitim düzeni: [Engelli Koşu](../docs/robot-tasarimi.md) (Bölüm 3c; dört derslik planı oyuncu yazar) ve [Meydan Turu](../docs/ucak-tasarimi.md) (Bölüm 3c; eğitim uçuşlarının nereden başlayacağını oyuncu seçer). İkisinde de ödül, beyin ve sensörler hazır kurulumda doğru; değişen yalnızca eğitimin düzeni.
+
+**Uçak 8** (500 tur; paylar: pist başı / rotanın ortası / son yaklaşma):
+
+| Kurulum | Sınavda turu tamamlayıp inen | Denemenin ilk indiği tur |
+|---|---|---|
+| hazır: 1 / 0 / 0 | 0/8 (7'si altı noktayı geçiyor) | yok |
+| çözüm: 1 / 2 / 1 | 8/8 | 141, 162, 190, 198, 205, 243, 271, 276 |
+| ustalık: 1 / 0 / 1 | 6/8 | 166, 290, 297, 340, 404, 471 |
+| 1 / 0 / 2 | 2/4 | 372, 440 |
+| 1 / 1 / 0 | 0/4 | yok |
+| 1 / 2 / 0 | 1/4 | 350 |
+| çözüm + "Hedefe yaklaşma" 2, "Rotada havada kalma" 0 | 4/4 | 103, 141, 170, 179 |
+| 1 / 0 / 1 + aynı kaydırıcılar | 4/4 | 253, 270, 286, 324 |
+| hazır + aynı kaydırıcılar | 0/4 (hepsi 0 yıldız) | yok |
+
+**Robot 8** (300 tur; sınavda 4 cm'lik tahtalar; dersler: tahtaların yüksekliği, cm):
+
+| Kurulum | Sınavda 20 saniyede gidilen yol (m) | ≥ 7 m |
+|---|---|---|
+| hazır: 8 / 8 / 8 / 8, geçme yolu 4 m | 1,2 · 1,3 · 1,5 · 1,8 · 3,2 · 3,2 · 4,2 · 5,7 | 0/8 |
+| çözüm: 0 / 2 / 3 / 4, geçme yolu 4 m | 8,1 · 8,7 · 10,5 · 13,0 · 14,7 · 17,4 · 21,0 · 25,7 | 8/8 |
+| geçme yolu 6 m | 3,3 · 5,8 · 11,3 · 17,3 · 17,8 · 18,5 · 19,7 · 20,7 | 6/8 |
+| geçme yolu 8 m | 5,7 · 7,7 · 11,7 · 16,8 · 16,9 · 20,8 · 21,7 · 28,5 | 7/8 |
+| son ders sınavdan zor: 0 / 2 / 4 / 5 | 3,5 · 4,5 · 13,4 · 13,7 · 15,2 · 16,7 · 20,0 · 24,6 | 6/8 |
+
+Ustalık (en çok 180 tur): 180. turda sınava girince düz çözümle 1/8, geçme yolu 8 m ile 5/8. Denemenin 7 metreyi ilk geçtiği tur düz çözümde 155, 177, 178, 182, 196, 201, 215, 235; geçme yolu 8 m iken 125, 136, 138, 148, 150, 156, 157, 182.
+
+Bulgular:
+- **Aynı deneyim, farklı düzen.** İki seviyede de toplam deneyim, ödül ve beyin değişmiyor; yalnızca deneyimin nerede toplandığı değişiyor ve 8'de 0, 8'de 8 oluyor.
+- **Sınırsız büyüyen keşif gürültüsü.** Meydan turunun ilk halinde 500 turda σ 0,5'ten 5–13'e çıktı; `max_sigma` 1,0 bunu durdurdu. Robotta σ 1–1,6 arasında kalıyor, tavan yok.
+- **Şansla karışan yıldız.** Robotta "15 m yürü, düşme" adayı bırakıldı: sonuç tohumdan tohuma çok oynuyor (düz çözüm 8'de 2, geçme yolu 8 m iken 8'de 5). "En çok 180 tur" daha iyi ayırıyor: 140, 160 ya da 180. turdaki sınavlardan birini geçen eğitim düz çözümle 8'de 2, geçme yolu 8 m ile 8'de 7. Uçakta "en çok 200 tur" adayı bırakıldı: 16 tohumda düz çözüm 8, son yaklaşma payı 2 ile 9 inen.
+
+Ölçüm aracına eklenenler: `robot`ta `--lessons`, `--pass-m`, `--compass`, `--layouts`, `--stuck`, `--exam-cm`, `--exam-scan`; `pilot`ta `--starts`; ikisinde de `--exam-at` (eğitimi durdurmadan ara sınav). Tek başına bir Robot 8 eğitimi 153 sn, bir Uçak 8 eğitimi 72 sn (oyundaki Hızlı ileriye yakın); bu tablolarda birkaç tohum aynı anda eğitildi. Ham çıktılar: `reports/olcum/ders_plani/` ve `reports/olcum/meydan_turu/` (yıldız sütunları o günkü eşiklerle; yıldızların son hali seviye dosyalarında).
+
+Oyuncu botu (`--bot=robot_08`, `--bot=ucak_08`; hazır kurulumdan başlar, ipuçlarına uyar): Robot'ta 0 → 2 → 3 yıldız, Uçak'ta 1 → 2 → 3 yıldız. İlk eğitimin tohumunu seviye seçiyor (`first_seed`). Eski seviyeler değişmedi: Uçak 1–6 (çözüm) ve Robot 1–6 (1, 2 ve 6'da iki kurulum, 3–5'te hazır kurulum) 1. tohumla yeniden eğitilince kasımdaki ham çıktılarla birebir aynı sınavı veriyor.
+
+```bash
+cd core
+cargo run --release -p nnsim-bench -- robot --level robot_08 --setup garage --seeds 8
+cargo run --release -p nnsim-bench -- robot --level robot_08 --setup solution --seeds 8 --pass-m 8 --exam-at 140,160,180,200
+cargo run --release -p nnsim-bench -- pilot --level ucak_08 --setup solution --seeds 8
+cargo run --release -p nnsim-bench -- pilot --level ucak_08 --setup solution --seeds 8 --starts 1,0,1
+```

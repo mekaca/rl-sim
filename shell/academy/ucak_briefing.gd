@@ -19,6 +19,7 @@ func open(_args: Dictionary) -> void:
 	var lim: Dictionary = d["limits"]
 	var route: Dictionary = JSON.parse_string(airfield.route_json(false))
 	var landing: bool = String(d.get("task", "route")) == "landing"
+	var circuit: bool = String(d.get("task", "route")) == "circuit"
 
 	# Üstten rota haritası ve yan kesit
 	var vis := UI.vbox(8)
@@ -37,14 +38,18 @@ func open(_args: Dictionary) -> void:
 
 	var compass := "Pistteki nişan noktasının ve pistin sonunun uçağa göre nerede olduğunu: ileride mi, solda mı, aşağıda mı, ne kadar uzakta. Süzülüş yolunu çizmez." if landing \
 		else "Sıradaki iki rota noktasının uçağa göre nerede olduğunu: ileride mi, solda mı, yukarıda mı, ne kadar uzakta. Pisti, ağaçları ya da yeri göstermez."
+	if circuit:
+		compass = "Sıradaki iki rota noktasının uçağa göre nerede olduğunu: ileride mi, solda mı, yukarıda mı, ne kadar uzakta. Son noktadan sonra pistteki nişan noktasını ve pistin sonunu gösterir."
 	var inst := "Uçağın kendi hızını, ne kadar yatık ve eğik durduğunu, ne hızla döndüğünü, irtifasını, motorun gücünü ve tekerleklerin yere değip değmediğini."
-	if landing:
+	if circuit:
+		inst += " Ayrıca radar irtifa ve dikey hız. ILS (pist ekseninden, süzülüş yolundan ve pist yönünden sapma) yalnızca son noktadan sonra çalışır."
+	elif landing:
 		inst += " İnişte ayrıca radar irtifa, dikey hız ve ILS: pist ekseninden ve süzülüş yolundan ne kadar saptığı, burnunun pist yönünden ne kadar döndüğü."
 	inst += " Rüzgârı ölçmez: ancak savrulunca anlar."
 
 	Brifing.build(self, app, {
 		"visual": vis,
-		"visual_title": "Yaklaşma ve pist" if landing else "Rota · üstten ve yandan",
+		"visual_title": "Yaklaşma ve pist" if landing else ("Meydan turu · üstten ve yandan" if circuit else "Rota · üstten ve yandan"),
 		"visual_extra": extra,
 		"senses": [["Pusula ne söyler?", compass], ["Göstergeler ne ölçer?", inst],
 			["Neyi bilmiyor?", "Bu haritayı yalnızca sen görüyorsun. Uçak dünyayı pusulası ve göstergeleriyle bilir; uçmayı, kalkmayı, inmeyi hiç bilmiyor. Neyin iyi olduğunu ona yalnızca ödül söyler: hakem rotayı bilir, ödülü o verir."]],
@@ -58,9 +63,11 @@ static func _route_info(route: Dictionary, d: Dictionary) -> String:
 	var rw: Dictionary = route.get("runway", {})
 	var pist := "pist %d × %d m" % [int(rw.get("length", 800)), int(rw.get("width", 30))]
 	var ld = route.get("landing", null)
+	var wps: Array = route.get("waypoints", [])
+	if UcakCharts.Yardim.circuit(route):
+		return "%s · %d rota noktası, sonra iniş" % [pist, wps.size()]
 	if ld is Dictionary:
 		return "%s · yaklaşma %s km · süzülüş %s°" % [pist, UI.num(float(ld.get("start_dist", 1000.0)) / 1000.0, 1), UI.num(float(ld.get("glide_deg", 3.0)), 0)]
-	var wps: Array = route.get("waypoints", [])
 	var need := int(d.get("finish_waypoints", 0))
 	var txt := "%s · %d rota noktası" % [pist, wps.size()]
 	if need > wps.size():
@@ -72,6 +79,7 @@ static func _route_info(route: Dictionary, d: Dictionary) -> String:
 static func rules(d: Dictionary, route: Dictionary) -> Array:
 	var out: Array = []
 	var landing: bool = String(d.get("task", "route")) == "landing"
+	var circuit: bool = String(d.get("task", "route")) == "circuit"
 	var rw: Dictionary = route.get("runway", {})
 	out.append("Burnu, pervanesi ya da kanat ucu yere değen uçak o denemeyi bitirir; tekerlekleri yere çok sert vurmak da kaza.")
 	if landing:
@@ -91,6 +99,12 @@ static func rules(d: Dictionary, route: Dictionary) -> Array:
 				out.append("Sınavda uçak süzülüş yolunun %s başlar%s." % [" ve ".join(parts), (", burnu %s° yana dönük" % UI.num(absf(float(off[2])), 0)) if absf(float(off[2])) > 0.5 else ""])
 		if bool(d.get("limits", {}).get("variety_option", false)):
 			out.append("Garajda \"Çeşitli yaklaşmalar\" açıksa eğitim yaklaşmaları her seferinde biraz farklı yerden başlar.")
+	elif circuit:
+		var ld: Dictionary = route.get("landing", {}) if route.get("landing", null) is Dictionary else {}
+		out.append("Uçak pistin başında durur; pist %d m uzun, %d m geniş." % [int(rw.get("length", 800)), int(rw.get("width", 45))])
+		out.append("%d rota noktası sırayla geçilir: noktanın %s m yakınından geçmek yeter (bir küre). İlk noktadan sonra pistin dışına değen uçak denemeyi bitirir." % [route.get("waypoints", []).size(), UI.num(float(route.get("radius", 40.0)), 0)])
+		out.append("Son noktadan sonra iniş başlar. Nişan noktası pist başından %d m ileride; üç tekerlek de yerdeyken pistte 3 m/s'nin altına inen uçak \"indi\" sayılır. Gaz kolu yarının altındayken tekerlekler frenlenir." % int(ld.get("aim_m", 250.0)))
+		out.append("Sıradaki noktaya yaklaşacağına %d m uzaklaşan uçak rotadan çıkmış sayılır." % int(route.get("stray_m", 250.0)))
 	else:
 		var need := int(d.get("finish_waypoints", 0))
 		out.append("Uçak pistin başında durur; pist %d m. Pistin bitiminden önce havalanmak gerekir." % int(rw.get("length", 800)))

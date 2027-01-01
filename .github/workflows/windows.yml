@@ -81,7 +81,7 @@ jobs:
           Expand-Archive $zip -DestinationPath _godot
           Get-ChildItem _godot
 
-      - name: Oyunu Godot'ta başsız aç (Sürüş 6., Uçuş 3., Uçak 2., Robot 1. ve Uzay 1. seviye, hazır çözüm)
+      - name: Oyunu Godot'ta başsız aç (Sürüş 6., Uçuş 3., Uçak 2. ve 8., Robot 1. ve 8., Uzay 1. seviye, hazır çözüm)
         run: |
           G="./_godot/Godot_v${GODOT_VERSION}_win64_console.exe"
           # İlk açılış eklentiyi kaydeder. Godot bu adımın sonunda kapanırken çökebiliyor (bir
@@ -123,6 +123,15 @@ jobs:
             echo "::error::Godot günlüğünde hata var (Uzay Üssü)"
             exit 1
           fi
+          # Eğitimin düzenini oyuncunun kurduğu 8. seviyeler: meydan turu ve ders planı
+          for duman in ucak_08 robot_08; do
+            "$G" --headless --path shell --script res://tests/duman_testi.gd -- --no-save --screen=training --level=$duman --setup=solution --warmup=3 2>&1 | tee "godot_$duman.log"
+            grep -q "duman testi tamam" "godot_$duman.log"
+            if grep -n -E "ERROR|Parse Error|Failed to|Cannot |Can't " "godot_$duman.log"; then
+              echo "::error::Godot günlüğünde hata var ($duman)"
+              exit 1
+            fi
+          done
           # Godot depoda olmayan dosya üretmemeli (ör. yeni bir betiğin .uid dosyası unutulduysa)
           if [ -n "$(git status --porcelain --untracked-files=all -- shell)" ]; then
             echo "::error::Godot depoda olmayan dosyalar üretti; bunları da depoya ekleyin:"

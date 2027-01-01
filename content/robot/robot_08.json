@@ -1,0 +1,367 @@
+{
+  "format": "nnsim.robot/0.1",
+  "id": "robot_08",
+  "number": 8,
+  "title": "Engelli Koşu",
+  "concept": "Uyarlanan müfredat: geçen ilerler, kalan yineler",
+  "story": "Depoya giden yolda alçak tahtalar var: en çok 4 cm yüksekliğinde, yaklaşık her 1,2 metrede bir. Laboratuvar eğitimi bu kez dört derse böldü; antrenman zor olsun ki sınav kolay gelsin diye dört dersi de 8 cm'lik tahtalarla kurdu. Robotun sırtına bir de pusula taktı. Hedef: 20 saniyede 7 metre.",
+  "new_feature": {
+    "title": "Ders planı ve pusula",
+    "text": "Eğitim artık dört ders. Her robot 1. dersten başlar; dersini geçince bir üst derse çıkar, kalınca bir alt derse iner. Derslerin zeminini (düz ya da en çok 8 cm tahtalar) ve dersi geçmek için kaç metre yürüneceğini garajda sen seçersin. Pusula da robota yolunun yönünü gösterir: yana dönünce bunu fark edip düzeltebilir."
+  },
+  "episode_s": 20,
+  "look": "cayir_sabah",
+  "first_seed": 4,
+  "lesson_plan": {
+    "count": 4,
+    "max_cm": 8,
+    "pass_range": [
+      1,
+      10
+    ],
+    "low": 0.8,
+    "start_x": 1.5,
+    "spacing": [
+      0.9,
+      1.4
+    ],
+    "depth": [
+      0.12,
+      0.3
+    ],
+    "length": 24,
+    "practice_layouts": 5,
+    "stuck_s": 5
+  },
+  "exam_terrain": {
+    "start_x": 1.5,
+    "spacing": [
+      0.9,
+      1.4
+    ],
+    "height": [
+      0.032,
+      0.04
+    ],
+    "depth": [
+      0.12,
+      0.3
+    ],
+    "length": 40
+  },
+  "limits": {
+    "rounds": 300,
+    "max_neurons": 128,
+    "max_robots": 64,
+    "fall_option": true,
+    "sensor_option": true,
+    "compass_option": true,
+    "motor_option": true,
+    "lesson_option": true
+  },
+  "garage": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "robots": 64,
+    "learning": "yavas",
+    "exploration": "cok",
+    "horizon": "uzun",
+    "end_on_fall": true,
+    "terrain_training": false,
+    "push_training": false,
+    "payload_training": false,
+    "scanner": false,
+    "compass": true,
+    "imu": true,
+    "joint_speed": true,
+    "motors": "guclu",
+    "reward": "robot_yuru.py",
+    "params": {
+      "ILERI": 2.0,
+      "DUSME": 10.0
+    },
+    "lessons": [
+      8,
+      8,
+      8,
+      8
+    ],
+    "pass_m": 4
+  },
+  "solution": {
+    "brain": {
+      "layers": 2,
+      "neurons": 64
+    },
+    "robots": 64,
+    "learning": "yavas",
+    "exploration": "cok",
+    "horizon": "uzun",
+    "end_on_fall": true,
+    "terrain_training": false,
+    "push_training": false,
+    "payload_training": false,
+    "scanner": false,
+    "compass": true,
+    "imu": true,
+    "joint_speed": true,
+    "motors": "guclu",
+    "reward": "robot_yuru.py",
+    "params": {
+      "ILERI": 2.0,
+      "DUSME": 10.0
+    },
+    "lessons": [
+      0,
+      2,
+      3,
+      4
+    ],
+    "pass_m": 4
+  },
+  "goals": {
+    "texts": [
+      "3 m yürü",
+      "7 m yürü",
+      "Ustalık: aynısını en çok 180 turluk eğitimle yap"
+    ],
+    "stars": [
+      [
+        {
+          "metric": "distance",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      [
+        {
+          "metric": "distance",
+          "op": ">=",
+          "value": 7
+        }
+      ],
+      [
+        {
+          "metric": "distance",
+          "op": ">=",
+          "value": 7
+        },
+        {
+          "metric": "rounds",
+          "op": "<=",
+          "value": 180
+        }
+      ]
+    ],
+    "histogram": {
+      "metric": "rounds",
+      "label": "Başka eğitimlerde denemenin 7 metreyi ilk geçtiği tur",
+      "unit": "tur",
+      "better": "lower",
+      "values": [
+        155,
+        235,
+        182,
+        178,
+        201,
+        215,
+        196,
+        177
+      ]
+    }
+  },
+  "hints": [
+    {
+      "when": "still",
+      "first_min_cm": 3,
+      "observe": "Robot 20 saniye boyunca ayakta kaldı ama ilk tahtaların önünden ayrılamadı. Eğitimde 'Dersler' grafiğine bak: robotlar hangi derste birikti?",
+      "question": "Yürümeyi hiç bilmeyen bir robot, ilk dersinde bu tahtaların arasında kaç metre gidebilir?",
+      "text": "Dersler baştan zor: yürümeyi bilmeyen robot yüksek tahtayı aşamıyor, aşamadığı için de ondan bir şey öğrenemiyor. Garajda Dünya bloğunu aç ve ders planını kolaydan zora kur: 1. ders düz, 2. ders 2 cm, 3. ders 3 cm, 4. ders 4 cm."
+    },
+    {
+      "when": "short",
+      "first_min_cm": 3,
+      "observe": "Robot ilk tahtalardan sonra ilerleyemedi. Eğitimde 'Dersler' grafiğine bak: robotlar hangi derste birikti?",
+      "question": "Yürümeyi hiç bilmeyen bir robot, ilk dersinde bu tahtaların arasında kaç metre gidebilir?",
+      "text": "Dersler baştan zor: yürümeyi bilmeyen robot yüksek tahtayı aşamıyor, aşamadığı için de ondan bir şey öğrenemiyor. Garajda Dünya bloğunu aç ve ders planını kolaydan zora kur: 1. ders düz, 2. ders 2 cm, 3. ders 3 cm, 4. ders 4 cm."
+    },
+    {
+      "when": "trip",
+      "first_min_cm": 3,
+      "observe": "Robot bir tahtaya takılıp düştü; sınavı izle: ayağını ne kadar kaldırıyor? Eğitimde 'Dersler' grafiğine bak: robotlar hangi derste birikti?",
+      "question": "Yürümeyi hiç bilmeyen bir robot, ilk dersinde bu tahtaların arasında kaç metre gidebilir?",
+      "text": "Dersler baştan zor: yürümeyi bilmeyen robot yüksek tahtayı aşamıyor, aşamadığı için de ondan bir şey öğrenemiyor. Garajda Dünya bloğunu aç ve ders planını kolaydan zora kur: 1. ders düz, 2. ders 2 cm, 3. ders 3 cm, 4. ders 4 cm."
+    },
+    {
+      "when": "slow",
+      "first_min_cm": 3,
+      "observe": "Robot tahtaları geçiyor ama yolu tamamlayamadı. Eğitimde 'Dersler' grafiğine bak: ilk robotlar üst derse kaçıncı turda çıktı?",
+      "question": "Robotlar turlarının çoğunu yürümeyi öğrenerek mi, bir tahtanın önünde bekleyerek mi geçirdi?",
+      "text": "Dersler baştan zor: yürümeyi bilmeyen robot yüksek tahtayı aşamıyor, aşamadığı için de ondan bir şey öğrenemiyor. Garajda Dünya bloğunu aç ve ders planını kolaydan zora kur: 1. ders düz, 2. ders 2 cm, 3. ders 3 cm, 4. ders 4 cm."
+    },
+    {
+      "when": "short",
+      "last_max_cm": 3,
+      "observe": "Robot ilk tahtalardan sonra ilerleyemedi. Garajda son dersin zeminiyle sınavın tahtalarını (4 cm) karşılaştır.",
+      "question": "Robot sınavdaki yükseklikte bir tahtayla eğitimde hiç karşılaştı mı?",
+      "text": "Son ders sınavdan kolay: robot 4 cm'lik tahtayı hiç görmedi. Ders planını sınava kadar çıkar: 1. ders düz, 2. ders 2 cm, 3. ders 3 cm, 4. ders 4 cm."
+    },
+    {
+      "when": "short",
+      "last_min_cm": 6,
+      "observe": "Robot ilk tahtalardan sonra ilerleyemedi. Eğitimde 'Dersler' grafiğine bak: robotlar hangi derste takılıyor?",
+      "question": "Bir dersten ötekine tahta ne kadar yükseliyor? Robot bu adımı atabiliyor mu?",
+      "text": "Dersler arasındaki basamak ya da son ders çok yüksek: robotlar bir derste takılıp kalıyor. Planı küçük adımlarla kur: 1. ders düz, 2. ders 2 cm, 3. ders 3 cm, 4. ders 4 cm."
+    },
+    {
+      "when": "short",
+      "pass_max_m": 3,
+      "observe": "Robot ilk tahtalardan sonra ilerleyemedi. Eğitimde 'Dersler' grafiğine bak: robotlar son derse ne kadar çabuk çıktı?",
+      "question": "Birkaç adım atıp dersi geçen robot, o derste ne öğrendi?",
+      "text": "Dersi geçmek fazla kolay: robotlar yürüyüşleri oturmadan üst derse çıkıyor ve orada takılıyor. Garajda geçme yolunu 8 m yap."
+    },
+    {
+      "when": "short",
+      "compass": false,
+      "observe": "Robot ilk tahtalardan sonra ilerleyemedi. Üstten haritada yolun ne kadar düz olduğuna bak.",
+      "question": "Robot yana döndüğünü nasıl fark edecek?",
+      "text": "Pusula kapalı: robot tahtalara çarptıkça yönünü kaybediyor ve düzeltemiyor. Garajda pusulayı aç."
+    },
+    {
+      "when": "trip",
+      "last_max_cm": 3,
+      "observe": "Robot bir tahtaya takılıp düştü; sınavı izle: ayağını ne kadar kaldırıyor? Garajda son dersin zeminiyle sınavın tahtalarını (4 cm) karşılaştır.",
+      "question": "Robot sınavdaki yükseklikte bir tahtayla eğitimde hiç karşılaştı mı?",
+      "text": "Son ders sınavdan kolay: robot 4 cm'lik tahtayı hiç görmedi. Ders planını sınava kadar çıkar: 1. ders düz, 2. ders 2 cm, 3. ders 3 cm, 4. ders 4 cm."
+    },
+    {
+      "when": "trip",
+      "last_min_cm": 6,
+      "observe": "Robot bir tahtaya takılıp düştü; sınavı izle: ayağını ne kadar kaldırıyor? Eğitimde 'Dersler' grafiğine bak: robotlar hangi derste takılıyor?",
+      "question": "Bir dersten ötekine tahta ne kadar yükseliyor? Robot bu adımı atabiliyor mu?",
+      "text": "Dersler arasındaki basamak ya da son ders çok yüksek: robotlar bir derste takılıp kalıyor. Planı küçük adımlarla kur: 1. ders düz, 2. ders 2 cm, 3. ders 3 cm, 4. ders 4 cm."
+    },
+    {
+      "when": "trip",
+      "pass_max_m": 3,
+      "observe": "Robot bir tahtaya takılıp düştü; sınavı izle: ayağını ne kadar kaldırıyor? Eğitimde 'Dersler' grafiğine bak: robotlar son derse ne kadar çabuk çıktı?",
+      "question": "Birkaç adım atıp dersi geçen robot, o derste ne öğrendi?",
+      "text": "Dersi geçmek fazla kolay: robotlar yürüyüşleri oturmadan üst derse çıkıyor ve orada takılıyor. Garajda geçme yolunu 8 m yap."
+    },
+    {
+      "when": "trip",
+      "compass": false,
+      "observe": "Robot bir tahtaya takılıp düştü; sınavı izle: ayağını ne kadar kaldırıyor? Üstten haritada yolun ne kadar düz olduğuna bak.",
+      "question": "Robot yana döndüğünü nasıl fark edecek?",
+      "text": "Pusula kapalı: robot tahtalara çarptıkça yönünü kaybediyor ve düzeltemiyor. Garajda pusulayı aç."
+    },
+    {
+      "when": "still",
+      "last_max_cm": 3,
+      "observe": "Robot ilk tahtaların önünden ayrılamadı. Garajda son dersin zeminiyle sınavın tahtalarını (4 cm) karşılaştır.",
+      "question": "Robot sınavdaki yükseklikte bir tahtayla eğitimde hiç karşılaştı mı?",
+      "text": "Son ders sınavdan kolay: robot 4 cm'lik tahtayı hiç görmedi. Ders planını sınava kadar çıkar: 1. ders düz, 2. ders 2 cm, 3. ders 3 cm, 4. ders 4 cm."
+    },
+    {
+      "when": "still",
+      "last_min_cm": 6,
+      "observe": "Robot ilk tahtaların önünden ayrılamadı. Eğitimde 'Dersler' grafiğine bak: robotlar hangi derste takılıyor?",
+      "question": "Bir dersten ötekine tahta ne kadar yükseliyor? Robot bu adımı atabiliyor mu?",
+      "text": "Dersler arasındaki basamak ya da son ders çok yüksek: robotlar bir derste takılıp kalıyor. Planı küçük adımlarla kur: 1. ders düz, 2. ders 2 cm, 3. ders 3 cm, 4. ders 4 cm."
+    },
+    {
+      "when": "still",
+      "pass_max_m": 3,
+      "observe": "Robot ilk tahtaların önünden ayrılamadı. Eğitimde 'Dersler' grafiğine bak: robotlar son derse ne kadar çabuk çıktı?",
+      "question": "Birkaç adım atıp dersi geçen robot, o derste ne öğrendi?",
+      "text": "Dersi geçmek fazla kolay: robotlar yürüyüşleri oturmadan üst derse çıkıyor ve orada takılıyor. Garajda geçme yolunu 8 m yap."
+    },
+    {
+      "when": "still",
+      "compass": false,
+      "observe": "Robot ilk tahtaların önünden ayrılamadı. Üstten haritada yolun ne kadar düz olduğuna bak.",
+      "question": "Robot yana döndüğünü nasıl fark edecek?",
+      "text": "Pusula kapalı: robot tahtalara çarptıkça yönünü kaybediyor ve düzeltemiyor. Garajda pusulayı aç."
+    },
+    {
+      "when": "slow",
+      "last_max_cm": 3,
+      "observe": "Robot tahtaları geçiyor ama yolu tamamlayamadı. Garajda son dersin zeminiyle sınavın tahtalarını (4 cm) karşılaştır.",
+      "question": "Robot sınavdaki yükseklikte bir tahtayla eğitimde hiç karşılaştı mı?",
+      "text": "Son ders sınavdan kolay: robot 4 cm'lik tahtayı hiç görmedi. Ders planını sınava kadar çıkar: 1. ders düz, 2. ders 2 cm, 3. ders 3 cm, 4. ders 4 cm."
+    },
+    {
+      "when": "slow",
+      "last_min_cm": 6,
+      "observe": "Robot tahtaları geçiyor ama yolu tamamlayamadı. Eğitimde 'Dersler' grafiğine bak: robotlar hangi derste takılıyor?",
+      "question": "Bir dersten ötekine tahta ne kadar yükseliyor? Robot bu adımı atabiliyor mu?",
+      "text": "Dersler arasındaki basamak ya da son ders çok yüksek: robotlar bir derste takılıp kalıyor. Planı küçük adımlarla kur: 1. ders düz, 2. ders 2 cm, 3. ders 3 cm, 4. ders 4 cm."
+    },
+    {
+      "when": "slow",
+      "pass_max_m": 3,
+      "observe": "Robot tahtaları geçiyor ama yolu tamamlayamadı. Eğitimde 'Dersler' grafiğine bak: robotlar son derse ne kadar çabuk çıktı?",
+      "question": "Birkaç adım atıp dersi geçen robot, o derste ne öğrendi?",
+      "text": "Dersi geçmek fazla kolay: robotlar yürüyüşleri oturmadan üst derse çıkıyor ve orada takılıyor. Garajda geçme yolunu 8 m yap."
+    },
+    {
+      "when": "slow",
+      "compass": false,
+      "observe": "Robot tahtaları geçiyor ama yolu tamamlayamadı. Üstten haritada yolun ne kadar düz olduğuna bak.",
+      "question": "Robot yana döndüğünü nasıl fark edecek?",
+      "text": "Pusula kapalı: robot tahtalara çarptıkça yönünü kaybediyor ve düzeltemiyor. Garajda pusulayı aç."
+    },
+    {
+      "when": "third",
+      "pass_max_m": 6,
+      "observe": "Robot 7 metreyi geçti. Eğitimde iki grafiğe birlikte bak: robotların çoğu son derse çıktığında deneme yürüyüşü kaç metreydi?",
+      "question": "Robotlar son derse çıktıklarında o tahtalarda yürüyebiliyor muydu? Dersi geçme kuralı onları erken mi çıkarıyor?",
+      "text": "Dersi geçmek kolay olunca robotlar, yürüyüşleri oturmadan son derse çıkıyor ve orada oyalanıyor. Geçme yolunu 8 m yap ve yeniden eğit; deneme yürüyüşü 7 metreyi geçince 'Sınava geç'e bas: en çok 180. turda."
+    },
+    {
+      "when": "third",
+      "observe": "Robot 7 metreyi geçti, ama eğitim 180 turdan uzun sürdü. Eğitimde deneme yürüyüşleri 7 metreyi kaçıncı turda geçti?",
+      "question": "O turdan sonrası sınav için gerekli miydi?",
+      "text": "Planın hazır. Yeniden eğit ve deneme yürüyüşü 7 metreyi geçince 'Sınava geç'e bas: en çok 180. turda."
+    },
+    {
+      "when": "trip",
+      "observe": "Robot bir tahtaya takılıp düştü; sınavı izle: ayağını ne kadar kaldırıyor?",
+      "text": "Ders planın kolaydan zora gidiyor, ama robot bu kez bir tahtaya takıldı. Yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "still",
+      "observe": "Robot ayakta kaldı ama ilerlemedi. Eğitimde 'Dersler' grafiğine ve deneme yürüyüşlerine bak.",
+      "text": "Robot yürümeyi öğrenemedi. Beyni (2 katman × 64 nöron), sensörleri ve motorları denetle; hepsi doğruysa yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "short",
+      "observe": "Robot birkaç tahta geçip durdu. Eğitimde deneme yürüyüşlerine bak: yol turlar boyunca uzuyor mu?",
+      "text": "Robot tahtaları geçmeyi öğrendi ama çok temkinli. Yeniden eğit: her eğitim farklı başlar."
+    },
+    {
+      "when": "slow",
+      "observe": "Robot tahtaları geçiyor ama 7 metreye varamadı. Eğitimde deneme yürüyüşlerine bak: yol turlar boyunca uzuyor mu?",
+      "text": "Ders planın kolaydan zora gidiyor, ama robot temkinli yürüyor. Yeniden eğit: her eğitim farklı başlar."
+    }
+  ],
+  "rewards": [
+    {
+      "file": "robot_yuru.py",
+      "title": "Yürü",
+      "text": "İleri gittiği her metre puan, ayakta kalmak da biraz puan; yana kayma ve düşme cezalı."
+    }
+  ],
+  "prediction": {
+    "question": "Sınavdakinin iki katı yükseklikte tahtalarla çalışan robot sınavda ne yapar?",
+    "options": [
+      "Sınav ona kolay gelir, 7 metreyi rahat geçer",
+      "Daha ilk tahtalarda kalır",
+      "7 metreyi geçer ama sonunda düşer"
+    ],
+    "answer": 1,
+    "explain": "Zor antrenman ancak yapabilene yarar. Yürümeyi bilmeyen robotlar 8 cm'lik ilk tahtada takıldı; neredeyse hiçbiri 1. dersi geçemediği için 300 tur boyunca aynı duvarın önünde kaldılar. 8 cm'yi aşmayı öğrenemediler; sınavdaki 4 cm'lik tahtalarda da 7 metreye varamadılar. Kolaydan zora giden bir planda robot önce düz zeminde yürümeyi, sonra her derste biraz daha yükseğe adım atmayı öğrenir; geçen ilerler, kalan yineler."
+  }
+}

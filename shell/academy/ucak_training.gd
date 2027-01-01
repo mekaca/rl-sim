@@ -45,6 +45,10 @@ var args: Dictionary = {}
 var def: Dictionary = {}
 var route: Dictionary = {}
 var landing := false
+## Meydan turu: önce rota noktaları, sonra aynı piste iniş (`_final`)
+var circuit := false
+## Uçuş başladığında varılmış sayılan nokta (meydan turunda uçuşların bir kısmı rotanın ortasından başlar)
+var ep_wp0 := PackedInt32Array()
 var wps: Array = []
 var finish_wp := 0
 var episode_s := 60.0
@@ -128,6 +132,10 @@ var view
 var pfd
 var brain
 var chart
+## Meydan turunda uçakların turun neresinde olduğu ve başlığındaki not
+var strip
+var strip_note: Label
+var _legs: Array = []
 var sel_label: Label
 var sel_info: Label
 var banner: PanelContainer
@@ -162,6 +170,7 @@ func open(a: Dictionary) -> void:
 	var lim: Dictionary = def["limits"]
 	route = JSON.parse_string(airfield.route_json(mode == "exam"))
 	landing = route.get("landing", null) is Dictionary
+	circuit = bool(route.get("circuit", false))
 	wps = []
 	for w in route.get("waypoints", []):
 		wps.append(UcakView._v3(w))
@@ -227,6 +236,13 @@ func open(a: Dictionary) -> void:
 		chart.goals = def.get("goals", {})
 		chart.setup = _setup
 		Egitim.put_chart(ui, chart)
+		if circuit:
+			var side: Array = Egitim.beside_chart(ui, "Deneyim · her nokta bir uçak", 360.0)
+			strip = UcakCharts.LegStrip.new()
+			strip.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			strip.tooltip_text = "Uçaklar turun neresinde: → 1, birinci noktaya giderken; sonuncusu son yaklaşma ve iniş. Yüzdeler, bu eğitimde o parçada geçen uçuş zamanı: beyin orayı ne kadar çalıştı? İzlenen uçak turuncu."
+			(side[0] as VBoxContainer).add_child(strip)
+			strip_note = side[1]
 		ui.set_legend([[UI.TEXT2, "ortalama ödül", "cizgi"]])
 	else:
 		ui.controls.add_child(UI.button("Sonuca dön  →" if args.get("replay", false) else "Sonucu göster  →", "Primary", _finish_exam))
@@ -234,7 +250,7 @@ func open(a: Dictionary) -> void:
 	# Sağ sütun: canlı şema ya da hakem kaydı ve göstergeler
 	var sv: VBoxContainer = ui.block("sensors", "Sensörler" if mode == "train" else "Uçağın göstergeleri")
 	pfd = UcakCharts.Pfd.new()
-	pfd.landing = landing
+	pfd.landing = landing and not circuit
 	pfd.custom_minimum_size = Vector2(360, 206)
 	sv.add_child(pfd)
 	pfd_note = UI.para("", 14, UI.MUTED)
@@ -256,7 +272,7 @@ func open(a: Dictionary) -> void:
 		reward_rows = Egitim.scroll_rows(rv)
 	else:
 		pfd_note.queue_free()
-		ui.hakem.event(0.0, "Sınav başladı: " + ("son yaklaşmada" if landing else "pistin başında") + (", rüzgâr var" if route.get("exam_wind", null) is Dictionary else ""))
+		ui.hakem.event(0.0, "Sınav başladı: " + ("son yaklaşmada" if landing and not circuit else "pistin başında") + (", rüzgâr var" if route.get("exam_wind", null) is Dictionary else ""))
 
 	view.build(def, route)
 	_set_speed(clampi(int(app.opts.get("speed-index", Ayarlar.speed_index(SPEEDS, mode != "train"))), 0, SPEEDS.size() - 1))
@@ -402,7 +418,9 @@ func _reset_display() -> void:
 	ep_steps.resize(n)
 	ep_air.resize(n)
 	ep_td.resize(n)
+	ep_wp0.resize(n)
 	for i in n:
+		ep_wp0[i] = int(head[i * POSE + 11])
 		var st = JSON.parse_string(airfield.plane_state_json(i))
 		ep_steps[i] = int(round(float(st.get("time", 0.0)) / DT)) if st is Dictionary else 0
 		ep_air[i] = 1 if st is Dictionary and not bool(st.get("on_ground", true)) else 0
@@ -437,8 +455,13 @@ func _pos(p: PackedFloat32Array, k: int) -> Vector3:
 	return Vector3(p[k], p[k + 1], p[k + 2])
 
 
+## Uçak inişte mi: iniş görevinde hep, meydan turunda bütün noktalardan sonra
+func _final(p: PackedFloat32Array, k: int) -> bool:
+	return landing and (not circuit or int(p[k + 11]) >= wps.size())
+
+
 func _target(p: PackedFloat32Array, k: int) -> Vector3:
-	if landing or wps.is_empty():
+	if _final(p, k) or wps.is_empty():
 		return aim_pos
 	return wps[int(p[k + 11]) % wps.size()]
 
@@ -456,6 +479,9 @@ func _detect(a: PackedFloat32Array, b: PackedFloat32Array, ends: PackedFloat32Ar
 		ep_air.fill(0)
 		ep_td.resize(n)
 		ep_td.fill(0)
+		ep_wp0.resize(n)
+		for i in n:
+			ep_wp0[i] = int(b[i * POSE + 11])
 	if a.size() != b.size():
 		ends_prev = ends
 		return events
@@ -511,6 +537,7 @@ func _detect(a: PackedFloat32Array, b: PackedFloat32Array, ends: PackedFloat32Ar
 		ep_steps[i] = 0
 		ep_air[i] = 0
 		ep_td[i] = 0
+		ep_wp0[i] = int(b[k + 11])
 	ends_prev = ends
 	return events
 
@@ -562,13 +589,15 @@ func _consume(delta: float) -> float:
 
 
 ## Öndeki uçak (görüntü için): rotada en çok noktaya varan, eşitlikte sıradaki noktaya en yakın;
-## inişte nişan noktasına en yakın
+## inişte nişan noktasına en yakın. Meydan turunda uçuşun başladığı yerden sonraki noktalar sayılır:
+## son yaklaşmadan başlayan uçak hep öndeki sayılmasın.
 func _score(i: int) -> float:
 	var k := i * POSE
 	var p := _pos(shown_cur, k)
-	if landing:
+	if landing and not circuit:
 		return -p.distance_to(aim_pos)
-	return shown_cur[k + 11] * 3000.0 - p.distance_to(_target(shown_cur, k)) + (300.0 if shown_cur[k + 15] < 0.5 else 0.0)
+	var got := shown_cur[k + 11] - float(ep_wp0[i] if circuit and i < ep_wp0.size() else 0)
+	return got * 3000.0 - p.distance_to(_target(shown_cur, k)) + (300.0 if shown_cur[k + 15] < 0.5 else 0.0)
 
 
 func _leader(n: int) -> int:
@@ -635,12 +664,15 @@ func _flight_summary(st: Dictionary) -> String:
 	var label := String(st.get("end_label", ""))
 	if label == "":
 		label = UcakCharts.end_text(end)
-	if landing:
-		var sink = st.get("touchdown_sink", null)
+	var sink = st.get("touchdown_sink", null)
+	if landing and not circuit:
 		if sink == null:
 			return "%s, %s sn, teker koymadı" % [label, UI.num(t)]
 		return "%s, %s sn, teker koyma %s m/s" % [label, UI.num(t), UI.num(float(sink), 1)]
-	return "%s, %d nokta, %s sn" % [label, int(st.get("waypoints", 0)), UI.num(t)]
+	var out := "%s, %d nokta, %s sn" % [label, int(st.get("waypoints", 0)), UI.num(t)]
+	if circuit and sink != null:
+		out += ", teker koyma %s m/s" % UI.num(float(sink), 1)
+	return out
 
 
 func _budget_done() -> void:
@@ -683,6 +715,8 @@ func _process(delta: float) -> void:
 	_render(delta, sim_dt)
 	if _frame % 2 == 0:
 		_update_panels()
+	if strip != null and _frame % 6 == 0:
+		_update_strip()
 
 
 func _process_train(delta: float) -> float:
@@ -872,7 +906,7 @@ func _replay_pose(t: float, dt: float) -> PackedFloat32Array:
 	var up0 := (Vector3.UP - fwd * fwd.dot(Vector3.UP)).normalized()
 	# Sola dönüşte (+) sol kanat aşağı: yukarı yönü uçağın soluna yatar
 	var up := up0.rotated(fwd, -_replay_bank)
-	if not wps.is_empty():
+	if not wps.is_empty() and not (circuit and replay_reached >= wps.size()):
 		var nxt: Vector3 = wps[replay_reached % wps.size()]
 		if p.distance_to(nxt) <= float(route.get("radius", 40.0)):
 			replay_reached += 1
@@ -928,6 +962,8 @@ func _render(delta: float, sim_dt: float) -> void:
 		if w.size() == 3:
 			wind = Vector3(w[0], w[1], w[2])
 	var next := int(shown_cur[sel * POSE + 11]) % maxi(wps.size(), 1) if not wps.is_empty() else -1
+	if circuit and _final(shown_cur, sel * POSE):
+		next = -1
 	view.update_view(shown_prev, shown_cur, alpha, sel, next, wind, sim_dt, delta)
 
 
@@ -938,7 +974,7 @@ func _pick_sel(n: int) -> void:
 	sel = clampi(sel, 0, n - 1)
 	if follow_leader:
 		var lead := _leader(n)
-		var margin := 1e9 if landing else 1500.0
+		var margin := 1e9 if landing and not circuit else 1500.0
 		if lead != sel and (_sel_reset or _score(lead) > _score(sel) + margin):
 			sel = lead
 	_sel_reset = false
@@ -955,7 +991,7 @@ func _update_replay_panels() -> void:
 	pfd.queue_redraw()
 	sel_label.text = "Hızlı ileri · en yeni deneme uçuşu (%d. tur) · tekrar" % replay_round
 	var line := "%s sn · %s m/s · %s m irtifa" % [UI.num(replay_t, 1), UI.num(_replay_vel.length(), 0), UI.num(float(iv["altitude"]), 0)]
-	if landing:
+	if _final(shown_cur, 0):
 		line = "nişana %s m · %s" % [UI.num(float(iv["aim_dist"]), 0), line]
 	else:
 		line = "%d nokta · %s" % [replay_reached, line]
@@ -993,6 +1029,7 @@ const METRICS := {
 	"touchdown_sink": ["teker koyma # m/s", 1, 1, "piste değmedi"],
 	"touchdown_error": ["nişana # m", 0], "centerline": ["orta çizgiye # m", 1], "finish_time": ["# sn", 1],
 	"rounds": ["# tur eğitim", 0], "neurons": ["# nöron", 0], "curriculum": ["kolay başlangıç %#", 0, 100],
+	"start_places": ["# başlangıç yeri", 0],
 }
 
 
@@ -1013,7 +1050,10 @@ func _exam_watch(iv: Dictionary, st: Dictionary, t: float) -> void:
 				"waypoints", "finished":
 					parts.append("%d / %d nokta" % [got, finish_wp if finish_wp > 0 else wps.size()])
 				"landed":
-					parts.append("pistte" if ground else "nişana %s m" % UI.num(float(iv.get("aim_dist", 0.0)), 0))
+					if circuit and not bool(iv["on_final"]):
+						parts.append("önce %d nokta" % wps.size())
+					else:
+						parts.append("pistte" if ground else "nişana %s m" % UI.num(float(iv.get("aim_dist", 0.0)), 0))
 				"touchdown_sink":
 					parts.append("alçalma %s m/s" % UI.num(maxf(-float(iv["vs"]), 0.0), 1))
 				"centerline":
@@ -1021,16 +1061,17 @@ func _exam_watch(iv: Dictionary, st: Dictionary, t: float) -> void:
 				"rounds":
 					parts.append("%d tur eğitildi" % airfield.generation())
 		ui.hakem.goal(k, "izleniyor", " · ".join(PackedStringArray(parts)))
-	if not landing and not ground and alt > 1.0 and not _said.has("kalkis"):
+	var final := bool(iv["on_final"])
+	if (circuit or not landing) and not ground and alt > 1.0 and not _said.has("kalkis"):
 		_said["kalkis"] = true
 		ui.hakem.event(t, "Havalandı: %s m/s" % UI.num((iv["vel"] as Vector3).length(), 0))
 	if got > int(_said.get("nokta", 0)):
 		_said["nokta"] = got
 		ui.hakem.event(t, "%d. noktaya vardı, %s m irtifa" % [got, UI.num(alt, 0)])
-	if landing and alt < 30.0 and not _said.has("alcak"):
+	if final and alt < 30.0 and not _said.has("alcak"):
 		_said["alcak"] = true
 		ui.hakem.event(t, "30 m: alçalma %s m/s" % UI.num(maxf(-float(iv["vs"]), 0.0), 1))
-	if landing and ground and not _said.has("teker"):
+	if final and ground and not _said.has("teker"):
 		_said["teker"] = true
 		var sink = st.get("touchdown_sink", null)
 		ui.hakem.event(t, "Teker koydu" + (": %s m/s" % UI.num(float(sink), 1) if sink != null else ""))
@@ -1095,7 +1136,8 @@ func _instrument_values(k: int, st: Dictionary, vel_override: Vector3 = Vector3.
 	var yaw_t := atan2(-d.z, d.x)
 	v["target_bearing"] = wrapf(rad_to_deg(yaw_p - yaw_t), -180.0, 180.0)
 	v["target_dist"] = d.length()
-	if landing:
+	v["on_final"] = _final(shown_cur, k)
+	if v["on_final"]:
 		var rel := pos - rw_start
 		var along := rel.dot(rw_dir)
 		var ad := aim_m - along
@@ -1106,8 +1148,6 @@ func _instrument_values(k: int, st: Dictionary, vel_override: Vector3 = Vector3.
 		v["sink"] = st.get("touchdown_sink", null)
 	else:
 		v["target_name"] = "%d. noktaya" % (int(shown_cur[k + 11]) % maxi(wps.size(), 1) + 1)
-	if not landing:
-		v.erase("sink")
 	v["vel"] = vel
 	return v
 
@@ -1128,7 +1168,9 @@ func _update_panels() -> void:
 	var t := float(ep_steps[sel]) * DT if sel < ep_steps.size() and mode == "train" and not practice else float(st.get("time", 0.0))
 	var spd := (iv["vel"] as Vector3).length()
 	var line := ""
-	if landing:
+	if circuit:
+		pfd.landing = bool(iv["on_final"])
+	if bool(iv["on_final"]):
 		var ge := float(iv["glide_err"])
 		var gtxt := "süzülüş yolunda" if absf(ge) < 3.0 else ("süzülüş yolunun %s m %s" % [UI.num(absf(ge), 0), "üstünde" if ge > 0.0 else "altında"])
 		if bool(iv["on_ground"]):
@@ -1187,7 +1229,7 @@ func _describe(act: PackedFloat32Array, iv: Dictionary) -> String:
 	if thr > 0.8:
 		parts.append("tam gaza yakın")
 	elif thr < 0.2:
-		parts.append("gazı kısmış" + (", tekerlekleri frenliyor" if landing and bool(iv.get("on_ground", false)) and act[3] < -0.2 else ""))
+		parts.append("gazı kısmış" + (", tekerlekleri frenliyor" if bool(iv.get("on_final", false)) and bool(iv.get("on_ground", false)) and act[3] < -0.2 else ""))
 	else:
 		parts.append("gaz %%%d" % int(round(thr * 100)))
 	if act[0] > 0.25:
@@ -1306,6 +1348,11 @@ func _after_rounds(count: int) -> void:
 	var hist = JSON.parse_string(airfield.history_json())
 	if not hist is Array:
 		return
+	_legs = []
+	for r in hist.slice(maxi(0, hist.size() - 2)):
+		if r.get("legs", null) is Array:
+			_legs.append(r["legs"])
+	_update_strip()
 	if chart != null:
 		chart.rounds = hist
 		chart.queue_redraw()
@@ -1333,6 +1380,40 @@ func _after_rounds(count: int) -> void:
 	_refresh_top()
 
 
+## Deneyim şeridi: noktalar canlı eğitimde uçakların şimdiki yeri, Hızlı ileride ve denemede son turda
+## her parçada ortalama kaç uçak olduğu; yüzdeler eğitimin başından beri
+func _update_strip() -> void:
+	if strip == null:
+		return
+	var parts := wps.size() + 1
+	var c: Array = []
+	c.resize(parts)
+	c.fill(0)
+	strip.mine = -1
+	var n := shown_cur.size() / POSE
+	if not practice and not user_ff and n > 1:
+		for i in n:
+			c[clampi(int(shown_cur[i * POSE + 11]), 0, parts - 1)] += 1
+		strip.mine = clampi(int(shown_cur[sel * POSE + 11]), 0, parts - 1)
+	elif not _legs.is_empty():
+		for k in parts:
+			var before := float(_legs[0][k]) if _legs.size() > 1 else 0.0
+			c[k] = roundi((float(_legs[_legs.size() - 1][k]) - before) / ROLLOUT)
+	else:
+		c[0] = int(_setup.get("planes", 64))
+	strip.counts = c
+	strip.share = []
+	if not _legs.is_empty():
+		var all: Array = _legs[_legs.size() - 1]
+		var sum := 0.0
+		for x in all:
+			sum += float(x)
+		for x in all:
+			strip.share.append(float(x) / maxf(sum, 1.0))
+		strip_note.text = "inişte " + UcakCharts.share_text(strip.share[parts - 1])
+	strip.queue_redraw()
+
+
 ## Ödül hackleme uyarısı (bir kez): son ~10 turun ortalama ödülü eğitimin başındakinden belirgin
 ## biçimde yüksek ama deneme uçuşu hedefe yaklaşmadı (rotada varılan nokta, inişte pistte durmak)
 func _hack_check(hist: Array) -> void:
@@ -1344,12 +1425,17 @@ func _hack_check(hist: Array) -> void:
 		var e: Dictionary = r.get("eval", {})
 		var end := String(e.get("end", ""))
 		rw.append(float(r.get("mean_return", 0.0)))
-		if landing:
-			gl.append(1.0 if end == "landed" else (0.5 if e.get("touchdown_sink", null) != null else 0.0))
+		var down := 1.0 if end == "landed" else (0.5 if e.get("touchdown_sink", null) != null else 0.0)
+		if circuit:
+			gl.append(float(e.get("waypoints", 0)) + 2.0 * down)
+		elif landing:
+			gl.append(down)
 		else:
 			gl.append(float(e.get("waypoints", 0)) + (1.0 if end == "finished" else 0.0))
 	var full := 1.0
-	if not landing:
+	if circuit:
+		full = float(wps.size()) + 2.0
+	elif not landing:
 		full = float(finish_wp if finish_wp > 0 else route.get("waypoints", []).size()) + 1.0
 	if Kesif.reward_hacking(rw, gl, full, int(airfield.budget())):
 		_hack_said = true
@@ -1393,7 +1479,9 @@ func _short(r: Dictionary) -> String:
 	var end := String(e.get("end", ""))
 	var stars := UcakCharts.stars_of(e, def.get("goals", {}), _setup)
 	var st := " · " + "★".repeat(stars) if stars > 0 else ""
-	if landing:
+	if circuit and end == "landed":
+		return "tur tamam, indi, %s sn%s" % [UI.num(float(e.get("time_s", 0.0))), st]
+	if landing and not circuit:
 		if e.get("touchdown_sink", null) != null:
 			return "%s, teker koyma %s m/s%s" % [UcakCharts.END_SHORT.get(end, end), UI.num(float(e["touchdown_sink"]), 1), st]
 		return "%s%s" % [UcakCharts.END_SHORT.get(end, end), st]
@@ -1408,9 +1496,11 @@ func _narrate(r: Dictionary) -> String:
 	var end := String(e.get("end", ""))
 	var t := float(e.get("time_s", 0.0))
 	var out := ""
-	if landing:
+	if landing and (not circuit or int(e.get("waypoints", 0)) >= wps.size()):
 		var sink = e.get("touchdown_sink", null)
-		if sink == null:
+		if sink == null and circuit:
+			out = "Deneme uçuşu %d noktanın hepsinden geçti, ama teker koymadan %s (%s sn)." % [wps.size(), UcakCharts.end_text(end), UI.num(t)]
+		elif sink == null:
 			if end == "timeout":
 				out = "Deneme uçuşu %s sn boyunca hiç teker koymadı." % UI.num(t)
 			else:
@@ -1420,7 +1510,9 @@ func _narrate(r: Dictionary) -> String:
 			var dd := float(e.get("touchdown_along", 0.0)) - float(e.get("aim_m", aim_m))
 			out = "Deneme uçuşu %s sn'de teker koydu: %s m/s alçalma, nişanın %d m %s, eksenden %s m." % [UI.num(td), UI.num(float(sink), 1), int(round(absf(dd))), "ötesinde" if dd > 0.0 else "önünde", UI.num(float(e.get("touchdown_offset", 0.0)), 0)]
 			var nominal := float(route["landing"].get("start_dist", 1000.0)) / float(route["landing"].get("speed", 33.0))
-			if td < nominal * 0.72:
+			if circuit:
+				out = out.replace("Deneme uçuşu ", "Deneme uçuşu %d noktadan geçip " % wps.size())
+			elif td < nominal * 0.72:
 				out += " Acele etti: süzülüş hızıyla yaklaşma yaklaşık %s sn sürerdi." % UI.num(nominal, 0)
 			if end == "landed":
 				out += " Pistte durdu!"
@@ -1467,7 +1559,7 @@ func _observe() -> void:
 		var gs := Vector2(v.x, v.z).length()
 		var ground := shown_cur[k + 15] > 0.5
 		var along := (p - rw_start).dot(rw_dir)
-		if landing:
+		if _final(shown_cur, k):
 			var ad := aim_m - along
 			var ge := (p.y - rest_h) - maxf(ad, 0.0) * tan(deg_to_rad(glide))
 			if not ground and v.length() > 42.0:

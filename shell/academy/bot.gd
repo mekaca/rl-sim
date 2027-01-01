@@ -727,6 +727,7 @@ const HINT_TOGGLES := [
 	["denge sensörünü", "Denge sensörü"],
 	["eklem hızı sensörlerini", "Eklem hızı sensörleri"],
 	["yükseklik tarayıcısını", "Yükseklik tarayıcısı"],
+	["pusulayı", "Pusula"],
 ]
 ## "paralel … sayısını N yap": ipucundaki ad → kaydırıcının başlığı
 const HINT_COUNTS := {"drone": "Paralel drone", "uçak": "Paralel uçak", "robot": "Paralel robot"}
@@ -1020,6 +1021,8 @@ func _num_short(x: float) -> String:
 ##     "denge sensörünü aç", "eklem hızı sensörlerini aç" (ve "kapat")
 ##   sayı: "paralel drone sayısını N yap" (uçak, robot)
 ##   müfredat: "müfredatı %N yap" (eski dil: "müfredatı aç" → %50)
+##   ders planı: "1. ders düz, 2. ders 4 cm", "geçme yolunu 3 m yap"
+##   meydan turu: "'Rotanın ortası' payını 2 yap"
 ##   "Sınava geç" diyen ipucu için garajda bir şey yapılmaz: bot eğitimde yıldızın tur hedefini aşmadan
 ##   sınava girer (rounds_train); "yeniden eğit" diyen ipucu aynı kurulumla yeniden eğitir.
 ## Garaj açık olmalı. Dönüş: bir şey yapıldı mı (ya da ipucu yalnızca erken sınavı ya da yeniden eğitmeyi
@@ -1099,6 +1102,21 @@ func follow_mastery_hint(hint: String, d: Dictionary) -> bool:
 	elif h.contains("müfredatı aç") and slider("Müfredat") != null and slider("Müfredat").value < 1.0:
 		if await drag_slider("Müfredat", 50.0):
 			_changes.append("müfredat %50")
+			did = true
+	# Ders planı: "1. ders düz, 2. ders 4 cm", "geçme yolunu 3 m yap"
+	for m in _hint_find(hint, "([1-9])\\. ders(?:i)? (düz|[0-9]+ cm)"):
+		var high := 0.0 if String(m[1]).to_lower() == "düz" else float(String(m[1]).split(" ")[0])
+		if await drag_slider("%s. ders" % m[0], high):
+			_changes.append("%s. ders %d cm" % [m[0], int(high)])
+			did = true
+	# Meydan turu: "'Rotanın ortası' payını 2 yap"
+	for m in _hint_find(hint, "'([^']+)' payını ([0-4]) yap"):
+		if await drag_slider(String(m[0]), float(m[1])):
+			_changes.append("%s payı %s" % [String(m[0]).to_lower(), m[1]])
+			did = true
+	for m in _hint_find(hint, "geçme yolunu ([0-9]+) m yap"):
+		if await drag_slider(PASS_TITLE, float(m[0])):
+			_changes.append("geçme yolu %s m" % m[0])
 			did = true
 	# Ödülün kaydırıcıları (ödül kartı değiştiyse yeni kartın kaydırıcıları): "'Yumuşak değme' kaydırıcısını
 	# artır (ör. 100)", "'Harcanan enerji' cezasını büyüt (ör. 0,02)"
@@ -1347,6 +1365,12 @@ func _set_plane_solution(d: Dictionary) -> void:
 	if slider("Müfredat") != null:
 		if await drag_slider("Müfredat", roundf(float(sol.get("curriculum", 0.0)) * 100.0)):
 			_changes.append("müfredat %%%d" % int(roundf(float(sol.get("curriculum", 0.0)) * 100.0)))
+	# Meydan turu: eğitim uçuşlarının başladığı yerlerin payları
+	if bool(d["limits"].get("starts_option", false)):
+		var shares: Array = sol.get("starts", [1, 0, 0])
+		for k in shares.size():
+			if await drag_slider(START_TITLES[k], float(shares[k])):
+				_changes.append("%s payı %d" % [START_TITLES[k].to_lower(), int(shares[k])])
 	await _press_toggle(g, "variety_btn", "variety", bool(sol.get("variety", true)), true)
 	await _press_toggle(g, "wind_btn", "wind_training", bool(sol.get("wind_training", false)), false)
 	# Ödülün kaydırıcıları: başlıkları ödül dosyasının param etiketleri
@@ -1379,6 +1403,11 @@ func _same_setup(a: Dictionary, b: Dictionary) -> bool:
 			return false
 	if absf(float(a.get("curriculum", 0.0)) - float(b.get("curriculum", 0.0))) > 0.011:
 		return false
+	var sa: Array = a.get("starts", [1, 0, 0])
+	var sb: Array = b.get("starts", [1, 0, 0])
+	for k in 3:
+		if absf(float(sa[k]) - float(sb[k])) > 1e-3:
+			return false
 	if int(a["brain"]["layers"]) != int(b["brain"]["layers"]) or int(a["brain"]["neurons"]) != int(b["brain"]["neurons"]):
 		return false
 	var pa: Dictionary = a.get("params", {})
@@ -1394,7 +1423,11 @@ func _plane_text() -> String:
 	var ev: Dictionary = _last.get("eval", {})
 	var end := String(_last.get("end", "?"))
 	var out := "%d ★, %s, %.1f sn" % [int(_last.get("stars", 0)), end, float(ev.get("time_s", 0.0))]
-	if ev.get("aim_m", null) != null:
+	if ev.get("touchdown_sink", null) != null and int(ev.get("waypoints", 0)) > 0:
+		# Meydan turu
+		return out + ", %d nokta, teker koyma %.2f m/s, durduğu yer %s m" % [int(ev["waypoints"]), float(ev["touchdown_sink"]),
+			_fmt(ev.get("stop_along", null), "%.0f")] + _air_tail()
+	if ev.get("aim_m", null) != null and ev.get("liftoff_s", null) == null:
 		var ta = ev.get("touchdown_along", null)
 		out += ", teker koyma %s m/s, nişana göre %s m, eksenden %s m, durduğu yer %s m" % [
 			_fmt(ev.get("touchdown_sink", null), "%.2f"),
@@ -1434,6 +1467,12 @@ func _press_toggle(g, field: String, key: String, want: bool, default_on: bool) 
 			_changes.append("%s %s" % [key, "açık" if want else "kapalı"])
 
 
+## Garajdaki "geçme yolu" kaydırıcısının başlığı (robot_garage.gd)
+const PASS_TITLE := "Dersi geçmek için yürünecek yol"
+## Meydan turunda başlangıç paylarının kaydırıcıları (ucak_garage.gd, STARTS)
+const START_TITLES := ["Pist başı", "Rotanın ortası", "Son yaklaşma"]
+
+
 ## Garajda seviyenin çözüm kurulumunu oyuncu gibi kurar: kartlar, düğmeler, kaydırıcılar. Kurulum yine
 ## de farklı kalırsa (düğme bulunamadıysa) doğrudan yazar ve bunu söyler.
 func _set_robot_solution(d: Dictionary) -> void:
@@ -1459,9 +1498,18 @@ func _set_robot_solution(d: Dictionary) -> void:
 	await _press_toggle(g, "imu_btn", "imu", bool(sol.get("imu", true)), true)
 	await _press_toggle(g, "speed_btn", "joint_speed", bool(sol.get("joint_speed", true)), true)
 	await _press_toggle(g, "scanner_btn", "scanner", bool(sol.get("scanner", false)), false)
+	await _press_toggle(g, "compass_btn", "compass", bool(sol.get("compass", false)), false)
 	await _press_toggle(g, "terrain_btn", "terrain_training", bool(sol.get("terrain_training", false)), false)
 	await _press_toggle(g, "push_btn", "push_training", bool(sol.get("push_training", false)), false)
 	await _press_toggle(g, "payload_btn", "payload_training", bool(sol.get("payload_training", false)), false)
+	# Ders planı: her dersin tahta yüksekliği ve dersi geçme yolu
+	if bool(d["limits"].get("lesson_option", false)):
+		var hs: Array = sol.get("lessons", [])
+		for k in hs.size():
+			if await drag_slider("%d. ders" % (k + 1), float(hs[k])):
+				_changes.append("%d. ders %d cm" % [k + 1, int(hs[k])])
+		if await drag_slider(PASS_TITLE, float(sol.get("pass_m", 4.0))):
+			_changes.append("geçme yolu %d m" % int(sol.get("pass_m", 4.0)))
 	# Ödülün kaydırıcıları: başlıkları ödül dosyasının param etiketleri
 	# Kod düzeltme seviyesi: çözümün kodu kartın dosyası artı düzeltme (solution.reward_code); kaydırıcıları
 	# o koddan
@@ -1488,8 +1536,15 @@ func _set_robot_solution(d: Dictionary) -> void:
 
 func _same_robot_setup(a: Dictionary, b: Dictionary) -> bool:
 	for k in ["reward", "reward_code", "learning", "exploration", "horizon", "motors", "robots", "end_on_fall", "imu", "joint_speed",
-			"scanner", "terrain_training", "push_training", "payload_training"]:
+			"scanner", "compass", "terrain_training", "push_training", "payload_training"]:
 		if str(a.get(k)) != str(b.get(k)):
+			return false
+	var la: Array = a.get("lessons", [])
+	var lb: Array = b.get("lessons", [])
+	if la.size() != lb.size() or absf(float(a.get("pass_m", 4.0)) - float(b.get("pass_m", 4.0))) > 1e-3:
+		return false
+	for k in la.size():
+		if absf(float(la[k]) - float(lb[k])) > 1e-3:
 			return false
 	if int(a["brain"]["layers"]) != int(b["brain"]["layers"]) or int(a["brain"]["neurons"]) != int(b["brain"]["neurons"]):
 		return false
