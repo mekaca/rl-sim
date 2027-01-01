@@ -2,8 +2,8 @@ extends RefCounted
 ## Robot Laboratuvarı'nın çizim bileşenleri: turlara göre deneme yürüyüşleri grafiği (hedeflere göre
 ## yıldız), beynin kararı (8 eklemin hedef açısı: her bacakta kalça ve diz; altında canlı ağ),
 ## robotun göstergeleri (hız, gövde yüksekliği, diklik göstergesi, motor gücü, dört ayağın teması),
-## laboratuvarın üstten haritası (yürüyüş alanı, metre çizgileri, hedef çizgileri, yürüyüş yolları)
-## ve robotun yandan şeması (eklemler, sensörler).
+## laboratuvarın üstten haritası (yürüyüş alanı, metre çizgileri, hedef çizgileri, yürüyüş yolları),
+## robotun yandan şeması (eklemler, sensörler) ve ders planı (dersin zemini, ders merdiveni).
 ##
 ## Eksenler Godot'taki gibi (çekirdekle aynı): x ileri, y yukarı, z robotun sağı. Üstten haritada x
 ## sağa, z aşağı doğru çizilir (sağa bakan robotun sağı ekranın altı).
@@ -17,6 +17,8 @@ const LEGS := ["Sağ ön", "Sol ön", "Sağ arka", "Sol arka"]
 ## Varsayılan duruşta gövde yüksekliği ve düşme sınırı (m)
 const STAND_H := 0.42
 const FALL_H := 0.2
+## Ders planında derslerin renkleri, kolaydan zora (merdivendeki noktalar ve 3D görünümdeki şeritler)
+const LESSON_TINTS := [Color("4F8DF7"), Color("22B8CF"), Color("34D399"), Color("BEF264")]
 
 
 static func end_text(id: String) -> String:
@@ -31,6 +33,37 @@ static func metric(e: Dictionary, name: String, setup: Dictionary) -> float:
 	return Yardim.metric(e, name, setup)
 
 
+## Bir turun deneme yürüyüşü (birkaç dizilişte denendiyse ortalaması)
+static func round_walk(r: Dictionary) -> Dictionary:
+	return Yardim.round_walk(r)
+
+
+## Bir dersin zemini: "düz" ya da tahtaların en yükseği ("7 cm")
+static func lesson_name(cm: float) -> String:
+	return Yardim.lesson_name(cm)
+
+
+## Ders planının özeti: "düz → 4 → 7 → 10 cm"
+static func lessons_text(heights: Array) -> String:
+	var out := PackedStringArray()
+	for h in heights:
+		out.append("düz" if float(h) < 0.05 else UI.num(float(h), 0))
+	return " → ".join(out) + ("" if heights.is_empty() or float(heights[heights.size() - 1]) < 0.05 else " cm")
+
+
+## Ders planının kuralı (garajda): kim çıkar, kim iner, deneme ne zaman biter
+static func lesson_rule(def: Dictionary, pass_m: float, fail_m: float) -> String:
+	var lp: Dictionary = def.get("lesson_plan", {})
+	var stuck := float(lp.get("stuck_s", 0.0))
+	var walks := int(lp.get("practice_layouts", 1))
+	var out := "Her robot 1. dersten başlar. Bir denemede %s m yürüyen robot bir üst derse çıkar; " % UI.num(pass_m, 0)
+	out += "%s m'den az yürüyen bir alt derse iner, arada kalan aynı dersi yineler." % UI.num(fail_m, 0 if is_equal_approx(fail_m, roundf(fail_m)) else 1)
+	if stuck > 0.0:
+		out += " %s saniye ilerleyemeyen robotun denemesi biter." % UI.num(stuck, 0)
+	out += " Her turdan sonra beyin son dersin zemininde denenir" + (": %d ayrı dizilişte, ortalaması sayılır." % walks if walks > 1 else ".")
+	return out
+
+
 ## Hedeflerdeki yol eşikleri (m), küçükten büyüğe: [[yıldız, m], …]
 static func distance_goals(goals: Dictionary) -> Array:
 	return Yardim.distance_goals(goals)
@@ -40,6 +73,22 @@ static func distance_goals(goals: Dictionary) -> Array:
 class Yardim:
 	static func end_text(id: String) -> String:
 		return END_TEXT.get(id, id)
+
+	static func lesson_name(cm: float) -> String:
+		return "düz" if cm < 0.05 else "%s cm" % UI.num(cm, 0)
+
+	## Bir turun deneme yürüyüşü: beyin birkaç dizilişte denendiyse (ders planı) yolu ortalamaları,
+	## bitişi çoğunluğun bitişi. `rounds_used` turun kendisi: sınava o turda girilseydi ("en çok N
+	## tur" yıldızı sınırdan sonraki denemelerde görünmesin)
+	static func round_walk(r: Dictionary) -> Dictionary:
+		var out: Dictionary = (r.get("eval", {}) as Dictionary).duplicate()
+		out["rounds_used"] = int(r.get("round", 0))
+		var walks := int(r.get("practice_walks", 1))
+		if walks <= 1:
+			return out
+		out["distance"] = float(r.get("practice_distance", 0.0))
+		out["end"] = "fallen" if int(r.get("practice_falls", 0)) * 2 > walks else "timeout"
+		return out
 
 	## Yürüyüşün rengi: düştüyse kırmızı, ayakta yürüdüyse yeşil, yerinde durduysa mavi
 	static func walk_color(e: Dictionary) -> Color:
@@ -78,6 +127,12 @@ class Yardim:
 			"neurons":
 				var br: Dictionary = setup.get("brain", {})
 				return float(int(br.get("layers", 0)) * int(br.get("neurons", 0)))
+			"rounds":
+				return float(e.get("rounds_used", 0))
+			"torque":
+				return {"zayif": 8.0, "orta": 15.0}.get(String(setup.get("motors", "")), 25.0)
+			"sensors":
+				return b.call(bool(setup.get("imu", true))) + b.call(bool(setup.get("joint_speed", true)))
 		return 0.0
 
 	## Yürüyüşün seviyenin hedeflerine göre yıldızı (sırayla kazanılır)
@@ -166,7 +221,7 @@ class RoundChart extends Control:
 		if _n_cached != rounds.size():
 			_stars.clear()
 			for r in rounds:
-				_stars.append(Yardim.stars_of(r.get("eval", {}), goals, setup))
+				_stars.append(Yardim.stars_of(Yardim.round_walk(r), goals, setup))
 			_n_cached = rounds.size()
 		for g in 4:
 			var y := bottom - (bottom - top) * g / 3.0
@@ -176,7 +231,7 @@ class RoundChart extends Control:
 		var slot := (w - left - 4) / float(maxi(n, 1))
 		var bw := clampf(slot * 0.72, 1.0, 14.0)
 		for i in rounds.size():
-			var e: Dictionary = rounds[i].get("eval", {})
+			var e := Yardim.round_walk(rounds[i])
 			var st := int(_stars[i]) if i < _stars.size() else 0
 			var x := left + slot * (i + 0.5)
 			var hv := maxf(float(st), 0.12)
@@ -208,7 +263,7 @@ class RoundChart extends Control:
 class Gauges extends Control:
 	## speed (m/s), height (m), upright (0–1), pitch, roll (derece; burun yukarı +, sağa yatış +),
 	## power (W; < 0 bilinmiyor), feet (4 doğru/yanlış ya da boş), down, alive, distance (m),
-	## time (sn), drift (m), max_power (W)
+	## time (sn), drift (m), max_power (W), heading (derece, sağa +; yalnızca pusulası olan robotta)
 	var values: Dictionary = {}
 
 	func _ready() -> void:
@@ -261,6 +316,13 @@ class Gauges extends Control:
 			for seg in Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([mid - along * half, mid + along * half]), circle):
 				draw_polyline(seg, Color(0.93, 0.95, 0.97, 0.7), 1.0)
 		draw_arc(c, rad, 0, TAU, 48, Color("2E4A70"), 2.0)
+		# Pusula: yolun yönü yukarıda (beyaz çentik), gövdenin baktığı yön kenardaki turuncu ok
+		if values.has("heading"):
+			draw_line(c + Vector2(0, -rad), c + Vector2(0, -rad + 7), Color.WHITE, 2.0)
+			var hd := deg_to_rad(_v("heading"))
+			var d := Vector2(sin(hd), -cos(hd))
+			var side := Vector2(-d.y, d.x)
+			draw_colored_polygon(PackedVector2Array([c + d * (rad - 3.0), c + d * (rad - 15.0) + side * 6.5, c + d * (rad - 15.0) - side * 6.5]), UI.ORANGE)
 		# Sabit robot simgesi (arkadan): gövde ve dört bacağın izi
 		var body := Color("0A1730")
 		draw_rect(Rect2(c + Vector2(-24, -5), Vector2(48, 10)), body)
@@ -271,7 +333,15 @@ class Gauges extends Control:
 		var up := clampf(_v("upright", 1.0), -1.0, 1.0)
 		var tilt := rad_to_deg(acos(up))
 		var col := UI.GREEN if tilt < 25.0 else (UI.CONE if tilt < 55.0 else UI.RED)
-		draw_string(UI.bold(), Vector2(r.position.x, r.end.y + 16), "eğim %s°" % UI.num(tilt, 0), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UI.dz(14), col)
+		var lean := "eğim %s°" % UI.num(tilt, 0)
+		if values.has("heading"):
+			# Pusulası olan robotta yön de: kadranın altında solda eğim, sağda yön
+			var turn := "yön %d°" % int(roundf(absf(_v("heading"))))
+			var fs := UI.fit(UI.bold(), lean + "  " + turn, 14, r.size.x)
+			draw_string(UI.bold(), Vector2(r.position.x, r.end.y + 16), lean, HORIZONTAL_ALIGNMENT_LEFT, r.size.x, fs, col)
+			draw_string(UI.bold(), Vector2(r.position.x, r.end.y + 16), turn, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x, fs, UI.ORANGE)
+		else:
+			draw_string(UI.bold(), Vector2(r.position.x, r.end.y + 16), lean, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, UI.dz(14), col)
 
 	func _numbers(r: Rect2) -> void:
 		var font := UI.font()
@@ -423,11 +493,12 @@ class LabMap extends Control:
 			if m % step == 0 and m > 0:
 				draw_string(font, Vector2(clampf(b.x - 26, 0.0, size.x - 52), b.y + 15), "%d m" % m, HORIZONTAL_ALIGNMENT_CENTER, 52, UI.dz(14), UI.MUTED)
 			m += 1
-		# Tahtalar
+		# Tahtalar (yolun haritaya sığan kadarı)
 		for p in planks:
 			var px := float(p[0])
-			var pd := float(p[1])
-			draw_rect(Rect2(to_screen(px, -_z), Vector2(pd, 2.0 * _z) * _sc), Color(0.55, 0.4, 0.25, 0.7))
+			var pd := minf(float(p[1]), _x1 - px)
+			if pd > 0.0:
+				draw_rect(Rect2(to_screen(px, -_z), Vector2(pd, 2.0 * _z) * _sc), Color(0.55, 0.4, 0.25, 0.7))
 		# Başlangıç çizgisi
 		draw_line(to_screen(0, -_z), to_screen(0, _z), UI.TEXT, 2.0)
 		draw_string(font, to_screen(0, -_z) + Vector2(-40, -4), "başlangıç", HORIZONTAL_ALIGNMENT_CENTER, 80, UI.dz(14), UI.TEXT2)
@@ -441,11 +512,18 @@ class LabMap extends Control:
 				by_x[key] = []
 				order.append(key)
 			by_x[key].append("★".repeat(int(g[0])))
+		order.sort()
+		# Etiket çizgisinin ortasında durur; soldaki etikete değecekse sağa kayar (küçük haritada 3 ve 7 m)
+		var busy := to_screen(0, -_z).x + font.get_string_size("başlangıç", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14)).x * 0.5
 		for gx in order:
 			var col := Color(UI.STAR.r, UI.STAR.g, UI.STAR.b, 0.8)
 			draw_dashed_line(to_screen(gx, -_z), to_screen(gx, _z), col, 2.0, 6.0)
 			var txt := " / ".join(PackedStringArray(by_x[gx])) + " · %s m" % UI.num(gx, 0)
-			draw_string(bold, to_screen(gx, -_z) + Vector2(-70, -4), txt, HORIZONTAL_ALIGNMENT_CENTER, 140, UI.dz(14), UI.STAR)
+			var w := bold.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14)).x
+			var at := to_screen(gx, -_z)
+			var lx := minf(maxf(at.x - w * 0.5, busy + 12.0), size.x - w - 2.0)
+			draw_string(bold, Vector2(lx, at.y - 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.STAR)
+			busy = lx + w
 		# Başlangıçtaki robot (üstten: gövde 0,5 × 0,24 m)
 		var r0 := to_screen(-0.25, -0.12)
 		draw_rect(Rect2(r0, Vector2(0.5, 0.24) * _sc), UI.ORANGE)
@@ -471,10 +549,12 @@ class LabMap extends Control:
 # ------------------------------------------------------------------ robotun yandan şeması
 
 ## Robot yandan (önü sağda): gövde, kalça ve diz motorları, IMU, gövde yüksekliği. `imu` ve
-## `joint_speed`: sensör açık mı; `torque`: motorların en büyük torku (Nm).
+## `joint_speed`: sensör açık mı; `compass`: sırtında pusula var mı; `torque`: motorların en büyük
+## torku (Nm).
 class RobotDiagram extends Control:
 	var imu := true
 	var joint_speed := true
+	var compass := false
 	var torque := 25.0
 
 	func _ready() -> void:
@@ -516,6 +596,12 @@ class RobotDiagram extends Control:
 		if not imu:
 			draw_line(imu_at + Vector2(-12, -12), imu_at + Vector2(12, 2), UI.RED, 2.0)
 		draw_string(bold, imu_at + Vector2(-40, -13), "IMU" + ("" if imu else " (kapalı)"), HORIZONTAL_ALIGNMENT_CENTER, 80, UI.dz(12), ic)
+		# Pusula: arkada, kısa direğin ucunda
+		if compass:
+			var mast: Vector2 = p.call(-0.19, 0.48)
+			draw_line(mast, mast + Vector2(0, -12), Color("9CC0E4"), 2.0)
+			draw_rect(Rect2(mast + Vector2(-9, -17), Vector2(18, 6)), UI.GREEN)
+			draw_string(bold, mast + Vector2(-40, -21), "pusula", HORIZONTAL_ALIGNMENT_CENTER, 80, UI.dz(12), UI.GREEN)
 		# Etiketler: ön bacağın sağında
 		var hip_r: Vector2 = p.call(0.2, hipy)
 		var knee_r: Vector2 = p.call(0.13, 0.196)
@@ -530,6 +616,82 @@ class RobotDiagram extends Control:
 		draw_line(Vector2(ax - 4, top.y), Vector2(ax + 4, top.y), UI.SKY_L, 1.0)
 		draw_string(font, Vector2(ax + 4, (ground + top.y) * 0.5), "0,42 m", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.SKY_L)
 		draw_string(font, Vector2(8, h - 5), "yandan · önü sağda · 0,5 m boyunda, 8 kg", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.DIM)
+
+
+# ------------------------------------------------------------------ ders planı
+
+## Bir dersin zemini yandan, ölçekli: ayakta duran robot ve önündeki tahtalar (robotu gerçek boyuyla
+## karşılaştırmak için). `cm`: dersteki en yüksek tahta, `low`: en alçağının ona oranı.
+class LessonSketch extends Control:
+	var cm := 0.0
+	var low := 0.8
+	var tint := Color.WHITE
+
+	func _ready() -> void:
+		custom_minimum_size = Vector2(210, 58)
+		clip_contents = true
+
+	func _draw() -> void:
+		var w := size.x
+		draw_style_box(UI.box(UI.CODE_BG, UI.BORDER, 8, 1, 0), Rect2(Vector2.ZERO, size))
+		var ground := size.y - 9.0
+		# 0,5 m boy sığar: robot ve tahtalar aynı ölçekte
+		var m := (ground - 5.0) / 0.5
+		var x := 1.02
+		var k := 0
+		while cm >= 0.05 and x * m < w:
+			var ph := maxf(0.01 * cm * (1.0 if k % 2 == 0 else low) * m, 1.5)
+			draw_rect(Rect2(x * m, ground - ph, 0.2 * m, ph), Color("C99B66"))
+			x += 1.0 if k % 2 == 0 else 1.3
+			k += 1
+		draw_line(Vector2(1, ground), Vector2(w - 1, ground), UI.BORDER2, 1.5)
+		var p := func(rx: float, y: float) -> Vector2: return Vector2((0.42 + rx) * m, ground - y * m)
+		for hx in [0.2, -0.2]:
+			var hip: Vector2 = p.call(hx, 0.3616)
+			var knee: Vector2 = p.call(hx - 0.07, 0.196)
+			var foot: Vector2 = p.call(hx, 0.02)
+			draw_line(hip, knee, UI.MUTED, 3.5, true)
+			draw_line(knee, foot, UI.MUTED, 3.0, true)
+		var tl: Vector2 = p.call(-0.25, 0.48)
+		draw_rect(Rect2(tl, Vector2(0.5, 0.12) * m), tint)
+
+
+## Eğitimde ders merdiveni: her basamak bir ders, basamağın yüksekliği o dersin tahtası kadar;
+## üstündeki her nokta bir robot (izlenen robot turuncu). Altında dersin zemini ve robot sayısı.
+class LessonLadder extends Control:
+	## Derslerin tahta yüksekliği (cm) ve seçilebilen en yüksek tahta
+	var heights: Array = []
+	var max_cm := 12.0
+	## Her dersteki robot sayısı
+	var counts: Array = []
+	## İzlenen robotun dersi (−1: yok)
+	var mine := -1
+
+	func _ready() -> void:
+		custom_minimum_size = Vector2(330, 116)
+
+	func _draw() -> void:
+		var n := heights.size()
+		if n == 0:
+			return
+		var base := size.y - 20.0 - UI.grow
+		var cw := size.x / float(n)
+		var rise := base * 0.4
+		var gap := 7.0
+		var per := maxi(int((cw - 10.0) / gap), 1)
+		for k in n:
+			var tint: Color = LESSON_TINTS[k % LESSON_TINTS.size()]
+			var x := cw * k
+			var top := base - 3.0 - rise * clampf(float(heights[k]) / maxf(max_cm, 0.1), 0.0, 1.0)
+			draw_rect(Rect2(x + 1.0, top, cw - 2.0, base - top), Color(tint, 0.28))
+			draw_line(Vector2(x + 1.0, top), Vector2(x + cw - 1.0, top), tint, 2.0)
+			var cnt := int(counts[k]) if k < counts.size() else 0
+			for i in cnt:
+				var p := Vector2(x + 7.0 + (i % per) * gap, top - 6.0 - (i / per) * gap)
+				draw_circle(p, 2.8, UI.ORANGE if k == mine and i == 0 else tint)
+			var name := "%d · %s" % [k + 1, Yardim.lesson_name(float(heights[k]))]
+			draw_string(UI.font(), Vector2(x + 3.0, size.y - 4.0), name, HORIZONTAL_ALIGNMENT_LEFT, cw - 26.0, UI.fit(UI.font(), name, 14, cw - 26.0), UI.MUTED)
+			draw_string(UI.semi(), Vector2(x + 3.0, size.y - 4.0), str(cnt), HORIZONTAL_ALIGNMENT_RIGHT, cw - 8.0, UI.dz(14), Color.WHITE)
 
 
 # ------------------------------------------------------------------ garajdaki ağ şeması

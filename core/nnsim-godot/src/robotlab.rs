@@ -98,6 +98,9 @@ pub struct NnsimRobotLab {
     history: Vec<RobotRound>,
     last_path: Vec<[f32; 3]>,
     last_replay: Vec<f32>,
+    /// Deneme yürüyüşünün tahtaları (birkaç dizilişte denenirse ilki, kayıttan oynatılan): [x,
+    /// derinlik, yükseklik] × n
+    practice_planks: Vec<f32>,
 }
 
 #[godot_api]
@@ -117,8 +120,14 @@ impl IRefCounted for NnsimRobotLab {
             history: Vec::new(),
             last_path: Vec::new(),
             last_replay: Vec::new(),
+            practice_planks: Vec::new(),
         }
     }
+}
+
+/// Tahtalar düz dizi olarak: tahta başına [x (ön kenar), derinlik, yükseklik]
+fn flat_planks(planks: &[nnsim_envs::quadruped_env::Plank]) -> Vec<f32> {
+    planks.iter().flat_map(|p| [p.x, p.depth, p.height]).collect()
 }
 
 impl NnsimRobotLab {
@@ -276,6 +285,9 @@ impl NnsimRobotLab {
                     "max_torque": cfg.max_torque,
                     "imu": cfg.imu,
                     "joint_speed": cfg.joint_speed_sensors,
+                    "scanner": cfg.scanner,
+                    "compass": cfg.compass,
+                    "fail_m": cfg.lessons.as_ref().map(|p| p.fail_m),
                     "error": lvl.check_setup(&s).err().unwrap_or_default(),
                 })
                 .to_string())
@@ -347,7 +359,11 @@ impl NnsimRobotLab {
                 return false;
             }
         };
-        self.trainer = Some(RobotTrainer::new(lvl, setup.clone(), prog, seed.max(0) as u64));
+        let seed = seed.max(0) as u64;
+        let mut practice = QuadrupedEnv::new(lvl.env_config(&setup, Walk::Practice), 1);
+        practice.reset(&[seed ^ 0x5EED]);
+        self.practice_planks = flat_planks(practice.planks(0));
+        self.trainer = Some(RobotTrainer::new(lvl, setup.clone(), prog, seed));
         self.trained_setup = Some(setup);
         true
     }
@@ -450,15 +466,16 @@ impl NnsimRobotLab {
         pf32(&out)
     }
 
-    /// Her robotun en son biten denemesi: robot başına 5 sayı [1 düştü / 0 süre doldu, biten deneme
-    /// sayısı, x, y, z (gövdenin son yeri)]. Sayı artınca yeni bir deneme bitmiştir.
+    /// Her robotun en son biten denemesi: robot başına 5 sayı [bitiş (1 düştü + 2 dersini geçti + 4
+    /// yerinde saydı; hiçbiri değilse süre doldu), biten deneme sayısı, x, y, z (gövdenin son yeri)].
+    /// Sayı artınca yeni bir deneme bitmiştir.
     #[func]
     fn last_ends(&self) -> PackedFloat32Array {
         let Some(env) = self.view_env() else { return PackedFloat32Array::new() };
         let mut out = Vec::with_capacity(env.num_agents() * 5);
         for i in 0..env.num_agents() {
             let e = env.last_end(i);
-            out.push(if e.fallen { 1.0 } else { 0.0 });
+            out.push((e.fallen as u8 + 2 * e.passed as u8 + 4 * e.stuck as u8) as f32);
             out.push(e.count as f32);
             out.extend_from_slice(&e.pos);
         }
@@ -469,12 +486,31 @@ impl NnsimRobotLab {
     #[func]
     fn planks(&self, i: i64) -> PackedFloat32Array {
         let Some(env) = self.view_env() else { return PackedFloat32Array::new() };
-        let i = Self::clamp_i(env, i);
-        let mut out = Vec::new();
-        for p in env.planks(i) {
-            out.extend_from_slice(&[p.x, p.depth, p.height]);
+        pf32(&flat_planks(env.planks(Self::clamp_i(env, i))))
+    }
+
+    /// Eğitimde her turdan sonra kayıttan oynatılan deneme yürüyüşünün tahtaları (`planks` biçiminde)
+    #[func]
+    fn practice_planks(&self) -> PackedFloat32Array {
+        pf32(&self.practice_planks)
+    }
+
+    /// Ders planında `lesson` dersinin tahtaları (`planks` biçiminde; ders düzse boş)
+    #[func]
+    fn lesson_planks(&self, lesson: i64) -> PackedFloat32Array {
+        let Some(t) = &self.trainer else { return PackedFloat32Array::new() };
+        pf32(&flat_planks(&t.env.lesson_planks(lesson.max(0) as usize)))
+    }
+
+    /// Ders planında her robotun şu anki dersi (0'dan başlar); ders planı yoksa boş
+    #[func]
+    fn lessons(&self) -> PackedInt32Array {
+        match self.view_env() {
+            Some(env) if env.config().lessons.is_some() => {
+                pi32(&(0..env.num_agents()).map(|i| env.lesson(i) as i32).collect::<Vec<_>>())
+            }
+            _ => PackedInt32Array::new(),
         }
-        pf32(&out)
     }
 
     /// Öne çıkan robot: denemesi süren robotlar içinde en çok ilerleyen

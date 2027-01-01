@@ -37,6 +37,7 @@ func open(_args: Dictionary) -> void:
 	var dg := RobotCharts.RobotDiagram.new()
 	dg.imu = bool(cost.get("imu", setup.get("imu", true)))
 	dg.joint_speed = bool(cost.get("joint_speed", setup.get("joint_speed", true)))
+	dg.compass = bool(cost.get("compass", false))
 	dg.torque = float(cost.get("max_torque", 25.0))
 	dg.custom_minimum_size = Vector2(260, 150)
 
@@ -45,7 +46,7 @@ func open(_args: Dictionary) -> void:
 		"visual_title": "Laboratuvar · üstten",
 		"visual_extra": [UI.chip("Robot başlangıç çizgisinde, ayakta başlar; yol ileri gidilen metredir", UI.MUTED, UI.PANEL2),
 			UI.chip("★ yol hedefleri", UI.STAR, UI.PANEL2)],
-		"senses": [["Robot", dg], ["Robot ne hisseder?", senses_text(cost, setup)], ["Neyi bilmiyor?", "Robot ilk denemede bacaklarını rastgele oynatır: ne ayakta durmayı ne yürümeyi bilir, ileriyi de bilmez. Neyin iyi olduğunu ona yalnızca ödül söyler; hakem yalnızca ne kadar yürüdüğünü ve düşüp düşmediğini ölçer."]],
+		"senses": [["Robot", dg], ["Robot ne hisseder?", senses_text(cost, setup, not (layout.get("planks", []) as Array).is_empty())], ["Neyi bilmiyor?", "Robot ilk denemede bacaklarını rastgele oynatır: ne ayakta durmayı ne yürümeyi bilir, ileriyi de bilmez. Neyin iyi olduğunu ona yalnızca ödül söyler; hakem yalnızca ne kadar yürüdüğünü ve düşüp düşmediğini ölçer."]],
 		"rules": rules(d, layout),
 		"budget": ["%d TUR" % int(lim["rounds"]), "%d PARALEL ROBOT" % int(lim.get("max_robots", 64)),
 			"BEYİN ≤ %d NÖRON" % int(lim["max_neurons"]), "TUR = ROBOT BAŞINA 2,56 SN"],
@@ -53,7 +54,7 @@ func open(_args: Dictionary) -> void:
 
 
 ## Robotun hissettikleri (garajdaki kuruluma göre: IMU ve eklem hızı sensörleri kapalı olabilir)
-static func senses_text(cost: Dictionary, setup: Dictionary) -> String:
+static func senses_text(cost: Dictionary, setup: Dictionary, planks: bool = false) -> String:
 	var imu := bool(cost.get("imu", setup.get("imu", true)))
 	var js := bool(cost.get("joint_speed", setup.get("joint_speed", true)))
 	var out := "Her zaman: gövdesinin yerden yüksekliğini, gövdesinin hızını ve sekiz ekleminin açısını."
@@ -67,7 +68,11 @@ static func senses_text(cost: Dictionary, setup: Dictionary) -> String:
 		out += " Eklem hızı sensörleri kapalı."
 	if bool(setup.get("scanner", false)):
 		out += " Yükseklik tarayıcısıyla önündeki zemini."
+	if bool(setup.get("compass", false)):
+		out += " Pusulasıyla gövdesinin yola göre ne yana baktığını."
 	out += " Laboratuvarı, çizgileri ya da hedefi görmez: kamerası yok."
+	if planks and not bool(setup.get("scanner", false)):
+		out += " Yoldaki tahtaları da görmez: birine ayağı takılınca ya da basınca, ancak gövdesinden ve eklemlerinden hisseder."
 	return out
 
 
@@ -75,7 +80,10 @@ static func senses_text(cost: Dictionary, setup: Dictionary) -> String:
 static func rules(d: Dictionary, layout: Dictionary) -> Array:
 	var out: Array = []
 	var lim: Dictionary = d.get("limits", {})
-	out.append("Robot başlangıç çizgisinde, ayakta ve ileri bakarak başlar. Bacakları yalnızca ileri geri sallanır: dönemez, yalnızca düz yürüyebilir.")
+	if bool(lim.get("compass_option", false)):
+		out.append("Robot başlangıç çizgisinde, ayakta ve ileri bakarak başlar. Bacakları yalnızca ileri geri sallanır: yana adım atamaz, yönünü ancak bir yandaki bacaklarını ötekilerden çok iterek düzeltir.")
+	else:
+		out.append("Robot başlangıç çizgisinde, ayakta ve ileri bakarak başlar. Bacakları yalnızca ileri geri sallanır: dönemez, yalnızca düz yürüyebilir.")
 	out.append("Gövde 0,2 m'nin altına inerse ya da 72°'den çok eğilirse robot düşmüş sayılır; sınavda düşen robotun denemesi biter.")
 	if bool(lim.get("fall_option", false)):
 		out.append("Eğitimde düşünce deneme bitsin mi, garajda seçilir (\"Düşünce denemeyi bitir\"). Sınavda her zaman biter.")
@@ -83,10 +91,25 @@ static func rules(d: Dictionary, layout: Dictionary) -> Array:
 	out.append("Bir deneme en fazla %d saniye." % int(d.get("episode_s", 20)))
 	var planks: Array = layout.get("planks", [])
 	if planks.size() > 0:
-		out.append("Sınavda yolun üstünde %d engel tahtası var." % planks.size())
+		var lo := INF
+		var hi := 0.0
+		for q in planks:
+			lo = minf(lo, float(q[2]) * 100.0)
+			hi = maxf(hi, float(q[2]) * 100.0)
+		var tall := "%s–%s" % [UI.num(lo, 0), UI.num(hi, 0)] if roundi(lo) != roundi(hi) else UI.num(hi, 0)
+		out.append("Sınavda yolun üstünde %d engel tahtası var: %s cm yüksekliğinde, yaklaşık her %s metrede bir." % [planks.size(), tall, UI.num(_spacing(planks), 1)])
+	if bool(lim.get("lesson_option", false)):
+		out.append("Eğitim derslere bölünmüş: her robot 1. dersten başlar, dersini geçtikçe bir üst derse çıkar, kaldıkça bir alt derse iner. Derslerin zeminini garajda sen seçersin.")
 	if bool(layout.get("pushes", false)):
 		out.append("Sınavda robot ara sıra itilir.")
 	if float(layout.get("payload_kg", 0.0)) > 0.0:
 		out.append("Sınavda robotun sırtında %s kg yük var." % UI.num(float(layout["payload_kg"]), 1))
 	out.append("Sınava, eğitim boyunca deneme yürüyüşlerinde en iyi sonucu alan beyin girer, keşif gürültüsü olmadan.")
 	return out
+
+
+## Tahtaların ortalama aralığı (m)
+static func _spacing(planks: Array) -> float:
+	if planks.size() < 2:
+		return float(planks[0][0]) if planks.size() == 1 else 0.0
+	return (float(planks[planks.size() - 1][0]) - float(planks[0][0])) / float(planks.size() - 1)

@@ -13,12 +13,12 @@
 //!
 //! Gözlem (26): gövde yüksekliği, gövde ekseninde yerçekimi yönü, gövde ekseninde doğrusal ve
 //! açısal hız, 8 eklemin varsayılan duruştan sapması, 8 eklem hızı. Yükseklik tarayıcısı açıksa 31:
-//! gövdenin 0,2–1,0 m önündeki beş noktada zeminin yüksekliği. Eylem (8, [-1, 1]): eklem hedef
-//! açılarının varsayılan duruştan sapması.
+//! gövdenin 0,2–1,0 m önündeki beş noktada zeminin yüksekliği. Pusula açıksa sona iki girdi daha:
+//! gövdenin yola göre yönü. Eylem (8, [-1, 1]): eklem hedef açılarının varsayılan duruştan sapması.
 //!
 //! İsteğe bağlı (varsayılanda kapalı; kapalıyken sonuç eskisiyle bit düzeyinde aynı): düşünce
 //! denemeyi bitirmemek (robot yerde sürünebilir), yolun üstüne dizilen tahtalar (engel), rastgele
-//! itmeler, gövdeye yük, yükseklik tarayıcısı. Rastgele olanlar denemenin tohumundan çekilir.
+//! itmeler, gövdeye yük, yükseklik tarayıcısı, pusula. Rastgele olanlar denemenin tohumundan çekilir.
 
 use nnsim_core::{BatchEnv, EnvSpec, FieldTable, RenderFrame, Rng, StateHasher};
 use rapier3d::prelude::*;
@@ -84,6 +84,8 @@ pub struct QuadrupedConfig {
     pub end_on_fall: bool,
     /// Yolun üstüne dizilen tahtalar (yoksa düz zemin)
     pub terrain: Option<TerrainConfig>,
+    /// Ders planı (varsa `terrain` yerine her robotun dersindeki engeller)
+    pub lessons: Option<LessonPlan>,
     /// Rastgele itmeler
     pub pushes: Option<PushConfig>,
     /// Gövdeye eklenen yük (kg) ve her denemede rastgele eklenen en çok yük (kg)
@@ -91,6 +93,9 @@ pub struct QuadrupedConfig {
     pub payload_jitter_kg: f32,
     /// Yükseklik tarayıcısı (gözleme 5 öğe)
     pub scanner: bool,
+    /// Pusula: gövdenin önü yola göre nereye bakıyor (2 girdi: yana ve ileri bileşeni; yolun yönünde
+    /// 0 ve 1). Kapalıyken robot döndüğünü bilmez, yalnızca dönme hızını hisseder (IMU)
+    pub compass: bool,
     /// Denge sensörü (IMU: gövdenin yerçekimine göre duruşu ve dönüş hızı); kapalıysa bu gözlemler 0
     pub imu: bool,
     /// Eklem hızı sensörleri; kapalıysa bu gözlemler 0
@@ -112,6 +117,23 @@ pub struct TerrainConfig {
     pub length: f32,
 }
 
+/// Ders planı (müfredat): eğitimde her robot kendi dersinde yürür. Dersi geçen robot bir sonraki
+/// denemesine bir üst dersle, kalan robot bir alt dersle başlar; son dersi geçen orada kalır.
+#[derive(Clone, Debug)]
+pub struct LessonPlan {
+    /// Dersler kolaydan zora: her dersin engelleri (`None` = düz zemin)
+    pub lessons: Vec<Option<TerrainConfig>>,
+    /// Dersi geçmek için gidilecek yol (m); robot sonra düşse de ders geçilmiştir
+    pub pass_m: f32,
+    /// Bundan az giden robot dersten kalır (m)
+    pub fail_m: f32,
+    /// Bu kadar saniye ilerleyemeyen (`STUCK_M`'den az) robotun denemesi biter; 0 ise kapalı
+    pub stuck_s: f32,
+}
+
+/// Yerinde sayma: denemenin en ileri yerini bu kadar geçemeyen robot ilerlememiş sayılır (m)
+const STUCK_M: f32 = 0.3;
+
 /// Rastgele itmeler: gövdeye kısa bir itiş (çarpan bir top gibi; bir denetim adımı süren kuvvet)
 #[derive(Clone, Debug)]
 pub struct PushConfig {
@@ -130,6 +152,16 @@ pub struct Plank {
     pub x: f32,
     pub depth: f32,
     pub height: f32,
+}
+
+/// Tahtanın yana doğru yarı genişliği (m): salonu boydan boya keser, yana kayan robot tahtaların
+/// yanından dolaşamaz
+pub const PLANK_HALF_WIDTH: f32 = 20.0;
+
+/// Ders planında `lesson` dersinin tahtalarının tohumu: aynı dersteki bütün robotlar aynı tahtalarda
+/// yürür (izlenen robotun çevresindekiler de ekrandaki tahtalara basar)
+fn lesson_seed(lesson: usize) -> u64 {
+    0x1e55_0000 + lesson as u64
 }
 
 /// Tahta dizisini tohumdan üretir
@@ -175,10 +207,12 @@ impl Default for QuadrupedConfig {
             min_upright: 0.3,
             end_on_fall: true,
             terrain: None,
+            lessons: None,
             pushes: None,
             payload_kg: 0.0,
             payload_jitter_kg: 0.0,
             scanner: false,
+            compass: false,
             imu: true,
             joint_speed_sensors: true,
         }
@@ -188,11 +222,7 @@ impl Default for QuadrupedConfig {
 impl QuadrupedConfig {
     /// Gözlemin boyu
     pub fn obs_dim(&self) -> usize {
-        if self.scanner {
-            31
-        } else {
-            26
-        }
+        26 + if self.scanner { 5 } else { 0 } + if self.compass { 2 } else { 0 }
     }
 }
 
@@ -230,10 +260,17 @@ struct Robot {
     fell_now: bool,
     falls: u32,
     payload: f32,
+    /// Bu denemenin dersi (ders planında)
+    lesson: usize,
+    /// Yerinde sayma: denemede varılan en ileri yer (m) ve oraya varıldığı adım
+    mark_x: f32,
+    mark_t: u32,
+    /// Deneme yerinde sayınca bitti
+    stuck: bool,
 }
 
 impl Robot {
-    fn build(cfg: &QuadrupedConfig, seed: u64) -> Robot {
+    fn build(cfg: &QuadrupedConfig, seed: u64, lesson: usize) -> Robot {
         let start_h = start_height(cfg.hip_default, cfg.knee_default);
         let mut w = PhysicsWorld::default();
         w.integration_parameters.dt = cfg.dt / cfg.substeps as f32;
@@ -247,15 +284,19 @@ impl Robot {
                 .collision_groups(ground_groups),
         );
         // Engel tahtaları zeminle aynı grupta
-        let planks = match &cfg.terrain {
-            Some(t) => make_planks(t, seed),
+        let terrain = match &cfg.lessons {
+            Some(p) => p.lessons.get(lesson).and_then(|t| t.as_ref()),
+            None => cfg.terrain.as_ref(),
+        };
+        let planks = match terrain {
+            Some(t) => make_planks(t, if cfg.lessons.is_some() { lesson_seed(lesson) } else { seed }),
             None => Vec::new(),
         };
         let mut terrain_cols = Vec::with_capacity(planks.len());
         for p in &planks {
             let (_, c) = w.insert(
                 RigidBodyBuilder::fixed().translation(Vector::new(p.x + 0.5 * p.depth, 0.5 * p.height, 0.0)),
-                ColliderBuilder::cuboid(0.5 * p.depth, 0.5 * p.height, 1.0)
+                ColliderBuilder::cuboid(0.5 * p.depth, 0.5 * p.height, PLANK_HALF_WIDTH)
                     .friction(1.0)
                     .collision_groups(ground_groups),
             );
@@ -397,6 +438,23 @@ impl Robot {
             fell_now: false,
             falls: 0,
             payload,
+            lesson,
+            mark_x: 0.0,
+            mark_t: 0,
+            stuck: false,
+        }
+    }
+
+    /// Bu denemeden sonra başlanacak ders
+    fn next_lesson(&self, cfg: &QuadrupedConfig) -> usize {
+        let Some(p) = &cfg.lessons else { return 0 };
+        let walked = self.torso_x() - self.start_x;
+        if walked >= p.pass_m {
+            (self.lesson + 1).min(p.lessons.len().saturating_sub(1))
+        } else if walked < p.fail_m {
+            self.lesson.saturating_sub(1)
+        } else {
+            self.lesson
         }
     }
 
@@ -453,9 +511,19 @@ impl Robot {
         }
         self.down = down;
         let fallen = down && cfg.end_on_fall;
-        if fallen || self.t >= episode_steps {
+        let mut stuck = false;
+        if let Some(p) = &cfg.lessons {
+            let x = self.torso_x() - self.start_x;
+            if x >= self.mark_x + STUCK_M {
+                self.mark_x = x;
+                self.mark_t = self.t;
+            }
+            stuck = p.stuck_s > 0.0 && self.t - self.mark_t >= (p.stuck_s / cfg.dt).round() as u32;
+        }
+        if fallen || stuck || self.t >= episode_steps {
             self.alive = false;
             self.fallen = fallen;
+            self.stuck = stuck && !fallen;
             self.ended_now = true;
         }
     }
@@ -530,6 +598,12 @@ impl Robot {
                 o[26 + k] = ground_height(&self.planks, x + 0.2 * (k + 1) as f32) / 0.1;
             }
         }
+        if cfg.compass {
+            let f = rot * Vector::X;
+            let k = cfg.obs_dim() - 2;
+            o[k] = f.z;
+            o[k + 1] = f.x;
+        }
     }
 }
 
@@ -551,10 +625,17 @@ struct FieldIdx {
     planks_crossed: usize,
 }
 
-/// Bir robotun en son biten denemesi: düştü mü, o ana kadar biten deneme sayısı, gövdenin son yeri
+/// Bir robotun en son biten denemesi: düştü mü, dersini geçti mi, yerinde mi saydı, o ana kadar biten
+/// deneme sayısı, gövdenin son yeri
 #[derive(Clone, Copy, Debug, Default)]
 pub struct RobotLastEnd {
     pub fallen: bool,
+    /// Ders planında: geçme yolunu yürüdü (sonra düşse de)
+    pub passed: bool,
+    /// Ders planında: deneme robot yerinde saydığı için bitti
+    pub stuck: bool,
+    /// Denemenin dersi (ders planında)
+    pub lesson: usize,
     pub count: u32,
     pub pos: [f32; 3],
 }
@@ -594,7 +675,7 @@ impl QuadrupedEnv {
         };
         fields.get_mut(f.dt).fill(cfg.dt);
         let episode_steps = (cfg.episode_s / cfg.dt).round() as u32;
-        let robots = (0..n).map(|_| Robot::build(&cfg, 0)).collect();
+        let robots = (0..n).map(|_| Robot::build(&cfg, 0, 0)).collect();
         let obs_dim = cfg.obs_dim();
         let mut env = QuadrupedEnv {
             spec: EnvSpec {
@@ -638,6 +719,20 @@ impl QuadrupedEnv {
 
     pub fn config(&self) -> &QuadrupedConfig {
         &self.cfg
+    }
+
+    /// `i`. robotun şu anki dersi (ders planı yoksa 0)
+    pub fn lesson(&self, i: usize) -> usize {
+        self.robots[i].lesson
+    }
+
+    /// Ders planında `lesson` dersinin tahtaları (o dersteki bütün robotlar için aynı; plan yoksa ya da
+    /// ders düzse boş)
+    pub fn lesson_planks(&self, lesson: usize) -> Vec<Plank> {
+        match self.cfg.lessons.as_ref().and_then(|p| p.lessons.get(lesson)) {
+            Some(Some(t)) => make_planks(t, lesson_seed(lesson)),
+            _ => Vec::new(),
+        }
     }
 
     /// Bu denemenin tahtaları
@@ -777,7 +872,7 @@ impl BatchEnv for QuadrupedEnv {
         self.robots
             .par_iter_mut()
             .zip(seeds.par_iter())
-            .for_each(|(r, &s)| *r = Robot::build(&cfg, s));
+            .for_each(|(r, &s)| *r = Robot::build(&cfg, s, 0));
         for i in 0..self.robots.len() {
             self.write_fields(i);
         }
@@ -791,7 +886,8 @@ impl BatchEnv for QuadrupedEnv {
             .zip(mask.par_iter().zip(seeds.par_iter()))
             .for_each(|(r, (&m, &s))| {
                 if m {
-                    *r = Robot::build(&cfg, s);
+                    let lesson = r.next_lesson(&cfg);
+                    *r = Robot::build(&cfg, s, lesson);
                 }
             });
         for i in 0..self.robots.len() {
@@ -808,6 +904,7 @@ impl BatchEnv for QuadrupedEnv {
             .par_iter_mut()
             .zip(actions.par_chunks(8))
             .for_each(|(r, a)| r.step(cfg, a, es));
+        let pass_m = cfg.lessons.as_ref().map(|p| p.pass_m);
         for i in 0..self.robots.len() {
             self.write_fields(i);
             let r = &self.robots[i];
@@ -815,6 +912,9 @@ impl BatchEnv for QuadrupedEnv {
                 let t = r.world.bodies[r.torso].translation();
                 let e = &mut self.last_ends[i];
                 e.fallen = r.fallen;
+                e.passed = pass_m.is_some_and(|m| t.x - r.start_x >= m);
+                e.stuck = r.stuck;
+                e.lesson = r.lesson;
                 e.count += 1;
                 e.pos = [t.x, t.y, t.z];
             }
@@ -835,8 +935,9 @@ impl BatchEnv for QuadrupedEnv {
 
     fn terminations(&self, terminated: &mut [bool], truncated: &mut [bool]) {
         for (i, r) in self.robots.iter().enumerate() {
-            terminated[i] = r.ended_now && r.fallen;
-            truncated[i] = r.ended_now && !r.fallen;
+            let over = r.fallen || r.stuck;
+            terminated[i] = r.ended_now && over;
+            truncated[i] = r.ended_now && !over;
         }
     }
 
@@ -945,7 +1046,7 @@ mod tests {
     fn options_off_by_default_keep_the_old_robot() {
         let cfg = QuadrupedConfig::default();
         assert!(cfg.end_on_fall && cfg.terrain.is_none() && cfg.pushes.is_none());
-        assert!(cfg.imu && cfg.joint_speed_sensors && !cfg.scanner);
+        assert!(cfg.imu && cfg.joint_speed_sensors && !cfg.scanner && !cfg.compass);
         assert_eq!(cfg.obs_dim(), 26);
     }
 
@@ -973,6 +1074,135 @@ mod tests {
         let h = env.pose(0)[1];
         assert!(h > 0.44 && h < 0.48, "gövde tahtanın üstünde: {h}");
         assert!((ground_height(env.planks(0), 0.0) - 0.05).abs() < 1e-6);
+    }
+
+    fn boards(h: f32) -> Option<TerrainConfig> {
+        Some(TerrainConfig {
+            start_x: 1.5,
+            spacing: [0.9, 1.4],
+            height: [0.8 * h, h],
+            depth: [0.12, 0.3],
+            length: 10.0,
+        })
+    }
+
+    #[test]
+    fn classmates_walk_on_the_same_planks() {
+        let cfg = QuadrupedConfig {
+            lessons: Some(LessonPlan {
+                lessons: vec![boards(0.05), boards(0.1), None],
+                pass_m: 4.0,
+                fail_m: 2.0,
+                stuck_s: 0.0,
+            }),
+            ..QuadrupedConfig::default()
+        };
+        let mut env = QuadrupedEnv::new(cfg, 3);
+        env.reset(&[1, 2, 3]);
+        let first = env.lesson_planks(0);
+        assert!(!first.is_empty());
+        for i in 0..3 {
+            assert_eq!(env.planks(i), &first[..], "aynı dersteki robotlar aynı tahtalarda");
+        }
+        assert_ne!(env.lesson_planks(1), first);
+        assert!(env.lesson_planks(2).is_empty() && env.lesson_planks(9).is_empty());
+    }
+
+    #[test]
+    fn nobody_walks_around_a_plank() {
+        // Robot 20 saniyede 15 m yana kayabiliyor: tahtalar bundan geniş, salonu boydan boya keser
+        let cfg = QuadrupedConfig {
+            terrain: boards(0.1),
+            ..QuadrupedConfig::default()
+        };
+        let r = Robot::build(&cfg, 1, 0);
+        assert_eq!(r.terrain_cols.len(), r.planks.len());
+        for (c, p) in r.terrain_cols.iter().zip(&r.planks) {
+            let half = r.world.colliders[*c].shape().as_cuboid().unwrap().half_extents;
+            assert!((half.y - 0.5 * p.height).abs() < 1e-6 && half.z > 15.0);
+        }
+    }
+
+    #[test]
+    fn lessons_go_up_on_a_pass_and_down_on_a_fail() {
+        // Duran robot 1 saniyelik denemede yerinden kıpırdamaz: geçme yolu 0'ın altındaysa her
+        // denemede bir ders çıkar, 5 m ise hep kalır
+        let plan = |pass_m: f32, fail_m: f32| QuadrupedConfig {
+            episode_s: 1.0,
+            lessons: Some(LessonPlan {
+                lessons: vec![None, boards(0.05), boards(0.1)],
+                pass_m,
+                fail_m,
+                stuck_s: 0.0,
+            }),
+            ..QuadrupedConfig::default()
+        };
+        let walk = |env: &mut QuadrupedEnv, seed: u64| {
+            while env.alive()[0] {
+                env.step(&[0.0; 8]);
+            }
+            env.reset_agents(&[true], &[seed]);
+        };
+        let mut env = QuadrupedEnv::new(plan(-0.5, -1.0), 1);
+        assert_eq!((env.lesson(0), env.planks(0).len()), (0, 0), "ilk ders düz zemin");
+        walk(&mut env, 1);
+        assert_eq!(env.lesson(0), 1);
+        assert!(!env.planks(0).is_empty() && env.planks(0).iter().all(|p| p.height >= 0.04 - 1e-6 && p.height <= 0.05));
+        walk(&mut env, 2);
+        walk(&mut env, 3);
+        assert_eq!(env.lesson(0), 2, "son dersi geçen orada kalır");
+        assert_eq!(env.last_end(0).lesson, 2);
+        assert!(env.planks(0).iter().all(|p| p.height > 0.05));
+        // Kalan robot bir ders iner, ilk dersin altına inmez; arada kalan aynı dersi yineler
+        let cfg = plan(5.0, 1.0);
+        let mut r = Robot::build(&cfg, 1, 2);
+        assert_eq!(r.next_lesson(&cfg), 1);
+        r.lesson = 0;
+        assert_eq!(r.next_lesson(&cfg), 0);
+        let cfg = plan(5.0, -1.0);
+        r.lesson = 1;
+        assert_eq!(r.next_lesson(&cfg), 1);
+        r.fallen = true;
+        assert_eq!(r.next_lesson(&cfg), 1, "yolu ölçülür: düşmek tek başına dersten bırakmaz");
+        // Baştan başlatınca herkes ilk derste
+        env.reset(&[4]);
+        assert_eq!(env.lesson(0), 0);
+    }
+
+    /// Bir robotlu ortamı deneme bitene kadar durur hâlde yürüt: kaç adım sürdü, nasıl bitti
+    /// (düştü/yerinde saydı, süre doldu/ders geçti)
+    fn stand(env: &mut QuadrupedEnv) -> (u32, bool, bool) {
+        let mut steps = 0;
+        while env.alive()[0] {
+            env.step(&[0.0; 8]);
+            steps += 1;
+        }
+        let (mut over, mut cut) = ([false], [false]);
+        env.terminations(&mut over, &mut cut);
+        (steps, over[0], cut[0])
+    }
+
+    #[test]
+    fn a_robot_that_gets_nowhere_is_stopped_only_when_asked() {
+        let cfg = |stuck_s: f32| QuadrupedConfig {
+            episode_s: 1.0,
+            lessons: Some(LessonPlan {
+                lessons: vec![None, None],
+                pass_m: 5.0,
+                fail_m: 2.0,
+                stuck_s,
+            }),
+            ..QuadrupedConfig::default()
+        };
+        let steps = |s: f32| (s / QuadrupedConfig::default().dt).round() as u32;
+        let mut env = QuadrupedEnv::new(cfg(0.4), 1);
+        env.reset(&[1]);
+        assert_eq!(stand(&mut env), (steps(0.4), true, false));
+        assert!(env.last_end(0).stuck && !env.last_end(0).passed);
+        let mut env = QuadrupedEnv::new(cfg(0.0), 1);
+        env.reset(&[1]);
+        assert_eq!(stand(&mut env), (steps(1.0), false, true));
+        assert!(!env.last_end(0).stuck);
     }
 
     #[test]
@@ -1090,6 +1320,37 @@ mod tests {
         assert!(o2[1..4].iter().chain(&o2[7..10]).chain(&o2[18..26]).all(|&x| x == 0.0));
         assert_eq!(&o1[10..18], &o2[10..18], "eklem açıları her zaman görünür");
         assert!(o2[26..31].iter().all(|&x| x == 0.0), "tahtasız zeminde tarayıcı 0");
+    }
+
+    #[test]
+    fn compass_tells_which_way_the_robot_faces() {
+        let cfg = QuadrupedConfig { compass: true, ..QuadrupedConfig::default() };
+        let mut env = QuadrupedEnv::new(cfg, 1);
+        assert_eq!(env.spec().obs_dim, 28);
+        let mut o = vec![0.0; 28];
+        env.observations(&mut o);
+        assert!(o[26].abs() < 1e-5 && (o[27] - 1.0).abs() < 1e-5, "başta yolun yönünde: {:?}", &o[26..]);
+        // Sağ ve sol bacaklar ters yöne: robot kendi çevresinde döner
+        let mut most = 0.0f32;
+        for k in 0..200 {
+            let swing = libm::sinf(k as f32 * 0.4);
+            let act: Vec<f32> = (0..8)
+                .map(|j| {
+                    let side = if (j / 2) % 2 == 0 { 1.0 } else { -1.0 };
+                    if j % 2 == 0 { side * swing } else { -0.6 * side * libm::cosf(k as f32 * 0.4) }
+                })
+                .collect();
+            env.step(&act);
+            if !env.alive()[0] {
+                break;
+            }
+            env.observations(&mut o);
+            let p = env.pose(0);
+            let ahead = Rotation::from_xyzw(p[3], p[4], p[5], p[6]) * Vector::X;
+            assert!((o[26] - ahead.z).abs() < 1e-4 && (o[27] - ahead.x).abs() < 1e-4);
+            most = most.max(o[26].abs());
+        }
+        assert!(most > 0.05, "robot dönünce pusula değişmeli: {most}");
     }
 
     #[test]

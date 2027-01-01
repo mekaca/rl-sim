@@ -16,6 +16,8 @@ var app
 ## Sınav raporu: {stars, star_ok, hint, hint_observe, hint_question, hint_when, eval, end_label, best_round}
 var res: Dictionary = {}
 var path := PackedVector3Array()
+## Ders planı satırı: [başlık, metin] (plan yoksa boş)
+var _lesson_row: Array = []
 
 
 func open(args: Dictionary) -> void:
@@ -44,6 +46,12 @@ func open(args: Dictionary) -> void:
 		chart.setup = su
 		curve = {"title": "Eğitim · deneme yürüyüşleri", "chart": chart,
 			"legend": [[UI.GREEN, "yürüdü"], [UI.RED, "düştü"], [UI.SKY, "yerinde durdu"]]}
+	# Ders planı: dersler ve eğitimin sonunda son derste kaç robot vardı
+	var lessons: Array = su.get("lessons", []) if bool(def.get("limits", {}).get("lesson_option", false)) else []
+	if not lessons.is_empty() and hist is Array and not hist.is_empty():
+		var c: Array = hist[hist.size() - 1].get("lessons", [])
+		if not c.is_empty():
+			_lesson_row = ["Dersler", "%s, sonunda %d robot son derste" % [RobotCharts.lessons_text(lessons), int(c[c.size() - 1])]]
 	Sonuc.build(self, app, {
 		"res": res, "stars": int(res.get("stars", 0)), "flags": flags, "replay": bool(args.get("replay", false)),
 		"details": Egitim.goal_parts(def, ev, su, Training.METRICS),
@@ -62,7 +70,7 @@ func _trace(box: VBoxContainer, def: Dictionary, ev: Dictionary, layout: Diction
 	lm.planks = layout.get("planks", [])
 	lm.trails = [{"points": path, "color": UI.LINE, "end": end}]
 	box.add_child(Sonuc.grow(lm, Vector2(260, 190)))
-	box.add_child(Sonuc.stats(stat_rows(ev)))
+	box.add_child(Sonuc.stats(stat_rows(ev) + ([_lesson_row] if not _lesson_row.is_empty() else [])))
 	box.add_child(Sonuc.watch_button("Yürüyüşü izle", _watch))
 
 

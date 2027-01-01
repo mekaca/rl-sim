@@ -13,7 +13,7 @@ use crate::ucus::FlightGoals;
 use nnsim_algos::{Ppo, PpoConfig};
 use nnsim_core::BatchEnv;
 use nnsim_dsl::{ProgramReward, RewardProgram};
-use nnsim_envs::quadruped_env::{PushConfig, TerrainConfig};
+use nnsim_envs::quadruped_env::{LessonPlan, PushConfig, TerrainConfig};
 use nnsim_envs::{QuadrupedConfig, QuadrupedEnv};
 use nnsim_nn::Mlp;
 use serde::{Deserialize, Serialize};
@@ -38,6 +38,9 @@ fn yes() -> bool {
 }
 fn guclu() -> String {
     "guclu".into()
+}
+fn pass_default() -> f32 {
+    4.0
 }
 
 #[derive(Deserialize, Serialize, Clone, Debug, PartialEq)]
@@ -68,6 +71,9 @@ pub struct RobotSetup {
     /// Yükseklik tarayıcısı (gözleme önündeki zeminin yüksekliği)
     #[serde(default)]
     pub scanner: bool,
+    /// Pusula (gözleme gövdenin yola göre yönü)
+    #[serde(default)]
+    pub compass: bool,
     /// Denge sensörü (IMU) ve eklem hızı sensörleri (seviye izin veriyorsa seçilir)
     #[serde(default = "yes")]
     pub imu: bool,
@@ -76,6 +82,14 @@ pub struct RobotSetup {
     /// Motor gücü: "zayif" (8 Nm), "orta" (15 Nm), "guclu" (25 Nm)
     #[serde(default = "guclu")]
     pub motors: String,
+    /// Ders planı (seviye izin veriyorsa): sırayla derslerin tahta yüksekliği (cm; 0 = düz zemin).
+    /// Boşsa ders yok.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub lessons: Vec<f32>,
+    /// Dersi geçmek için gidilecek yol (m); bunun yarısından az giden robot bir
+    /// alt derse iner
+    #[serde(default = "pass_default")]
+    pub pass_m: f32,
     pub reward: String,
     #[serde(default)]
     pub params: BTreeMap<String, f32>,
@@ -148,6 +162,8 @@ pub struct RobotLimits {
     #[serde(default)]
     pub scanner_option: bool,
     #[serde(default)]
+    pub compass_option: bool,
+    #[serde(default)]
     pub horizon_option: bool,
     #[serde(default)]
     pub exploration_option: bool,
@@ -155,6 +171,53 @@ pub struct RobotLimits {
     pub sensor_option: bool,
     #[serde(default)]
     pub motor_option: bool,
+    /// Ders planı garajda düzenlenir (`RobotLevelDef::lesson_plan`)
+    #[serde(default)]
+    pub lesson_option: bool,
+}
+
+/// Ders planının sınırları: tahtaların dizilişi (yüksekliği dersten gelir), ders sayısı, en yüksek
+/// tahta ve geçme yolunun aralığı
+#[derive(Deserialize, Serialize, Clone, Debug)]
+pub struct LessonPlanDef {
+    /// Ders sayısı
+    #[serde(deserialize_with = "de_usize")]
+    pub count: usize,
+    /// Oyuncunun seçebileceği en yüksek tahta (cm)
+    pub max_cm: f32,
+    /// Dersi geçme yolunun aralığı [en az, en çok] (m)
+    pub pass_range: [f32; 2],
+    /// Bir dersteki en alçak tahtanın dersin yüksekliğine oranı
+    pub low: f32,
+    pub start_x: f32,
+    pub spacing: [f32; 2],
+    pub depth: [f32; 2],
+    #[serde(default = "terrain_length")]
+    pub length: f32,
+    /// Turdan sonraki deneme yürüyüşü son dersin zemininde kaç dizilişte yapılır: en iyi beyin
+    /// bunların ortalama puanıyla seçilir (ekranda ilki görünür)
+    #[serde(default = "one_layout", deserialize_with = "de_usize")]
+    pub practice_layouts: usize,
+    /// Eğitimde bu kadar saniye ilerleyemeyen robotun denemesi biter (0 = kapalı)
+    #[serde(default)]
+    pub stuck_s: f32,
+}
+
+fn one_layout() -> usize {
+    1
+}
+
+impl LessonPlanDef {
+    /// Tahtaları `cm` yüksekliğinde bir dersin zemini (0 = düz)
+    pub fn terrain(&self, cm: f32) -> Option<TerrainConfig> {
+        (cm > 0.05).then(|| TerrainConfig {
+            start_x: self.start_x,
+            spacing: self.spacing,
+            height: [0.01 * cm * self.low, 0.01 * cm],
+            depth: self.depth,
+            length: self.length,
+        })
+    }
 }
 
 /// Engel tahtaları (eğitimde aralıklar rastgele, sınavda sabit verilir)
@@ -229,6 +292,8 @@ pub struct RobotHint {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scanner: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compass: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub horizon: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub imu: Option<bool>,
@@ -236,6 +301,21 @@ pub struct RobotHint {
     pub joint_speed: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub motors: Option<String>,
+    /// Ders planı: ilk dersin tahtası en az bu kadar (cm)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_min_cm: Option<f32>,
+    /// Ders planı: son dersin tahtası en çok bu kadar (cm)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_max_cm: Option<f32>,
+    /// Ders planı: son dersin tahtası en az bu kadar (cm)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_min_cm: Option<f32>,
+    /// Ders planı: geçme yolu en az bu kadar (m)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pass_min_m: Option<f32>,
+    /// Ders planı: geçme yolu en çok bu kadar (m)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pass_max_m: Option<f32>,
 }
 
 impl RobotHint {
@@ -247,11 +327,21 @@ impl RobotHint {
             && self.push.is_none_or(|v| v == s.push_training)
             && self.payload.is_none_or(|v| v == s.payload_training)
             && self.scanner.is_none_or(|v| v == s.scanner)
+            && self.compass.is_none_or(|v| v == s.compass)
             && self.horizon.as_ref().is_none_or(|h| *h == s.horizon)
             && self.imu.is_none_or(|v| v == s.imu)
             && self.joint_speed.is_none_or(|v| v == s.joint_speed)
             && self.motors.as_ref().is_none_or(|m| *m == s.motors)
+            && self.first_min_cm.is_none_or(|v| s.lessons.first().is_some_and(|h| *h >= v))
+            && self.last_max_cm.is_none_or(|v| s.lessons.last().is_some_and(|h| *h <= v))
+            && self.last_min_cm.is_none_or(|v| s.lessons.last().is_some_and(|h| *h >= v))
+            && self.pass_min_m.is_none_or(|v| s.pass_m >= v)
+            && self.pass_max_m.is_none_or(|v| s.pass_m <= v)
     }
+}
+
+fn first_seed_default() -> u64 {
+    1
 }
 
 fn exam_seed_default() -> u64 {
@@ -281,6 +371,9 @@ pub struct RobotLevelDef {
     pub exam_terrain: Option<TerrainDef>,
     #[serde(default)]
     pub always_terrain: bool,
+    /// Ders planı (`lesson_option`): eğitimde her robot kendi dersinde yürür
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lesson_plan: Option<LessonPlanDef>,
     /// Eğitimdeki itmeler (`push_training`) ve sınavınki
     #[serde(default)]
     pub pushes: Option<PushDef>,
@@ -309,6 +402,10 @@ pub struct RobotLevelDef {
     pub look: String,
     #[serde(default = "exam_seed_default")]
     pub exam_seed: u64,
+    /// Oyuncunun ilk eğitiminin tohumu; sonrakiler birer artar (kabuk, `attempt_seed`). İlk eğitim
+    /// seviyenin anlattığı davranışı göstersin diye, ölçülen tohumlardan tipik biri seçilir.
+    #[serde(default = "first_seed_default")]
+    pub first_seed: u64,
 }
 
 pub struct RobotLevel {
@@ -361,17 +458,44 @@ impl RobotLevel {
         if !matches!(s.motors.as_str(), "zayif" | "orta" | "guclu") {
             return Err("motor 'zayif', 'orta' ya da 'guclu' olmalı".into());
         }
+        if l.lesson_option {
+            let p = self.def.lesson_plan.as_ref().ok_or("ders planının sınırları yok (lesson_plan)")?;
+            if s.lessons.is_empty() || s.lessons.len() > p.count {
+                return Err(format!("ders sayısı 1–{}", p.count));
+            }
+            if s.lessons.iter().any(|h| !(0.0..=p.max_cm + 1e-3).contains(h)) {
+                return Err(format!("tahta yüksekliği 0–{} cm", p.max_cm));
+            }
+            if !(p.pass_range[0] - 1e-3..=p.pass_range[1] + 1e-3).contains(&s.pass_m) {
+                return Err(format!("geçme yolu {}–{} m", p.pass_range[0], p.pass_range[1]));
+            }
+        }
         Ok(())
     }
 
+    /// Ders planı: seviye izin veriyorsa oyuncunun dersleri
+    fn plan(&self, s: &RobotSetup) -> Option<LessonPlan> {
+        let p = self.def.lesson_plan.as_ref().filter(|_| self.def.limits.lesson_option)?;
+        Some(LessonPlan {
+            lessons: s.lessons.iter().map(|&cm| p.terrain(cm)).collect(),
+            pass_m: s.pass_m,
+            fail_m: 0.5 * s.pass_m,
+            stuck_s: p.stuck_s,
+        })
+    }
+
     /// Ortamın ayarı. Eğitimde ve deneme yürüyüşünde kurulumun seçtiği eğitim koşulları (deneme
-    /// yürüyüşü sabit tohumla), sınavda sınav koşulları (düşünce deneme biter).
+    /// yürüyüşü sabit tohumla; ders planında son dersin zemininde), sınavda sınav koşulları (düşünce
+    /// deneme biter).
     pub fn env_config(&self, s: &RobotSetup, walk: Walk) -> QuadrupedConfig {
         let d = &self.def;
         let l = &d.limits;
         let exam = walk == Walk::Exam;
+        let plan = if exam { None } else { self.plan(s) };
         let terrain = if exam {
             d.exam_terrain.as_ref().map(|t| t.to_config())
+        } else if let Some(p) = &plan {
+            p.lessons.last().cloned().flatten()
         } else if d.always_terrain || (l.terrain_option && s.terrain_training) {
             d.terrain.as_ref().map(|t| t.to_config())
         } else {
@@ -395,10 +519,12 @@ impl RobotLevel {
             episode_s: d.episode_s,
             end_on_fall: exam || !l.fall_option || s.end_on_fall,
             terrain,
+            lessons: plan.filter(|_| walk == Walk::Training),
             pushes,
             payload_kg: payload,
             payload_jitter_kg: jitter,
             scanner: l.scanner_option && s.scanner,
+            compass: l.compass_option && s.compass,
             imu: !l.sensor_option || s.imu,
             joint_speed_sensors: !l.sensor_option || s.joint_speed,
             max_torque: if l.motor_option { s.max_torque() } else { QuadrupedConfig::default().max_torque },
@@ -665,14 +791,62 @@ pub fn walk_robot(
     e
 }
 
+/// Aynı beynin `seeds` dizilişlerindeki gürültüsüz yürüyüşleri (yan yana): ödül toplamı, yol (m),
+/// düştü mü
+fn walk_layouts(
+    level: &RobotLevel,
+    setup: &RobotSetup,
+    actor: &Mlp,
+    params: &[f32],
+    walk: Walk,
+    seeds: &[u64],
+    reward: &mut ProgramReward,
+) -> Vec<(f32, f32, bool)> {
+    use nnsim_core::RewardFn;
+    let n = seeds.len();
+    let mut env = QuadrupedEnv::new(level.env_config(setup, walk), n);
+    env.reset(seeds);
+    let dim = env.spec().obs_dim;
+    let mut obs = vec![0.0; dim * n];
+    let mut act = vec![0.0; 8 * n];
+    let mut scratch = vec![0.0; actor.scratch_len()];
+    let mut r = vec![0.0; n];
+    let mut sums = vec![0.0; n];
+    while env.alive().iter().any(|a| *a) {
+        let alive = env.alive().to_vec();
+        env.observations(&mut obs);
+        for (o, a) in obs.chunks_exact(dim).zip(act.chunks_exact_mut(8)) {
+            actor.forward(params, o, &mut scratch, a);
+        }
+        env.step(&act);
+        reward.compute(env.fields(), &mut r);
+        for ((s, x), on) in sums.iter_mut().zip(&r).zip(&alive) {
+            if *on {
+                *s += x;
+            }
+        }
+    }
+    sums.iter().enumerate().map(|(i, &s)| (s, env.progress(i), env.fallen(i))).collect()
+}
+
 /// Bir turun özeti
 #[derive(Serialize, Clone, Debug)]
 pub struct RobotRound {
     pub round: u32,
     pub steps: u64,
     pub mean_return: f32,
+    /// Ekranda görünen deneme yürüyüşü (birkaç dizilişte denendiyse ilki)
     pub eval: RobotEval,
+    /// Turdan sonraki deneme yürüyüşü sayısı (ders planında birkaç diziliş), puanlarının ve
+    /// yollarının ortalaması, düşenler
+    pub practice_walks: u32,
+    pub practice_reward: f32,
+    pub practice_distance: f32,
+    pub practice_falls: u32,
     pub best_score: f32,
+    /// Ders planında tur biterken her dersteki robot sayısı
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub lessons: Vec<u32>,
 }
 
 /// PPO ile eğitim: paralel robotlar, tek beyin
@@ -758,6 +932,16 @@ impl RobotTrainer {
         self.rounds_done() >= self.budget()
     }
 
+    /// Ders planında şu an her dersteki robot sayısı (ders planı yoksa boş)
+    pub fn lesson_counts(&self) -> Vec<u32> {
+        let Some(p) = &self.env.config().lessons else { return Vec::new() };
+        let mut c = vec![0u32; p.lessons.len()];
+        for i in 0..self.env.num_agents() {
+            c[self.env.lesson(i)] += 1;
+        }
+        c
+    }
+
     /// Deneyim toplamada bir adım (izleme kipi). Tur bittiyse güncelleme yapılır ve `true` döner.
     pub fn step(&mut self) -> bool {
         if self.finished() {
@@ -813,10 +997,27 @@ impl RobotTrainer {
             true,
             Some(&mut self.practice_reward),
         );
+        // Ders planında deneme birkaç dizilişte: beyni tek bir dizilişteki şansı seçmesin
+        let mut walks = vec![(eval.reward_sum, eval.distance, eval.failed())];
+        let layouts = self.level.def.lesson_plan.as_ref().map_or(1, |p| p.practice_layouts);
+        if layouts > 1 {
+            let seeds: Vec<u64> = (1..layouts as u64).map(|k| self.seed ^ 0x5EED ^ (k << 32)).collect();
+            walks.extend(walk_layouts(
+                &self.level,
+                &self.setup,
+                &self.ppo.actor,
+                &self.ppo.actor_params,
+                Walk::Practice,
+                &seeds,
+                &mut self.practice_reward,
+            ));
+        }
+        let n = walks.len() as f32;
+        let mean = walks.iter().map(|w| w.0).sum::<f32>() / n;
         // En iyi beyin: oyuncunun ödülüne göre en iyi deneme yürüyüşü (beyin ödülün istediğini yapar)
-        let better = self.best.as_ref().is_none_or(|b| eval.reward_sum > b.0);
+        let better = self.best.as_ref().is_none_or(|b| mean > b.0);
         if better {
-            self.best = Some((eval.reward_sum, r, self.ppo.actor_params.clone()));
+            self.best = Some((mean, r, self.ppo.actor_params.clone()));
         }
         self.last_path = eval.path.clone();
         self.last_replay = std::mem::take(&mut eval.replay);
@@ -824,7 +1025,12 @@ impl RobotTrainer {
             round: r,
             steps: self.ppo.stats.global_step,
             mean_return: self.ppo.stats.recent_return,
-            best_score: self.best.as_ref().map_or(eval.reward_sum, |b| b.0),
+            practice_walks: walks.len() as u32,
+            practice_reward: mean,
+            practice_distance: walks.iter().map(|w| w.1).sum::<f32>() / n,
+            practice_falls: walks.iter().filter(|w| w.2).count() as u32,
+            best_score: self.best.as_ref().map_or(mean, |b| b.0),
+            lessons: self.lesson_counts(),
             eval,
         });
     }
@@ -965,6 +1171,101 @@ mod tests {
                 load_robot_reward(&content(), &lvl, &s).unwrap();
             }
         }
+    }
+
+    /// Ders planlı deneme seviyesi: 1. seviyeye dört derslik plan eklenmiş hâli
+    fn lesson_level() -> RobotLevel {
+        let mut def = RobotLevel::load(&content(), "robot_01").unwrap().def;
+        def.limits.lesson_option = true;
+        def.lesson_plan = Some(LessonPlanDef {
+            count: 4,
+            max_cm: 12.0,
+            pass_range: [1.0, 10.0],
+            low: 0.8,
+            start_x: 1.5,
+            spacing: [0.9, 1.4],
+            depth: [0.12, 0.3],
+            length: 24.0,
+            practice_layouts: 1,
+            stuck_s: 0.0,
+        });
+        def.exam_terrain = Some(TerrainDef {
+            start_x: 1.5,
+            spacing: [0.9, 1.4],
+            height: [0.08, 0.1],
+            depth: [0.12, 0.3],
+            length: 40.0,
+        });
+        def.garage.lessons = vec![0.0, 4.0, 7.0, 10.0];
+        def.garage.pass_m = 3.0;
+        def.solution = def.garage.clone();
+        RobotLevel::from_def(def).unwrap()
+    }
+
+    #[test]
+    fn lesson_plan_shapes_training_practice_and_exam() {
+        let lvl = lesson_level();
+        let s = lvl.def.garage.clone();
+        let train = lvl.env_config(&s, Walk::Training);
+        let plan = train.lessons.as_ref().expect("eğitimde ders planı var");
+        assert_eq!((plan.lessons.len(), plan.pass_m, plan.fail_m), (4, 3.0, 1.5));
+        assert!(plan.lessons[0].is_none(), "0 cm düz zemin");
+        let h = plan.lessons[2].as_ref().unwrap().height;
+        assert!((h[0] - 0.056).abs() < 1e-6 && (h[1] - 0.07).abs() < 1e-6);
+        // Deneme yürüyüşü son dersin zemininde, sınav sınavın tahtalarında; ikisinde de ders yok
+        let practice = lvl.env_config(&s, Walk::Practice);
+        assert!(practice.lessons.is_none());
+        assert!((practice.terrain.as_ref().unwrap().height[1] - 0.1).abs() < 1e-6);
+        let exam = lvl.env_config(&s, Walk::Exam);
+        assert!(exam.lessons.is_none());
+        assert_eq!(exam.terrain.as_ref().unwrap().length, 40.0);
+        // Sınırların dışı reddedilir
+        let bad = |f: &dyn Fn(&mut RobotSetup)| {
+            let mut b = s.clone();
+            f(&mut b);
+            lvl.check_setup(&b).is_err()
+        };
+        assert!(bad(&|b| b.lessons.clear()));
+        assert!(bad(&|b| b.lessons.push(3.0)));
+        assert!(bad(&|b| b.lessons[1] = 13.0));
+        assert!(bad(&|b| b.pass_m = 0.5));
+        assert!(lvl.check_setup(&s).is_ok());
+        // Seçeneği olmayan seviyede plan yok sayılır
+        let plain = RobotLevel::load(&content(), "robot_01").unwrap();
+        assert!(plain.env_config(&s, Walk::Training).lessons.is_none());
+    }
+
+    #[test]
+    fn robots_start_in_the_first_lesson_and_rounds_count_them() {
+        let lvl = Arc::new(lesson_level());
+        let setup = lvl.def.garage.clone();
+        let prog = load_robot_reward(&content(), &lvl, &setup).unwrap();
+        let mut t = RobotTrainer::new(lvl, setup, prog, 3);
+        t.train_round();
+        let c = &t.rounds.last().unwrap().lessons;
+        assert_eq!(c.len(), 4);
+        assert_eq!(c.iter().sum::<u32>() as usize, t.env.num_agents());
+        assert_eq!(c[0] as usize, t.env.num_agents(), "ilk turda kimse 3 m yürüyemez");
+    }
+
+    #[test]
+    fn hints_can_look_at_the_lesson_plan() {
+        let hint: RobotHint = serde_json::from_str(r#"{"when":"short","text":"x","first_min_cm":6,"pass_min_m":2}"#).unwrap();
+        let mut s = lesson_level().def.garage;
+        assert!(!hint.applies("short", &s), "ilk ders düz");
+        s.lessons[0] = 6.0;
+        assert!(hint.applies("short", &s));
+        s.pass_m = 1.0;
+        assert!(!hint.applies("short", &s));
+        let last: RobotHint = serde_json::from_str(r#"{"when":"short","text":"x","last_max_cm":5}"#).unwrap();
+        let high: RobotHint = serde_json::from_str(r#"{"when":"short","text":"x","last_min_cm":5}"#).unwrap();
+        assert!(!last.applies("short", &s) && high.applies("short", &s));
+        s.lessons[3] = 4.0;
+        assert!(last.applies("short", &s) && !high.applies("short", &s));
+        let early: RobotHint = serde_json::from_str(r#"{"when":"short","text":"x","pass_max_m":6}"#).unwrap();
+        assert!(early.applies("short", &s), "geçme yolu 1 m");
+        s.pass_m = 8.0;
+        assert!(!early.applies("short", &s));
     }
 
     #[test]

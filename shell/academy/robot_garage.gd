@@ -4,6 +4,8 @@ extends Control
 ## motor gücü, "Düşünce denemeyi bitir" ve henüz hiçbir seviyenin açmadığı eğitim seçenekleri), beyin
 ## ve öğrenme (girdilerin sayısı `cost_json`'dan, katman, nöron, öğrenme hızı, seviye izin veriyorsa
 ## keşif ve ufuk, paralel robot sayısı), ödül (seviyenin ödül kartları, kaydırıcılar, "Kodu göster").
+## Seviye izin veriyorsa (`lesson_option`) en üstte ders planı: her dersin tahta yüksekliği (yandan,
+## ölçekli çizimle) ve dersi geçmek için yürünecek yol.
 ## Nöron göstergesi canlı.
 ## İlk eğitim (seviye hiç sınanmadıysa): bütün denetimler kapalı, hazır kurulum eğitilir; garaj ilk
 ## sınavdan sonra açılır (kesif.gd).
@@ -60,9 +62,13 @@ var fall_text: Label
 var imu_btn: Button
 var speed_btn: Button
 var scanner_btn: Button
+var compass_btn: Button
 var terrain_btn: Button
 var push_btn: Button
 var payload_btn: Button
+## Ders planı: derslerin çizimleri ve kuralın metni
+var lesson_sketches: Array = []
+var lesson_text: Label
 var err_label: Label
 var start_btn: Button
 var reward_box: VBoxContainer
@@ -100,6 +106,9 @@ func open(_args: Dictionary) -> void:
 
 	var body: VBoxContainer = gj["inspector"]
 
+	if bool(lim.get("lesson_option", false)):
+		_lesson_section(_column(body, "DERS PLANI"))
+
 	# ---------------------------------------------------------------- robot ve sensörler
 	var sc := _column(body, "ROBOT VE SENSÖRLER")
 	# Dönen robot (IMU açıksa sırtında modülü) ve donanımın özeti
@@ -123,6 +132,9 @@ func open(_args: Dictionary) -> void:
 		sc.add_child(UI.para("IMU: gövdenin öne, arkaya, yana ne kadar eğik olduğu ve ne hızla döndüğü (6 giriş). Eklem hızı: her eklemin ne hızla döndüğü (8 giriş). Kapalı sensörün girişleri hep 0.", 13, UI.MUTED))
 	else:
 		sc.add_child(_fixed_sensor("Bütün sensörler", UI.SKY_L, "Gövdenin yüksekliği ve hızı (4 giriş), denge sensörü (IMU: gövdenin eğimi ve dönüş hızı, 6 giriş), sekiz eklemin açısı ve hızı (8 + 8 giriş)."))
+	if bool(lim.get("compass_option", false)):
+		compass_btn = _toggle(sc, "Pusula", _toggle_key.bind("compass"))
+		sc.add_child(UI.para("Gövdenin yola göre ne yana baktığı: 2 giriş. Pusulası olmayan robot döndüğünü hisseder ama ne kadar döndüğünü bilmez.", 13, UI.MUTED))
 	if bool(lim.get("scanner_option", false)):
 		scanner_btn = _toggle(sc, "Yükseklik tarayıcısı", _toggle_key.bind("scanner"))
 		sc.add_child(UI.para("Gövdenin 0,2–1 m önündeki beş noktada zeminin yüksekliği: 5 giriş. Engel tahtalarını önceden görür.", 13, UI.MUTED))
@@ -275,6 +287,33 @@ func _column(parent: Control, title: String) -> VBoxContainer:
 	return Garaj.section(parent, title)
 
 
+## Ders planı: her dersin zemini (yandan) ve tahta yüksekliği, dersi geçme yolu
+func _lesson_section(col: VBoxContainer) -> void:
+	var lp: Dictionary = def.get("lesson_plan", {})
+	var hs: Array = setup.get("lessons", [])
+	for k in hs.size():
+		var row := UI.hbox(16)
+		var sk := RobotCharts.LessonSketch.new()
+		sk.low = float(lp.get("low", 0.8))
+		sk.tint = RobotCharts.LESSON_TINTS[k % RobotCharts.LESSON_TINTS.size()]
+		sk.cm = float(hs[k])
+		lesson_sketches.append(sk)
+		row.add_child(sk)
+		var sr: Array = UI.slider_row("%d. ders" % (k + 1), 0, float(lp.get("max_cm", 12.0)), 1, float(hs[k]),
+			func(x: float) -> String: return "düz zemin" if x < 0.5 else "%d cm tahtalar" % int(x),
+			_set_lesson.bind(k))
+		sr[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sr[0].size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(sr[0])
+		col.add_child(row)
+	var pr: Array = lp.get("pass_range", [1.0, 10.0])
+	col.add_child(UI.slider_row("Dersi geçmek için yürünecek yol", float(pr[0]), float(pr[1]), 1, float(setup.get("pass_m", 4.0)),
+		func(x: float) -> String: return "%d m" % int(x),
+		_set_pass)[0])
+	lesson_text = UI.para("", 14, UI.MUTED)
+	col.add_child(lesson_text)
+
+
 ## Her zaman açık bir sensörün kartı
 func _fixed_sensor(title: String, col: Color, text: String) -> Control:
 	var c: Array = UI.card("", "Card2", 4)
@@ -350,11 +389,17 @@ func _changed(rebuild_params: bool = true) -> void:
 	var imu := bool(cost.get("imu", setup.get("imu", true)))
 	var js := bool(cost.get("joint_speed", setup.get("joint_speed", true)))
 	var inputs := int(cost.get("inputs", 26))
-	vitrin.set_options(imu, bool(setup.get("payload_training", false)))
+	var scan := bool(cost.get("scanner", false))
+	var comp := bool(cost.get("compass", false))
+	vitrin.set_options(imu, bool(setup.get("payload_training", false)), comp)
 	robot_label.text = "8 kg · 8 motor, en çok %s Nm · IMU %s · eklem hızı %s" % [UI.num(float(cost.get("max_torque", 25.0)), 0), "açık" if imu else "kapalı", "açık" if js else "kapalı"]
+	if compass_btn != null:
+		robot_label.text += " · pusula " + ("açık" if comp else "kapalı")
 	var groups: Array = [["gövde", 4, true, UI.SKY_L], ["IMU", 6, imu, UI.GREEN], ["eklem açısı", 8, true, UI.SKY_L], ["eklem hızı", 8, js, UI.GREEN]]
-	if inputs > 26:
-		groups.append(["tarayıcı", inputs - 26, true, UI.ORANGE_L])
+	if scan:
+		groups.append(["tarayıcı", 5, true, UI.ORANGE_L])
+	if comp:
+		groups.append(["pusula", 2, true, UI.ORANGE_L])
 	net.groups = groups
 	var hl := PackedInt32Array()
 	for i in layers:
@@ -362,8 +407,10 @@ func _changed(rebuild_params: bool = true) -> void:
 	net.hidden_layers = hl
 	net.queue_redraw()
 	var parts: Array = ["gövde 4", "IMU 6" + ("" if imu else " (kapalı: hep 0)"), "eklem açıları 8", "eklem hızları 8" + ("" if js else " (kapalı: hep 0)")]
-	if inputs > 26:
-		parts.append("tarayıcı %d" % (inputs - 26))
+	if scan:
+		parts.append("tarayıcı 5")
+	if comp:
+		parts.append("pusula 2")
 	var hs := Array(hl).map(func(x): return str(x))
 	inputs_label.text = "%d giriş (%s) → %s → 8 çıkış: her bacakta kalça ve diz motorunun hedef açısı" % [inputs, ", ".join(parts), " → ".join(hs)]
 	if imu_btn != null:
@@ -372,6 +419,8 @@ func _changed(rebuild_params: bool = true) -> void:
 		speed_btn.button_pressed = bool(setup.get("joint_speed", true))
 	if scanner_btn != null:
 		scanner_btn.button_pressed = bool(setup.get("scanner", false))
+	if compass_btn != null:
+		compass_btn.button_pressed = bool(setup.get("compass", false))
 	if terrain_btn != null:
 		terrain_btn.button_pressed = bool(setup.get("terrain_training", false))
 	if push_btn != null:
@@ -385,6 +434,11 @@ func _changed(rebuild_params: bool = true) -> void:
 			fall_text.text = "Açık: gövdesi yere değen ya da devrilen robotun denemesi biter, yeni deneme baştan başlar."
 		else:
 			fall_text.text = "Kapalı: düşen robotun denemesi bitmez, robot yerde devam eder. Sınavda düşen robotun denemesi yine biter."
+	if lesson_text != null:
+		var pass_m := float(setup.get("pass_m", 4.0))
+		var fail_v = cost.get("fail_m", null)
+		var fail_m := float(fail_v) if fail_v != null else 0.5 * pass_m
+		lesson_text.text = RobotCharts.lesson_rule(def, pass_m, fail_m)
 	_mark(learn_buttons, learn_text, LEARNING, String(setup.get("learning", "orta")))
 	_mark(expl_buttons, expl_text, EXPLORATION, String(setup.get("exploration", "orta")))
 	_mark(hor_buttons, hor_text, HORIZON, String(setup.get("horizon", "uzun")))
@@ -413,6 +467,18 @@ func _mark(buttons: Array, text: Label, options: Array, value: String) -> void:
 
 func _set_brain(x: float, key: String) -> void:
 	setup["brain"][key] = int(x)
+	_changed(false)
+
+
+func _set_lesson(x: float, k: int) -> void:
+	setup["lessons"][k] = x
+	lesson_sketches[k].cm = x
+	lesson_sketches[k].queue_redraw()
+	_changed(false)
+
+
+func _set_pass(x: float) -> void:
+	setup["pass_m"] = x
 	_changed(false)
 
 

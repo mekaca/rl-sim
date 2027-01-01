@@ -32,6 +32,11 @@ static func stars_of(e: Dictionary, goals: Dictionary, setup: Dictionary) -> int
 	return Yardim.stars_of(e, goals, setup)
 
 
+## Bir turun deneme inişi, sınava o turda girilmiş gibi
+static func round_descent(r: Dictionary) -> Dictionary:
+	return Yardim.round_descent(r)
+
+
 static func planet_name(id: String) -> String:
 	return PLANET_NAMES.get(id, id)
 
@@ -107,7 +112,16 @@ class Yardim:
 			"neurons":
 				var br: Dictionary = setup.get("brain", {})
 				return float(int(br.get("layers", 0)) * int(br.get("neurons", 0)))
+			"rounds":
+				return float(e.get("rounds_used", 0))
 		return 0.0
+
+	## Bir turun deneme inişi; `rounds_used` turun kendisi: sınava o turda girilseydi ("en çok N tur"
+	## yıldızı sınırdan sonraki denemelerde görünmesin)
+	static func round_descent(r: Dictionary) -> Dictionary:
+		var out: Dictionary = (r.get("eval", {}) as Dictionary).duplicate()
+		out["rounds_used"] = int(r.get("round", 0))
+		return out
 
 	## İnişin seviyenin hedeflerine göre yıldızı (sırayla kazanılır)
 	static func stars_of(e: Dictionary, goals: Dictionary, setup: Dictionary) -> int:
@@ -185,7 +199,7 @@ class RoundChart extends Control:
 		if _n_cached != rounds.size():
 			_stars.clear()
 			for r in rounds:
-				_stars.append(Yardim.stars_of(r.get("eval", {}), goals, setup))
+				_stars.append(Yardim.stars_of(Yardim.round_descent(r), goals, setup))
 			_n_cached = rounds.size()
 		var nf := flights(rounds)
 		for g in nf + 1:

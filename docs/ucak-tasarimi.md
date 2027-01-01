@@ -14,13 +14,14 @@ Dersler drone'dan farklı: drone akademisi ödülün şeklini (seyrek ya da yol 
 
 - **Fizik** (`core/nnsim-physics/src/plane.rs`): 900 kg'lık, yüksek kanatlı, tek motorlu eğitim uçağı (Cessna 172 sınıfı); 6 serbestlik dereceli rijit cisim, yüzey başına aerodinamik (iki kanat yarısı, yatay ve dikey kuyruk), stall 27 m/s, düz uçuşta en çok 62 m/s, üç tekerlekli iniş takımı (yay-sönümleyici, burun tekerleği istikamet dümeniyle döner). Kaza: burun ya da pervane yere değerse, kanat ucu yere değerse, tekerlek yere 5 m/s'den hızlı vurursa.
 - **Bu sürümde eklenenler:** rüzgâr (yalnızca aerodinamiği etkiler: yüzeyler havaya göre hızı, tekerlekler yere göre hızı görür) ve ana tekerleklerde fren (`step_plane_ext`). Rüzgâr ve fren yokken sonuç eskisiyle bit düzeyinde aynı; uçak determinizm özeti değişmedi (`6a6e86b4e14d6cf9`).
-- **İki görev** (`core/nnsim-envs/src/plane_env.rs`):
+- **Üç görev** (`core/nnsim-envs/src/plane_env.rs`):
   - **Rota:** uçak pistin başında durur, kalkar ve rota noktalarına sırayla uçar. Rota noktası bir küredir (yarıçap 40–45 m). İstenen sayıda noktaya varınca uçuş başarıyla biter.
   - **İniş:** uçak son yaklaşmada, 3°'lik süzülüş yolunun üstünde, pistteki nişan noktasının 1 km gerisinde ve 52 m yüksekte, 33 m/s ile başlar. Piste teker koymalı, frenlemeli ve pistte durmalı (üç teker yerde, yer hızı 3 m/s'nin altında). Pistin dışında yere değmek de kaza sayılır. Gaz kolu yarının altındayken ana tekerlekler frenlenir: gaz kolu ne kadar geride ise fren o kadar güçlü. İniş pisti 45 m genişliğinde.
-- **Gözlem:** rotada 20 sayı: sıradaki ve ondan sonraki hedefin gövde eksenindeki yönü ve uzaklığı, gövde eksenindeki hız, "yukarı" yönü, açısal hız, irtifa, motor gücü, tekerlekler yerde mi. İnişte 25: hedefler pistteki nişan noktası ve pistin sonu; ayrıca yere yakınken hassas irtifa (radar altimetre, 0–20 m), dikey hız ve aletli iniş sisteminin (ILS) göstergeleri (pist ekseninden yana sapma, süzülüş yolundan sapma, burnun pist yönünden sapması).
+  - **Meydan turu** (8. seviye): ikisini birleştirir. Uçak pistin başından kalkar, altı noktadan geçip meydanın çevresini dolaşır ve aynı piste inip durur; hepsini tek beyin yapar. Son noktayı geçince (`on_final`) hedef pistteki nişan noktası olur, frenler ve iniş göstergeleri çalışmaya başlar.
+- **Gözlem:** rotada 20 sayı: sıradaki ve ondan sonraki hedefin gövde eksenindeki yönü ve uzaklığı, gövde eksenindeki hız, "yukarı" yönü, açısal hız, irtifa, motor gücü, tekerlekler yerde mi. İnişte 25: hedefler pistteki nişan noktası ve pistin sonu; ayrıca yere yakınken hassas irtifa (radar altimetre, 0–20 m), dikey hız ve aletli iniş sisteminin (ILS) göstergeleri (pist ekseninden yana sapma, süzülüş yolundan sapma, burnun pist yönünden sapması). Meydan turunda 26: inişin girdileri ve "son yaklaşmadayım" bilgisi; ILS göstergeleri o ana kadar sıfır.
 - **Eylem (4):** irtifa dümeni, kanatçık, istikamet dümeni, gaz (−1…1).
 - **Bitiş nedenleri:** burnu yere vurdu, kanat ucu yere değdi, sert indi, rotadan uzaklaştı, pistin dışına çıktı, süre doldu; başarı: rotayı bitirdi, piste indi ve durdu.
-- **Ödül alanları** (ödül dilinde `s.` ile): `airspeed`, `ground_speed`, `angle_of_attack`, `sideslip`, `altitude`, `vertical_speed`, `pitch`, `roll`, `throttle`, `on_ground`, `on_runway`, `stalled`, `tail_strike`, `crashed`, `waypoint_rel_pos`, `waypoint_distance`, `waypoint_progress`, `waypoint_reached`, `waypoints_reached`, `finished`, `centerline`, `heading_error`, `aim_distance`, `glide_error`, `touchdown`, `touchdown_sink`, `landed`, `off_runway`, `wind_speed`, `angular_rate_sq`, `time_alive`, `dt`.
+- **Ödül alanları** (ödül dilinde `s.` ile): `airspeed`, `ground_speed`, `angle_of_attack`, `sideslip`, `altitude`, `vertical_speed`, `pitch`, `roll`, `throttle`, `on_ground`, `on_runway`, `stalled`, `tail_strike`, `crashed`, `on_final`, `waypoint_rel_pos`, `waypoint_distance`, `waypoint_progress`, `waypoint_reached`, `waypoints_reached`, `finished`, `centerline`, `heading_error`, `aim_distance`, `glide_error`, `touchdown`, `touchdown_sink`, `landed`, `off_runway`, `wind_speed`, `angular_rate_sq`, `time_alive`, `dt`.
 
 ## 3. Seviyeler
 
@@ -32,12 +33,13 @@ Dersler drone'dan farklı: drone akademisi ödülün şeklini (seyrek ya da yol 
 | 4 | Tepe ve Vadi | Yardımcı ödül asıl hedefin önüne geçerse | "Tırman ve uç" ödülü: uçak durmadan tırmanır, noktaların üstünden geçer | ödülü "Rotayı izle" yap | iki nokta · rotayı bitir · ustalık: en çok 120 turluk eğitim | 200 tur |
 | 5 | İlk İniş | Hızı ödüllendirirsen ajan acele eder | "Piste yaklaş" ödülü: uçak hızlanır, piste erken ve sert değer | ödülü "Süzülüş yolu" yap | in ve dur · yumuşak teker koy (≤ 2 m/s) · ustalık: nişan noktasının 150 m yakınında, eksene 2 m'den yakın | 200 tur |
 | 6 | Zor Yaklaşma | Eğitimde çeşitlilik: sınav eğitimdekinden farklı olabilir | eğitim yaklaşmaları hep pistin hizasından: sınavda pistin 45 m solundan gelen uçak pistin yanına iner | "Çeşitli yaklaşmalar"ı aç | in ve dur · yumuşak teker koy · ustalık: nişan noktasına 30 m'den yakın | 250 tur |
+| 8 | Meydan Turu | Başlangıç yerleri: ajan varamadığı yeri öğrenemez | bütün eğitim uçuşları pist başından: uçak altı noktayı geçiyor ama inişi bilmiyor | uçuşların bir kısmını rotanın ortasından, bir kısmını son yaklaşmadan başlat (paylar 1 / 2 / 1) | üç nokta · turu tamamla, in ve dur · ustalık: en çok iki başlangıç yeri | 500 tur |
 
 Her seviyenin hikâyesi, yeni özelliği, tahmin sorusu, ipuçları ve ödül seçenekleri `content/ucak/ucak_0N.json` dosyasında; rotalar `content/routes/ucak_*.json`, ödüller `content/rewards/ucak_*.py`.
 
 **Garaj:** beyin (katman ve nöron), paralel uçak sayısı, öğrenme hızı, ödül ve kaydırıcıları; seviye izin veriyorsa müfredat oranı (rotada eğitim uçuşlarının bir kısmı kalkıştan hemen sonra havada, inişte piste yakın başlar), çeşitli yaklaşmalar, eğitimde rüzgâr ve keşif (eğitimin başındaki eylem gürültüsü). Garaj birikimli: müfredat ve keşif 3. seviyede birlikte tanıtılır (başlangıç kurulumunda müfredat kapalı; keşif bir yanıltıcı seçenek), 4–6. seviyelerde müfredat %50 açık gelir; "Çeşitli yaklaşmalar" 5. seviyede açılır (orada açık gelir), 6. seviyede artık yeni değildir.
 
-**Sınav:** eğitim boyunca deneme uçuşlarının en iyisini yapan beyin, sınav rotasında (inişte sınav yaklaşmasından), gürültüsüz bir kez uçar. Deneme uçuşları sınav gibi baştan başlar (müfredat ve çeşitlilik yalnızca eğitim uçuşlarında). Yıldız koşulları sınav ölçülerine bakar (`liftoff_on_runway`, `survived`, `waypoints`, `finished`, `finish_time`, `max_altitude`, `landed`, `touchdown_sink`, `touchdown_error`, `centerline`, `planes`, `neurons`, `rounds`: sınava girilene kadar eğitilen tur, `curriculum`: müfredatın payı). İpucu önce bitiş nedenine, sonra duruma (iki yıldızda "third"; sonra "taxi", "coward", "climb", "few_waypoints", "no_touchdown", "hard", "short", "long", "offset", "slow") ve kuruluma (ödül dosyası, müfredat, çeşitlilik) göre seçilir.
+**Sınav:** eğitim boyunca deneme uçuşlarının en iyisini yapan beyin, sınav rotasında (inişte sınav yaklaşmasından), gürültüsüz bir kez uçar. Deneme uçuşları sınav gibi baştan başlar (müfredat ve çeşitlilik yalnızca eğitim uçuşlarında). Yıldız koşulları sınav ölçülerine bakar (`liftoff_on_runway`, `survived`, `waypoints`, `finished`, `finish_time`, `max_altitude`, `landed`, `touchdown_sink`, `touchdown_error`, `centerline`, `planes`, `neurons`, `rounds`: sınava girilene kadar eğitilen tur, `curriculum`: müfredatın payı, `start_places`: meydan turunda payı 0 olmayan başlangıç yerlerinin sayısı). İpucu önce bitiş nedenine, sonra duruma (iki yıldızda "third"; sonra "taxi", "coward", "climb", "few_waypoints", "no_touchdown", "hard", "short", "long", "offset", "slow") ve kuruluma (ödül dosyası, müfredat, çeşitlilik) göre seçilir.
 
 ## 3b. Keşfettiren akış ve ustalık yıldızları (22 Kasım 2026)
 
@@ -59,6 +61,41 @@ Her seviyenin hikâyesi, yeni özelliği, tahmin sorusu, ipuçları ve ödül se
 
   Denenip alınmayanlar: 1. seviyede küçük beyin (tek katman × 32: 5/8) ve "Tırmanma" kaydırıcısı 2 (süreyi değiştirmedi); 2. seviyede erken sınav (en iyi beyin zaten 50. turdan önce bulunuyor: ustalık bedava olurdu); 4. seviyede küçük beyin (4/8).
 
+## 3c. Meydan Turu: oyuncunun seçtiği başlangıç yerleri (31 Aralık 2026)
+
+8\. seviye (7. seviye isteğe bağlı "Ödülü Sen Yaz"). Uçak pistten kalkar, altı noktadan geçip meydanın çevresini dolaşır, aynı piste iner ve durur; üçünü tek beyin yapar. Ödül, beyin ve uçak doğru gelir. Oyuncu eğitim uçuşlarının **nereden başlayacağını** belirler: pist başı, rotanın ortası ve son yaklaşma için 0–4 pay.
+
+- **Kural.** Eğitim uçuşu payına göre pistin başında, bir bacağın içinde (ilk %80'inde rastgele bir yerde, 40 m/s ile, küçük sapmalarla) ya da son yaklaşmada başlar. Deneme uçuşları ve sınav her zaman pist başından.
+- **Yanılgı.** Hikâyedeki okulun kuralı "eğitim, sınavın aynısı olsun". Hazır kurulumda bütün uçuşlar pist başından başlar: 8 eğitimin 7'si altı noktayı geçiyor, hiçbiri inemiyor. Son yaklaşmaya ilk uçaklar 200. tur dolaylarında varıyor; eğitimin yarısında deneyimin yalnızca %0–7'si inişte (sonunda %0–17), kalan turlar inişi öğrenmeye yetmiyor.
+- **Çözüm.** Paylar 1 / 2 / 1 (pist, rota, son yaklaşma): deneyimin %35–41'i inişte; 8 eğitimin 8'i turu tamamlayıp iniyor (145–196 sn, teker koyma 0,5–1,7 m/s).
+- **Ustalık.** Aynısını en çok iki başlangıç yeriyle. Hangi ikisi? Yalnızca pist başından kalkan uçuşlar rotayı kendileri de öğreniyor, inişi öğrenemiyor; gereksiz olan yer rotanın ortası (paylar 1 / 0 / 1). İlk iniş daha geç geliyor: 166.–471. turda, düz çözümde 141.–276. turda.
+- **Ekranda.** Eğitim ekranındaki "Deneyim" grafiği her uçağı turun o anki parçasında bir nokta olarak gösterir; sütunun altındaki yüzde, eğitimin başından beri o parçada geçen deneyimin payıdır. Oyuncu hazır kurulumda uçakların ilk bacaklarda biriktiğini, iniş sütununun 200. tur dolaylarına kadar boş kaldığını görür.
+
+**Denenip bulunanlar** (500 tur, paylar 1 / 2 / 1):
+
+| Kurallar | Turu tamamlayan eğitim |
+|---|---|
+| İlk hali: keşif gürültüsünün tavanı yok, iniş göstergeleri hep açık | 4'te 2 |
+| Gürültü tavanı σ 0,6; 40 saniyede kalkamayan uçuş biter; göstergeler hep açık | 4'te 0, uçak hiç kalkmıyor |
+| Aynısı, göstergeler son yaklaşmaya kadar kapalı | 4'te 3, biri hiç kalkmıyor |
+| Gürültü tavanı σ 1,0; göstergeler son yaklaşmaya kadar kapalı; kalkış süresi kuralı yok | 4'te 4 |
+| Aynısı, pistte hızlanırken yaklaşma puanı tam (önceden dörtte biri): seçilen | 8'de 8 |
+
+**Başlangıç yerleri** (seçilen kurallarla, 500 tur):
+
+| Paylar (pist / rota / son yaklaşma) | Turu tamamlayan eğitim |
+|---|---|
+| 1 / 0 / 0 (hazır kurulum) | 8'de 0 |
+| 1 / 2 / 1 (çözüm) | 8'de 8 |
+| 1 / 0 / 1 (ustalık) | 8'de 6 |
+| 1 / 0 / 2 | 4'te 2 |
+| 1 / 1 / 0 | 4'te 0 |
+| 1 / 2 / 0 | 4'te 1 |
+
+Son iki satırda deneyim inişte az değil (%7–44): rotadan gelen uçuşlar son yaklaşmaya bolca varıyor, ama dönüşün içinden, piste 45° kadar çapraz giriyor. Son yaklaşmadan başlayan uçuş pistin tam karşısında, süzülüş yolunda başlar; beyin düz inişi oradan öğreniyor.
+
+Alınmayan ustalık adayı "en çok 200 turluk eğitimle": son yaklaşma payını 2 yapmak ilk denemede umut verdi, 16 eğitimde fark kalmadı (200. turda inen: düz çözüm 8, pay 2 ile 9). İnişi asıl hızlandıran ödülün kaydırıcıları: "Hedefe yaklaşma" 2 ve "Rotada havada kalma" 0 ile 200. turda 4 eğitimin 4'ü iniyor (ilk iniş 103.–179. tur). Aynı kaydırıcılar hazır kurulumda işe yaramıyor: uçak 0–2 noktada kalıyor (4 eğitim, hepsi 0 yıldız).
+
 ## 4. Kalibrasyon
 
 Ölçüm aracı: `nnsim-bench pilot --level ucak_0N --setup garage|solution --seeds 8` (her tohumda bütçenin tamamı kadar eğitir, en iyi beyni sınava sokar). `--trace 1` sınav uçuşunun saniye saniye dökümünü yazar.
@@ -76,7 +113,7 @@ Her seviyenin hikâyesi, yeni özelliği, tahmin sorusu, ipuçları ve ödül se
 | 5 İlk İniş | Hızı ödüllendirmek | 1 × ★★, 3 × ★, 4 × 0 ★ | 7 × ★★★, 1 × ★★ |
 | 6 Zor Yaklaşma | Eğitimde çeşitlilik | 1 × ★, 7 × 0 ★ | 7 × ★★★, 1 × ★★ |
 
-Tek eğitimin süresi (çözüm kurulumu, bütçenin tamamı, bir tohum; oyundaki Hızlı ileriye yakın): 1. seviye 13 sn, 2. seviye 14 sn, 3. seviye 30 sn, 4. seviye 42 sn, 5. seviye 30 sn, 6. seviye 36 sn. İzleme kipinde (1× = gerçek zaman) bir tur 5,12 sn sürer: 100 turluk seviye 8,5 dk, 200 turluk 17 dk. Ham çıktılar: `reports/olcum/ucak_akademi/`.
+Tek eğitimin süresi (çözüm kurulumu, bütçenin tamamı, bir tohum; oyundaki Hızlı ileriye yakın): 1. seviye 13 sn, 2. seviye 14 sn, 3. seviye 30 sn, 4. seviye 42 sn, 5. seviye 30 sn, 6. seviye 36 sn, 8. seviye (500 tur) 72 sn. İzleme kipinde (1× = gerçek zaman) bir tur 5,12 sn sürer: 100 turluk seviye 8,5 dk, 200 turluk 17 dk. Ham çıktılar: `reports/olcum/ucak_akademi/`.
 
 ### 4b. Kalibrasyondan öğrenilenler
 
@@ -85,11 +122,14 @@ Tek eğitimin süresi (çözüm kurulumu, bütçenin tamamı, bir tohum; oyundak
 - **"Yalnızca nokta yukarıdayken tırman" yetmedi.** Bu yamada uçak noktanın üstüne çıkınca inmesi için bir sebep kalmıyor, 3 noktalı rotalarda 150–250 m'ye çıkıp noktaların üstünden geçiyordu. "Rotayı izle" ödülünde noktanın yüksekliğine gitmek ödüllü (yukarıdaysa tırmanmak, aşağıdaysa alçalmak); dördüncü seviyenin dersi de bu oldu.
 - **Müfredat en büyük kaldıraç.** Üç noktalı rota 120 turda müfredatla da yalnızca yarı yarıya öğreniliyordu; 200 tur ve "Hızlı" öğrenmeyle müfredatlı eğitim 8 tohumun 8'inde ★★★, müfredatsız 2'sinde.
 - **Ceza dersi müfredatsız işliyor.** Müfredat açıkken kaza cezası 25 uçağı korkutmadı, yalnızca öğrenmeyi yavaşlattı (havadan başlayan uçuşlar uçmayı yine öğretiyor). Korkak pilot dersi bu yüzden müfredattan önce, ikinci seviyede. Müfredatsız da ceza 25 iken 8 tohumun 3'ü yine ★★★ alıyordu; ceza kaydırıcının en üstüne, 50'ye çıkınca hiçbiri almıyor.
-- **Keşif gürültüsünün dersi yok.** Başlangıç gürültüsü σ 0,25, 0,5 ya da 1 olunca sonuç pek değişmedi: PPO gürültüyü kendisi ayarlıyor. Seçenek çekirdekte ve garajda duruyor (`exploration_option`), hiçbir seviyede açık değil. Entropi katsayısı 0 olunca sonuçlar 0,01'den kötüydü.
+- **Keşif gürültüsünün dersi yok.** Başlangıç gürültüsü σ 0,25, 0,5 ya da 1 olunca sonuç pek değişmedi: PPO gürültüyü kendisi ayarlıyor (uzun eğitimde tavan gerekti, aşağıda). Seçenek çekirdekte ve garajda duruyor (`exploration_option`), hiçbir seviyede açık değil. Entropi katsayısı 0 olunca sonuçlar 0,01'den kötüydü.
 - **İnişte acele eden uçak.** "Nişan noktasına yaklaş" ödülü her saniye yaklaşılan metreyi ödüllendirdiği için uçak burnu indirip 45–48 m/s'ye çıkıyor, piste hızlı değip duramıyordu: beşinci seviyenin dersi. Çözüm ödülünde yaklaşmanın ağırlığı yarıya indi (0,5) ve havada 33 m/s'den sapmak saniye başına cezalı (2).
 - **Yerdeki hızı cezalandırmak pas geçtirdi.** Pistte hız cezası eklenince yerde olmak havada olmaktan pahalı oldu ve uçak teker koyduktan sonra yeniden havalandı. Ceza kaldırıldı; nişan noktası geçilince süzülüş yolu yerde olduğu için yeniden havalanmak zaten cezalı, durmak ödüllü.
 - **Fren, pist ve gözlem.** Frensiz uçak 800 m'lik pistte duramıyordu; gaz kolu yarının altındayken frenlenen tekerlekler eklendi. Göstergesiz beyin son metreleri ve pist eksenini zor ayırt ediyordu (irtifa gözlemde 100 m'ye bölünmüştü): 30 m'lik pistte 150 turda 8 tohumun 3'ü iniyordu, çoğu teker koyduktan sonra pistin yanından çıkıyordu. 45 m'lik pistte ve 200 turda 7'si, radar altimetre ve ILS göstergeleri ve yeni ödül ağırlıklarıyla 8'in 8'i iniyor.
 - **Yan rüzgâr dersi yok.** 6,5 ve 8 m/s yan rüzgârda sakin havada eğitilen beyin de ILS göstergeleriyle eksene dönüp iniyordu (8 tohumun 5–6'sı), rüzgârla eğitilen ise daha kötüydü. Altıncı seviyenin dersi "çeşitli yaklaşmalar" oldu: sabit yaklaşmayla eğitilen beyin pistin 45 m yanından başlayan sınavda pistin yanına iniyor, çeşitli yaklaşmayla eğitilen piste dönüyor. Rüzgâr çekirdekte ve garajda duruyor (`wind_option`).
+- **Meydan turunda keşif gürültüsü patladı.** Entropi ödülü gürültüyü (σ) sürekli büyütüyor; 500 turluk eğitimde σ 0,5'ten 5–13'e çıktı. Eğitim uçuşları rastgele tam kumandalarla uçuyor, gürültüsüz sınav beyni ise başka bir uçuş yapıyordu: sınav piyangoydu. Entropiyi kapatınca uçak pistten hiç kalkmadı. Gürültüye tavan (σ ≤ 1, `max_sigma`) ikisini de çözdü.
+- **Pistin başı, inişin sonuna benziyordu.** Eksen, süzülüş yolu ve pist yönü göstergeleri tur boyunca açıkken pistin başında bekleyen uçak, inip durmuş uçakla neredeyse aynı şeyi görüyor; beyin inişte öğrendiği "gazı kes, frenle"yi kalkışta da yapıyor ve hiç kalkmıyordu. Göstergeler son noktadan sonra çalışınca sorun bitti.
+- **Kalkış için süre sınırı ters tepti.** 40 saniyede kalkamayan uçuşu bitirmek uçağı kalkmaya zorlamadı; "hiç kalkmıyor" yalnızca bu kuralın olduğu denemelerde görüldü. Alınmadı.
 
 ## 5. Görünüm
 
@@ -107,7 +147,6 @@ Bot altı seviyeyi arayüzden, çözüm kurulumuyla ve ilk eğitimde (tohum 1) o
 ## 7. Bilinen eksikler
 
 - Keşif ve yan rüzgâr dersleri yok (Bölüm 4b); seçenekleri çekirdekte duruyor. Rüzgâr olmadığı için rüzgâr tulumu sarkık durur.
-- Kalkış, rota ve inişi birleştiren tam tur (trafik paterni) yok: PPO bütçe içinde öğrenemiyor; müfredatla ileride.
 - Hızlı ileri sürerken görünüm en yeni deneme uçuşunu kayıttan oynatır: yalnızca yol kaydedildiği için kumanda yüzeyleri ortada durur, motor gücü gösterilmez.
 - Hikâyedeki köy (Sağa Dönüş) ve tepe (Tepe ve Vadi) çizilmiyor: fizikte yer düz, görsel bir tepe uçuş yollarıyla çelişirdi.
 - 4. ve 5. seviyede çözüm kurulumu 8 tohumun 7'sinde ★★★ alıyor; şanssız bir eğitimden sonra yeniden eğitmek gerekebilir.

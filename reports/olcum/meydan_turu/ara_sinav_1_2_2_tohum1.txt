@@ -1,0 +1,83 @@
+ucak_08 · Meydan Turu — kurulum solution: beyin 2×64, 64 uçak, öğrenme hizli, keşif orta, müfredat 0,00, rüzgârla eğitim kapalı, çeşitli yaklaşma açık, başlangıçlar [1.0, 2.0, 2.0], ödül ucak_tur.py {}, bütçe 500 tur
+      t1  100. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 6 │ teker 2,68 m/s, 272 m, eksen 5,1 m │ en iyi tur 98
+      t1  120. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 6 │ teker 1,09 m/s, 252 m, eksen 4,5 m │ en iyi tur 101
+      t1  140. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 6 │ teker 1,09 m/s, 252 m, eksen 4,5 m │ en iyi tur 101
+      t1  150. turda sınav: 3 yıldız │ landed 158,7 sn │ nokta 6 │ teker 1,11 m/s, 432 m, eksen 18,4 m │ en iyi tur 150
+      t1  160. turda sınav: 3 yıldız │ landed 158,7 sn │ nokta 6 │ teker 1,11 m/s, 432 m, eksen 18,4 m │ en iyi tur 150
+      t1  180. turda sınav: 3 yıldız │ landed 158,7 sn │ nokta 6 │ teker 1,11 m/s, 432 m, eksen 18,4 m │ en iyi tur 150
+      t1  200. turda sınav: 3 yıldız │ landed 158,7 sn │ nokta 6 │ teker 1,11 m/s, 432 m, eksen 18,4 m │ en iyi tur 150
+      t1  220. turda sınav: 3 yıldız │ landed 152,3 sn │ nokta 6 │ teker 2,09 m/s, 252 m, eksen 3,4 m │ en iyi tur 205
+      t1  240. turda sınav: 3 yıldız │ landed 155,6 sn │ nokta 6 │ teker 0,41 m/s, 256 m, eksen 2,2 m │ en iyi tur 237
+  tohum 1: 3 yıldız │ sınav landed 155,6 sn │ kalkış 14,2 sn 219 m │ nokta 6 │ en yüksek 120 m │ yol 1295 m │ teker 0,41 m/s, 256 m, eksen 2,2 m, durdu 553 m │ en iyi tur 237 │ eğitim 320,4 sn │ deneyim % 19/3/6/21/6/7/38 │ inen deneme 35, ilki tur 142
+      t2  100. turda sınav: 0 yıldız │ timeout 200,0 sn │ nokta 2 │ teker - │ en iyi tur 52
+      t2  120. turda sınav: 1 yıldız │ lost 140,9 sn │ nokta 5 │ teker - │ en iyi tur 120
+      t2  140. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 6 │ teker 1,67 m/s, 236 m, eksen 2,5 m │ en iyi tur 137
+      t2  150. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 6 │ teker 1,67 m/s, 236 m, eksen 2,5 m │ en iyi tur 137
+      t2  160. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 6 │ teker 1,67 m/s, 236 m, eksen 2,5 m │ en iyi tur 137
+      t2  180. turda sınav: 3 yıldız │ landed 158,6 sn │ nokta 6 │ teker 1,74 m/s, 328 m, eksen 6,8 m │ en iyi tur 170
+      t2  200. turda sınav: 3 yıldız │ landed 158,6 sn │ nokta 6 │ teker 1,74 m/s, 328 m, eksen 6,8 m │ en iyi tur 170
+      t2  220. turda sınav: 3 yıldız │ landed 158,6 sn │ nokta 6 │ teker 1,74 m/s, 328 m, eksen 6,8 m │ en iyi tur 170
+      t2  240. turda sınav: 3 yıldız │ landed 158,6 sn │ nokta 6 │ teker 1,74 m/s, 328 m, eksen 6,8 m │ en iyi tur 170
+  tohum 2: 3 yıldız │ sınav landed 158,6 sn │ kalkış 13,2 sn 230 m │ nokta 6 │ en yüksek 143 m │ yol 1322 m │ teker 1,74 m/s, 328 m, eksen 6,8 m, durdu 596 m │ en iyi tur 170 │ eğitim 319,3 sn │ deneyim % 16/3/7/19/6/11/38 │ inen deneme 52, ilki tur 168
+      t3  100. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 6 │ teker - │ en iyi tur 54
+      t3  120. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 6 │ teker - │ en iyi tur 54
+      t3  140. turda sınav: 3 yıldız │ landed 174,4 sn │ nokta 6 │ teker 1,92 m/s, 231 m, eksen 0,1 m │ en iyi tur 121
+      t3  150. turda sınav: 3 yıldız │ landed 162,1 sn │ nokta 6 │ teker 1,54 m/s, 255 m, eksen 1,2 m │ en iyi tur 143
+      t3  160. turda sınav: 3 yıldız │ landed 168,0 sn │ nokta 6 │ teker 1,22 m/s, 232 m, eksen 1,7 m │ en iyi tur 155
+      t3  180. turda sınav: 3 yıldız │ landed 168,0 sn │ nokta 6 │ teker 1,22 m/s, 232 m, eksen 1,7 m │ en iyi tur 155
+      t3  200. turda sınav: 3 yıldız │ landed 168,0 sn │ nokta 6 │ teker 1,22 m/s, 232 m, eksen 1,7 m │ en iyi tur 155
+      t3  220. turda sınav: 3 yıldız │ landed 168,0 sn │ nokta 6 │ teker 1,22 m/s, 232 m, eksen 1,7 m │ en iyi tur 155
+      t3  240. turda sınav: 3 yıldız │ landed 168,0 sn │ nokta 6 │ teker 1,22 m/s, 232 m, eksen 1,7 m │ en iyi tur 155
+  tohum 3: 3 yıldız │ sınav landed 168,0 sn │ kalkış 15,0 sn 258 m │ nokta 6 │ en yüksek 99 m │ yol 1289 m │ teker 1,22 m/s, 232 m, eksen 1,7 m, durdu 431 m │ en iyi tur 155 │ eğitim 235,1 sn │ deneyim % 15/5/7/18/8/9/39 │ inen deneme 113, ilki tur 121
+      t4  100. turda sınav: 0 yıldız │ lost 83,2 sn │ nokta 2 │ teker - │ en iyi tur 8
+      t4  120. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 5 │ teker - │ en iyi tur 114
+      t4  140. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 5 │ teker - │ en iyi tur 114
+      t4  150. turda sınav: 1 yıldız │ wing_tip 169,2 sn │ nokta 6 │ teker - │ en iyi tur 141
+      t4  160. turda sınav: 1 yıldız │ wing_tip 169,2 sn │ nokta 6 │ teker - │ en iyi tur 141
+      t4  180. turda sınav: 1 yıldız │ wing_tip 169,2 sn │ nokta 6 │ teker - │ en iyi tur 141
+      t4  200. turda sınav: 3 yıldız │ landed 172,9 sn │ nokta 6 │ teker 1,57 m/s, 173 m, eksen 1,7 m │ en iyi tur 198
+      t4  220. turda sınav: 3 yıldız │ landed 170,8 sn │ nokta 6 │ teker 1,38 m/s, 159 m, eksen 0,0 m │ en iyi tur 204
+      t4  240. turda sınav: 3 yıldız │ landed 170,8 sn │ nokta 6 │ teker 1,38 m/s, 159 m, eksen 0,0 m │ en iyi tur 204
+  tohum 4: 3 yıldız │ sınav landed 170,8 sn │ kalkış 18,2 sn 293 m │ nokta 6 │ en yüksek 125 m │ yol 1275 m │ teker 1,38 m/s, 159 m, eksen 0,0 m, durdu 342 m │ en iyi tur 204 │ eğitim 234,1 sn │ deneyim % 29/2/5/14/5/8/37 │ inen deneme 23, ilki tur 185
+      t5  100. turda sınav: 1 yıldız │ wing_tip 193,1 sn │ nokta 6 │ teker 2,40 m/s, 431 m, eksen 35,4 m │ en iyi tur 76
+      t5  120. turda sınav: 1 yıldız │ wing_tip 193,1 sn │ nokta 6 │ teker 2,40 m/s, 431 m, eksen 35,4 m │ en iyi tur 76
+      t5  140. turda sınav: 1 yıldız │ wing_tip 193,1 sn │ nokta 6 │ teker 2,40 m/s, 431 m, eksen 35,4 m │ en iyi tur 76
+      t5  150. turda sınav: 1 yıldız │ wing_tip 193,1 sn │ nokta 6 │ teker 2,40 m/s, 431 m, eksen 35,4 m │ en iyi tur 76
+      t5  160. turda sınav: 1 yıldız │ wing_tip 193,1 sn │ nokta 6 │ teker 2,40 m/s, 431 m, eksen 35,4 m │ en iyi tur 76
+      t5  180. turda sınav: 1 yıldız │ wing_tip 193,1 sn │ nokta 6 │ teker 2,40 m/s, 431 m, eksen 35,4 m │ en iyi tur 76
+      t5  200. turda sınav: 1 yıldız │ hard_landing 135,4 sn │ nokta 6 │ teker 7,82 m/s, 299 m, eksen 0,7 m │ en iyi tur 190
+      t5  220. turda sınav: 1 yıldız │ hard_landing 135,4 sn │ nokta 6 │ teker 7,82 m/s, 299 m, eksen 0,7 m │ en iyi tur 190
+      t5  240. turda sınav: 1 yıldız │ wing_tip 140,3 sn │ nokta 6 │ teker 2,02 m/s, 304 m, eksen 1,3 m │ en iyi tur 240
+  tohum 5: 3 yıldız │ sınav landed 151,6 sn │ kalkış 17,5 sn 316 m │ nokta 6 │ en yüksek 114 m │ yol 1299 m │ teker 3,22 m/s, 296 m, eksen 0,8 m, durdu 516 m │ en iyi tur 241 │ eğitim 320,2 sn │ deneyim % 14/3/6/24/7/9/37 │ inen deneme 3, ilki tur 241
+      t6  100. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 3 │ teker - │ en iyi tur 41
+      t6  120. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 3 │ teker - │ en iyi tur 41
+      t6  140. turda sınav: 1 yıldız │ off_runway 153,8 sn │ nokta 6 │ teker 1,22 m/s, 371 m, eksen 1,4 m │ en iyi tur 138
+      t6  150. turda sınav: 1 yıldız │ off_runway 153,8 sn │ nokta 6 │ teker 1,22 m/s, 371 m, eksen 1,4 m │ en iyi tur 138
+      t6  160. turda sınav: 1 yıldız │ off_runway 153,8 sn │ nokta 6 │ teker 1,22 m/s, 371 m, eksen 1,4 m │ en iyi tur 138
+      t6  180. turda sınav: 1 yıldız │ off_runway 153,8 sn │ nokta 6 │ teker 1,22 m/s, 371 m, eksen 1,4 m │ en iyi tur 138
+      t6  200. turda sınav: 1 yıldız │ off_runway 153,8 sn │ nokta 6 │ teker 1,22 m/s, 371 m, eksen 1,4 m │ en iyi tur 138
+      t6  220. turda sınav: 3 yıldız │ landed 184,4 sn │ nokta 6 │ teker 1,83 m/s, 175 m, eksen 0,3 m │ en iyi tur 209
+      t6  240. turda sınav: 3 yıldız │ landed 153,8 sn │ nokta 6 │ teker 1,62 m/s, 222 m, eksen 1,2 m │ en iyi tur 240
+  tohum 6: 3 yıldız │ sınav landed 153,8 sn │ kalkış 14,0 sn 245 m │ nokta 6 │ en yüksek 107 m │ yol 1284 m │ teker 1,62 m/s, 222 m, eksen 1,2 m, durdu 404 m │ en iyi tur 240 │ eğitim 319,0 sn │ deneyim % 18/4/6/19/6/10/37 │ inen deneme 31, ilki tur 209
+      t7  100. turda sınav: 3 yıldız │ landed 183,8 sn │ nokta 6 │ teker 2,09 m/s, 116 m, eksen 10,5 m │ en iyi tur 96
+      t7  120. turda sınav: 3 yıldız │ landed 183,8 sn │ nokta 6 │ teker 2,09 m/s, 116 m, eksen 10,5 m │ en iyi tur 96
+      t7  140. turda sınav: 3 yıldız │ landed 183,8 sn │ nokta 6 │ teker 2,09 m/s, 116 m, eksen 10,5 m │ en iyi tur 96
+      t7  150. turda sınav: 3 yıldız │ landed 183,8 sn │ nokta 6 │ teker 2,09 m/s, 116 m, eksen 10,5 m │ en iyi tur 96
+      t7  160. turda sınav: 3 yıldız │ landed 183,8 sn │ nokta 6 │ teker 2,09 m/s, 116 m, eksen 10,5 m │ en iyi tur 96
+      t7  180. turda sınav: 3 yıldız │ landed 183,8 sn │ nokta 6 │ teker 2,09 m/s, 116 m, eksen 10,5 m │ en iyi tur 96
+      t7  200. turda sınav: 3 yıldız │ landed 183,8 sn │ nokta 6 │ teker 2,09 m/s, 116 m, eksen 10,5 m │ en iyi tur 96
+      t7  220. turda sınav: 3 yıldız │ landed 183,8 sn │ nokta 6 │ teker 2,09 m/s, 116 m, eksen 10,5 m │ en iyi tur 96
+      t7  240. turda sınav: 3 yıldız │ landed 144,6 sn │ nokta 6 │ teker 1,35 m/s, 183 m, eksen 1,5 m │ en iyi tur 239
+  tohum 7: 3 yıldız │ sınav landed 144,6 sn │ kalkış 15,2 sn 299 m │ nokta 6 │ en yüksek 123 m │ yol 1271 m │ teker 1,35 m/s, 183 m, eksen 1,5 m, durdu 335 m │ en iyi tur 239 │ eğitim 320,4 sn │ deneyim % 14/4/6/21/6/10/39 │ inen deneme 59, ilki tur 96
+      t8  100. turda sınav: 0 yıldız │ lost 160,0 sn │ nokta 2 │ teker - │ en iyi tur 75
+      t8  120. turda sınav: 0 yıldız │ lost 160,0 sn │ nokta 2 │ teker - │ en iyi tur 75
+      t8  140. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 3 │ teker - │ en iyi tur 134
+      t8  150. turda sınav: 1 yıldız │ timeout 200,0 sn │ nokta 4 │ teker - │ en iyi tur 148
+      t8  160. turda sınav: 3 yıldız │ landed 196,5 sn │ nokta 6 │ teker 4,55 m/s, 196 m, eksen 3,0 m │ en iyi tur 159
+      t8  180. turda sınav: 3 yıldız │ landed 169,3 sn │ nokta 6 │ teker 3,67 m/s, 170 m, eksen 8,4 m │ en iyi tur 177
+      t8  200. turda sınav: 3 yıldız │ landed 163,6 sn │ nokta 6 │ teker 2,29 m/s, 187 m, eksen 0,1 m │ en iyi tur 199
+      t8  220. turda sınav: 3 yıldız │ landed 166,1 sn │ nokta 6 │ teker 1,80 m/s, 220 m, eksen 1,0 m │ en iyi tur 203
+      t8  240. turda sınav: 3 yıldız │ landed 166,1 sn │ nokta 6 │ teker 1,80 m/s, 220 m, eksen 1,0 m │ en iyi tur 203
+  tohum 8: 3 yıldız │ sınav landed 166,1 sn │ kalkış 13,3 sn 195 m │ nokta 6 │ en yüksek 118 m │ yol 1312 m │ teker 1,80 m/s, 220 m, eksen 1,0 m, durdu 372 m │ en iyi tur 203 │ eğitim 318,2 sn │ deneyim % 23/3/8/18/6/9/33 │ inen deneme 38, ilki tur 154
+özet: 0★ 0 · 1★ 0 · 2★ 0 · 3★ 8 │ medyan eğitim 319,1 sn
+

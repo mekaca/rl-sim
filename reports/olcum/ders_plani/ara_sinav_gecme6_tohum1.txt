@@ -1,0 +1,48 @@
+robot_08 · Engelli Koşu — kurulum solution: beyin 2×64, 64 robot, öğrenme yavas, keşif cok, ufuk uzun, düşünce bitir true, engelle eğitim false, itmeyle false, yükle false, tarayıcı false, IMU true, eklem hızı true, motor guclu, ödül robot_yuru.py {"DUSME": 10.0, "ILERI": 2.0}, bütçe 300 tur
+  ders planı (cm): [0.0, 2.0, 3.0, 4.0], geçmek için 6,0 m
+      t1 tur   50: timeout 20,0 sn │ yol 0,61 m │ gövde 0,39 m (en düşük 0,38) │ 512 J/m │ düşüş 0 │ getiri -1,85 │ σ 1,15 │ 5 dizilişte ort. 0,6 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t1 tur  100: timeout 20,0 sn │ yol 1,24 m │ gövde 0,40 m (en düşük 0,38) │ 2315 J/m │ düşüş 0 │ getiri 10,50 │ σ 1,29 │ 5 dizilişte ort. 1,2 m, 0 düştü │ dersler [23, 37, 4, 0]
+      t1  120. turda sınav: 0 yıldız │ timeout 20,0 sn │ yol 1,11 m │ en iyi tur 48
+      t1  140. turda sınav: 0 yıldız │ timeout 20,0 sn │ yol 2,94 m │ en iyi tur 122
+      t1 tur  150: timeout 20,0 sn │ yol 1,80 m │ gövde 0,39 m (en düşük 0,37) │ 1949 J/m │ düşüş 0 │ getiri 12,92 │ σ 1,41 │ 5 dizilişte ort. 1,7 m, 0 düştü │ dersler [1, 15, 25, 23]
+      t1  160. turda sınav: 1 yıldız │ timeout 20,0 sn │ yol 5,66 m │ en iyi tur 160
+      t1  180. turda sınav: 1 yıldız │ timeout 20,0 sn │ yol 5,54 m │ en iyi tur 174
+      t1 tur  200: timeout 20,0 sn │ yol 7,21 m │ gövde 0,40 m (en düşük 0,37) │ 678 J/m │ düşüş 0 │ getiri 11,61 │ σ 1,50 │ 5 dizilişte ort. 7,4 m, 0 düştü │ dersler [0, 2, 17, 45]
+      t1  200. turda sınav: 2 yıldız │ timeout 20,0 sn │ yol 9,22 m │ en iyi tur 197
+  tohum 1: 2 yıldız │ sınav timeout 20,0 sn │ yol 9,22 m │ gövde 0,41 m (en düşük 0,37) │ 544 J/m │ hız 0,46 m/s │ yana 3,74 m │ tahta 7 │ itme 0 │ yük 0,0 kg │ en iyi tur 197 │ eğitim 442,1 sn │ ipucu (third): Zorluk başta öğretmez, sonda pay bırakır: 5 cm'yi geçen robot 4 cm'de zorlanmaz. 3. dersi 4 cm, 4. dersi 5 cm yap ve yeniden eğit.
+      t1 deneme 7 m'yi ilk geçtiği tur: 194
+      t2 tur   50: timeout 20,0 sn │ yol 0,25 m │ gövde 0,38 m (en düşük 0,37) │ 64 J/m │ düşüş 0 │ getiri -0,23 │ σ 1,14 │ 5 dizilişte ort. 0,2 m, 0 düştü │ dersler [61, 3, 0, 0]
+      t2 tur  100: timeout 20,0 sn │ yol 1,28 m │ gövde 0,38 m (en düşük 0,37) │ 161 J/m │ düşüş 0 │ getiri 10,06 │ σ 1,25 │ 5 dizilişte ort. 1,3 m, 0 düştü │ dersler [11, 32, 20, 1]
+      t2  120. turda sınav: 0 yıldız │ timeout 20,0 sn │ yol 1,82 m │ en iyi tur 119
+      t2  140. turda sınav: 1 yıldız │ timeout 20,0 sn │ yol 5,79 m │ en iyi tur 140
+      t2 tur  150: timeout 20,0 sn │ yol 4,93 m │ gövde 0,39 m (en düşük 0,36) │ 664 J/m │ düşüş 0 │ getiri 16,15 │ σ 1,36 │ 5 dizilişte ort. 5,8 m, 0 düştü │ dersler [0, 6, 19, 39]
+      t2  160. turda sınav: 1 yıldız │ timeout 20,0 sn │ yol 3,18 m │ en iyi tur 153
+      t2  180. turda sınav: 2 yıldız │ timeout 20,0 sn │ yol 12,03 m │ en iyi tur 164
+      t2 tur  200: timeout 20,0 sn │ yol 11,35 m │ gövde 0,41 m (en düşük 0,36) │ 512 J/m │ düşüş 0 │ getiri 13,25 │ σ 1,46 │ 5 dizilişte ort. 15,1 m, 0 düştü │ dersler [0, 0, 15, 49]
+      t2  200. turda sınav: 3 yıldız │ timeout 20,0 sn │ yol 16,18 m │ en iyi tur 200
+  tohum 2: 3 yıldız │ sınav timeout 20,0 sn │ yol 16,18 m │ gövde 0,41 m (en düşük 0,36) │ 349 J/m │ hız 0,81 m/s │ yana -7,50 m │ tahta 13 │ itme 0 │ yük 0,0 kg │ en iyi tur 200 │ eğitim 428,2 sn
+      t2 deneme 7 m'yi ilk geçtiği tur: 153
+      t3 tur   50: timeout 20,0 sn │ yol 0,20 m │ gövde 0,37 m (en düşük 0,36) │ 77 J/m │ düşüş 0 │ getiri -1,30 │ σ 1,13 │ 5 dizilişte ort. 0,2 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t3 tur  100: timeout 20,0 sn │ yol 1,79 m │ gövde 0,39 m (en düşük 0,37) │ 1035 J/m │ düşüş 0 │ getiri 14,98 │ σ 1,24 │ 5 dizilişte ort. 1,8 m, 0 düştü │ dersler [29, 31, 4, 0]
+      t3  120. turda sınav: 1 yıldız │ timeout 20,0 sn │ yol 3,26 m │ en iyi tur 120
+      t3  140. turda sınav: 0 yıldız │ timeout 20,0 sn │ yol 1,86 m │ en iyi tur 123
+      t3 tur  150: timeout 20,0 sn │ yol 2,88 m │ gövde 0,40 m (en düşük 0,37) │ 1219 J/m │ düşüş 0 │ getiri 11,93 │ σ 1,35 │ 5 dizilişte ort. 3,4 m, 0 düştü │ dersler [2, 14, 31, 17]
+      t3  160. turda sınav: 0 yıldız │ timeout 20,0 sn │ yol 1,86 m │ en iyi tur 123
+      t3  180. turda sınav: 1 yıldız │ timeout 20,0 sn │ yol 5,81 m │ en iyi tur 178
+      t3 tur  200: timeout 20,0 sn │ yol 7,35 m │ gövde 0,40 m (en düşük 0,37) │ 725 J/m │ düşüş 0 │ getiri 5,97 │ σ 1,43 │ 5 dizilişte ort. 6,4 m, 0 düştü │ dersler [2, 7, 17, 38]
+      t3  200. turda sınav: 1 yıldız │ timeout 20,0 sn │ yol 6,80 m │ en iyi tur 198
+  tohum 3: 1 yıldız │ sınav timeout 20,0 sn │ yol 6,80 m │ gövde 0,40 m (en düşük 0,37) │ 778 J/m │ hız 0,34 m/s │ yana 4,10 m │ tahta 5 │ itme 0 │ yük 0,0 kg │ en iyi tur 198 │ eğitim 425,2 sn │ ipucu (slow): Ders planın kolaydan zora gidiyor, ama robot temkinli yürüyor. Yeniden eğit: her eğitim farklı başlar.
+      t3 deneme 7 m'yi ilk geçtiği tur: -
+      t4 tur   50: timeout 20,0 sn │ yol 0,23 m │ gövde 0,40 m (en düşük 0,40) │ 115 J/m │ düşüş 0 │ getiri -0,20 │ σ 1,13 │ 5 dizilişte ort. 0,3 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t4 tur  100: timeout 20,0 sn │ yol 1,18 m │ gövde 0,38 m (en düşük 0,37) │ 795 J/m │ düşüş 0 │ getiri 12,29 │ σ 1,25 │ 5 dizilişte ort. 1,3 m, 0 düştü │ dersler [34, 27, 3, 0]
+      t4  120. turda sınav: 0 yıldız │ timeout 20,0 sn │ yol 1,78 m │ en iyi tur 112
+      t4  140. turda sınav: 1 yıldız │ timeout 20,0 sn │ yol 3,15 m │ en iyi tur 137
+      t4 tur  150: timeout 20,0 sn │ yol 6,90 m │ gövde 0,41 m (en düşük 0,37) │ 739 J/m │ düşüş 0 │ getiri 11,64 │ σ 1,38 │ 5 dizilişte ort. 7,4 m, 0 düştü │ dersler [2, 8, 29, 25]
+      t4  160. turda sınav: 1 yıldız │ timeout 20,0 sn │ yol 4,46 m │ en iyi tur 154
+      t4  180. turda sınav: 2 yıldız │ timeout 20,0 sn │ yol 9,12 m │ en iyi tur 180
+      t4 tur  200: timeout 20,0 sn │ yol 13,82 m │ gövde 0,40 m (en düşük 0,36) │ 456 J/m │ düşüş 0 │ getiri 10,62 │ σ 1,47 │ 5 dizilişte ort. 13,5 m, 1 düştü │ dersler [0, 1, 16, 47]
+      t4  200. turda sınav: 3 yıldız │ timeout 20,0 sn │ yol 16,68 m │ en iyi tur 194
+  tohum 4: 3 yıldız │ sınav timeout 20,0 sn │ yol 16,68 m │ gövde 0,41 m (en düşük 0,36) │ 363 J/m │ hız 0,83 m/s │ yana 7,36 m │ tahta 13 │ itme 0 │ yük 0,0 kg │ en iyi tur 194 │ eğitim 433,3 sn
+      t4 deneme 7 m'yi ilk geçtiği tur: 150
+özet: 0★ 0 · 1★ 1 · 2★ 1 · 3★ 2 │ medyan eğitim 430,7 sn
+

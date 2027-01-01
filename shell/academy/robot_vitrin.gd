@@ -15,6 +15,7 @@ var cam: Camera3D
 var torso: Node3D
 var imu_node: Node3D
 var load_node: Node3D
+var compass_node: Node3D
 var _turn := 0.6
 
 
@@ -166,6 +167,9 @@ func _build_robot() -> void:
 	imu_node.position = imu_at
 	torso.add_child(imu_node)
 	RobotView._swap_in_scene(imu_node, {"led": led})
+	compass_node = RobotView.compass_node()
+	compass_node.visible = false
+	torso.add_child(compass_node)
 	load_node = RobotView.glb_scene(M + "robot_yuk.glb")
 	if load_node != null:
 		load_node.position = load_at
@@ -173,9 +177,10 @@ func _build_robot() -> void:
 		torso.add_child(load_node)
 
 
-## Garajdaki seçenekler: IMU modülü ve sırttaki yük görünür mü
-func set_options(imu: bool, payload: bool) -> void:
+## Garajdaki seçenekler: IMU modülü, sırttaki yük ve pusula görünür mü
+func set_options(imu: bool, payload: bool, compass: bool = false) -> void:
 	imu_node.visible = imu
+	compass_node.visible = compass
 	if load_node != null:
 		load_node.visible = payload
 

@@ -540,6 +540,8 @@ static func metric_value(metric: String, ev: Dictionary, setup: Dictionary = {})
 			return float(int(br.get("layers", 0)) * int(br.get("neurons", 0))) if br is Dictionary else null
 		"drones", "planes", "robots", "rockets", "rays", "curriculum":
 			return _number(setup.get(metric, null))
+		"start_places":
+			return float((setup.get("starts", [1, 0, 0]) as Array).filter(func(x) -> bool: return float(x) > 0.0).size())
 		"finish_time":
 			return _number(ev.get("time_s", null)) if String(ev.get("end", "")) == "finished" else null
 		"landing_time":

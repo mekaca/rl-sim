@@ -1,0 +1,27 @@
+ucak_08 · Meydan Turu — kurulum solution: beyin 2×64, 64 uçak, öğrenme hizli, keşif orta, müfredat 0,00, rüzgârla eğitim kapalı, çeşitli yaklaşma açık, başlangıçlar [1.0, 0.0, 0.0], ödül ucak_tur.py {}, bütçe 500 tur
+      t5 tur  100: hard_landing 99,6 sn │ kalkış 13,3 sn 233 m │ nokta 0 │ en yüksek 170 m │ yol 1430 m │ teker - │ getiri 29,79 │ σ 0,84
+      t5 tur  200: wing_tip 115,2 sn │ kalkış 18,1 sn 416 m │ nokta 3 │ en yüksek 119 m │ yol 2186 m │ teker - │ getiri 81,50 │ σ 0,99
+      t5 tur  300: wing_tip 61,1 sn │ kalkış 14,3 sn 271 m │ nokta 2 │ en yüksek 99 m │ yol 1265 m │ teker - │ getiri 80,58 │ σ 0,99
+      t5 tur  400: hard_landing 139,1 sn │ kalkış 15,2 sn 306 m │ nokta 6 │ en yüksek 100 m │ yol 1258 m │ teker 5,71 m/s, 200 m, eksen 4,5 m │ getiri 75,56 │ σ 1,00
+      t5 tur  500: nose 49,6 sn │ kalkış 14,8 sn 288 m │ nokta 0 │ en yüksek 69 m │ yol 1288 m │ teker - │ getiri 11,25 │ σ 1,00
+  tohum 5: 1 yıldız │ sınav wing_tip 140,7 sn │ kalkış 15,5 sn 318 m │ nokta 6 │ en yüksek 100 m │ yol 1255 m │ teker 0,61 m/s, 172 m, eksen 4,5 m │ en iyi tur 401 │ eğitim 307,2 sn │ deneyim % 43/10/9/20/5/4/9 │ inen deneme 0, ilki tur - │ ipucu (wing_tip): Uçakların hepsi pist başından başlıyor ve çoğu daha ilk noktalara varamadan düşüyor: beyin rotanın devamını ve inişi neredeyse hiç görmüyor, görmediği yeri de öğrenemiyor. Garajda Dünya bloğunu aç: 'Rotanın ortası' payını 2 yap, 'Son yaklaşma' payını 1 yap.
+      t6 tur  100: timeout 200,0 sn │ kalkış 16,7 sn 363 m │ nokta 2 │ en yüksek 146 m │ yol 1501 m │ teker - │ getiri 29,79 │ σ 0,85
+      t6 tur  200: timeout 200,0 sn │ kalkış 14,4 sn 272 m │ nokta 0 │ en yüksek 108 m │ yol 1071 m │ teker - │ getiri 47,91 │ σ 0,95
+      t6 tur  300: wing_tip 136,4 sn │ kalkış 17,4 sn 383 m │ nokta 6 │ en yüksek 118 m │ yol 1305 m │ teker - │ getiri 41,56 │ σ 0,99
+      t6 tur  400: timeout 200,0 sn │ kalkış 16,3 sn 341 m │ nokta 6 │ en yüksek 240 m │ yol 1289 m │ teker - │ getiri 50,18 │ σ 0,98
+      t6 tur  500: timeout 200,0 sn │ kalkış 16,1 sn 330 m │ nokta 5 │ en yüksek 112 m │ yol 1293 m │ teker - │ getiri 86,31 │ σ 1,00
+  tohum 6: 1 yıldız │ sınav hard_landing 117,5 sn │ kalkış 16,2 sn 340 m │ nokta 6 │ en yüksek 113 m │ yol 1297 m │ teker 25,05 m/s, -464 m, eksen 1,5 m │ en iyi tur 249 │ eğitim 311,1 sn │ deneyim % 37/11/12/21/5/4/10 │ inen deneme 0, ilki tur - │ ipucu (hard_landing): Uçakların hepsi pist başından başlıyor ve çoğu daha ilk noktalara varamadan düşüyor: beyin rotanın devamını ve inişi neredeyse hiç görmüyor, görmediği yeri de öğrenemiyor. Garajda Dünya bloğunu aç: 'Rotanın ortası' payını 2 yap, 'Son yaklaşma' payını 1 yap.
+      t7 tur  100: lost 69,9 sn │ kalkış 13,4 sn 237 m │ nokta 1 │ en yüksek 112 m │ yol 1683 m │ teker - │ getiri 36,73 │ σ 0,80
+      t7 tur  200: wing_tip 182,6 sn │ kalkış 14,3 sn 226 m │ nokta 6 │ en yüksek 117 m │ yol 1580 m │ teker - │ getiri 40,01 │ σ 0,94
+      t7 tur  300: lost 76,4 sn │ kalkış 13,3 sn 225 m │ nokta 2 │ en yüksek 152 m │ yol 1266 m │ teker - │ getiri 47,42 │ σ 1,00
+      t7 tur  400: wing_tip 67,9 sn │ kalkış 14,7 sn 270 m │ nokta 0 │ en yüksek 112 m │ yol 1771 m │ teker - │ getiri 122,03 │ σ 0,96
+      t7 tur  500: wing_tip 69,0 sn │ kalkış 14,4 sn 249 m │ nokta 1 │ en yüksek 106 m │ yol 1888 m │ teker - │ getiri 41,37 │ σ 0,99
+  tohum 7: 1 yıldız │ sınav hard_landing 174,2 sn │ kalkış 13,2 sn 216 m │ nokta 6 │ en yüksek 149 m │ yol 1263 m │ teker 9,14 m/s, 908 m, eksen 7,2 m │ en iyi tur 435 │ eğitim 310,0 sn │ deneyim % 37/13/7/19/4/4/17 │ inen deneme 0, ilki tur - │ ipucu (hard_landing): Uçakların hepsi pist başından başlıyor ve çoğu daha ilk noktalara varamadan düşüyor: beyin rotanın devamını ve inişi neredeyse hiç görmüyor, görmediği yeri de öğrenemiyor. Garajda Dünya bloğunu aç: 'Rotanın ortası' payını 2 yap, 'Son yaklaşma' payını 1 yap.
+      t8 tur  100: lost 60,8 sn │ kalkış 14,2 sn 265 m │ nokta 0 │ en yüksek 117 m │ yol 2003 m │ teker - │ getiri 24,74 │ σ 0,85
+      t8 tur  200: timeout 200,0 sn │ kalkış 13,6 sn 246 m │ nokta 5 │ en yüksek 118 m │ yol 1278 m │ teker - │ getiri 78,83 │ σ 0,91
+      t8 tur  300: wing_tip 154,4 sn │ kalkış 14,5 sn 277 m │ nokta 6 │ en yüksek 224 m │ yol 1264 m │ teker - │ getiri 101,29 │ σ 1,00
+      t8 tur  400: timeout 200,0 sn │ kalkış 13,6 sn 246 m │ nokta 0 │ en yüksek 98 m │ yol 1028 m │ teker - │ getiri 32,01 │ σ 0,99
+      t8 tur  500: nose 159,6 sn │ kalkış 14,1 sn 264 m │ nokta 6 │ en yüksek 204 m │ yol 1294 m │ teker - │ getiri 47,32 │ σ 0,99
+  tohum 8: 1 yıldız │ sınav timeout 200,0 sn │ kalkış 13,7 sn 247 m │ nokta 6 │ en yüksek 143 m │ yol 1551 m │ teker - │ en iyi tur 176 │ eğitim 310,8 sn │ deneyim % 39/14/7/20/7/4/9 │ inen deneme 0, ilki tur - │ ipucu (no_touchdown): Uçak rotayı öğrendi ama son yaklaşmayı pek az gördü. Garajda Dünya bloğunu aç: 'Son yaklaşma' payını 1 yap.
+özet: 0★ 0 · 1★ 4 · 2★ 0 · 3★ 0 │ medyan eğitim 310,4 sn
+

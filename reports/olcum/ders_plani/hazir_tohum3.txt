@@ -1,0 +1,22 @@
+robot_08 · Engelli Koşu — kurulum solution: beyin 2×64, 64 robot, öğrenme yavas, keşif cok, ufuk uzun, düşünce bitir true, engelle eğitim false, itmeyle false, yükle false, tarayıcı false, IMU true, eklem hızı true, motor guclu, ödül robot_yuru.py {"DUSME": 10.0, "ILERI": 2.0}, bütçe 300 tur
+  ders planı (cm): [8.0, 8.0, 8.0, 8.0], geçmek için 4,0 m
+      t3 tur   50: timeout 20,0 sn │ yol 0,17 m │ gövde 0,40 m (en düşük 0,40) │ 86 J/m │ düşüş 0 │ getiri -1,49 │ σ 1,13 │ 5 dizilişte ort. 0,2 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t3 tur  100: timeout 20,0 sn │ yol 1,23 m │ gövde 0,34 m (en düşük 0,31) │ 877 J/m │ düşüş 0 │ getiri 2,67 │ σ 1,22 │ 5 dizilişte ort. 1,2 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t3 tur  150: timeout 20,0 sn │ yol 1,23 m │ gövde 0,36 m (en düşük 0,35) │ 573 J/m │ düşüş 0 │ getiri 3,37 │ σ 1,30 │ 5 dizilişte ort. 1,2 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t3 tur  200: timeout 20,0 sn │ yol 1,82 m │ gövde 0,37 m (en düşük 0,34) │ 3394 J/m │ düşüş 0 │ getiri 4,29 │ σ 1,39 │ 5 dizilişte ort. 1,5 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t3 tur  250: timeout 20,0 sn │ yol 0,96 m │ gövde 0,24 m (en düşük 0,24) │ 855 J/m │ düşüş 0 │ getiri 5,94 │ σ 1,45 │ 5 dizilişte ort. 1,0 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t3 tur  300: timeout 20,0 sn │ yol 1,72 m │ gövde 0,25 m (en düşük 0,24) │ 685 J/m │ düşüş 0 │ getiri 5,21 │ σ 1,47 │ 5 dizilişte ort. 1,7 m, 0 düştü │ dersler [64, 0, 0, 0]
+  tohum 3: 1 yıldız │ sınav timeout 20,0 sn │ yol 5,71 m │ gövde 0,39 m (en düşük 0,33) │ 1577 J/m │ hız 0,29 m/s │ yana 1,38 m │ tahta 4 │ itme 0 │ yük 0,0 kg │ en iyi tur 294 │ eğitim 2874,9 sn │ ipucu (slow): Dersler baştan zor: yürümeyi bilmeyen robot yüksek tahtayı aşamıyor, aşamadığı için de ondan bir şey öğrenemiyor. Ders planını kolaydan zora kur: 1. ders düz, 2. ders 2 cm, 3. ders 3 cm, 4. ders 4 cm.
+      t3 tarama 0 cm: ortanca 24,9 m (en az 24,9, en çok 24,9), 5/5 düştü
+      t3 tarama 4 cm: ortanca 2,8 m (en az 1,8, en çok 5,4), 0/5 düştü
+      t4 tur   50: timeout 20,0 sn │ yol 0,22 m │ gövde 0,40 m (en düşük 0,40) │ 62 J/m │ düşüş 0 │ getiri -0,89 │ σ 1,15 │ 5 dizilişte ort. 0,2 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t4 tur  100: timeout 20,0 sn │ yol 1,32 m │ gövde 0,41 m (en düşük 0,39) │ 3027 J/m │ düşüş 0 │ getiri 1,61 │ σ 1,27 │ 5 dizilişte ort. 1,2 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t4 tur  150: timeout 20,0 sn │ yol 1,53 m │ gövde 0,41 m (en düşük 0,39) │ 3993 J/m │ düşüş 0 │ getiri 2,33 │ σ 1,37 │ 5 dizilişte ort. 1,6 m, 1 düştü │ dersler [64, 0, 0, 0]
+      t4 tur  200: timeout 20,0 sn │ yol 1,74 m │ gövde 0,41 m (en düşük 0,37) │ 4655 J/m │ düşüş 0 │ getiri 2,00 │ σ 1,45 │ 5 dizilişte ort. 1,7 m, 1 düştü │ dersler [64, 0, 0, 0]
+      t4 tur  250: timeout 20,0 sn │ yol 1,72 m │ gövde 0,41 m (en düşük 0,38) │ 4938 J/m │ düşüş 0 │ getiri 2,04 │ σ 1,50 │ 5 dizilişte ort. 1,7 m, 1 düştü │ dersler [64, 0, 0, 0]
+      t4 tur  300: timeout 20,0 sn │ yol 1,72 m │ gövde 0,42 m (en düşük 0,38) │ 5292 J/m │ düşüş 0 │ getiri 1,89 │ σ 1,52 │ 5 dizilişte ort. 1,7 m, 2 düştü │ dersler [64, 0, 0, 0]
+  tohum 4: 1 yıldız │ sınav timeout 20,0 sn │ yol 1,83 m │ gövde 0,41 m (en düşük 0,38) │ 4475 J/m │ hız 0,09 m/s │ yana -0,22 m │ tahta 1 │ itme 0 │ yük 0,0 kg │ en iyi tur 221 │ eğitim 2893,0 sn │ ipucu (short): Dersler baştan zor: yürümeyi bilmeyen robot yüksek tahtayı aşamıyor, aşamadığı için de ondan bir şey öğrenemiyor. Ders planını kolaydan zora kur: 1. ders düz, 2. ders 2 cm, 3. ders 3 cm, 4. ders 4 cm.
+      t4 tarama 0 cm: ortanca 19,3 m (en az 19,3, en çok 19,3), 0/5 düştü
+      t4 tarama 4 cm: ortanca 1,8 m (en az 1,7, en çok 3,9), 0/5 düştü
+özet: 0★ 0 · 1★ 2 · 2★ 0 · 3★ 0 │ medyan eğitim 2884,0 sn
+

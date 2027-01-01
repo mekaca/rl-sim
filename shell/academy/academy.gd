@@ -390,6 +390,8 @@ static func plane_setup_json(setup: Dictionary) -> String:
 	s["curriculum"] = clampf(float(s.get("curriculum", 0.0)), 0.0, 1.0)
 	s["wind_training"] = bool(s.get("wind_training", false))
 	s["variety"] = bool(s.get("variety", true))
+	if s.has("starts"):
+		s["starts"] = (s["starts"] as Array).map(func(x) -> float: return float(x))
 	if not s.has("params") or not s["params"] is Dictionary:
 		s["params"] = {}
 	return JSON.stringify(s)
@@ -407,7 +409,7 @@ static func robot_setup_json(setup: Dictionary) -> String:
 	s["motors"] = String(s.get("motors", "guclu"))
 	for k in ["end_on_fall", "imu", "joint_speed"]:
 		s[k] = bool(s.get(k, true))
-	for k in ["terrain_training", "push_training", "payload_training", "scanner"]:
+	for k in ["terrain_training", "push_training", "payload_training", "scanner", "compass"]:
 		s[k] = bool(s.get(k, false))
 	if not s.has("params") or not s["params"] is Dictionary:
 		s["params"] = {}
@@ -480,21 +482,27 @@ func is_optional(id: String) -> bool:
 	return bool(level_def(id).get("free_garage", false))
 
 
+## Kendinden önceki seviyeden yıldız alınmışsa açık. İsteğe bağlı seviye arada sayılmaz: ondan sonraki
+## seviyeyi, ondan önceki zorunlu seviye açar.
 func unlocked(id: String) -> bool:
-	var i := level_index(id)
-	if i <= 0 or unlock_all:
+	if unlock_all:
 		return true
-	return stars_of(_list_of(id)[i - 1]["def"]["id"]) > 0
+	var list := _list_of(id)
+	var i := level_index(id) - 1
+	while i >= 0 and is_optional(list[i]["def"]["id"]):
+		i -= 1
+	return i < 0 or stars_of(list[i]["def"]["id"]) > 0
 
 
-## Sıradaki seviye: açık olup yıldızı olmayan ilk seviye (hepsi bittiyse sonuncusu). `which`:
-## akademi ("" ise haritada açık olan)
+## Sıradaki seviye: açık olup yıldızı olmayan ilk seviye; önce zorunlular, sonra isteğe bağlı olan
+## (hepsi bittiyse sonuncusu). `which`: akademi ("" ise haritada açık olan)
 func next_level_id(which: String = "") -> String:
 	var list := academy_levels(which)
-	for l in list:
-		var id: String = l["def"]["id"]
-		if unlocked(id) and stars_of(id) == 0:
-			return id
+	for optional in [false, true]:
+		for l in list:
+			var id: String = l["def"]["id"]
+			if is_optional(id) == optional and unlocked(id) and stars_of(id) == 0:
+				return id
 	return list[list.size() - 1]["def"]["id"] if list.size() > 0 else ""
 
 
@@ -617,14 +625,15 @@ func remember_setup(setup: Dictionary) -> void:
 	_save_progress()
 
 
-## Her eğitim denemesi farklı tohumla başlar (aynı deneme numarası aynı sonucu verir)
+## Her eğitim denemesi farklı tohumla başlar (aynı deneme numarası aynı sonucu verir). İlk denemenin
+## tohumunu seviye seçebilir (`first_seed`): ilk eğitim, seviyenin anlattığı davranışı göstersin.
 func attempt_seed(id: String) -> int:
 	var p: Dictionary = progress.get(id, {})
 	var n := int(p.get("attempts", 0)) + 1
 	p["attempts"] = n
 	progress[id] = p
 	_save_progress()
-	return n
+	return n + int(level_def(id).get("first_seed", 1)) - 1
 
 
 func record_result(id: String, res: Dictionary) -> void:

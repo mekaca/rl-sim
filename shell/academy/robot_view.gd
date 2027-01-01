@@ -85,6 +85,7 @@ var hero_parts: Array = []
 var hero_led: StandardMaterial3D
 var hero_imu: Node3D
 var hero_load: Node3D
+var hero_compass: Node3D
 var hero_marker: MeshInstance3D
 var hero_label: Label3D
 var hero_hidden := false
@@ -119,6 +120,9 @@ var ghost_mat: ShaderMaterial
 var show_ghost := true
 var plank_root: Node3D
 var _planks_key := ""
+## Ders planında robotların dersi (boşsa plan yok): yalnızca izlenen robotla aynı dersteki robotlar
+## çizilir (tahtalar o dersin tahtaları), şeritleri dersin renginde
+var crowd_lessons := PackedInt32Array()
 
 ## 0 takip, 1 yandan, 2 robot gözü, 3 genel, 4 başlangıç çizgisi
 var cam_mode := 0
@@ -366,6 +370,9 @@ func _make_robots() -> void:
 	hero_load.position = _v3(mounts.get("yuk", null), Vector3(-0.04, 0.06, 0.0))
 	hero_load.visible = false
 	(hero_parts[0] as Node3D).add_child(hero_load)
+	hero_compass = compass_node()
+	hero_compass.visible = false
+	(hero_parts[0] as Node3D).add_child(hero_compass)
 	# Kamera önerileri (robot_bilgi.json "kameralar"): robotun gözü gövdeye bağlı; takip ve yan kamera
 	# gövdenin yalnızca yaw dönüşüyle
 	var ce = info.get("kameralar", {})
@@ -1184,12 +1191,50 @@ func _default_places() -> Array:
 
 # ------------------------------------------------------------------ seçenekler, hayalet, tahtalar
 
-## İzlenen robotun eklentileri: IMU modülü (açıksa) ve sırtındaki yük (kg)
-func set_robot_options(imu: bool, payload_kg: float) -> void:
+## İzlenen robotun eklentileri: IMU modülü (açıksa), sırtındaki yük (kg) ve pusula
+func set_robot_options(imu: bool, payload_kg: float, compass: bool = false) -> void:
+	hero_compass.visible = compass
 	_imu_on = imu
 	_payload = payload_kg
 	hero_imu.visible = imu
 	hero_load.visible = payload_kg > 0.01
+
+
+## Pusula modülü: gövdenin arkasında, kısa direğin ucunda (drone'lardaki gibi, motorların
+## mıknatıslarından uzak dursun diye); üstündeki ok robotun önünü gösterir
+static func compass_node() -> Node3D:
+	var n := Node3D.new()
+	n.position = Vector3(-0.19, 0.06, 0.0)
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.13, 0.14, 0.16)
+	dark.roughness = 0.45
+	var mark := StandardMaterial3D.new()
+	mark.albedo_color = Color(1.0, 0.55, 0.15)
+	mark.emission_enabled = true
+	mark.emission = Color(1.0, 0.45, 0.1)
+	mark.emission_energy_multiplier = 0.8
+	# [yarıçap, boy, merkezin yüksekliği]
+	for part in [[0.0045, 0.055, 0.0275], [0.012, 0.004, 0.002], [0.026, 0.014, 0.062]]:
+		var cm := CylinderMesh.new()
+		cm.top_radius = part[0]
+		cm.bottom_radius = part[0]
+		cm.height = part[1]
+		cm.radial_segments = 24
+		cm.rings = 1
+		var mi := MeshInstance3D.new()
+		mi.mesh = cm
+		mi.material_override = dark
+		mi.position = Vector3(0, part[2], 0)
+		n.add_child(mi)
+	var arrow := PrismMesh.new()
+	arrow.size = Vector3(0.024, 0.032, 0.002)
+	var am := MeshInstance3D.new()
+	am.mesh = arrow
+	am.material_override = mark
+	# Üçgenin ucu +y'den gövdenin önüne (+x) yatar
+	am.transform = Transform3D(Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)), Vector3(0, 0.07, 0))
+	n.add_child(am)
+	return n
 
 
 func set_show_label(on: bool) -> void:
@@ -1213,7 +1258,8 @@ func set_show_ghost(on: bool) -> void:
 	ghost_mi.visible = on and ghost_mi.mesh != null
 
 
-## İzlenen robotun tahtaları: [x, derinlik, yükseklik] × n (çekirdekte 2 m genişliğinde)
+## İzlenen robotun tahtaları: [x, derinlik, yükseklik] × n. Çekirdekte salonu boydan boya keserler;
+## burada test alanının genişliğince çizilir
 func set_planks(p: PackedFloat32Array) -> void:
 	var key := str(p)
 	if key == _planks_key:
@@ -1226,7 +1272,7 @@ func set_planks(p: PackedFloat32Array) -> void:
 	wood.roughness = 0.75
 	for i in range(0, p.size() - 2, 3):
 		var mi := MeshInstance3D.new()
-		mi.mesh = _box(Vector3(p[i + 1], p[i + 2], 2.0))
+		mi.mesh = _box(Vector3(p[i + 1], p[i + 2], AREA_Z * 2.0))
 		mi.material_override = wood
 		mi.position = Vector3(p[i] + p[i + 1] * 0.5, p[i + 2] * 0.5, 0.0)
 		plank_root.add_child(mi)
@@ -1296,8 +1342,12 @@ func update_view(prev: PackedFloat32Array, cur: PackedFloat32Array, states: Pack
 			continue
 		if _hidden(Vector3(cur[k], cur[k + 1], cur[k + 2])):
 			continue
+		if _has_sel and crowd_lessons.size() == n and crowd_lessons[i] != crowd_lessons[sel]:
+			continue
 		var down := has_states and states[i * 6 + 1] > 0.5
 		var tint: Color = CROWD_TINTS[i % CROWD_TINTS.size()]
+		if crowd_lessons.size() == n:
+			tint = RobotCharts.LESSON_TINTS[crowd_lessons[i] % RobotCharts.LESSON_TINTS.size()]
 		_put(vis, prev, cur, k, alpha, tint.darkened(0.45) if down else tint, LED_DOWN if down else LED_WALK)
 		vis += 1
 	# Düşen robotlar: son pozlarında yatar, sonra küçülerek kaybolur

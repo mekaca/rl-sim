@@ -49,6 +49,11 @@ static func stars_of(e: Dictionary, goals: Dictionary, setup: Dictionary) -> int
 	return Yardim.stars_of(e, goals, setup)
 
 
+## Bir turun deneme uçuşu, sınava o turda girilmiş gibi
+static func round_flight(r: Dictionary) -> Dictionary:
+	return Yardim.round_flight(r)
+
+
 static func metric(e: Dictionary, name: String, setup: Dictionary) -> float:
 	return Yardim.metric(e, name, setup)
 
@@ -57,8 +62,16 @@ static func designator(heading_rad: float) -> String:
 	return Yardim.designator(heading_rad)
 
 
+## Bir payın yazısı: "%38", çok azsa "<%1"
+static func share_text(x: float) -> String:
+	return Yardim.share_text(x)
+
+
 ## Ortak yardımcılar (iç sınıflar dış sınıfın statik işlevlerini göremez; bu sınıfı görürler)
 class Yardim:
+	static func share_text(x: float) -> String:
+		return "<%1" if x > 0.0 and x < 0.01 else "%" + str(roundi(x * 100.0))
+
 	static func end_text(id: String) -> String:
 		return END_TEXT.get(id, id)
 
@@ -141,7 +154,20 @@ class Yardim:
 			"neurons":
 				var br: Dictionary = setup.get("brain", {})
 				return float(int(br.get("layers", 0)) * int(br.get("neurons", 0)))
+			"curriculum":
+				return float(setup.get("curriculum", 0.0))
+			"start_places":
+				return float((setup.get("starts", [1, 0, 0]) as Array).filter(func(x) -> bool: return float(x) > 0.0).size())
+			"rounds":
+				return float(e.get("rounds_used", 0))
 		return 0.0
+
+	## Bir turun deneme uçuşu; `rounds_used` turun kendisi: sınava o turda girilseydi ("en çok N tur"
+	## yıldızı sınırdan sonraki denemelerde görünmesin)
+	static func round_flight(r: Dictionary) -> Dictionary:
+		var out: Dictionary = (r.get("eval", {}) as Dictionary).duplicate()
+		out["rounds_used"] = int(r.get("round", 0))
+		return out
 
 	## Uçuşun seviyenin hedeflerine göre yıldızı (çekirdekteki `grade_plane` gibi: sırayla)
 	static func stars_of(e: Dictionary, goals: Dictionary, setup: Dictionary) -> int:
@@ -171,7 +197,7 @@ class Yardim:
 			"heading": float(rw.get("heading", 0.0))}
 
 	## Planlanan rotanın noktaları (Godot): pist başı, pistin sonu (kalkış), rota noktaları
-	## (bitirmek için gereken sayıda, döngüyle)
+	## (bitirmek için gereken sayıda, döngüyle), meydan turunda en sonda nişan noktası
 	static func planned(route: Dictionary) -> Array:
 		var r := runway(route)
 		var pts: Array = [r["start"], (r["start"] as Vector3) + (r["dir"] as Vector3) * float(r["length"]) * 0.45]
@@ -183,7 +209,14 @@ class Yardim:
 			if wps.is_empty():
 				break
 			pts.append(v3(wps[k % wps.size()]))
+		# Meydan turu pistte biter
+		if circuit(route):
+			pts.append(v3(route["landing"]["aim"]))
 		return pts
+
+	## Meydan turu mu: önce rota noktaları, sonra aynı piste iniş
+	static func circuit(route: Dictionary) -> bool:
+		return bool(route.get("circuit", false)) and route.get("landing", null) is Dictionary
 
 
 # ------------------------------------------------------------------ rota haritası
@@ -281,9 +314,10 @@ class RouteMap extends Control:
 			var aim := Yardim.v3(ld["aim"])
 			draw_dashed_line(_g(s - d * 1300.0), _g(s), Color(0.49, 0.83, 0.99, 0.25), 1.0, 6.0)
 			draw_dashed_line(_g(st), _g(aim), Color(0.49, 0.83, 0.99, 0.6), 1.5, 8.0)
-			var sp := _g(st)
-			draw_circle(sp, 4.0, UI.SKY_L)
-			draw_string(font, sp + Vector2(-60, -10), "yaklaşmanın başı", HORIZONTAL_ALIGNMENT_CENTER, 120, UI.dz(12), UI.SKY_L)
+			if not Yardim.circuit(route):
+				var sp := _g(st)
+				draw_circle(sp, 4.0, UI.SKY_L)
+				draw_string(font, sp + Vector2(-60, -10), "yaklaşmanın başı", HORIZONTAL_ALIGNMENT_CENTER, 120, UI.dz(12), UI.SKY_L)
 		# Pist: asfalt, eşik çizgileri, eksen ve numaralar
 		var poly := PackedVector2Array([_g(s - d * 10.0 + lf * hw), _g(s + d * L + lf * hw), _g(s + d * L - lf * hw), _g(s - d * 10.0 - lf * hw)])
 		draw_colored_polygon(poly, Color("3a434e"))
@@ -292,14 +326,16 @@ class RouteMap extends Control:
 		var ds := Yardim.designator(float(r["heading"]))
 		var de := Yardim.designator(float(r["heading"]) + PI)
 		draw_string(bold, _g(s - d * 60.0) + Vector2(-20, 4), ds, HORIZONTAL_ALIGNMENT_CENTER, 40, UI.dz(12), UI.TEXT)
-		draw_string(bold, _g(s + d * (L + 60.0)) + Vector2(-20, 4), de, HORIZONTAL_ALIGNMENT_CENTER, 40, UI.dz(12), UI.TEXT)
+		# Meydan turunda ilk nokta pistin ucuna yakın: numara pistin altına iner
+		var at_end := _g(s + d * (L - 40.0)) + Vector2(-20, 18) if Yardim.circuit(route) else _g(s + d * (L + 60.0)) + Vector2(-20, 4)
+		draw_string(bold, at_end, de, HORIZONTAL_ALIGNMENT_CENTER, 40, UI.dz(12), UI.TEXT)
 		if ld is Dictionary:
 			# Nişan noktası
 			var aim := _g(Yardim.v3(ld["aim"]))
 			var nrm := (_g(s + lf * hw) - _g(s)).normalized()
 			draw_line(aim - nrm * maxf(hw * _sc, 6.0), aim + nrm * maxf(hw * _sc, 6.0), UI.ORANGE, 3.0)
 			draw_string(font, aim + Vector2(-60, -10 - maxf(hw * _sc, 6.0)), "nişan noktası", HORIZONTAL_ALIGNMENT_CENTER, 120, UI.dz(12), UI.ORANGE_L)
-		else:
+		if not ld is Dictionary or Yardim.circuit(route):
 			draw_string(font, _g(s) + Vector2(-60, 18), "kalkış", HORIZONTAL_ALIGNMENT_CENTER, 120, UI.dz(12), UI.MUTED)
 		# Önerilen yol: kalkıştan rota noktalarına kesik çizgi
 		var plan := Yardim.planned(route)
@@ -349,8 +385,8 @@ class RouteMap extends Control:
 # ------------------------------------------------------------------ yan kesit
 
 ## İrtifa profili (yandan). İnişte: pist başına göre uzaklık ve irtifa; süzülüş yolu, pist ve nişan
-## noktası. Rotada: planlanan yol boyunca uzaklık ve rota noktalarının yüksekliği. Uçuş yolları
-## aynı eksende çizilir.
+## noktası. Rotada (meydan turunda da): planlanan yol boyunca uzaklık ve rota noktalarının yüksekliği.
+## Uçuş yolları aynı eksende çizilir.
 class Profile extends Control:
 	var route: Dictionary = {}
 	var trails: Array = []
@@ -369,7 +405,7 @@ class Profile extends Control:
 		queue_redraw()
 
 	func _landing() -> bool:
-		return route.get("landing", null) is Dictionary
+		return route.get("landing", null) is Dictionary and not Yardim.circuit(route)
 
 	## Yolun noktalarını (Godot) kesitin eksenine çevirir: (yatay, irtifa)
 	func _project(path) -> PackedVector2Array:
@@ -468,12 +504,19 @@ class Profile extends Control:
 			var rad := float(route.get("radius", 40.0))
 			var acc := 0.0
 			var prev := Vector2(0, 0)
+			var down := plan.size() - 1 if Yardim.circuit(route) else -1
 			for i in range(1, plan.size()):
 				var p: Vector3 = plan[i]
 				var q: Vector3 = plan[i - 1]
 				acc += Vector2(p.x - q.x, p.z - q.z).length()
 				var cur := Vector2(acc, 0.0 if i == 1 else p.y)
-				if i >= 2:
+				if i == down:
+					# Meydan turunun sonu: nişan noktasına süzülüş
+					cur.y = 0.0
+					draw_dashed_line(to_screen(prev), to_screen(cur), Color(0.99, 0.73, 0.45, 0.85), 1.5, 7.0)
+					draw_circle(to_screen(cur), 4.0, UI.ORANGE)
+					draw_string(font, to_screen(cur) + Vector2(-34, 14), "iniş", HORIZONTAL_ALIGNMENT_RIGHT, 30, UI.dz(12), UI.ORANGE_L)
+				elif i >= 2:
 					draw_dashed_line(to_screen(prev), to_screen(cur), Color(0.49, 0.83, 0.99, 0.35), 1.5, 6.0)
 					var c := to_screen(cur)
 					var top := to_screen(Vector2(acc, p.y + rad))
@@ -489,6 +532,48 @@ class Profile extends Control:
 			if pts.size() >= 2:
 				draw_polyline(pts, t.get("color", UI.ORANGE), 2.0, true)
 		draw_string(font, Vector2(_plot.position.x, size.y - 4), "yandan görünüş" + (" · pist başına uzaklık" if _landing() else " · rota boyunca"), HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(12), UI.DIM)
+
+
+# ------------------------------------------------------------------ meydan turunda deneyim
+
+## Eğitimde uçaklar turun neresinde: her sütun turun bir parçası (→ 1: birinci noktaya giderken,
+## sonuncusu son yaklaşma), her nokta bir uçak (izlenen turuncu). Altındaki yüzde, bu eğitimde o
+## parçada geçen uçuş zamanının payı: beyin orayı ne kadar çalıştı?
+class LegStrip extends Control:
+	## Şimdi her parçadaki uçak sayısı ve eğitimin başından beri o parçada geçen zamanın payı (0–1)
+	var counts: Array = []
+	var share: Array = []
+	## İzlenen uçağın parçası (−1: yok)
+	var mine := -1
+
+	func _ready() -> void:
+		custom_minimum_size = Vector2(350, 116)
+
+	func _draw() -> void:
+		var n := counts.size()
+		if n == 0:
+			return
+		var line := 17.0 + UI.grow
+		var base := size.y - 2.0 * line - 4.0
+		var cw := size.x / float(n)
+		var most := 1
+		for c in counts:
+			most = maxi(most, int(c))
+		# Noktalar sığmazsa sıklaşır (hepsi aynı parçadayken 64 uçak)
+		var gap := 7.0
+		while gap > 4.0 and ceilf(float(most) / maxi(int((cw - 8.0) / gap), 1)) * gap > base - 4.0:
+			gap -= 0.5
+		var per := maxi(int((cw - 8.0) / gap), 1)
+		for k in n:
+			var x := cw * k
+			draw_line(Vector2(x + 2.0, base), Vector2(x + cw - 2.0, base), Color(UI.SKY, 0.6), 2.0)
+			for i in int(counts[k]):
+				var p := Vector2(x + 6.0 + (i % per) * gap, base - 5.0 - (i / per) * gap)
+				draw_circle(p, minf(2.8, gap * 0.42), UI.ORANGE if k == mine and i == 0 else UI.SKY)
+			var name := "iniş" if k == n - 1 else "→ %d" % (k + 1)
+			draw_string(UI.font(), Vector2(x, base + line - 2.0), name, HORIZONTAL_ALIGNMENT_CENTER, cw, UI.dz(14), UI.MUTED)
+			if k < share.size():
+				draw_string(UI.semi(), Vector2(x, base + 2.0 * line - 1.0), Yardim.share_text(float(share[k])), HORIZONTAL_ALIGNMENT_CENTER, cw, UI.dz(14), Color.WHITE)
 
 
 # ------------------------------------------------------------------ deneme uçuşları grafiği
@@ -517,7 +602,7 @@ class RoundChart extends Control:
 		if _n_cached != rounds.size():
 			_stars.clear()
 			for r in rounds:
-				_stars.append(Yardim.stars_of(r.get("eval", {}), goals, setup))
+				_stars.append(Yardim.stars_of(Yardim.round_flight(r), goals, setup))
 			_n_cached = rounds.size()
 		for g in 4:
 			var y := bottom - (bottom - top) * g / 3.0

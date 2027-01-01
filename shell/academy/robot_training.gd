@@ -105,10 +105,11 @@ var _speed_s := 0.0
 var _eff_sim := 0.0
 var _eff_real := 0.0
 var _eff_speed := -1.0
-## Çekirdeğin her robot için son bitişleri (`last_ends`: düştü mü, biten deneme sayısı, x, y, z)
+## Çekirdeğin her robot için son bitişleri (`last_ends`: 1 düştü + 2 dersini geçti + 4 yerinde saydı,
+## biten deneme sayısı, x, y, z)
 var ends_prev := PackedFloat32Array()
-## Bu turda ve son gözlemden beri sürüde biten denemeler: "fallen"/"timeout" → sayı; düşenlerin
-## deneme süreleri toplamı
+## Bu turda sürüde biten denemeler: "passed"/"fallen"/"stuck"/"timeout" → sayı (dersini geçip sonra
+## düşen, geçti sayılır); son gözlemden beri: "fallen" düşenler, "ended" bitenlerin hepsi
 var _round_ends := {}
 var _obs_ends := {}
 var _obs_fall_t := 0.0
@@ -160,6 +161,14 @@ var net
 var _said := {}
 var infl_label: Label
 var gauge_note: Label
+## Ders planı (seviye izin veriyorsa): derslerin tahta yüksekliği (cm), merdiven, başlığındaki not,
+## robotların dersleri (canlı eğitimde)
+var lesson_cm: Array = []
+var ladder
+var ladder_note: Label
+var _lessons := PackedInt32Array()
+## Görüntüdeki tahtaların dersi (−1: yenilenecek)
+var _planks_lesson := -1
 
 
 func open(a: Dictionary) -> void:
@@ -222,6 +231,17 @@ func open(a: Dictionary) -> void:
 		chart.goals = def.get("goals", {})
 		chart.setup = _setup
 		Egitim.put_chart(ui, chart)
+		if bool(lim.get("lesson_option", false)):
+			lesson_cm = _setup.get("lessons", [])
+		if not lesson_cm.is_empty():
+			var side: Array = Egitim.beside_chart(ui, "Dersler · her nokta bir robot", 340.0)
+			ladder = RobotCharts.LessonLadder.new()
+			ladder.heights = lesson_cm
+			ladder.max_cm = float(def.get("lesson_plan", {}).get("max_cm", 12.0))
+			ladder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			ladder.tooltip_text = "Basamağın yüksekliği o dersin tahtası kadar. Dersini geçen robot bir üst derse çıkar, kalan bir alt derse iner. İzlenen robot turuncu; 3B görünümde onun dersindeki robotlar ve o dersin tahtaları var."
+			(side[0] as VBoxContainer).add_child(ladder)
+			ladder_note = side[1]
 		ui.set_legend([[UI.GREEN, "yürüdü"], [UI.RED, "düştü"], [UI.SKY, "yerinde durdu"], [UI.TEXT2, "ortalama ödül", "cizgi"]])
 	else:
 		ui.controls.add_child(UI.button("Sonuca dön  →" if args.get("replay", false) else "Sonucu göster  →", "Primary", _finish_exam))
@@ -256,7 +276,7 @@ func open(a: Dictionary) -> void:
 		ui.hakem.event(0.0, "Sınav başladı: robot ayakta" + (", sırtında %s kg yük" % UI.num(float(layout.get("payload_kg", 0.0)), 0) if float(layout.get("payload_kg", 0.0)) > 0.0 else ""))
 
 	view.build(def)
-	view.set_robot_options(bool(_cost.get("imu", true)), float(layout.get("payload_kg", 0.0)) if mode == "exam" else 0.0)
+	view.set_robot_options(bool(_cost.get("imu", true)), float(layout.get("payload_kg", 0.0)) if mode == "exam" else 0.0, bool(_cost.get("compass", false)))
 	_set_speed(clampi(int(app.opts.get("speed-index", Ayarlar.speed_index(SPEEDS, mode != "train"))), 0, SPEEDS.size() - 1))
 	view.set_camera(clampi(int(app.opts.get("cam", "0")), 0, RobotView.CAM_NAMES.size() - 1))
 	cam_btn.text = "Kamera: " + view.camera_name()
@@ -416,6 +436,8 @@ func _reset_display() -> void:
 	_push_prev = PackedFloat32Array()
 	# Tahtalar (engel varsa): izlenen robotun bu denemesindekiler
 	view.set_planks(lab.planks(clampi(sel, 0, maxi(n - 1, 0))))
+	_lessons = lab.lessons() if ladder != null else PackedInt32Array()
+	_planks_lesson = -1
 	ends_prev = _last_ends()
 	if mode == "exam" or practice:
 		view.set_ghost(PackedVector3Array(), Color(0.98, 0.57, 0.24, 0.85))
@@ -436,7 +458,7 @@ func _push_current() -> void:
 	_detect_pushes(s, events)
 	head = p
 	var i := clampi(sel, 0, maxi(p.size() / POSE - 1, 0))
-	queue.push_back([p, s, events, lab.action(i), lab.brain_activations(i)])
+	queue.push_back([p, s, events, lab.action(i), lab.brain_activations(i), lab.lessons() if ladder != null else PackedInt32Array()])
 
 
 ## İki ardışık adım arasında: biten denemeler (çekirdeğin `last_ends`'inden: düştü ya da süre doldu;
@@ -457,12 +479,14 @@ func _detect(a: PackedFloat32Array, b: PackedFloat32Array, states: PackedFloat32
 		for i in n:
 			if int(ends[i * 5 + 1]) <= int(ends_prev[i * 5 + 1]):
 				continue
-			var fell := ends[i * 5] > 0.5
-			var key := "fallen" if fell else "timeout"
+			var bits := int(ends[i * 5])
+			var fell := bits & 1 != 0
+			var key := "passed" if bits & 2 != 0 else ("fallen" if fell else ("stuck" if bits & 4 != 0 else "timeout"))
 			if fell:
 				events.append(["fallen", i, a.slice(i * POSE, (i + 1) * POSE)])
+				_obs_ends["fallen"] = int(_obs_ends.get("fallen", 0)) + 1
 			_round_ends[key] = int(_round_ends.get(key, 0)) + 1
-			_obs_ends[key] = int(_obs_ends.get(key, 0)) + 1
+			_obs_ends["ended"] = int(_obs_ends.get("ended", 0)) + 1
 			events.append(["reset", i])
 	ends_prev = ends
 	return events
@@ -536,6 +560,8 @@ func _consume(delta: float) -> float:
 		shown_states = item[1]
 		shown_act = item[3]
 		shown_acts = item[4]
+		var before := _lessons
+		_lessons = item[5]
 		var n := shown_cur.size() / POSE
 		if ep_steps.size() != n:
 			ep_steps.resize(n)
@@ -544,6 +570,9 @@ func _consume(delta: float) -> float:
 			ep_steps[i] += 1
 		_walk_steps += 1
 		for ev in item[2]:
+			# Ders planında görüntüde yalnızca izlenen robotun dersi var: başka derste düşen çizilmez
+			if String(ev[0]) == "fallen" and not _same_lesson(before, int(ev[1])):
+				continue
 			_event(ev)
 		acc -= 1.0
 		popped += 1
@@ -571,6 +600,11 @@ func _leader(n: int) -> int:
 			best_s = sc
 			best = i
 	return best
+
+
+## `i`. robot izlenen robotla aynı derste mi (ders planı yoksa hep doğru)
+func _same_lesson(lessons: PackedInt32Array, i: int) -> bool:
+	return i >= lessons.size() or sel >= lessons.size() or lessons[i] == lessons[sel]
 
 
 func _event(ev: Array) -> void:
@@ -774,6 +808,7 @@ func _start_replay() -> void:
 	view.drift = false
 	view._cam_ready = false
 	view.clear_fallen()
+	view.set_planks(lab.practice_planks())
 	view.set_ghost(replay_path)
 	sel = 0
 	shown_cur = _replay_frame(0)
@@ -939,7 +974,7 @@ func _instrument_values(i: int) -> Dictionary:
 		t = replay_t
 	else:
 		t = _walk_steps * DT
-	return {
+	var iv := {
 		"speed": _speed_s,
 		"height": tf.origin.y,
 		"upright": up.y,
@@ -954,16 +989,25 @@ func _instrument_values(i: int) -> Dictionary:
 		"time": t,
 		"drift": tf.origin.z,
 	}
+	# Pusula: gövdenin önü yola göre kaç derece sağa (+) ya da sola (−) bakıyor
+	if bool(_cost.get("compass", false)):
+		iv["heading"] = rad_to_deg(atan2(fwd.z, fwd.x))
+	return iv
 
 
 func _update_panels() -> void:
 	var n := _robot_count()
 	if n == 0:
 		return
+	if ladder != null and _frame % 6 == 0:
+		_update_ladder()
 	if lab.ff_running():
+		_lessons = PackedInt32Array()
 		if user_ff and replay.size() >= POSE * 2:
 			_update_replay_panels()
 		return
+	if ladder != null and mode == "train" and not practice:
+		_show_lesson()
 	var iv := _instrument_values(sel)
 	var spd := float(iv["speed"])
 	var line := "%s m · %s m/s · %s sn" % [UI.num(float(iv["distance"]), 2), UI.num(spd, 2), UI.num(float(iv["time"]), 1)]
@@ -972,7 +1016,7 @@ func _update_panels() -> void:
 	if mode == "train" and not practice:
 		sel_label.text = "Canlı · robot %d%s" % [sel + 1, " · öndeki" if sel == _leader(n) else ""]
 		ui.watch_label.text = "izlenen: robot %d" % (sel + 1)
-		ui.info(line + " · %d robot" % n)
+		ui.info(line + (" · %d robot" % n if sel >= _lessons.size() else " · %d. ders: %s" % [_lessons[sel] + 1, RobotCharts.lesson_name(float(lesson_cm[_lessons[sel]]))]))
 	elif practice:
 		sel_label.text = "Deneme yürüyüşü · en iyi beyin"
 		ui.info(line)
@@ -1006,10 +1050,39 @@ func _update_panels() -> void:
 			"Keşif gürültüsü: eğitimde beyin her eklemin kararına bu kadar rastgelelik katar, öğrendikçe azaltır. Deneme yürüyüşlerinde ve sınavda gürültü yoktur.")
 	if mode == "train" and reward_rows != null and _frame % 6 == 0 and not practice:
 		_update_reward()
-	if _frame % 30 == 0 and mode == "train" and not practice:
+	if _frame % 30 == 0 and mode == "train" and not practice and ladder == null:
 		view.set_planks(lab.planks(sel))
 	if mode == "train":
 		_refresh_top()
+
+
+## Ders planında görüntü izlenen robotun dersidir: o dersin tahtaları ve o dersteki robotlar
+func _show_lesson() -> void:
+	view.crowd_lessons = _lessons
+	if sel >= _lessons.size() or _lessons[sel] == _planks_lesson:
+		return
+	_planks_lesson = _lessons[sel]
+	view.set_planks(lab.lesson_planks(_planks_lesson))
+
+
+## Ders merdiveni: canlı eğitimde her robotun dersi, Hızlı ileride ve denemede son biten turun sayıları
+func _update_ladder() -> void:
+	var c: Array = []
+	c.resize(lesson_cm.size())
+	c.fill(0)
+	if _lessons.is_empty():
+		var lr = JSON.parse_string(lab.last_round_json())
+		if lr is Dictionary and lr.get("lessons", null) is Array:
+			c = lr["lessons"]
+		else:
+			c[0] = int(_setup.get("robots", 64))
+	else:
+		for k in _lessons:
+			c[k] += 1
+	ladder.counts = c
+	ladder.mine = _lessons[sel] if sel < _lessons.size() else -1
+	ladder.queue_redraw()
+	ladder_note.text = "son derste %d" % int(c[c.size() - 1])
 
 
 ## Hızlı ileride tekrar oynatılan deneme yürüyüşünün göstergeleri (kayıttaki pozlardan; motor gücü
@@ -1055,7 +1128,8 @@ const METRICS := {
 }
 
 
-## Sınav yürüyüşü sürerken: hedeflerin canlı durumu ve olaylar (her iki metrede bir, itmeler)
+## Sınav yürüyüşü sürerken: hedeflerin canlı durumu ve olaylar (her iki metrede bir hız ve geçilen
+## tahtalar, itmeler)
 func _exam_watch(iv: Dictionary) -> void:
 	var t := float(iv["time"])
 	ui.progress("%s / %d sn" % [UI.num(t, 1), int(episode_s)], t, episode_s, "en iyi beyin")
@@ -1079,7 +1153,11 @@ func _exam_watch(iv: Dictionary) -> void:
 	var step := int(d / 2.0) * 2
 	if step >= 2 and step > int(_said.get("yol", 0)):
 		_said["yol"] = step
-		ui.hakem.event(t, "%d m: hız %s m/s" % [step, UI.num(float(iv["speed"]), 1)])
+		var crossed := 0
+		for q in layout.get("planks", []):
+			if d > float(q[0]) + float(q[1]):
+				crossed += 1
+		ui.hakem.event(t, "%d m: hız %s m/s%s" % [step, UI.num(float(iv["speed"]), 1), ", %d tahta geçti" % crossed if crossed > 0 else ""])
 	if _last_push_mag > 0.0 and shown_states.size() >= 6 and shown_states[5] >= 0.0 and shown_states[5] <= 2.0 and t - float(_said.get("itme", -5.0)) > 1.0:
 		_said["itme"] = t
 		ui.hakem.event(t, "İtildi: %s N·s" % UI.num(_last_push_mag, 0))
@@ -1247,7 +1325,7 @@ func _after_rounds(count: int) -> void:
 	for j in range(maxi(0, hist.size() - count), hist.size()):
 		var r: Dictionary = hist[j]
 		var text := _narrate(r)
-		var sc := float(r.get("eval", {}).get("reward_sum", 0.0))
+		var sc := float(r.get("practice_reward", r.get("eval", {}).get("reward_sum", 0.0)))
 		if sc > _best_score + 0.01 and j > 0:
 			text += " [color=#facc15]Yeni en iyi![/color]"
 		_best_score = maxf(_best_score, sc)
@@ -1260,6 +1338,7 @@ func _after_rounds(count: int) -> void:
 		if not _first_said and String(e.get("end", "")) != "fallen" and float(e.get("distance", 0.0)) >= 1.0:
 			_first_said = true
 			lines.append("[color=#4ade80]İlk adımlar![/color] Deneme yürüyüşünde robot %s m yürüdü: beyin bacaklarını sırayla oynatmayı buldu." % UI.num(float(e["distance"]), 1))
+		_lesson_lines(r)
 	_hack_check(hist)
 	if count > 0:
 		_round_ends.clear()
@@ -1271,6 +1350,24 @@ func _after_rounds(count: int) -> void:
 	_refresh_top()
 
 
+## Ders planında dönüm noktaları (her biri bir kez): yeni bir derse çıkan ilk robotlar, robotların
+## yarısının son derse varması
+func _lesson_lines(r: Dictionary) -> void:
+	var c = r.get("lessons", null)
+	if not c is Array or lesson_cm.size() != c.size():
+		return
+	var total := 0
+	for x in c:
+		total += int(x)
+	for k in range(1, c.size()):
+		if int(c[k]) > 0 and not _said.has("ders%d" % k):
+			_said["ders%d" % k] = true
+			lines.append("[color=#4ade80]%d. ders:[/color] ilk robotlar çıktı (%d robot), zemin: %s." % [k + 1, int(c[k]), RobotCharts.lesson_name(float(lesson_cm[k]))])
+	if int(c[c.size() - 1]) * 2 >= total and not _said.has("yari"):
+		_said["yari"] = true
+		lines.append("[color=#4ade80]Son ders:[/color] robotların yarısı burada (%d / %d)." % [int(c[c.size() - 1]), total])
+
+
 ## Ödül hackleme uyarısı (bir kez): son ~10 turun ortalama ödülü eğitimin başındakinden belirgin
 ## biçimde yüksek ama deneme yürüyüşünün yolu artmadı
 func _hack_check(hist: Array) -> void:
@@ -1280,7 +1377,7 @@ func _hack_check(hist: Array) -> void:
 	var gl: Array = []
 	for r in hist:
 		rw.append(float(r.get("mean_return", 0.0)))
-		gl.append(float(r.get("eval", {}).get("distance", 0.0)))
+		gl.append(float(RobotCharts.round_walk(r).get("distance", 0.0)))
 	# Robot yürümeyi geç öğrenir (doğru kurulumda da yol bütçenin ~%60'ına dek küçük): uyarı daha geç
 	if Kesif.reward_hacking(rw, gl, Kesif.goal_value(def, "distance", 8.0), int(lab.budget()), 0.65):
 		_hack_said = true
@@ -1298,10 +1395,16 @@ func _swarm_text(ends: Dictionary) -> String:
 	var parts: Array = []
 	if _round_pushes > 0:
 		parts.append("%d itme" % _round_pushes)
+	var p := int(ends.get("passed", 0))
 	var f := int(ends.get("fallen", 0))
+	var s := int(ends.get("stuck", 0))
 	var t := int(ends.get("timeout", 0))
+	if p > 0:
+		parts.append("%d robot dersini geçti" % p)
 	if f > 0:
 		parts.append("%d robot düştü" % f)
+	if s > 0:
+		parts.append("%d robot yerinde saydı" % s)
 	if t > 0:
 		parts.append("%d robot %d sn ayakta kaldı" % [t, int(episode_s)])
 	if parts.is_empty():
@@ -1310,9 +1413,12 @@ func _swarm_text(ends: Dictionary) -> String:
 
 
 func _short(r: Dictionary) -> String:
-	var e: Dictionary = r.get("eval", {})
+	var e := RobotCharts.round_walk(r)
 	var stars := RobotCharts.stars_of(e, def.get("goals", {}), _setup)
 	var st := " · " + "★".repeat(stars) if stars > 0 else ""
+	var walks := int(r.get("practice_walks", 1))
+	if walks > 1:
+		return "ortalama %s m, %d/%d düştü%s" % [UI.num(float(e.get("distance", 0.0)), 1), int(r.get("practice_falls", 0)), walks, st]
 	if String(e.get("end", "")) == "fallen":
 		return "%s sn'de düştü, %s m%s" % [UI.num(float(e.get("time_s", 0.0))), UI.num(float(e.get("distance", 0.0)), 1), st]
 	return "%s m, ayakta%s" % [UI.num(float(e.get("distance", 0.0)), 1), st]
@@ -1338,7 +1444,10 @@ func _narrate(r: Dictionary) -> String:
 		out += " %d kez düştü, yerde devam etti." % falls
 	if float(e.get("mean_height", 0.4)) < 0.3 and end != "fallen":
 		out += " Gövdesi alçakta (ortalama %s m)." % UI.num(float(e.get("mean_height", 0.0)), 2)
-	var stars := RobotCharts.stars_of(e, def.get("goals", {}), _setup)
+	var walks := int(r.get("practice_walks", 1))
+	if walks > 1:
+		out += " %d ayrı dizilişte ortalama %s m, %d düşüş." % [walks, UI.num(float(r.get("practice_distance", 0.0)), 1), int(r.get("practice_falls", 0))]
+	var stars := RobotCharts.stars_of(RobotCharts.round_walk(r), def.get("goals", {}), _setup)
 	if stars > 0:
 		out += " " + "★".repeat(stars)
 	out += " Ortalama ödül %s." % UI.num(float(r.get("mean_return", 0.0)))
@@ -1372,7 +1481,7 @@ func _observe() -> void:
 		if prog > 1.0:
 			c["walk"] += 1
 	var fallen := int(_obs_ends.get("fallen", 0))
-	var ended := fallen + int(_obs_ends.get("timeout", 0))
+	var ended := int(_obs_ends.get("ended", 0))
 	_obs_ends.clear()
 	# Düşüş oranı yalnızca yeterince deneme bittiyse anlamlı (çoğu robot yürüyorsa az deneme biter)
 	var fall_ratio := float(fallen) / float(ended) if ended >= maxi(6, int(n * 0.15)) else 0.0

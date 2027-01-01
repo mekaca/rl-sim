@@ -1,0 +1,22 @@
+robot_08 · Engelli Koşu — kurulum solution: beyin 2×64, 64 robot, öğrenme yavas, keşif cok, ufuk uzun, düşünce bitir true, engelle eğitim false, itmeyle false, yükle false, tarayıcı false, IMU true, eklem hızı true, motor guclu, ödül robot_yuru.py {"DUSME": 10.0, "ILERI": 2.0}, bütçe 300 tur
+  ders planı (cm): [0.0, 2.0, 4.0, 5.0], geçmek için 4,0 m
+      t5 tur   50: timeout 20,0 sn │ yol 0,17 m │ gövde 0,37 m (en düşük 0,37) │ 132 J/m │ düşüş 0 │ getiri 1,00 │ σ 1,15 │ 5 dizilişte ort. 0,2 m, 0 düştü │ dersler [63, 1, 0, 0]
+      t5 tur  100: timeout 20,0 sn │ yol 0,79 m │ gövde 0,37 m (en düşük 0,36) │ 290 J/m │ düşüş 0 │ getiri 11,01 │ σ 1,27 │ 5 dizilişte ort. 0,8 m, 0 düştü │ dersler [4, 36, 21, 3]
+      t5 tur  150: timeout 20,0 sn │ yol 1,83 m │ gövde 0,39 m (en düşük 0,37) │ 1873 J/m │ düşüş 0 │ getiri 6,47 │ σ 1,37 │ 5 dizilişte ort. 1,8 m, 0 düştü │ dersler [1, 23, 18, 22]
+      t5 tur  200: timeout 20,0 sn │ yol 4,09 m │ gövde 0,40 m (en düşük 0,36) │ 1129 J/m │ düşüş 0 │ getiri 11,63 │ σ 1,48 │ 5 dizilişte ort. 3,0 m, 0 düştü │ dersler [0, 9, 24, 31]
+      t5 tur  250: fallen 10,9 sn │ yol 1,47 m │ gövde 0,40 m (en düşük 0,26) │ 1970 J/m │ düşüş 1 │ getiri 11,81 │ σ 1,54 │ 5 dizilişte ort. 4,3 m, 1 düştü │ dersler [0, 1, 18, 45]
+      t5 tur  300: timeout 20,0 sn │ yol 8,36 m │ gövde 0,40 m (en düşük 0,37) │ 718 J/m │ düşüş 0 │ getiri 9,34 │ σ 1,56 │ 5 dizilişte ort. 7,0 m, 1 düştü │ dersler [0, 1, 13, 50]
+  tohum 5: 3 yıldız │ sınav timeout 20,0 sn │ yol 15,21 m │ gövde 0,40 m (en düşük 0,36) │ 398 J/m │ hız 0,76 m/s │ yana -7,53 m │ tahta 12 │ itme 0 │ yük 0,0 kg │ en iyi tur 280 │ eğitim 2883,0 sn
+      t5 tarama 0 cm: ortanca 30,6 m (en az 30,6, en çok 30,6), 0/5 düştü
+      t5 tarama 4 cm: ortanca 14,7 m (en az 12,3, en çok 17,5), 0/5 düştü
+      t6 tur   50: timeout 20,0 sn │ yol 0,26 m │ gövde 0,39 m (en düşük 0,39) │ 79 J/m │ düşüş 0 │ getiri 1,36 │ σ 1,12 │ 5 dizilişte ort. 0,6 m, 0 düştü │ dersler [62, 2, 0, 0]
+      t6 tur  100: timeout 20,0 sn │ yol 1,76 m │ gövde 0,40 m (en düşük 0,38) │ 1487 J/m │ düşüş 0 │ getiri 8,88 │ σ 1,22 │ 5 dizilişte ort. 1,6 m, 0 düştü │ dersler [9, 29, 24, 2]
+      t6 tur  150: timeout 20,0 sn │ yol 4,23 m │ gövde 0,40 m (en düşük 0,37) │ 937 J/m │ düşüş 0 │ getiri 7,53 │ σ 1,34 │ 5 dizilişte ort. 2,3 m, 1 düştü │ dersler [0, 7, 34, 23]
+      t6 tur  200: timeout 20,0 sn │ yol 6,36 m │ gövde 0,40 m (en düşük 0,37) │ 869 J/m │ düşüş 0 │ getiri 9,98 │ σ 1,44 │ 5 dizilişte ort. 4,3 m, 1 düştü │ dersler [0, 3, 22, 39]
+      t6 tur  250: timeout 20,0 sn │ yol 8,55 m │ gövde 0,42 m (en düşük 0,37) │ 893 J/m │ düşüş 0 │ getiri 12,34 │ σ 1,49 │ 5 dizilişte ort. 7,4 m, 1 düştü │ dersler [0, 2, 9, 53]
+      t6 tur  300: timeout 20,0 sn │ yol 11,80 m │ gövde 0,42 m (en düşük 0,36) │ 635 J/m │ düşüş 0 │ getiri 10,17 │ σ 1,51 │ 5 dizilişte ort. 11,4 m, 2 düştü │ dersler [0, 0, 11, 53]
+  tohum 6: 3 yıldız │ sınav timeout 20,0 sn │ yol 20,03 m │ gövde 0,41 m (en düşük 0,37) │ 336 J/m │ hız 1,00 m/s │ yana -3,27 m │ tahta 16 │ itme 0 │ yük 0,0 kg │ en iyi tur 231 │ eğitim 2897,7 sn
+      t6 tarama 0 cm: ortanca 35,9 m (en az 35,9, en çok 35,9), 0/5 düştü
+      t6 tarama 4 cm: ortanca 18,8 m (en az 14,2, en çok 20,3), 0/5 düştü
+özet: 0★ 0 · 1★ 0 · 2★ 0 · 3★ 2 │ medyan eğitim 2890,3 sn
+

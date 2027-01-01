@@ -73,6 +73,8 @@ func _trace(box: VBoxContainer, def: Dictionary, ev: Dictionary, route: Dictiona
 static func stat_rows(ev: Dictionary, route: Dictionary, def: Dictionary) -> Array:
 	var rows: Array = []
 	rows.append(["Süre", "%s sn" % UI.num(float(ev.get("time_s", 0.0)))])
+	if String(def.get("task", "route")) == "circuit":
+		return rows + _circuit_rows(ev, route)
 	if String(def.get("task", "route")) == "landing":
 		var sink = ev.get("touchdown_sink", null)
 		rows.append(["Teker koyma", "%s m/s alçalma" % UI.num(float(sink), 1) if sink != null else "yok"])
@@ -103,6 +105,39 @@ static func stat_rows(ev: Dictionary, route: Dictionary, def: Dictionary) -> Arr
 	return rows
 
 
+## Meydan turunda kalkış, rota ve iniş bir arada
+static func _circuit_rows(ev: Dictionary, route: Dictionary) -> Array:
+	var lo = ev.get("liftoff_s", null)
+	var sink = ev.get("touchdown_sink", null)
+	var rows: Array = [["Kalkış", "%s sn" % UI.num(float(lo)) if lo != null else "havalanmadı"]]
+	rows.append(["Varılan nokta", "%d / %d" % [int(ev.get("waypoints", 0)), route.get("waypoints", []).size()]])
+	rows.append(["En yüksek irtifa", "%d m" % int(round(float(ev.get("max_alt", 0.0))))])
+	rows.append(["Teker koyma", "%s m/s alçalma, eksenden %s m" % [UI.num(float(sink), 1), UI.num(float(ev.get("touchdown_offset", 0.0)), 0)] if sink != null else "yok"])
+	var stop = ev.get("stop_along", null)
+	rows.append(["Durduğu yer", "%d m (pist başından)" % int(round(float(stop))) if stop != null else "-"])
+	return rows
+
+
+## İnişin hikâyesi: teker koyma yeri ve sonrası
+static func _touchdown_story(ev: Dictionary, end: String, t: float) -> String:
+	var dd := float(ev.get("touchdown_along", 0.0)) - float(ev.get("aim_m", 250.0))
+	var where := "nişan noktasının %d m %s" % [int(round(absf(dd))), "ötesinde" if dd > 0.0 else "önünde"]
+	var out := "Uçak %s sn'de, saniyede %s m alçalarak, %s ve eksenin %s m yanında teker koydu." % [UI.num(float(ev.get("touchdown_s", t))), UI.num(float(ev.get("touchdown_sink", 0.0)), 1), where, UI.num(float(ev.get("touchdown_offset", 0.0)), 1)]
+	match end:
+		"landed":
+			out += " Sonra frenleyip pist başından %d m'de durdu." % int(round(float(ev.get("stop_along", 0.0))))
+		"hard_landing":
+			out += " Bu çok sert: iniş takımı dayanamadı."
+		"off_runway":
+			out += " Ama pistin dışına çıktı."
+		"timeout":
+			out += " Ama süre dolana kadar duramadı."
+		_:
+			if end != "":
+				out += " Sonra %s." % UcakCharts.end_text(end)
+	return out
+
+
 ## Sınav uçuşunun hikâyesi
 static func what_happened(ev: Dictionary, flags: Array, def: Dictionary, route: Dictionary) -> String:
 	if ev.is_empty():
@@ -111,7 +146,16 @@ static func what_happened(ev: Dictionary, flags: Array, def: Dictionary, route: 
 	var t := float(ev.get("time_s", 0.0))
 	var texts: Array = def["goals"]["texts"]
 	var out := ""
-	if String(def.get("task", "route")) == "landing":
+	var need := (route.get("waypoints", []) as Array).size()
+	if String(def.get("task", "route")) == "circuit" and int(ev.get("waypoints", 0)) >= need:
+		out = "Uçak %d noktanın hepsinden geçti." % need
+		if ev.get("touchdown_sink", null) != null:
+			out += " " + _touchdown_story(ev, end, t)
+		elif end == "timeout":
+			out += " Ama süre dolana kadar teker koymadı."
+		else:
+			out += " Ama teker koymadan %s (%s sn)." % [UcakCharts.end_text(end), UI.num(t)]
+	elif String(def.get("task", "route")) == "landing":
 		var sink = ev.get("touchdown_sink", null)
 		if sink == null:
 			if end == "timeout":
@@ -119,21 +163,7 @@ static func what_happened(ev: Dictionary, flags: Array, def: Dictionary, route: 
 			else:
 				out = "Uçak teker koymadan %s (%s sn)." % [UcakCharts.end_text(end), UI.num(t)]
 		else:
-			var dd := float(ev.get("touchdown_along", 0.0)) - float(ev.get("aim_m", 250.0))
-			var where := "nişan noktasının %d m %s" % [int(round(absf(dd))), "ötesinde" if dd > 0.0 else "önünde"]
-			out = "Uçak %s sn'de, saniyede %s m alçalarak, %s ve eksenin %s m yanında teker koydu." % [UI.num(float(ev.get("touchdown_s", t))), UI.num(float(sink), 1), where, UI.num(float(ev.get("touchdown_offset", 0.0)), 1)]
-			match end:
-				"landed":
-					out += " Sonra frenleyip pist başından %d m'de durdu." % int(round(float(ev.get("stop_along", 0.0))))
-				"hard_landing":
-					out += " Bu çok sert: iniş takımı dayanamadı."
-				"off_runway":
-					out += " Ama pistin dışına çıktı."
-				"timeout":
-					out += " Ama süre dolana kadar duramadı."
-				_:
-					if end != "":
-						out += " Sonra %s." % UcakCharts.end_text(end)
+			out = _touchdown_story(ev, end, t)
 	else:
 		var lo = ev.get("liftoff_s", null)
 		var la = ev.get("liftoff_along", null)

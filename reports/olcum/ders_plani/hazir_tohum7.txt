@@ -1,0 +1,20 @@
+robot_08 · Engelli Koşu — kurulum garage: beyin 2×64, 64 robot, öğrenme yavas, keşif cok, ufuk uzun, düşünce bitir true, engelle eğitim false, itmeyle false, yükle false, tarayıcı false, IMU true, eklem hızı true, motor guclu, ödül robot_yuru.py {"DUSME": 10.0, "ILERI": 2.0}, bütçe 300 tur
+  ders planı (cm): [8.0, 8.0, 8.0, 8.0], geçmek için 4,0 m
+      t7 tur   50: timeout 20,0 sn │ yol 0,20 m │ gövde 0,41 m (en düşük 0,41) │ 61 J/m │ düşüş 0 │ getiri -0,83 │ σ 1,13 │ 5 dizilişte ort. 0,2 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t7 tur  100: timeout 20,0 sn │ yol 0,56 m │ gövde 0,41 m (en düşük 0,41) │ 129 J/m │ düşüş 0 │ getiri 3,98 │ σ 1,27 │ 5 dizilişte ort. 0,7 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t7 tur  150: timeout 20,0 sn │ yol 1,19 m │ gövde 0,40 m (en düşük 0,39) │ 744 J/m │ düşüş 0 │ getiri 3,34 │ σ 1,37 │ 5 dizilişte ort. 1,2 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t7 tur  200: timeout 20,0 sn │ yol 1,49 m │ gövde 0,40 m (en düşük 0,38) │ 2528 J/m │ düşüş 0 │ getiri 0,83 │ σ 1,46 │ 5 dizilişte ort. 1,7 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t7 tur  250: timeout 20,0 sn │ yol 1,79 m │ gövde 0,40 m (en düşük 0,37) │ 3972 J/m │ düşüş 0 │ getiri 3,59 │ σ 1,51 │ 5 dizilişte ort. 1,8 m, 0 düştü │ dersler [63, 1, 0, 0]
+      t7 tur  300: timeout 20,0 sn │ yol 1,80 m │ gövde 0,40 m (en düşük 0,35) │ 4133 J/m │ düşüş 0 │ getiri 2,03 │ σ 1,54 │ 5 dizilişte ort. 1,8 m, 0 düştü │ dersler [63, 1, 0, 0]
+  tohum 7: 1 yıldız │ sınav timeout 20,0 sn │ yol 3,16 m │ gövde 0,40 m (en düşük 0,37) │ 2273 J/m │ hız 0,16 m/s │ yana 2,02 m │ tahta 1 │ itme 0 │ yük 0,0 kg │ en iyi tur 249 │ eğitim 306,0 sn │ ipucu (short): Dersler baştan zor: yürümeyi bilmeyen robot yüksek tahtayı aşamıyor, aşamadığı için de ondan bir şey öğrenemiyor. Garajda Dünya bloğunu aç ve ders planını kolaydan zora kur: 1. ders düz, 2. ders 2 cm, 3. ders 3 cm, 4. ders 4 cm.
+      t7 deneme 7 m'yi ilk geçtiği tur: -
+      t8 tur   50: timeout 20,0 sn │ yol 0,19 m │ gövde 0,40 m (en düşük 0,40) │ 75 J/m │ düşüş 0 │ getiri -2,47 │ σ 1,13 │ 5 dizilişte ort. 0,2 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t8 tur  100: timeout 20,0 sn │ yol 0,40 m │ gövde 0,38 m (en düşük 0,38) │ 427 J/m │ düşüş 0 │ getiri 1,78 │ σ 1,24 │ 5 dizilişte ort. 0,7 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t8 tur  150: timeout 20,0 sn │ yol 1,23 m │ gövde 0,41 m (en düşük 0,38) │ 4355 J/m │ düşüş 0 │ getiri 3,25 │ σ 1,34 │ 5 dizilişte ort. 1,2 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t8 tur  200: timeout 20,0 sn │ yol 1,76 m │ gövde 0,41 m (en düşük 0,37) │ 4213 J/m │ düşüş 0 │ getiri 4,00 │ σ 1,42 │ 5 dizilişte ort. 1,5 m, 0 düştü │ dersler [64, 0, 0, 0]
+      t8 tur  250: fallen 1,7 sn │ yol 1,63 m │ gövde 0,41 m (en düşük 0,34) │ 441 J/m │ düşüş 1 │ getiri 3,23 │ σ 1,47 │ 5 dizilişte ort. 1,5 m, 2 düştü │ dersler [64, 0, 0, 0]
+      t8 tur  300: fallen 1,7 sn │ yol 1,76 m │ gövde 0,39 m (en düşük 0,30) │ 482 J/m │ düşüş 1 │ getiri 3,91 │ σ 1,48 │ 5 dizilişte ort. 1,7 m, 4 düştü │ dersler [63, 1, 0, 0]
+  tohum 8: 0 yıldız │ sınav timeout 20,0 sn │ yol 1,21 m │ gövde 0,39 m (en düşük 0,38) │ 665 J/m │ hız 0,06 m/s │ yana -0,00 m │ tahta 0 │ itme 0 │ yük 0,0 kg │ en iyi tur 105 │ eğitim 283,8 sn │ ipucu (short): Dersler baştan zor: yürümeyi bilmeyen robot yüksek tahtayı aşamıyor, aşamadığı için de ondan bir şey öğrenemiyor. Garajda Dünya bloğunu aç ve ders planını kolaydan zora kur: 1. ders düz, 2. ders 2 cm, 3. ders 3 cm, 4. ders 4 cm.
+      t8 deneme 7 m'yi ilk geçtiği tur: -
+özet: 0★ 1 · 1★ 1 · 2★ 0 · 3★ 0 │ medyan eğitim 294,9 sn
+
