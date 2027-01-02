@@ -3,7 +3,7 @@ extends RefCounted
 ## - üstte seviye çubuğu (ust_cubuk.gd);
 ## - solda ajan şeması (Sema): Sensörler → Beyin → Motorlar → Dünya → Hakem, hakemden beyne turuncu
 ##   "puan" oku; bloklara tıklayınca sağdaki panel o bölüme kayar; seviyenin işi "Görev" ile işaretli;
-##   seviyede ders planı varsa Dünya bloğu da dersleri yazar ve tıklanır;
+##   seviyede ders planı, başlangıç yerleri ya da eğitim ormanları varsa Dünya bloğu onları yazar, tıklanır;
 ## - sağda bütün ayarlar tek bir kayan panelde, bölüm bölüm (`section`): hiçbir ayar gizlenmez;
 ## - altta garajın kendi alt çubuğu (geri, bütçe göstergesi, hata, "Eğitime başla").
 ##
@@ -17,7 +17,7 @@ const RobotCharts := preload("res://academy/robot_charts.gd")
 ## Bölüm başlığından şema anahtarı
 static func key_of(title: String) -> String:
 	var t := UI.upper(title)
-	if t.contains("DERS") or t.contains("BAŞLANGIÇ"):
+	if t.contains("DERS") or t.contains("BAŞLANGIÇ") or t.contains("ORMAN"):
 		return "world"
 	if t.contains("ÖDÜL") or t.contains("HAKEM"):
 		return "reward"
@@ -39,7 +39,7 @@ static func task_of(d: Dictionary) -> String:
 	if not nf is Dictionary:
 		return ""
 	var t := String(nf.get("title", "")).to_lower()
-	if t.contains("ders plan") or t.contains("başlangıç yer"):
+	if t.contains("ders plan") or t.contains("başlangıç yer") or t.contains("eğitim orman"):
 		return "world"
 	for w in ["kod", "ödül", "ceza", "puan"]:
 		if t.contains(w):
@@ -241,7 +241,9 @@ class Sema extends Control:
 		draw_style_box(sb, r)
 		var x := r.position.x + 16.0
 		var w := r.size.x - 32.0
-		var title: String = "DÜNYA · BAŞLANGIÇ" if key == "world" and academy == "ucak" else TITLES[key]
+		var title: String = TITLES[key]
+		if key == "world":
+			title = {"ucak": "DÜNYA · BAŞLANGIÇ", "ucus": "DÜNYA · ORMANLAR"}.get(academy, title)
 		var tcol := UI.ORANGE_L if is_task else UI.MUTED
 		# "GÖREV" yazısına yer kalsın: uzun başlık ("DÜNYA · DERSLER") sığmazsa küçülür
 		var tw := w - (UI.caps().get_string_size("GÖREV", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14)).x + 10.0 if is_task else 0.0)
@@ -253,7 +255,9 @@ class Sema extends Control:
 			lines = ["kilitli", "ilk sınavdan", "sonra açılır"]
 		var y := r.position.y + 54.0
 		for i in mini(lines.size(), 3):
-			draw_string(UI.font() if i > 0 else UI.semi(), Vector2(x, y), String(lines[i]), HORIZONTAL_ALIGNMENT_LEFT, w, UI.dz(14 if i > 0 else 16), UI.TEXT if i == 0 else UI.MUTED)
+			# Satır sığmazsa kesilmez, küçülür (büyük yazı boyutu, dar pencere)
+			var f := UI.font() if i > 0 else UI.semi()
+			draw_string(f, Vector2(x, y), String(lines[i]), HORIZONTAL_ALIGNMENT_LEFT, w, UI.fit(f, String(lines[i]), 14 if i > 0 else 16, w), UI.TEXT if i == 0 else UI.MUTED)
 			y += 21.0 + UI.grow
 
 	func _gui_input(ev: InputEvent) -> void:
@@ -299,6 +303,8 @@ static func summary(garage, academy: String) -> Dictionary:
 		"ucus":
 			sens = "pusula|uçuş bilgisayarı"
 			motors = ["itki · yatış", "yunuslama · sapma"]
+			if int(setup.get("rays", 0)) > 0:
+				sens = "mesafe sensörü %d ışın|pusula · uçuş bilgisayarı" % int(setup["rays"])
 		"ucak":
 			sens = "pusula|uçuş göstergeleri"
 			motors = ["irtifa · kanatçık", "istikamet · gaz"]
@@ -319,6 +325,12 @@ static func summary(garage, academy: String) -> Dictionary:
 	if academy == "ucak" and bool(garage.def.get("limits", {}).get("starts_option", false)):
 		var pc: Array = garage.start_percents(cost.get("starts", []))
 		out["world"] = ["3 başlangıç yeri", "pist %%%d · rota %%%d" % [pc[0], pc[1]], "yaklaşma %%%d" % pc[2]]
+	var fd = garage.def.get("forest", null)
+	if academy == "ucus" and fd is Dictionary:
+		if float(fd.get("nose_gain", 0.0)) > 0.0:
+			out["motors"] = ["itki · yatış · yunuslama", "burnu bilgisayar çevirir"]
+		var nf := int(setup.get("forests", 0))
+		out["world"] = ["her uçuşta yeni orman" if nf == 0 else "%d eğitim ormanı" % nf, "sınav: %d yeni orman" % int(fd.get("exam_forests", 20))]
 	var lessons: Array = setup.get("lessons", [])
 	if not lessons.is_empty():
 		out["world"] = ["%d ders" % lessons.size(), RobotCharts.lessons_text(lessons), "geçme: %s m" % UI.num(float(setup.get("pass_m", 4.0)), 0)]

@@ -14,6 +14,8 @@ extends Control
 ## Rüzgâr: parkurun `wind`i sınavın rüzgârıdır; eğitimde rüzgâr, seviyenin eğitim rüzgârı varsa
 ## (`training_wind`) ve kurulumda "Eğitimde rüzgâr" açıksa esler. Gözdeki rüzgâr göstergesi ve sınavın
 ## alt başlığı ("sert rüzgârda") buna göre.
+## Geliştirme kısayolu: --sinav-goruntusu=/dosya.png sınavın --tur-bekle (6) saniyesinde ve karar anında
+## (dosya_son.png) görüntü alır; --sonuc-goruntusu da verilmemişse sonra kapanır.
 
 const UI := preload("res://academy/ui.gd")
 const Kesif := preload("res://academy/kesif.gd")
@@ -28,7 +30,13 @@ const STEPS_PER_S := 50.0
 const DT := 0.02
 ## PPO: drone başına tur başına adım (çekirdekteki ROLLOUT_STEPS)
 const ROLLOUT := 128
+## Hızlı ileri'nin tur sayısı; uzun bütçede (200 turdan çok) LONG_FF_ROUNDS
 const FF_ROUNDS := 5
+## İzlenen drone düşünce kameranın enkazda kaldığı süre (simülasyon saniyesi)
+const HOLD_S := 0.8
+## Son kapının ortasına bu kadar yakında biten uçuş parkuru bitirmiştir (m)
+const FINISH_M := 3.0
+const LONG_FF_ROUNDS := 20
 const POSE := 12
 
 var app
@@ -54,10 +62,16 @@ var updating := false
 ## Oyuncunun Hızlı ileri'si sürüyor
 var user_ff := false
 var _ff_pending := false
+## Hızlı ileri'ye bir basışta eğitilen tur (oyuncu botu da okur)
+var ff_rounds := FF_ROUNDS
 var solo_done := false
 var sel := 0
 var follow_leader := true
+## İzlenen drone'un uçuşu bitti (parkuru bitirerek mi)
 var _sel_reset := false
+var _sel_done := false
+## İzlenen drone düştü: kamera bu kadar süre daha (simülasyon saniyesi) enkazda kalır
+var _hold_t := 0.0
 ## Her drone'un yavaş (takılmış) geçirdiği süre: öndekini seçerken takılan drone geride sayılır
 var slow_t := PackedFloat32Array()
 var lines: Array = []
@@ -86,6 +100,19 @@ var _setup: Dictionary = {}
 ## Eğitim uçuşları rüzgârlı mı (seviyenin eğitim rüzgârı ve kurulumda "Eğitimde rüzgâr"; bütçe bitince
 ## deneme uçuşu da bu havada)
 var _train_wind := false
+## Sık orman seviyesi: her drone kendi ormanında uçabilir. Ekranda izlenenin ormanı ve orada uçanlar
+## vardır; eğitimde, denemede ve sınavda ayrı ormanlar kullanılır.
+var _forest := false
+## Burnu uçuş bilgisayarı çeviriyor (beynin sapma komutu kullanılmaz)
+var _nose := false
+var _forest_sel := -1
+var _forest_dirty := true
+var _mask_dirty := true
+## Sınavda uçulan ormanlar: bitiş nedenleri, ekrandaki sıra ve kalanların tek tek açılışı
+var exam_row
+var _ends: Array = []
+var _reveal: Array = []
+var _reveal_t := 0.0
 
 var view
 var eye
@@ -124,9 +151,12 @@ func open(a: Dictionary) -> void:
 	course = JSON.parse_string(hangar.course_json(mode == "exam"))
 	_gates_total = course.get("gates", []).size()
 	_finish_gates = _gates_total * maxi(int(def.get("finish_laps", 1)), 1)
+	ff_rounds = LONG_FF_ROUNDS if int(lim["rounds"]) > 200 else FF_ROUNDS
 	var su = JSON.parse_string(hangar.setup_json())
 	_reward_file = String(su.get("reward", "")) if su is Dictionary else ""
 	_setup = su if su is Dictionary else {}
+	_forest = def.get("forest", null) is Dictionary
+	_nose = _forest and float(def["forest"].get("nose_gain", 0.0)) > 0.0
 	_train_wind = bool(course.get("training_wind", false)) and su is Dictionary and (bool(su.get("wind_training", false)) or bool(def.get("always_wind", false)))
 	# Drone'un gözünde rüzgâr: sınavda sınavın rüzgârı; eğitimde o ya da eğitimin rüzgârı
 	var windy := bool(course.get("wind", false)) or (mode == "train" and _train_wind)
@@ -156,11 +186,15 @@ func open(a: Dictionary) -> void:
 
 	# Görünümün düğmeleri
 	cam_btn = Egitim.view_button("Kamera: takip", _cycle_cam)
+	if _forest:
+		cam_btn.tooltip_text = "Genel görünümde ağaçların yalnızca alt gövdesi çizilir."
 	ui.tools.add_child(cam_btn)
-	var gh := Egitim.view_button("Hayalet", _toggle_ghost, true)
-	gh.button_pressed = true
-	gh.tooltip_text = "Son deneme uçuşunun yolu" if mode == "train" else "Uçuşun yolu"
-	ui.tools.add_child(gh)
+	# Ormanda son denemenin yolu başka bir ormandan geçer: eğitimde çizilmez
+	if not (_forest and mode == "train"):
+		var gh := Egitim.view_button("Hayalet", _toggle_ghost, true)
+		gh.button_pressed = true
+		gh.tooltip_text = "Son deneme uçuşunun yolu" if mode == "train" else "Uçuşun yolu"
+		ui.tools.add_child(gh)
 	if int(lim.get("max_rays", 0)) > 0:
 		var rb := Egitim.view_button("Işınlar", _toggle_rays, true)
 		rb.button_pressed = true
@@ -168,24 +202,33 @@ func open(a: Dictionary) -> void:
 
 	# Alt çubuk
 	if mode == "train":
-		ff_btn = UI.button("Hızlı ileri: %d tur" % FF_ROUNDS, "", _fast_forward)
+		ff_btn = UI.button("Hızlı ileri: %d tur" % ff_rounds, "", _fast_forward)
 		ff_btn.tooltip_text = "Görüntüsüz eğitir; tur bütçesinden düşer."
 		ui.controls.add_child(ff_btn)
 		exam_btn = UI.button("Sınava geç  →", "Primary", _go_exam)
 		exam_btn.custom_minimum_size.x = 150
 		ui.controls.add_child(exam_btn)
 		var hover := _gates_total == 0
-		ui.chart_title.text = UI.upper("Öğrenme eğrisi · " + ("hedefte geçen süre" if hover else "geçilen kapı"))
-		chart = UcusCharts.RoundChart.new()
+		ui.chart_title.text = UI.upper("Öğrenme eğrisi · " + ("parkuru bitirme oranı" if _forest else ("hedefte geçen süre" if hover else "geçilen kapı")))
+		if _forest:
+			chart = UcusCharts.ForestChart.new()
+			chart.tooltip_text = "Her turdan sonra beyin %d eğitim ve %d yeni orman uçuşunda denenir." % [_practice_forests(), _practice_forests()]
+		else:
+			chart = UcusCharts.RoundChart.new()
+			chart.hover = hover
+			chart.full = maxi(_finish_gates, 1)
 		chart.budget = int(lim["rounds"])
-		chart.hover = hover
-		chart.full = maxi(_finish_gates, 1)
 		Egitim.put_chart(ui, chart)
-		ui.set_legend([[UI.TEXT2, "ortalama ödül", "cizgi"]])
+		ui.set_legend(UcusCharts.forest_legend() if _forest else [[UI.TEXT2, "ortalama ödül", "cizgi"]])
 	else:
 		ui.controls.add_child(UI.button("Sonuca dön  →" if args.get("replay", false) else "Sonucu göster  →", "Primary", _finish_exam))
 
 	# Sağ sütun: canlı şema ya da hakem kaydı ve göstergeler
+	if _forest and mode != "train":
+		var wv: VBoxContainer = ui.block("world", "Sınav ormanları", "")
+		exam_row = UcusCharts.ForestRow.new()
+		exam_row.total = int(def["forest"].get("exam_forests", 20))
+		wv.add_child(exam_row)
 	var sv: VBoxContainer = ui.block("sensors", "Sensörler" if mode == "train" else "Drone'un gözü")
 	eye = UcusCharts.DroneEye.new()
 	eye.windy = windy
@@ -207,7 +250,7 @@ func open(a: Dictionary) -> void:
 		rv.add_child(hack_note)
 		reward_rows = Egitim.scroll_rows(rv)
 	else:
-		ui.hakem.event(0.0, "Sınav başladı" + (": sert rüzgâr" if bool(course.get("wind", false)) else ": kalkış"))
+		ui.hakem.event(0.0, "Sınav başladı" + (": %d yeni orman" % int(exam_row.total) if _forest else (": sert rüzgâr" if bool(course.get("wind", false)) else ": kalkış")))
 
 	view.build(def, course)
 	_set_speed(clampi(int(app.opts.get("speed-index", Ayarlar.speed_index(SPEEDS, mode != "train"))), 0, SPEEDS.size() - 1))
@@ -226,6 +269,8 @@ func open(a: Dictionary) -> void:
 		_:
 			hangar.exam_begin(0)
 			_reset_display()
+			if app.opts.has("sinav-goruntusu") and not args.get("replay", false):
+				_exam_shot(String(app.opts["sinav-goruntusu"]))
 	_refresh_top()
 
 
@@ -283,6 +328,8 @@ func _drone_count() -> int:
 
 func _prev_drone() -> void:
 	follow_leader = false
+	if _hold_t > 0.0:
+		_end_hold()
 	var n := _drone_count()
 	if n > 0:
 		sel = (sel - 1 + n) % n
@@ -290,6 +337,8 @@ func _prev_drone() -> void:
 
 func _next_drone() -> void:
 	follow_leader = false
+	if _hold_t > 0.0:
+		_end_hold()
 	var n := _drone_count()
 	if n > 0:
 		sel = (sel + 1) % n
@@ -303,7 +352,7 @@ func _fast_forward() -> void:
 		_ff_pending = true
 		return
 	banner.visible = false
-	if hangar.fast_forward(FF_ROUNDS):
+	if hangar.fast_forward(ff_rounds):
 		user_ff = true
 		ff_panel.visible = true
 		_refresh_top()
@@ -357,6 +406,12 @@ func _reset_display() -> void:
 	view.hero_hidden = false
 	view.focus_wreck = {}
 	view.settle = false
+	_hold_t = 0.0
+	_forest_dirty = true
+	if exam_row != null:
+		exam_row.ends = _ends
+		exam_row.now = _ends.size()
+		exam_row.queue_redraw()
 	if mode == "exam" or practice:
 		view.set_ghost(PackedVector3Array(), Color(0.98, 0.57, 0.24, 0.75))
 
@@ -397,7 +452,8 @@ func _detect(a: PackedFloat32Array, b: PackedFloat32Array) -> Array:
 			continue
 		# Deneme bitti, drone başa döndü
 		var t := (ep_steps[i] - 1) * DT
-		var done := _finish_gates > 0 and int(a[k + 11]) >= _finish_gates - 1
+		# Bitişin kendisi pozlarda görünmez (drone o adımda başa döner): son kapının önünde biten uçuş
+		var done := _finish_gates > 0 and int(a[k + 11]) >= _finish_gates - 1 and pa.distance_to(UcusView._v3(course["gates"][-1]["pos"])) < FINISH_M
 		var timeout := t >= episode_s - 0.05
 		if not done and not timeout:
 			var vel := Vector3.ZERO
@@ -406,7 +462,7 @@ func _detect(a: PackedFloat32Array, b: PackedFloat32Array) -> Array:
 				if vel.length() > 30.0:
 					vel = Vector3.ZERO
 			events.append(["wreck", i, UcusView.pose_tf(a, k), vel])
-		events.append(["reset", i])
+		events.append(["reset", i, done])
 		ep_steps[i] = 1
 	return events
 
@@ -451,6 +507,10 @@ func _consume(delta: float) -> float:
 		_track_slow()
 		for ev in item[1]:
 			_event(ev)
+		if _hold_t > 0.0:
+			_hold_t -= DT
+			if _hold_t <= 0.0:
+				_end_hold()
 		acc -= 1.0
 		popped += 1
 	if queue.is_empty() and acc > 1.0:
@@ -486,8 +546,11 @@ func _score(i: int) -> float:
 		return -p.distance_to(UcusView._v3(course["hover"]["pos"]))
 	var g := int(shown_cur[k + 11])
 	var target := UcusView._v3(course["gates"][g % _gates_total]["pos"])
-	var stuck := 40.0 if i < slow_t.size() and slow_t[i] > 2.0 else 0.0
-	return g * 100.0 - p.distance_to(target) - stuck
+	return g * 100.0 - p.distance_to(target) - (40.0 if _stuck(i) else 0.0)
+
+
+func _stuck(i: int) -> bool:
+	return i < slow_t.size() and slow_t[i] > 2.0
 
 
 func _leader(n: int) -> int:
@@ -501,15 +564,65 @@ func _leader(n: int) -> int:
 	return best
 
 
+## İzlenecek sıradaki drone: parkurun ilk yarısındakilerin en öndekisi. En öndekine geçilseydi, herkes
+## bitirmeye başlayınca o hep bitmek üzere olan uçuş olurdu: görüntü saniyede birkaç kez atlardı.
+func _next_to_watch(n: int) -> int:
+	var best := sel
+	var best_s := -INF
+	for i in n:
+		if _finish_gates > 0 and int(shown_cur[i * POSE + 11]) * 2 >= _finish_gates:
+			continue
+		var sc := _score(i)
+		if sc > best_s:
+			best_s = sc
+			best = i
+	return best
+
+
 func _event(ev: Array) -> void:
 	match String(ev[0]):
 		"wreck":
-			view.spawn_wreck(ev[2], ev[3])
+			if _wreck_here(int(ev[1])):
+				var w: Dictionary = view.spawn_wreck(ev[2], ev[3])
+				if int(ev[1]) == sel and _hold_t <= 0.0:
+					view.focus_wreck = w
+					_hold_t = HOLD_S
+					sel_label.text = "Canlı · drone %d · düştü" % (sel + 1)
 		"reset":
-			if int(ev[1]) == sel:
+			_mask_dirty = true
+			if _hold_t > 0.0:
+				# Ekranda düşenin ormanı duruyor; yeni uçuşlar başka ormanda
+				if not _one_world() and int(ev[1]) < view.crowd_mask.size():
+					view.crowd_mask[int(ev[1])] = 0
+			elif int(ev[1]) == sel:
 				_sel_reset = true
+				_sel_done = bool(ev[2])
+				_forest_dirty = true
 		"end":
 			_flight_end()
+
+
+## Düşeni gösterme süresi bitti: sıradaki drone'a (elle seçildiyse aynı drone'un yeni uçuşuna) geçilir
+func _end_hold() -> void:
+	_hold_t = 0.0
+	view.focus_wreck = {}
+	_sel_reset = true
+	_sel_done = false
+	_forest_dirty = true
+
+
+## Bütün drone'lar ekrandaki ormanda mı uçuyor? (Ormansız seviyeler ve tek ormanlı eğitim)
+func _one_world() -> bool:
+	return not _forest or (mode == "train" and not practice and int(_setup.get("forests", 0)) == 1)
+
+
+## Düşen drone ekrandaki ormanda mı? (Başka ormandakiler çizilmez.)
+func _wreck_here(i: int) -> bool:
+	return _one_world() or (i < view.crowd_mask.size() and view.crowd_mask[i] == 1)
+
+
+func _practice_forests() -> int:
+	return int(def["forest"].get("practice_forests", 1)) if _forest else 1
 
 
 ## Tek drone'lu uçuşun sonu (sınav ya da bütçe sonrası deneme): kazaysa drone düşer
@@ -531,6 +644,9 @@ func _flight_end() -> void:
 	view.set_ghost(hangar.ghost(), Color(0.98, 0.57, 0.24, 0.75))
 	var t := float(st.get("time", 0.0))
 	var gates := int(st.get("gates", 0))
+	if _forest:
+		_forest_flight_end(end, t, gates)
+		return
 	if practice:
 		_show_banner("Eğitim bütçesi bitti", "%d turun hepsi kullanıldı. En iyi beyin deneme uçuşunda: %s (%s sn). Hazırsan sınava geç." % [hangar.budget(), _flight_summary(end, t, gates, st), UI.num(t)])
 		_practice_wait = 2.5
@@ -544,6 +660,68 @@ func _flight_end() -> void:
 	_exam_t = t
 	_exam_verdict("Bitti: " + UcusCharts.end_text(end))
 	_end_wait = 2.5 if not args.get("replay", false) else 1e9
+
+
+## Ormanda uçuşun sonu. Denemede sıradaki deneme ormanına geçilir; sınavda ekranda uçulacak orman
+## kaldıysa ona, yoksa kalan sınav ormanları ekransız uçulur ve sonuçları tek tek açılır.
+func _forest_flight_end(end: String, t: float, gates: int) -> void:
+	var ok := end == "finished"
+	var what := "parkuru %s sn'de bitirdi" % UI.num(t) if ok else "%d. kapıya giderken %s (%s sn)" % [gates + 1, UcusCharts.end_text(end), UI.num(t)]
+	if practice:
+		_show_banner("Eğitim bütçesi bitti", "En iyi beyin, eğitimde görmediği bir ormanda: %s. Hazırsan sınava geç." % what)
+		_practice_wait = 2.5
+		return
+	_ends.append(end)
+	exam_row.ends = _ends
+	exam_row.now = -1
+	exam_row.queue_redraw()
+	_forest_goals()
+	ui.hakem.event(t, "%d. orman: %s" % [_ends.size(), "bitirdi" if ok else UcusCharts.end_text(end)])
+	var fx = JSON.parse_string(hangar.forest_exam_json())
+	var total := int(exam_row.total)
+	var live: int = mini(int(fx.get("live", 1)) if fx is Dictionary else 1, total)
+	_show_banner("%d. orman: %s" % [_ends.size(), "geçti" if ok else "geçemedi"], "Drone %s." % what)
+	if _ends.size() < live:
+		_end_wait = 1.8
+		return
+	# Kalan ormanlar: aynı beyin, görüntüsüz
+	var rep = args.get("report", {}) if args.get("replay", false) else JSON.parse_string(hangar.exam_report_json())
+	_reveal = []
+	if rep is Dictionary:
+		for f in (rep.get("flights", []) as Array).slice(_ends.size()):
+			_reveal.append(String(f.get("end", "")))
+	_reveal_t = -1.6 if not _reveal.is_empty() else 0.4
+	_exam_t = t
+	_end_wait = 1e9
+
+
+## Ekransız uçulan sınav ormanlarının sonuçları tek tek açılır, sonra hakem kararını verir
+func _reveal_forests(delta: float) -> void:
+	if _reveal.is_empty() and _reveal_t == 0.0:
+		return
+	var before := _reveal_t
+	_reveal_t += delta
+	if before < 0.0 and _reveal_t >= 0.0:
+		_show_banner("Kalan %d orman" % _reveal.size(), "Aynı beyin bu ormanları görüntüsüz uçuyor.")
+	if _reveal_t < 0.1:
+		return
+	if not _reveal.is_empty():
+		_reveal_t = 0.0001
+		_ends.append(_reveal.pop_front())
+		exam_row.ends = _ends
+		exam_row.queue_redraw()
+		_forest_goals()
+		return
+	if _reveal_t < 0.5:
+		return
+	_reveal_t = 0.0
+	var passed := _ends.count("finished")
+	_show_banner("Sınav bitti", ("Drone %d yeni ormanın hiçbirinde parkuru bitiremedi." % _ends.size()) if passed == 0
+		else "Drone %d yeni ormandan %d tanesinde parkuru bitirdi." % [_ends.size(), passed])
+	_exam_verdict(("%d ormanın hiçbiri geçilemedi" % _ends.size()) if passed == 0 else "%d ormanın %d tanesi geçildi" % [_ends.size(), passed])
+	if app.opts.has("sinav-goruntusu"):
+		_save_shot(String(app.opts["sinav-goruntusu"]).replace(".png", "_son.png"), not app.opts.has("sonuc-goruntusu"))
+	_end_wait = 3.0 if not args.get("replay", false) else 1e9
 
 
 func _flight_summary(end: String, t: float, gates: int, st: Dictionary) -> String:
@@ -565,7 +743,8 @@ func _start_practice() -> void:
 	updating = false
 	hangar.exam_begin(1)
 	_reset_display()
-	_show_banner("Eğitim bütçesi bitti", "%d turun hepsi kullanıldı. Şimdi en iyi beyin bir deneme uçuşu yapıyor. Hazırsan sınava geç." % hangar.budget())
+	_show_banner("Eğitim bütçesi bitti", "%d turun hepsi kullanıldı. Şimdi en iyi beyin %s. Hazırsan sınava geç." % [hangar.budget(),
+		"görmediği ormanlarda deneniyor" if _forest else "bir deneme uçuşu yapıyor"])
 	_refresh_top()
 
 
@@ -656,10 +835,17 @@ func _process_flight(delta: float) -> float:
 				hangar.exam_begin(1)
 				_reset_display()
 			return 0.0
+		if _forest:
+			_reveal_forests(delta)
 		if _end_wait > 0.0:
 			_end_wait -= delta
 			if _end_wait <= 0.0:
-				_finish_exam()
+				# Ormanda: ekranda uçulacak orman kaldıysa sıradakine geçilir
+				if _forest and hangar.exam_next():
+					banner.visible = false
+					_reset_display()
+				else:
+					_finish_exam()
 		# Düşen drone yine de yere insin
 		return delta * maxf(speed, 1.0)
 	var sim_dt := _consume(delta)
@@ -676,7 +862,13 @@ func _render(delta: float, sim_dt: float) -> void:
 	if n == 0:
 		return
 	_pick_sel(n)
+	if _forest and not hangar.ff_running() and _hold_t <= 0.0:
+		_show_forest()
 	var alpha := clampf(acc, 0.0, 1.0)
+	if _hold_t > 0.0:
+		# Drone'un kendisi yeni uçuşunda: enkazın başında izlenen drone yok
+		view.update_view(shown_prev, shown_cur, alpha, -1, -1, PackedFloat32Array(), 10.0, Vector3.ZERO, sim_dt, delta)
+		return
 	var sensors := PackedFloat32Array()
 	var info: PackedFloat32Array = hangar.sensor_info() if not hangar.ff_running() else PackedFloat32Array()
 	var wind := Vector3.ZERO
@@ -687,8 +879,26 @@ func _render(delta: float, sim_dt: float) -> void:
 			wind = Vector3(w[0], w[1], w[2])
 	var next := int(hangar.next_gate(sel)) if not hangar.ff_running() and _gates_total > 0 else -1
 	view.update_view(shown_prev, shown_cur, alpha, sel, next, sensors, info[1] if info.size() >= 2 else 10.0, wind, sim_dt, delta)
-	if not hangar.ff_running() and _frame % 15 == 0:
+	if not _forest and not hangar.ff_running() and _frame % 15 == 0:
 		view.set_obstacles(hangar.obstacles(sel))
+
+
+## İzlenen drone'un ormanı ve orada uçan öteki drone'lar (yalnızca değişince)
+func _show_forest() -> void:
+	if not (_forest_dirty or _mask_dirty or sel != _forest_sel):
+		return
+	var mask: PackedByteArray = hangar.same_forest(sel) if mode == "train" and not practice else PackedByteArray()
+	if _forest_dirty or sel != _forest_sel:
+		if not _one_world():
+			# Başka bir orman: öncekinin enkazı kalmaz, kamera süzülmez
+			view.clear_wrecks()
+			view.cut()
+		view.set_forest(hangar.obstacles(sel), mask)
+	else:
+		view.crowd_mask = mask
+	_forest_sel = sel
+	_forest_dirty = false
+	_mask_dirty = false
 
 
 func _pick_sel(n: int) -> void:
@@ -696,11 +906,17 @@ func _pick_sel(n: int) -> void:
 		sel = 0
 		return
 	sel = clampi(sel, 0, n - 1)
-	if follow_leader:
-		var lead := _leader(n)
+	if _hold_t > 0.0:
+		return
+	# Parkuru bitiren drone'un yeni uçuşu da baştan izlenir
+	if follow_leader and not (_sel_reset and _sel_done):
+		var lead := _next_to_watch(n)
 		# Eşik: kapı yarışında aşağı yukarı bir kapı ya da takılma, asılı kalmada 1 m
 		var margin := 1.0 if _gates_total == 0 else 30.0
-		if lead != sel and (_sel_reset or _score(lead) > _score(sel) + margin):
+		# Uçuş sürerken ancak izlenen takılırsa ya da sonradan kalkan biri onu geçerse geçilir; başka
+		# ormandakine hiç geçilmez: orman her an değişmesin
+		var better: bool = _gates_total == 0 or ep_steps[lead] <= ep_steps[sel] or _stuck(sel)
+		if lead != sel and (_sel_reset or (_one_world() and better and _score(lead) > _score(sel) + margin)):
 			sel = lead
 	_sel_reset = false
 
@@ -709,7 +925,8 @@ func _pick_sel(n: int) -> void:
 
 func _update_panels() -> void:
 	var n := _drone_count()
-	if n == 0 or hangar.ff_running():
+	# Düşen drone'un başında göstergeler son değerlerinde durur
+	if n == 0 or hangar.ff_running() or _hold_t > 0.0:
 		return
 	var k := sel * POSE
 	var pos := Vector3(shown_cur[k], shown_cur[k + 1], shown_cur[k + 2])
@@ -738,12 +955,17 @@ func _update_panels() -> void:
 	if mode == "train" and not practice:
 		sel_label.text = "Canlı · drone %d%s" % [sel + 1, " · öndeki" if sel == _leader(n) else ""]
 		ui.watch_label.text = "izlenen: drone %d" % (sel + 1)
-		ui.info(line + " · %d drone" % n)
+		if _forest:
+			ui.info(line + " · bu ormanda %d drone" % maxi(view.crowd_mask.count(1), 1))
+		else:
+			ui.info(line + " · %d drone" % n)
 	elif practice:
-		sel_label.text = "Deneme uçuşu · en iyi beyin (%s)" % ("rüzgârlı hava" if _train_wind else "sakin hava")
+		sel_label.text = "Deneme uçuşu · en iyi beyin (%s)" % ("yeni orman" if _forest else ("rüzgârlı hava" if _train_wind else "sakin hava"))
 		ui.info(line)
 	else:
 		sel_label.text = "Sınav uçuşu" if not args.get("replay", false) else "Sınav uçuşu · tekrar"
+		if _forest and exam_row.now >= 0:
+			sel_label.text += " · %d. orman" % (int(exam_row.now) + 1)
 		ui.info(line)
 	# Drone'un gözü
 	eye.rays = hangar.sensors(sel)
@@ -791,7 +1013,7 @@ func _commands(a: PackedFloat32Array, thrust: float) -> Array:
 		{"ad": "İtki", "v": thr, "yazi": "%%%d" % int(round(thr * 100.0)), "isaret": 1.0 / 3.0},
 		{"ad": "Yatış", "v": a[1], "orta": true, "yazi": _word(a[1], "sola", "sağa")},
 		{"ad": "Yunuslama", "v": a[2], "orta": true, "yazi": _word(a[2], "burun yukarı", "burun aşağı")},
-		{"ad": "Sapma", "v": -a[3], "orta": true, "yazi": _word(-a[3], "sola dönüş", "sağa dönüş")},
+		{"ad": "Sapma", "v": 0.0 if _nose else -a[3], "orta": true, "yazi": "bilgisayar" if _nose else _word(-a[3], "sola dönüş", "sağa dönüş")},
 	]
 
 
@@ -802,13 +1024,16 @@ const METRICS := {
 	"survived": ["havada kaldı", 0, 1, "havada kalamadı"], "hover_inside": ["hedefte # sn", 1], "gates": ["# kapı", 0],
 	"finish_time": ["# sn", 1, 1, "bitirmedi"], "laps": ["# tur attı", 0], "lap_time": ["tur # sn", 1, 1, "tur tamamlanmadı"],
 	"battery_left": ["pil %#", 0, 100], "rounds": ["# tur eğitim", 0], "neurons": ["# nöron", 0],
+	"forests_passed": ["# orman", 0], "forest_time": ["ortalama # sn", 1, 1, "orman geçilmedi"],
+	"train_forests": ["# eğitim ormanı", 0, 1, "her uçuşta yeni orman"],
 }
 
 
 ## Sınav uçuşu sürerken: hedeflerin canlı durumu ve olaylar (geçilen kapılar, hedefte kalınan süre)
 func _exam_watch(st: Dictionary, gates: int, t: float, pos: Vector3) -> void:
 	var total := float(def.get("episode_s", 30.0))
-	ui.progress("%s / %d sn" % [UI.num(t, 1), int(total)], t, total, "en iyi beyin")
+	var head := "%d. orman · " % (int(exam_row.now) + 1) if _forest and exam_row.now >= 0 else ""
+	ui.progress(head + "%s / %d sn" % [UI.num(t, 1), int(total)], t, total, "en iyi beyin")
 	if ui.hakem.closed or _flight_over:
 		return
 	var hov := float(st.get("hover", 0.0))
@@ -828,14 +1053,37 @@ func _exam_watch(st: Dictionary, gates: int, t: float, pos: Vector3) -> void:
 					parts.append("pil %%%d" % int(round(float(st.get("battery", 1.0)) * 100.0)))
 				"rounds":
 					parts.append("%d tur eğitildi" % hangar.generation())
+				"forests_passed":
+					parts.append(_forests_so_far())
+				"train_forests":
+					parts.append(UcusCharts.forest_count_text(int(_setup.get("forests", 0))))
 		ui.hakem.goal(k, "izleniyor", " · ".join(PackedStringArray(parts)))
-	if gates > int(_said.get("kapi", 0)):
+	if not _forest and gates > int(_said.get("kapi", 0)):
 		_said["kapi"] = gates
 		ui.hakem.event(t, "%d. kapıdan geçti" % gates)
 	var hs := int(hov / 2.0) * 2
 	if _gates_total == 0 and hs >= 2 and hs > int(_said.get("hedef", 0)):
 		_said["hedef"] = hs
 		ui.hakem.event(t, "%d sn'dir hedefin içinde" % hs)
+
+
+## Sınavda şimdiye kadar geçilen ve uçulan orman
+func _forests_so_far() -> String:
+	return "henüz orman geçilmedi" if _ends.is_empty() else "%d / %d orman" % [_ends.count("finished"), _ends.size()]
+
+
+## Orman sınavında iki uçuş arasında ve sonuçlar açılırken: hedeflerin canlı durumu
+func _forest_goals() -> void:
+	if ui.hakem.closed:
+		return
+	for k in 3:
+		var parts: Array = []
+		for m in _goal_metrics(k):
+			if m == "forests_passed":
+				parts.append(_forests_so_far())
+			elif m == "train_forests":
+				parts.append(UcusCharts.forest_count_text(int(_setup.get("forests", 0))))
+		ui.hakem.goal(k, "izleniyor", " · ".join(PackedStringArray(parts)))
 
 
 ## `k`. yıldızın ölçü adları
@@ -879,7 +1127,9 @@ func _describe(act: PackedFloat32Array, thrust: float) -> String:
 		parts.append("sağa yatıyor")
 	elif act[1] < -0.25:
 		parts.append("sola yatıyor")
-	if act[3] > 0.25:
+	if _nose:
+		pass
+	elif act[3] > 0.25:
 		parts.append("sola dönüyor")
 	elif act[3] < -0.25:
 		parts.append("sağa dönüyor")
@@ -987,15 +1237,18 @@ func _after_rounds(count: int) -> void:
 		return
 	if chart != null:
 		chart.rounds = hist
+		if _forest:
+			chart.best = _best_round(hist)
+		else:
+			ui.set_legend(UcusCharts.legend(hist, _gates_total == 0) + [[UI.TEXT2, "ortalama ödül", "cizgi"]])
 		chart.queue_redraw()
-		ui.set_legend(UcusCharts.legend(hist, _gates_total == 0) + [[UI.TEXT2, "ortalama ödül", "cizgi"]])
 		if not hist.is_empty():
 			ui.chart_stat.text = "%d. tur: %s" % [int(hist[hist.size() - 1]["round"]), _short(hist[hist.size() - 1])]
 	for j in range(maxi(0, hist.size() - count), hist.size()):
 		var r: Dictionary = hist[j]
 		var text := _narrate(r)
-		var sc := float(r.get("eval", {}).get("score", 0.0))
-		if sc > _best_score + 0.01 and j > 0:
+		var sc := float(r.get("best_score", 0.0))
+		if sc > _best_score + 0.01 and j > 0 and not _forest:
 			text += " [color=#facc15]Yeni en iyi![/color]"
 		_best_score = maxf(_best_score, sc)
 		lines.append("[b]%d. tur:[/b] %s" % [int(r["round"]), text])
@@ -1003,14 +1256,30 @@ func _after_rounds(count: int) -> void:
 			ui.round_done("%d. tur: %s" % [int(r["round"]), _short(r)])
 	_hack_check(hist)
 	ui.say(lines)
-	if count > 0 or hist.size() > 0:
+	if (count > 0 or hist.size() > 0) and not _forest:
 		view.set_ghost(hangar.ghost())
 	_refresh_top()
 
 
+## En iyi beynin seçildiği tur: en iyi puanın (ormanda son turların ortalaması) son kez arttığı tur.
+## Hiçbir yeni orman geçilmediyse 0.
+static func _best_round(hist: Array) -> int:
+	var best := 0
+	var top := -INF
+	var any := false
+	for r in hist:
+		any = any or int(r.get("eval", {}).get("forests_passed", 0)) > 0
+		var sc := float(r.get("best_score", 0.0))
+		if sc > top:
+			top = sc
+			best = int(r.get("round", 0))
+	return best if any else 0
+
+
 ## Ödül hackleme uyarısı (bir kez): son ~10 turun ortalama ödülü eğitimin başındakinden belirgin
 ## biçimde yüksek ama deneme uçuşu hedefe yaklaşmadı (geçilen kapı ve bitirilen tur; havada durmada
-## hedefin içinde geçen süre)
+## hedefin içinde geçen süre; ormanda eğitim ormanlarında biten parkur: yeni ormanda başarısız olmak
+## ödülü hacklemek değil, ezberdir)
 func _hack_check(hist: Array) -> void:
 	if _hack_said or mode != "train" or hist.size() < 10:
 		return
@@ -1019,11 +1288,15 @@ func _hack_check(hist: Array) -> void:
 	for r in hist:
 		var e: Dictionary = r.get("eval", {})
 		rw.append(float(r.get("mean_return", 0.0)))
-		if _gates_total == 0:
+		if _forest:
+			gl.append(float(e.get("seen_passed", 0)))
+		elif _gates_total == 0:
 			gl.append(float(e.get("hover_inside_s", 0.0)))
 		else:
 			gl.append(float(e.get("gates", 0)) + (1.0 if String(e.get("end", "")) == "finished" else 0.0))
 	var full := Kesif.goal_value(def, "hover_inside", 8.0) if _gates_total == 0 else float(_finish_gates) + 1.0
+	if _forest:
+		full = float(_practice_forests())
 	if Kesif.reward_hacking(rw, gl, full, int(hangar.budget())):
 		_hack_said = true
 		lines.append(Kesif.hack_line())
@@ -1034,6 +1307,8 @@ func _hack_check(hist: Array) -> void:
 func _short(r: Dictionary) -> String:
 	var e: Dictionary = r.get("eval", {})
 	var end := String(e.get("end", ""))
+	if _forest:
+		return "eğitim ormanları %d / %d, yeni ormanlar %d / %d" % [int(e.get("seen_passed", 0)), int(e.get("seen", 0)), int(e.get("forests_passed", 0)), int(e.get("forests", 0))]
 	if _gates_total == 0:
 		return "hedefte %s sn, %s" % [UI.num(float(e.get("hover_inside_s", 0.0))), UcusCharts.END_SHORT.get(end, end)]
 	if end == "finished":
@@ -1047,7 +1322,15 @@ func _narrate(r: Dictionary) -> String:
 	var end := String(e.get("end", ""))
 	var t := float(e.get("time_s", 0.0))
 	var out := ""
-	if _gates_total == 0:
+	if _forest:
+		var seen := int(e.get("seen_passed", 0))
+		var fresh := int(e.get("forests_passed", 0))
+		if seen + fresh == 0:
+			out = "Deneme uçuşlarının hiçbiri parkuru bitiremedi."
+		else:
+			out = "Parkuru eğitim ormanlarında %d uçuştan %d tanesinde, görmediği ormanlarda %d uçuştan %d tanesinde bitirdi." % [
+				int(e.get("seen", 0)), seen, int(e.get("forests", 0)), fresh]
+	elif _gates_total == 0:
 		if UcusCharts.crashed(end):
 			out = "Deneme uçuşu %s sn sonra %s." % [UI.num(t), UcusCharts.end_text(end)]
 		else:
@@ -1074,3 +1357,22 @@ func _narrate(r: Dictionary) -> String:
 			out += " Pilin %%%d'i kaldı." % int(round(float(e.get("battery_left", 0.0)) * 100))
 	out += " Ortalama ödül %s." % UI.num(float(r.get("mean_return", 0.0)))
 	return out
+
+
+# ------------------------------------------------------------------ geliştirme kısayolu
+
+func _exam_shot(path: String) -> void:
+	await get_tree().create_timer(float(app.opts.get("tur-bekle", "6"))).timeout
+	if is_inside_tree():
+		await _save_shot(path, not _forest and not app.opts.has("sonuc-goruntusu"))
+
+
+func _save_shot(path: String, quit: bool) -> void:
+	await get_tree().create_timer(0.3).timeout
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	if img != null:
+		img.save_png(path)
+		print("ekran görüntüsü: ", path)
+	if quit:
+		get_tree().quit()

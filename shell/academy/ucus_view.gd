@@ -16,6 +16,7 @@ const WorldView := preload("res://academy/world_view.gd")
 const Ayarlar := preload("res://academy/ayarlar.gd")
 const Atmosfer := preload("res://academy/atmosfer.gd")
 const Sahne := preload("res://academy/sahne.gd")
+const Orman := preload("res://academy/orman.gd")
 const M := "res://assets/modeller/"
 ## Pozun öğe sayısı (çekirdekteki gibi): konum, ileri, yukarı, hayatta, itki, geçilen kapı
 const POSE := 12
@@ -23,6 +24,12 @@ const CAM_NAMES := ["takip", "genel", "FPV", "yandan"]
 ## Aynı anda en çok bu kadar enkaz; yerde kalma süresi (simülasyon saniyesi)
 const WRECK_MAX := 40
 const WRECK_LIFE := 3.0
+## İzlenen yer bir karede bundan uzağa sıçrarsa (başka drone, yeni uçuş) kamera süzülmez, atlar: aradaki
+## yolu uçarken drone görüntünün dışında kalırdı (m)
+const CUT_M := 12.0
+## İzlenen drone görüntünün ortasından en çok bu kadar uzaklaşır (açı): hızla düşen ya da geri giden drone
+## görüntüden çıkmasın, alttaki anlatıcı şeridinin arkasında kalmasın
+const KEEP_RAD := 0.33
 ## Enkaz yerde dururken kütle merkezinin yüksekliği (drone_bilgi.json: yerde_orijin_yuksekligi)
 const WRECK_Y := 0.052
 const LED_NEXT := Color(0.18, 1.0, 0.42)
@@ -134,6 +141,7 @@ var cam_mode := 0
 var overview_pos := Vector3(0, 30, 30)
 var overview_look := Vector3.ZERO
 var _cam_ready := false
+var _cut := false
 var _cam_pos := Vector3.ZERO
 var _cam_look := Vector3.ZERO
 var _focus := Vector3.ZERO
@@ -147,6 +155,10 @@ var _dof_off: CameraAttributesPractical
 ## Engel ağaçları: hareketli olanların sırası ve son çizilen yerleri
 var _moving: Array = []
 var _obst_key := PackedFloat32Array()
+## Tohumdan dizilen sık orman (orman.gd); seviyede yoksa null
+var forest
+## Drone başına 1/0: izlenenle aynı ormanda uçanlar çizilir (boşsa hepsi)
+var crowd_mask := PackedByteArray()
 ## Uçuş hattının noktaları (çekirdek düzleminde): süsler bunlardan uzak durur
 var _line_pts := PackedVector2Array()
 var _tree_kind := "agac_cam"
@@ -533,14 +545,26 @@ func build(def: Dictionary, c: Dictionary) -> void:
 	_tree_r = float(tinfo.get("canopy_radius_m", 3.207))
 	sahne = Sahne.new()
 	_line_pts = _flight_line()
-	sahne.build_field(self, _line_pts, 12.0, atmos, def)
+	forest = null
+	crowd_mask = PackedByteArray()
+	var fd = def.get("forest", null)
+	var woods := fd is Dictionary
+	sahne.build_field(self, _line_pts, 20.0 if woods else 12.0, atmos, def, woods)
 	_tune_lods()
+	if woods:
+		forest = Orman.new()
+		obst_root.add_child(forest)
+		forest.setup(sahne, tinfo)
 	_build_pad()
 	_build_gates()
 	_build_hover()
 	_build_trees()
 	var bb := _bounds()
-	_build_nets_and_flags(bb[0], bb[1])
+	if woods:
+		# Ormanın dikdörtgeni (çekirdek ekseninde x, y)
+		bb[0] = (bb[0] as Vector2).min(Vector2(fd["x"][0], -float(fd["y"][1])))
+		bb[1] = (bb[1] as Vector2).max(Vector2(fd["x"][1], -float(fd["y"][0])))
+	_build_nets_and_flags(bb[0], bb[1], not woods)
 	_place_overview(bb[0], bb[1])
 	_cam_ready = false
 
@@ -917,9 +941,16 @@ func set_obstacles(obs: PackedFloat32Array) -> void:
 	_draw_trees(obst_root, tfs)
 
 
+## İzlenen drone'un ormanı (tohumdan dizilen ağaçlar) ve kimlerin orada uçtuğu
+func set_forest(obs: PackedFloat32Array, mask: PackedByteArray) -> void:
+	crowd_mask = mask
+	if forest != null:
+		forest.set_trees(obs)
+
+
 # ------------------------------------------------------------------ ağlar ve bayraklar
 
-func _build_nets_and_flags(lo: Vector2, hi: Vector2) -> void:
+func _build_nets_and_flags(lo: Vector2, hi: Vector2, nets: bool = true) -> void:
 	var margin := 6.0
 	var x0 := lo.x - margin
 	var x1 := hi.x + margin
@@ -938,7 +969,7 @@ func _build_nets_and_flags(lo: Vector2, hi: Vector2) -> void:
 	for k in sides.size():
 		if (sides[k][2] as Vector3).dot(back) > (sides[open][2] as Vector3).dot(back):
 			open = k
-	var net := WorldView._glb_mesh(M + "ag_parcasi.glb")
+	var net := WorldView._glb_mesh(M + "ag_parcasi.glb") if nets else null
 	if net != null:
 		var tfs: Array = []
 		for k in sides.size():
@@ -1080,7 +1111,9 @@ func set_show_ghost(on: bool) -> void:
 ## Dönüş: enkazın kaydı (kamera izleyebilsin diye)
 func spawn_wreck(tf: Transform3D, vel: Vector3) -> Dictionary:
 	if wrecks.size() >= WRECK_MAX:
-		wrecks.pop_front()
+		wrecks.remove_at(1 if is_same(wrecks[0], focus_wreck) else 0)
+	if forest != null:
+		vel = forest.bounce(tf.origin, vel)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(tf.origin)
 	var axis := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.3, 0.3), rng.randf_range(-1, 1)).normalized()
@@ -1178,6 +1211,8 @@ func update_view(prev: PackedFloat32Array, cur: PackedFloat32Array, alpha: float
 		if i == sel:
 			_sel_tf = tf
 			continue
+		if i < crowd_mask.size() and crowd_mask[i] == 0:
+			continue
 		mm.set_instance_transform(vis, tf)
 		for h in 4:
 			dm.set_instance_transform(vis * 4 + h, tf * (_disc_tf[h] as Transform3D))
@@ -1220,6 +1255,8 @@ func update_view(prev: PackedFloat32Array, cur: PackedFloat32Array, alpha: float
 	_update_wrecks(sim_dt)
 	_update_wind(wind, delta)
 	_update_camera(delta)
+	if forest != null:
+		forest.refresh(cam.global_position, _focus, cam_mode == 1)
 
 
 ## Pervaneler: düşük itkide kanatlar görünür ve yavaş döner, itki arttıkça yerlerini bulanık disk alır
@@ -1301,6 +1338,8 @@ func _update_camera(delta: float) -> void:
 	# İzleme yönü: drone'dan sıradaki hedefe (drone ve önündeki kapı birlikte görünür); hedefe çok
 	# yakınken uçuş yönü ya da burnun yönü (yumuşak)
 	var vel := (focus - _prev_focus) / maxf(delta, 1e-3)
+	if focus.distance_to(_prev_focus) > CUT_M:
+		cut()
 	_prev_focus = focus
 	var want_dir := Vector3(_sel_tf.basis.x.x, 0, _sel_tf.basis.x.z)
 	var hv := Vector3(vel.x, 0, vel.z)
@@ -1318,7 +1357,8 @@ func _update_camera(delta: float) -> void:
 	if want_dir.length() > 0.05 and not dead:
 		want_dir = want_dir.normalized()
 		var k := 1.0 - exp(-delta * 2.2)
-		_dir = _dir.lerp(want_dir, k).normalized() if _dir.dot(want_dir) > -0.95 else want_dir
+		_dir = _dir.lerp(want_dir, k).normalized() if _dir.dot(want_dir) > -0.95 and not _cut else want_dir
+	_cut = false
 	_focus = focus
 	cam.attributes = _dof_on if (cam_mode == 0 or cam_mode == 3) and tracking and Ayarlar.dof() else _dof_off
 	if cam_mode == 2 and _has_sel and not dead:
@@ -1354,7 +1394,18 @@ func _update_camera(delta: float) -> void:
 	_cam_look = _cam_look.lerp(want_look, kk)
 	cam.position = _cam_pos
 	if _cam_pos.distance_to(_cam_look) > 0.01:
-		cam.look_at(_cam_look, Vector3.UP)
+		var look := (_cam_look - _cam_pos).normalized()
+		var to := (focus - _cam_pos).normalized()
+		var off := look.angle_to(to)
+		if tracking and off > KEEP_RAD:
+			look = look.slerp(to, 1.0 - KEEP_RAD / off).normalized()
+		cam.look_at(_cam_pos + look, Vector3.UP if absf(look.y) < 0.99 else _dir)
+
+
+## Kamera bir sonraki karede süzülmeden yerine geçer
+func cut() -> void:
+	_cam_ready = false
+	_cut = true
 
 
 func cycle_camera() -> int:

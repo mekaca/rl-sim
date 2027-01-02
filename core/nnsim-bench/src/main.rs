@@ -3203,7 +3203,9 @@ fn cmd_pilot(args: &Args) -> Result<(), String> {
 /// Uçuş Akademisi: seviyeyi kurulumla (garaj ya da çözüm, isteğe bağlı değişikliklerle) her tohumda
 /// eğitir ve sınava sokar; yıldızları, sınav ölçülerini ve eğitim süresini yazar. Kalibrasyon için.
 fn cmd_flight(args: &Args) -> Result<(), String> {
-    use nnsim_academy::{flight_exam, list_flight_levels, load_flight_reward, FlightLevel, FlightTrainer};
+    use nnsim_academy::ucus::{fly_forest, trailing_score, ForestRun};
+    use nnsim_academy::{list_flight_levels, load_flight_reward, FlightLevel, FlightTrainer};
+    use rayon::prelude::*;
     let content = content_dir(args);
     let ids: Vec<String> = match args.get_str("level") {
         None | Some("hepsi") => list_flight_levels(&content),
@@ -3213,6 +3215,9 @@ fn cmd_flight(args: &Args) -> Result<(), String> {
     let seeds: u64 = args.get("seeds", 3)?;
     let first: u64 = args.get("first-seed", 1)?;
     let stop_at: Option<u32> = args.get_opt("stop-at")?;
+    // Orman: kaç yeni ormanda sınanacak (genelleme oranı) ve kaç turda bir ara satır
+    let scan: u64 = args.get("exam-scan", 40)?;
+    let every: u32 = args.get("every", 0)?;
     for id in ids {
         let base = FlightLevel::load(&content, &id)?;
         let mut def = base.def.clone();
@@ -3254,6 +3259,19 @@ fn cmd_flight(args: &Args) -> Result<(), String> {
                 }
             }
         }
+        if let Some(n) = args.get_opt::<usize>("forests")? {
+            setup.forests = n;
+        }
+        if let Some(f) = def.forest.as_mut() {
+            f.trees = args.get("trees", f.trees)?;
+            f.nose_gain = args.get("nose", f.nose_gain)?;
+            f.init_sigma = args.get("init-sigma", f.init_sigma)?;
+            f.max_sigma = args.get("max-sigma", f.max_sigma)?;
+            f.ent_coef = args.get_opt("ent")?.or(f.ent_coef);
+            f.gamma = args.get_opt("gamma")?.or(f.gamma);
+            f.practice_forests = args.get("practice", f.practice_forests)?;
+            f.gap_m = args.get("gap", f.gap_m)?;
+        }
         // Kalibrasyonda sınırlar gevşek: yalnızca kurulumu ölçmek istiyoruz
         def.limits.max_rays = def.limits.max_rays.max(setup.rays);
         def.limits.sensor_points = def.limits.sensor_points.max(setup.sensor_points());
@@ -3284,15 +3302,83 @@ fn cmd_flight(args: &Args) -> Result<(), String> {
             let seed = first + s;
             let t0 = Instant::now();
             let mut t = FlightTrainer::new(lvl.clone(), setup.clone(), prog.clone(), seed);
+            // Ormanda: (eğitimin ormanlarında, yeni ormanlarda) parkuru bitirme oranı
+            let rate = |t: &FlightTrainer, params: &[f32], run: ForestRun| -> (f32, f32, String) {
+                let runs: Vec<_> = (0..scan).into_par_iter().map(|k| fly_forest(&lvl, &setup, &t.ppo.actor, params, run, k, false)).collect();
+                let done: Vec<f32> = runs.iter().filter(|e| e.end == "finished").map(|e| e.time_s).collect();
+                let mut ends: std::collections::BTreeMap<&str, u32> = Default::default();
+                for e in runs.iter().filter(|e| e.end != "finished") {
+                    *ends.entry(e.end.as_str()).or_default() += 1;
+                }
+                let why = ends.iter().map(|(k, v)| format!("{k} {v}")).collect::<Vec<_>>().join(", ");
+                (done.len() as f32 / scan.max(1) as f32, done.iter().sum::<f32>() / done.len().max(1) as f32, why)
+            };
+            // Ormanda en iyi beyni seçme kuralları: son 1, 5, 9, 15, 25 turun ortalama deneme puanı
+            let mut picks: Vec<(usize, f32, u32, Vec<f32>)> = if args.get_str("pick-scan").is_some() {
+                [1, 5, 9, 15, 25].into_iter().map(|w| (w, f32::MIN, 0, Vec::new())).collect()
+            } else {
+                Vec::new()
+            };
             while !t.finished() && stop_at.is_none_or(|n| t.rounds_done() < n) {
                 t.train_round();
+                for (w, top, round, params) in picks.iter_mut() {
+                    let (now, done) = t.rounds.split_last().unwrap();
+                    let m = trailing_score(done, now.eval.score, *w);
+                    if m > *top {
+                        (*top, *round, *params) = (m, now.round, t.ppo.actor_params.clone());
+                    }
+                }
+                if every > 0 && t.rounds_done() % every == 0 && lvl.def.forest.is_some() {
+                    let (tr_, _, _) = rate(&t, &t.ppo.actor_params, ForestRun::Train);
+                    let (ex, et, why) = rate(&t, &t.ppo.actor_params, ForestRun::Exam);
+                    let r = t.rounds.last().unwrap();
+                    println!(
+                        "      t{seed} tur {:>4}: deneme {}/{} │ eğitim ormanı %{:.0} │ yeni orman %{:.0} ({} sn; {why}) │ getiri {} │ σ {}",
+                        r.round,
+                        r.eval.forests_passed,
+                        r.eval.forests,
+                        tr_ * 100.0,
+                        ex * 100.0,
+                        tr(et as f64, 1),
+                        tr(r.mean_return as f64, 1),
+                        tr(t.ppo.log_std.iter().map(|x| x.exp()).sum::<f32>() as f64 / 4.0, 2)
+                    );
+                }
             }
             let train_s = t0.elapsed().as_secs_f64();
             times.push(train_s);
             let best_round = t.best.as_ref().map_or(0, |b| b.1);
-            let rep = flight_exam(&lvl, &setup, &t.ppo.actor, t.exam_params(), best_round, t.rounds_done());
+            let rep = t.exam();
             let e = &rep.eval;
             hist[rep.stars as usize] += 1;
+            if lvl.def.forest.is_some() {
+                let (a, _, _) = rate(&t, t.exam_params(), ForestRun::Train);
+                let (b, bt, why) = rate(&t, t.exam_params(), ForestRun::Exam);
+                let (c, _, _) = rate(&t, &t.ppo.actor_params, ForestRun::Exam);
+                println!(
+                    "  T{seed}: en iyi beyin: eğitim ormanı %{:.0} │ YENİ ORMAN %{:.0} ({} sn; {why}) │ son beyin: yeni orman %{:.0}",
+                    a * 100.0,
+                    b * 100.0,
+                    tr(bt as f64, 1),
+                    c * 100.0
+                );
+                let fails: Vec<String> = rep.flights.iter().enumerate().filter(|(_, f)| f.end != "finished").map(|(k, _)| (k + 1).to_string()).collect();
+                println!(
+                    "  E{seed}: SINAV {}/{} orman (kalanlar: {}) │ eğitim ormanı {}/{} │ {} yıldız",
+                    e.forests_passed,
+                    e.forests,
+                    fails.join(" "),
+                    e.seen_passed,
+                    e.seen,
+                    rep.stars
+                );
+                if !picks.is_empty() {
+                    // Kuralın seçtiği beyin: yeni ormanlarda başarı, sınavda geçtiği orman, seçildiği tur
+                    let exam = |p: &[f32]| (0..e.forests as u64).into_par_iter().filter(|&k| fly_forest(&lvl, &setup, &t.ppo.actor, p, ForestRun::Exam, k, false).end == "finished").count();
+                    let line: Vec<String> = picks.iter().map(|(w, _, r, p)| format!("{w}:%{:.0} {}/{} ({r}. tur)", rate(&t, p, ForestRun::Exam).0 * 100.0, exam(p), e.forests)).collect();
+                    println!("  S{seed}: seçme kuralı (son kaç tur): {}", line.join(" │ "));
+                }
+            }
             println!(
                 "  tohum {seed}: {} yıldız │ sınav {} {} sn │ kapı {} tur {}{} │ pil %{:.0} │ asılı {:.1} sn sapma {} │ en iyi tur {} │ eğitim {} sn{}",
                 rep.stars,

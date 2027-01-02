@@ -544,6 +544,12 @@ static func metric_value(metric: String, ev: Dictionary, setup: Dictionary = {})
 			return float((setup.get("starts", [1, 0, 0]) as Array).filter(func(x) -> bool: return float(x) > 0.0).size())
 		"finish_time":
 			return _number(ev.get("time_s", null)) if String(ev.get("end", "")) == "finished" else null
+		"forest_time":
+			return _number(ev.get("time_s", null)) if float(ev.get("forests_passed", 0)) > 0.0 else null
+		"train_forests":
+			# 0 = her uçuşta yeni orman: sayısı yok
+			var nf := int(setup.get("forests", 0))
+			return float(nf) if nf > 0 else null
 		"landing_time":
 			return _number(ev.get("time_s", null)) if String(ev.get("end", "")) == "landed" else null
 		"touchdown_error":

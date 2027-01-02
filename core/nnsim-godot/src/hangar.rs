@@ -12,9 +12,12 @@
 use crate::{gs, pf32, pi32};
 use godot::prelude::*;
 use nnsim_academy::ucus::end_label;
-use nnsim_academy::{grade, list_flight_levels, load_flight_reward, FlightExamReport, FlightLevel, FlightRound, FlightSetup, FlightTrainer};
+use nnsim_academy::{
+    forest_env, forest_exam, grade, list_flight_levels, load_flight_reward, FlightExamReport, FlightLevel, FlightRound, FlightSetup, FlightTrainer,
+    ForestFlight, ForestRun,
+};
 use nnsim_core::BatchEnv;
-use nnsim_envs::DroneEnv;
+use nnsim_envs::{make_forest, DroneEnv};
 use nnsim_nn::Mlp;
 use nnsim_physics::math3d::V3;
 use serde_json::json;
@@ -50,6 +53,8 @@ struct Solo {
     k: u32,
     kind: &'static str,
     best_round: u32,
+    /// Orman seviyesinde kaçıncı orman
+    forest: u64,
 }
 
 impl Solo {
@@ -87,6 +92,10 @@ pub struct NnsimHangar {
     report: Option<FlightExamReport>,
     history: Vec<FlightRound>,
     last_path: Vec<[f32; 3]>,
+    /// Orman sınavının ekranda uçulmuş ormanları
+    flights: Vec<ForestFlight>,
+    /// Bütçe bitince sıradaki deneme ormanı
+    practice_k: u64,
 }
 
 #[godot_api]
@@ -105,6 +114,8 @@ impl IRefCounted for NnsimHangar {
             report: None,
             history: Vec::new(),
             last_path: Vec::new(),
+            flights: Vec::new(),
+            practice_k: 0,
         }
     }
 }
@@ -120,6 +131,8 @@ impl NnsimHangar {
         self.report = None;
         self.history.clear();
         self.last_path.clear();
+        self.flights.clear();
+        self.practice_k = 0;
     }
 
     /// Görünümdeki ortam: tek drone'lu uçuş varsa o, yoksa eğitimin ortamı
@@ -128,6 +141,14 @@ impl NnsimHangar {
             return Some(&s.env);
         }
         self.trainer.as_ref().map(|t| &t.env)
+    }
+
+    /// `run` takımının `k`. ormanı: ağaç başına x, z (Godot ekseninde), yarıçap
+    fn forest_trees(&self, run: ForestRun, k: i64) -> PackedFloat32Array {
+        let (Some(lvl), Some(setup)) = (&self.level, &self.setup) else { return PackedFloat32Array::new() };
+        let Some(f) = lvl.def.forest.as_ref().map(|f| f.config(setup, run)) else { return PackedFloat32Array::new() };
+        let trees = make_forest(&f, &lvl.course, f.layout_seed(k.max(0) as u64));
+        pf32(&trees.iter().flat_map(|o| [o.x, -o.y, o.r]).collect::<Vec<f32>>())
     }
 
     fn pose_of(env: &DroneEnv, i: usize, out: &mut Vec<f32>) {
@@ -464,6 +485,61 @@ impl NnsimHangar {
         pf32(&out)
     }
 
+    /// Hangi drone'lar `i` ile aynı ormanda uçuyor (1/0)? Ötekiler başka ormanlarda olduğu için
+    /// ekranda ağaçların içinden geçiyormuş gibi görünürdü; kabuk onları çizmez.
+    #[func]
+    fn same_forest(&self, i: i64) -> PackedByteArray {
+        let Some(env) = self.view_env() else { return PackedByteArray::new() };
+        let n = env.num_agents();
+        let i = (i.max(0) as usize).min(n.saturating_sub(1));
+        PackedByteArray::from((0..n).map(|j| env.same_forest(i, j) as u8).collect::<Vec<u8>>().as_slice())
+    }
+
+    /// Garajdaki kurulumun `k`. eğitim ormanı: ağaç başına x, z (Godot ekseninde), yarıçap
+    #[func]
+    fn forest_preview(&self, k: i64) -> PackedFloat32Array {
+        self.forest_trees(ForestRun::Train, k)
+    }
+
+    /// Brifingin örnek ormanları: `k`. deneme ormanı (sınavınkiler önceden gösterilmez)
+    #[func]
+    fn forest_sample(&self, k: i64) -> PackedFloat32Array {
+        self.forest_trees(ForestRun::Practice, k)
+    }
+
+    /// Orman sınavı: {live: canlı uçulacak, total: bütün sınav ormanları, k: şimdiki, ends: bitenlerin sonucu}
+    #[func]
+    fn forest_exam_json(&self) -> GString {
+        let Some(f) = self.level.as_ref().and_then(|l| l.def.forest.as_ref()) else { return gs("{}") };
+        gs(&json!({
+            "live": f.live_forests.min(f.exam_forests),
+            "total": f.exam_forests,
+            "k": self.solo.as_ref().map_or(0, |s| s.forest),
+            "ends": self.flights.iter().map(|x| x.end.clone()).collect::<Vec<_>>(),
+        })
+        .to_string())
+    }
+
+    /// Orman sınavında biten uçuşu kaydeder. Canlı uçulacak orman kaldıysa sıradakini başlatır ve `true` döner.
+    #[func]
+    fn exam_next(&mut self) -> bool {
+        let (Some(lvl), Some(s)) = (self.level.clone(), self.solo.as_mut()) else { return false };
+        let Some(f) = &lvl.def.forest else { return false };
+        if s.kind != "exam" || !s.finished() || self.flights.len() != s.forest as usize {
+            return false;
+        }
+        self.flights.push(ForestFlight::of(&s.env, &s.path));
+        if self.flights.len() >= f.live_forests.min(f.exam_forests) {
+            return false;
+        }
+        let setup = self.trained_setup.clone().unwrap_or_else(|| lvl.def.garage.clone());
+        s.forest += 1;
+        s.env = forest_env(&lvl, &setup, ForestRun::Exam, s.forest);
+        s.path.clear();
+        s.k = 0;
+        true
+    }
+
     /// Son deneme uçuşunun yolu (Godot ekseninde)
     #[func]
     fn ghost(&self) -> PackedVector3Array {
@@ -598,9 +674,22 @@ impl NnsimHangar {
         let setup = self.trained_setup.clone().unwrap_or_else(|| t.setup.clone());
         let exam = which == 0;
         let course = if exam { lvl.exam_course.clone() } else { lvl.course.clone() };
-        let mut env = DroneEnv::new(course, lvl.env_config(&setup, exam), 1);
-        let seed = if exam { lvl.def.exam_seed } else { t.seed ^ 0x5EED };
-        env.reset(&[seed]);
+        let mut forest = 0;
+        let env = if let Some(f) = &lvl.def.forest {
+            // Orman: sınav ilk sınav ormanından başlar; bütçe sonrası denemeler deneme ormanlarını dolaşır
+            if exam {
+                self.flights.clear();
+            } else {
+                forest = self.practice_k % f.practice_forests.max(1) as u64;
+                self.practice_k += 1;
+            }
+            forest_env(&lvl, &setup, if exam { ForestRun::Exam } else { ForestRun::Practice }, forest)
+        } else {
+            let mut env = DroneEnv::new(course, lvl.env_config(&setup, exam), 1);
+            let seed = if exam { lvl.def.exam_seed } else { t.seed ^ 0x5EED };
+            env.reset(&[seed]);
+            env
+        };
         let od = env.spec().obs_dim;
         self.report = None;
         self.solo = Some(Solo {
@@ -614,6 +703,7 @@ impl NnsimHangar {
             k: 0,
             kind: if exam { "exam" } else { "test" },
             best_round: t.best.as_ref().map_or(0, |b| b.1),
+            forest,
         });
         true
     }
@@ -648,6 +738,18 @@ impl NnsimHangar {
             return gs("{}");
         }
         let setup = self.trained_setup.clone().or_else(|| self.setup.clone()).unwrap_or_else(|| lvl.def.garage.clone());
+        if lvl.def.forest.is_some() && s.kind == "exam" {
+            // Canlı uçulanlar ve kalan sınav ormanları (bunlar ekransız uçulur)
+            let mut live = self.flights.clone();
+            if live.len() == s.forest as usize {
+                live.push(ForestFlight::of(&s.env, &s.path));
+            }
+            let seen = self.history.iter().find(|r| r.round == s.best_round).map_or((0, 0), |r| (r.eval.seen, r.eval.seen_passed));
+            let rep = forest_exam(&lvl, &setup, &s.mlp, &s.params, live, seen, s.best_round, self.history.len() as u32);
+            let text = report_json(&rep);
+            self.report = Some(rep);
+            return gs(&text);
+        }
         let mut eval = nnsim_academy::FlightEval::default();
         eval.path = s.path.clone();
         let mut eval = finish(&s.env, eval);
@@ -784,6 +886,7 @@ fn report_json(r: &FlightExamReport) -> String {
         "best_round": r.best_round,
         "eval": r.eval,
         "end_label": end_label(&r.eval.end),
+        "flights": r.flights,
     })
     .to_string()
 }

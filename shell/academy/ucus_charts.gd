@@ -1,6 +1,6 @@
 extends RefCounted
 ## Uçuş Akademisi'nin çizim bileşenleri: parkur haritası (brifing ve sonuç ekranı), turlara göre deneme
-## uçuşları grafiği, beynin kararı (dört eylem çubuğu ve canlı ağ), drone'un gözü (mesafe sensörü,
+## uçuşları grafiği, sık ormanın küçük haritaları ve başarı grafiği, beynin kararı (dört eylem çubuğu ve canlı ağ), drone'un gözü (mesafe sensörü,
 ## pusula, yükseklik, pil, rüzgâr) ve garajdaki sensör önizlemesi.
 ##
 ## Parkur verisi `NnsimHangar.course_json` biçiminde ve Godot ekseninde gelir; haritalar üstten bakar:
@@ -328,6 +328,223 @@ class RoundChart extends Control:
 			draw_polyline(pts, Color(0.88, 0.92, 0.97, 0.55), 1.2, true)
 		draw_string(font, Vector2(left, h - 3), "1. tur", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.MUTED)
 		draw_string(font, Vector2(w - 90, h - 3), "%d. tur" % n, HORIZONTAL_ALIGNMENT_RIGHT, 90, UI.dz(14), UI.MUTED)
+
+
+# ------------------------------------------------------------------ sık orman
+
+## Orman seviyesinin iki çizgisi: eğitimde görülen ormanlar ve hiç görülmeyenler
+const SEEN_COL := Color("F59E0B")
+const NEW_COL := Color("38BDF8")
+
+
+## Uçuşun yolu ve ormanı, üstten küçük harita: ağaçlar, kapılar, varsa yol (bitirdiyse yeşil, yoksa
+## kırmızı ve çarptığı yerde çarpı). Noktalar çekirdek ekseninde (x doğu, y kuzey; yukarısı kuzey).
+class ForestMap extends Control:
+	## Parkur (course_json) ve ormanın dikdörtgeni: {x: [..], y: [..]}
+	var course: Dictionary = {}
+	var area: Dictionary = {}
+	## Ağaç başına [x, y, yarıçap]
+	var trees: Array = []
+	var path: Array = []
+	var end := ""
+	## Sıra numarası (0: yazma) ve seçili mi
+	var number := 0
+	var selected := false
+	signal picked(number: int)
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP if number > 0 else Control.MOUSE_FILTER_IGNORE
+		if number > 0:
+			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+	func _gui_input(ev: InputEvent) -> void:
+		if number > 0 and ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			picked.emit(number)
+			accept_event()
+
+	## Boyun ene oranı: harita kutuya boşluksuz otursun
+	static func aspect(course: Dictionary, area: Dictionary) -> float:
+		var b := _box(course, area)
+		return b.size.y / maxf(b.size.x, 1.0)
+
+	static func _box(course: Dictionary, area: Dictionary) -> Rect2:
+		var s := Yardim.flat(course["start"]["pos"]) if course.has("start") else Vector2.ZERO
+		var lo := Vector2(float(area["x"][0]), minf(float(area["y"][0]), s.y - 3.0))
+		var hi := Vector2(float(area["x"][1]), float(area["y"][1]))
+		for g in course.get("gates", []):
+			hi.y = maxf(hi.y, Yardim.flat(g["pos"]).y + 2.0)
+		return Rect2(lo, hi - lo)
+
+	func _draw() -> void:
+		if area.is_empty():
+			return
+		var ok := end == "finished"
+		var edge := UI.BORDER2
+		if end != "":
+			edge = Color("1F6B3F") if ok else Color("7A2E33")
+		draw_style_box(UI.box(Color("08101F"), UI.LINE if selected else edge, 6, 2 if selected else 1, 0), Rect2(Vector2.ZERO, size))
+		var b := _box(course, area)
+		var pad := 3.0
+		var sc := minf((size.x - 2.0 * pad) / b.size.x, (size.y - 2.0 * pad) / b.size.y)
+		var off := (size - b.size * sc) * 0.5
+		var at := func(x: float, y: float) -> Vector2: return off + Vector2(x - b.position.x, b.end.y - y) * sc
+		for t in trees:
+			draw_circle(at.call(float(t[0]), float(t[1])), clampf(float(t[2]) * 2.2 * sc, 1.1, 4.0), Color("4BA565"))
+		for g in course.get("gates", []):
+			var c := Yardim.flat(g["pos"])
+			var d := Yardim.flat(g["dir"]).normalized()
+			# Küçük haritada da seçilsin: kapı en az 9 piksel genişliğinde
+			var u := Vector2(-d.y, d.x) * maxf(float(course.get("half", 1.0)), 4.5 / maxf(sc, 0.01))
+			draw_line(at.call(c.x - u.x, c.y - u.y), at.call(c.x + u.x, c.y + u.y), UI.ORANGE, clampf(sc * 0.45, 2.0, 3.0))
+		if path.size() >= 2:
+			var pts := PackedVector2Array()
+			for p in path:
+				pts.append(at.call(float(p[0]), float(p[1])))
+			var col := UI.GREEN if ok else UI.RED
+			draw_polyline(pts, col, clampf(sc * 0.35, 1.2, 2.2), true)
+			if not ok:
+				var e := pts[pts.size() - 1]
+				var k := clampf(sc * 0.9, 2.5, 5.0)
+				draw_line(e + Vector2(-k, -k), e + Vector2(k, k), UI.RED, 2.0)
+				draw_line(e + Vector2(-k, k), e + Vector2(k, -k), UI.RED, 2.0)
+		elif course.has("start"):
+			var s := Yardim.flat(course["start"]["pos"])
+			draw_circle(at.call(s.x, s.y), clampf(sc * 0.8, 1.6, 4.0), UI.TEXT2)
+
+
+## Sınav ormanlarının sırası: ormanı geçen yeşil, geçemeyen kırmızı, uçulan parlak çerçeveli, kalan boş
+class ForestRow extends Control:
+	var total := 20
+	## Bitmiş uçuşların bitiş nedenleri, sırayla
+	var ends: Array = []
+	## Şu anda uçulan orman (0'dan; −1: yok)
+	var now := -1
+
+	func _ready() -> void:
+		custom_minimum_size.y = 26.0
+
+	func _draw() -> void:
+		var gap := 4.0
+		var w := minf((size.x - gap * (total - 1)) / float(maxi(total, 1)), 26.0)
+		for k in total:
+			var r := Rect2(Vector2((w + gap) * k, (size.y - w) * 0.5), Vector2(w, w))
+			var done := k < ends.size()
+			var ok: bool = done and String(ends[k]) == "finished"
+			var fill := Color("0E2140")
+			if done:
+				fill = Color("14532D") if ok else Color("5A1A1E")
+			draw_style_box(UI.box(fill, UI.LINE if k == now else UI.BORDER2, 4, 2 if k == now else 1, 0), r)
+			var c := r.get_center()
+			var q := w * 0.22
+			if ok:
+				draw_polyline(PackedVector2Array([c + Vector2(-q, 0), c + Vector2(-q * 0.2, q * 0.8), c + Vector2(q, -q * 0.8)]), UI.GREEN, 2.0, true)
+			elif done:
+				draw_line(c + Vector2(-q, -q) * 0.8, c + Vector2(q, q) * 0.8, UI.RED, 2.0, true)
+				draw_line(c + Vector2(-q, q) * 0.8, c + Vector2(q, -q) * 0.8, UI.RED, 2.0, true)
+
+
+## Turlara göre parkuru bitirme oranı: aynı beynin eğitim ormanlarındaki (turuncu) ve hiç görmediği
+## deneme ormanlarındaki (mavi, kesikli) uçuşları. Aradaki boşluk, drone'un ne kadarını ezberlediğidir.
+## Her tur az sayıda ormanda ölçülür, oran bu yüzden oynar: kalın çizgi son turların ortalaması.
+class ForestChart extends Control:
+	var rounds: Array = []
+	var budget := 300
+	## En iyi beynin seçildiği tur (0: gösterme)
+	var best := 0
+	const WINDOW := 9
+
+	func _ready() -> void:
+		custom_minimum_size = Vector2(260, 120)
+
+	static func rate(r: Dictionary, seen: bool) -> float:
+		var e: Dictionary = r.get("eval", {})
+		return float(e.get("seen_passed" if seen else "forests_passed", 0)) / maxf(float(e.get("seen" if seen else "forests", 0)), 1.0)
+
+	func _draw() -> void:
+		var font := UI.font()
+		var w := size.x
+		var h := size.y
+		var left := 44.0 + UI.grow * 2.0
+		var bottom := h - 20.0
+		var top := 8.0
+		for g: float in [0.0, 0.5, 1.0]:
+			var y := bottom - (bottom - top) * g
+			draw_line(Vector2(left, y), Vector2(w, y), Color("1D3457"), 1.0)
+			draw_string(font, Vector2(0, y + 4), "%%%d" % int(g * 100.0), HORIZONTAL_ALIGNMENT_RIGHT, left - 8, UI.dz(14), UI.MUTED)
+		var n := maxi(budget, rounds.size())
+		var slot := (w - left - 4) / float(maxi(n, 1))
+		var x_of := func(i: int) -> float: return left + slot * (i + 0.5)
+		if best > 0 and best <= rounds.size():
+			var bx: float = x_of.call(best - 1)
+			draw_dashed_line(Vector2(bx, top), Vector2(bx, bottom), Color(UI.STAR, 0.7), 1.5, 4.0)
+			var right: bool = bx > w - 120.0
+			draw_string(font, Vector2(bx - 124.0 if right else bx + 6.0, bottom - 6.0), "en iyi beyin", HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT, 118, UI.dz(12), UI.STAR)
+		for seen: bool in [true, false]:
+			var col := SEEN_COL if seen else NEW_COL
+			var raw := PackedVector2Array()
+			var avg := PackedVector2Array()
+			var sum := 0.0
+			for i in rounds.size():
+				var v := rate(rounds[i], seen)
+				sum += v
+				if i >= WINDOW:
+					sum -= rate(rounds[i - WINDOW], seen)
+				var x: float = x_of.call(i)
+				raw.append(Vector2(x, bottom - (bottom - top) * v))
+				avg.append(Vector2(x, bottom - (bottom - top) * sum / float(mini(i + 1, WINDOW))))
+			if raw.size() == 1:
+				draw_circle(raw[0], 3.0, col)
+			elif raw.size() >= 2:
+				draw_polyline(raw, Color(col, 0.22), 1.0, true)
+				if seen:
+					draw_polyline(avg, col, 2.5, true)
+				else:
+					_dashed(avg, col, 2.5, 9.0, 5.0)
+		draw_string(font, Vector2(left, h - 3), "1. tur", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.dz(14), UI.MUTED)
+		draw_string(font, Vector2(w - 90, h - 3), "%d. tur" % n, HORIZONTAL_ALIGNMENT_RIGHT, 90, UI.dz(14), UI.MUTED)
+
+	## Kesikli çizgi: kesikler noktaların aralığına değil, çizginin boyuna göre
+	func _dashed(pts: PackedVector2Array, col: Color, width: float, on: float, off: float) -> void:
+		var pen := PackedVector2Array([pts[0]])
+		var left := on
+		var draw := true
+		for i in range(1, pts.size()):
+			var a := pts[i - 1]
+			var b := pts[i]
+			var len := a.distance_to(b)
+			var at := 0.0
+			while len - at > left:
+				at += left
+				var p := a.lerp(b, at / len)
+				if draw:
+					pen.append(p)
+					draw_polyline(pen, col, width, true)
+				draw = not draw
+				pen = PackedVector2Array([p])
+				left = on if draw else off
+			left -= len - at
+			if draw:
+				pen.append(b)
+		if draw and pen.size() >= 2:
+			draw_polyline(pen, col, width, true)
+
+
+## Orman grafiğinin renk açıklaması
+static func forest_legend() -> Array:
+	return [[SEEN_COL, "eğitim ormanlarında", "cizgi"], [NEW_COL, "görmediği ormanlarda", "cizgi"]]
+
+
+## Çekirdeğin orman dizisi (ağaç başına x, z, yarıçap; Godot ekseninde) → haritanın ağaçları [x, y, yarıçap]
+static func map_trees(t: PackedFloat32Array) -> Array:
+	var out: Array = []
+	for i in t.size() / 3:
+		out.append([t[i * 3], -t[i * 3 + 1], t[i * 3 + 2]])
+	return out
+
+
+## Kurulumdaki eğitim ormanı sayısının yazısı (0 = her uçuşta yeni)
+static func forest_count_text(n: int) -> String:
+	return "her uçuşta yeni orman" if n <= 0 else "%d eğitim ormanı" % n
 
 
 # ------------------------------------------------------------------ drone'un gözü

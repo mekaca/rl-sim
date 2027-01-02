@@ -939,3 +939,65 @@ cargo run --release -p nnsim-bench -- robot --level robot_08 --setup solution --
 cargo run --release -p nnsim-bench -- pilot --level ucak_08 --setup solution --seeds 8
 cargo run --release -p nnsim-bench -- pilot --level ucak_08 --setup solution --seeds 8 --starts 1,0,1
 ```
+
+## Sık Orman: görülmemiş ormanlarda uçuş (1 Ocak 2027)
+
+Uçuş Akademisi'nin 8. seviyesi ([uçuş tasarımı, Bölüm 3c](../docs/ucus-tasarimi.md)): kapılar hep aynı yerde, 80 çam her ormanda başka yerde; drone ağaçları mesafe sensörüyle görür. Oyuncu eğitimin kaç ayrı ormanda yapılacağını seçer, sınav 20 yeni ormanda yapılır. Aşağıda "yeni ormanlar", eğitimin ve denemelerin hiç görmediği 100 ormanda en iyi beynin parkuru bitirme oranı; "sınav", oyundaki 20 orman. Her sayı ayrı bir eğitim (ayrı tohum).
+
+**Eğitimin orman sayısı** (300 tur, 64 drone, 12 ışın × 12 m, 2 × 64 beyin, ödülde 6 m/s'lik hız sınırı):
+
+| Eğitim ormanı | Yeni ormanlar (100) | Ortalama | Eğitim ormanlarında, ortalama | Sınav (20 orman) | 12 / 15 / 19 ve üstü |
+|---|---|---|---|---|---|
+| 1 (hazır kurulum) | %14 · %17 · %20 · %23 · %28 · %44 · %50 · %53 | %31 | %100 | 3 · 3 · 3 · 4 · 4 · 10 · 10 · 10 | 0 / 0 / 0 (8 eğitimde) |
+| 3 | %56 · %57 · %69 | %61 | %98 | 9 · 12 · 15 | 2 / 1 / 0 (3 eğitimde) |
+| 10 | %64 · %75 · %79 · %80 | %75 | %95 | 12 · 14 · 14 · 15 | 4 / 1 / 0 (4 eğitimde) |
+| 30 | %73 · %82 · %85 · %89 | %82 | %86 | 15 · 17 · 17 · 17 | 4 / 4 / 0 (4 eğitimde) |
+| 100 | %86 · %91 · %94 | %90 | %87 | 17 · 18 · 19 | 3 / 3 / 1 (3 eğitimde) |
+| her uçuşta yeni (çözüm) | %78 · %80 · %82 · %82 · %82 · %83 · %84 · %86 · %86 · %87 · %87 · %88 · %88 · %90 · %92 · %95 | %86 | %87 | 14 · 15 · 15 · 15 · 15 · 17 · 17 · 17 · 17 · 18 · 18 · 18 · 19 · 19 · 19 · 20 | 16 / 15 / 4 (16 eğitimde) |
+| her uçuşta yeni, mesafe sensörü kapalı | %5 · %12 | %9 | %11 | 3 · 3 | 0 / 0 / 0 (2 eğitimde) |
+
+**Ustalık adayları** (hepsi her uçuşta yeni orman):
+
+| Değişiklik | Yeni ormanlar (100) | Ortalama | Sınav (20 orman) | 18 ve üstü | 19 ve üstü |
+|---|---|---|---|---|---|
+| yok (düz çözüm) | %78 · %80 · %82 · %82 · %82 · %83 · %84 · %86 · %86 · %87 · %87 · %88 · %88 · %90 · %92 · %95 | %86 | 14 · 15 · 15 · 15 · 15 · 17 · 17 · 17 · 17 · 18 · 18 · 18 · 19 · 19 · 19 · 20 | 7/16 | 4/16 |
+| 128 drone | %87 · %92 · %92 · %92 · %92 · %93 · %93 · %93 · %94 · %95 · %96 · %97 · %97 · %97 · %98 · %100 | %94 | 15 · 18 · 19 · 19 · 19 · 19 · 19 · 19 · 19 · 19 · 19 · 20 · 20 · 20 · 20 · 20 | 15/16 | 14/16 |
+| 18 ışın ve 5 m/s'lik hız sınırı | %86 · %94 · %97 · %98 | %94 | 16 · 19 · 19 · 20 | 3/4 | 3/4 |
+| 128 drone, 18 ışın, 5 m/s (bir önceki sürümle) | %97 · %99 | %98 | ölçülmedi | | |
+| 128 drone, 5 m/s (bir önceki sürümle) | %86 · %91 | %89 | ölçülmedi | | |
+
+Üçüncü yıldızın eşiği 19 orman: 18 olsaydı düz çözüm de 16 eğitimin 7'sinde alırdı.
+
+**Hız sınırı** (ilk denemeler; 60 ağaç, kademeli dersler denenirken; kapıya dönük burun ve σ ≤ 1 hepsinde var):
+
+| Ödülde hız sınırı | Uçuş süresi | Yeni ormanlarda başarı |
+|---|---|---|
+| yok (12 ışın, her uçuşta yeni orman) | 3,9–4,9 sn | %10 · %10 · %10 · %22 · %35 |
+| yok, öğrenme hızı "Yavaş" | 7,2 sn | %2 |
+| yok, tek orman | 2,9 sn | %2 |
+| yok, sensörsüz | 3,4 sn | %12 |
+| 6 m/s | 10,1–10,6 sn | %75 · %78 · %85 |
+| 4 m/s | 13,4 sn | %90 |
+
+Bulgular:
+- **Ezber ile beceri aynı grafikte ayrılıyor.** Tek ormanda eğitilen drone o ormanı 50. turda %100 geçiyor ve orada kalıyor; yeni ormanlardaki başarısı önce birlikte yükselip sonra geriliyor: 8 eğitimde en iyi beyin ortalama %31, 300. turdaki beyin %19. 3 ormanda da aynı gerileme var (%61'e karşı %37); 30 ormanda yok (%82'ye karşı %83).
+- **Orman sayısı arttıkça boşluk kapanıyor.** Eğitim ormanlarındaki başarı ile yenilerdeki arasındaki fark 1 ormanda 69 puan, 3 ormanda 37, 10 ormanda 20, 30 ormanda 4. 100 ormanda ve her uçuşta yeni ormanda fark kalmıyor: o kadar çok orman ezberlenmiyor.
+- **Görmeden olmuyor.** Mesafe sensörü kapalıyken her uçuşta yeni ormanla bile iki eğitim %5 ve %12.
+- **Engel hızdı.** Hız sınırı olmadan drone saniyede ortalama 14 metreyle uçuyor; 12 metreden gördüğü ağaçtan kaçmaya bir saniyesi bile kalmıyor. Kasımdaki denemelerde de hız sınırı vardı ama yetmemişti; bu kez farklı olan, burnun hep gidilen yöne dönük kalması, keşif gürültüsünün tavanı ve 300 turluk bütçe. Bunların tek tek payı ölçülmedi.
+- **Şanslı beyin.** Her turdan sonraki 20 uçuşluk denemede en yüksek sonucu veren beyin seçilince, 500 turluk iki eğitimde seçilen beyin yeni ormanların %86 ve %89'unu, eğitimin son beyinleri ortalama %96'sını geçti. Artık her tur 20 başka ormanda deneniyor ve sıralama son 9 turun ortalamasıyla. Aynı 20 eğitimde (düz çözüm, 128 drone, 18 ışınla 5 m/s) tek turun denemesiyle seçilen beyin yeni ormanların ortalama %87'sini geçiyor; son 5, 9, 15 ve 25 turun ortalamasıyla seçilen %90, %91, %88 ve %89'unu. 9 alındı; pencerenin uzunluğu az fark ediyor.
+- **Daha uzun eğitim gerekmedi.** 400 turda iki eğitim %78 ve %88. Öğrenme hızı "Hızlı" iken %85 ve %90.
+- **Küçük beyin yetmiyor.** 30 ormanla 2 × 16 beyin %56 ve %76, 2 × 32 %83 ve %86, 2 × 64 %86 ve %88.
+
+Ölçüm aracına eklenenler (`ucus`): `--forests`, `--exam-scan` (kaç yeni ormanda sınansın), `--every`, `--first-seed`, `--stop-at`, `--pick-scan 1` (en iyi beyni seçme kurallarını aynı eğitimde karşılaştırır), `--trees`, `--gap`, `--nose`, `--practice`, `--init-sigma`, `--max-sigma`, `--ent`, `--gamma`. Boş bir Apple M4 Pro'da 300 tur 64 drone ile yaklaşık 46 sn, 128 drone ile 68 sn (40 turluk ölçümden). Ham çıktılar depoda yok; eğitim tekrarlanabilir, aşağıdaki komutlar aynı sayıları verir (hazır kurulumun 1., düz çözümün 2. tohumuyla denendi).
+
+Oyuncu botu (`--bot=ucus_08`; hazır kurulumdan başlar, ipuçlarına uyar): hazır kurulumla 0 yıldız (4/20 orman), "Her uçuşta yeni" ile 2 yıldız (17/20), 128 drone ile 3 yıldız (19/20). Oyundaki eğitim ölçüm aracıyla aynı sonucu veriyor: üç sınav iki yerde de 4, 17 ve 19 orman. İlk eğitimin tohumu 1 (`first_seed`): bu tohumda hazır kurulum hikâyenin anlattığını gösteriyor. Eski seviyeler değişmedi: Uçuş 1–7 (çözüm kurulumu, 1. tohum) eski ve yeni sürümde aynı sonucu veriyor; dört determinizm özeti (araba, robot, uçak, roket) aynı. Bot, Uçuş 1 ve 3'ü yeni sürümde de üç denemede üç yıldızla bitiriyor.
+
+```bash
+cd core
+cargo run --release -p nnsim-bench -- ucus --level ucus_08 --setup garage --seeds 8 --exam-scan 100
+cargo run --release -p nnsim-bench -- ucus --level ucus_08 --setup solution --seeds 16 --exam-scan 100 --pick-scan 1
+cargo run --release -p nnsim-bench -- ucus --level ucus_08 --setup solution --seeds 16 --exam-scan 100 --drones 128
+cargo run --release -p nnsim-bench -- ucus --level ucus_08 --setup solution --seeds 4 --exam-scan 100 --rays 18 --param SINIR=5
+cargo run --release -p nnsim-bench -- ucus --level ucus_08 --setup solution --seeds 2 --exam-scan 100 --rays 0
+cargo run --release -p nnsim-bench -- ucus --level ucus_08 --setup solution --seeds 4 --exam-scan 100 --forests 10   # 3, 30, 100
+```

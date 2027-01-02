@@ -303,8 +303,9 @@ func build(view, c: PackedVector2Array, l: PackedVector2Array, r: PackedVector2A
 ## Pistsiz saha (Uçuş Akademisi): geniş çayır, çevrede ağaç kümeleri, çalılar ve çimen, uzakta ormanlık
 ## tepeler. `pts`: uçuş hattının noktaları (çekirdek ekseninde x, y; kapılar, başlangıç, aradaki yol);
 ## bunlara `clear_m`'den yakın yere ağaç konmaz. `view`: `track_root` düğümü ve WorldView'daki
-## varlık yardımcıları (_glb_mesh, _tex, _pbr, _mat, _variant) olan nesne.
-func build_field(view, pts: PackedVector2Array, clear_m: float, atmos: Dictionary, def: Dictionary) -> void:
+## varlık yardımcıları (_glb_mesh, _tex, _pbr, _mat, _variant) olan nesne. `woods`: saha bir çam ormanının
+## içinde (kümeler daha sık ve hepsi çam).
+func build_field(view, pts: PackedVector2Array, clear_m: float, atmos: Dictionary, def: Dictionary, woods: bool = false) -> void:
 	v = view
 	root = view.track_root
 	center = pts
@@ -328,13 +329,13 @@ func build_field(view, pts: PackedVector2Array, clear_m: float, atmos: Dictionar
 	var trees := {}
 	var placed := 0
 	var tries := 0
-	while placed < int(26 * dens) and tries < 800:
+	while placed < int((60 if woods else 26) * dens) and tries < 800:
 		tries += 1
 		var cc := Vector2(rng.randf_range(lo.x - 160, hi.x + 160), rng.randf_range(lo.y - 160, hi.y + 160))
-		if track_dist(cc) < clear_m + 18.0:
+		if track_dist(cc) < clear_m + (8.0 if woods else 18.0):
 			continue
 		placed += 1
-		var kind: String = ["agac_genis", "agac_cam", "agac_ince", "agac_zeytin"][rng.randi() % 4]
+		var kind: String = "agac_cam" if woods else ["agac_genis", "agac_cam", "agac_ince", "agac_zeytin"][rng.randi() % 4]
 		for k in rng.randi_range(6, 16):
 			var q := cc + Vector2.from_angle(rng.randf_range(0, TAU)) * rng.randf_range(0.0, 24.0)
 			if track_dist(q) < clear_m + 4.0:

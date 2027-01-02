@@ -373,6 +373,7 @@ static func flight_setup_json(setup: Dictionary) -> String:
 	s["brain"]["layers"] = int(s["brain"]["layers"])
 	s["brain"]["neurons"] = int(s["brain"]["neurons"])
 	s["drones"] = int(s.get("drones", 64))
+	s["forests"] = int(s.get("forests", 0))
 	s["wind_training"] = bool(s.get("wind_training", false))
 	if not s.has("params") or not s["params"] is Dictionary:
 		s["params"] = {}

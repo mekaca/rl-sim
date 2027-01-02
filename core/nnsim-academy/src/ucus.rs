@@ -11,8 +11,9 @@ use crate::level::{de_usize, BrainSetup, Feature, Prediction, RewardChoice};
 use nnsim_algos::{Ppo, PpoConfig};
 use nnsim_core::BatchEnv;
 use nnsim_dsl::{ProgramReward, RewardProgram};
-use nnsim_envs::{Course, DroneEnd, DroneEnv, DroneEnvConfig, Wind};
+use nnsim_envs::{Course, DroneEnd, DroneEnv, DroneEnvConfig, ForestConfig, Wind};
 use nnsim_nn::Mlp;
+use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -21,6 +22,9 @@ use std::sync::Arc;
 pub const FLIGHT_FORMAT: &str = "nnsim.ucus/0.1";
 /// PPO: drone başına tur başına adım
 pub const ROLLOUT_STEPS: usize = 128;
+/// Ormanda en iyi beyin, son bu kadar turun deneme puanlarının ortalamasıyla seçilir: tek turun 20
+/// ormanlık denemesi şansa çok bağlıdır, yüzlerce tur arasından en yükseği seçilince şans seçilir
+pub const FOREST_WINDOW: usize = 9;
 
 #[derive(Deserialize, Serialize, Clone, Debug, PartialEq)]
 pub struct FlightSetup {
@@ -37,6 +41,9 @@ pub struct FlightSetup {
     /// Eğitimde rüzgâr (seviyede seçenek açıksa)
     #[serde(default)]
     pub wind_training: bool,
+    /// Orman seviyesinde eğitimin yapıldığı ayrı orman sayısı (0 = her uçuşta yeni orman)
+    #[serde(default, deserialize_with = "de_usize", skip_serializing_if = "is_zero")]
+    pub forests: usize,
     pub reward: String,
     #[serde(default)]
     pub params: BTreeMap<String, f32>,
@@ -44,6 +51,10 @@ pub struct FlightSetup {
     /// kullanılır
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reward_code: Option<String>,
+}
+
+fn is_zero(n: &usize) -> bool {
+    *n == 0
 }
 
 impl FlightSetup {
@@ -107,6 +118,90 @@ impl WindDef {
     }
 }
 
+/// Tohumdan dizilen orman: eğitimde ve sınavda ayrı ormanlar
+#[derive(Deserialize, Serialize, Clone, Debug)]
+pub struct ForestDef {
+    /// Ormanın yanları ve boyu (m)
+    pub x: [f32; 2],
+    pub y: [f32; 2],
+    /// Gövdelerin merkezleri arası en az uzaklık (m)
+    pub gap_m: f32,
+    pub radius: [f32; 2],
+    pub height: [f32; 2],
+    #[serde(default)]
+    pub crown_z: f32,
+    #[serde(default)]
+    pub crown_r: f32,
+    /// Kapıların ve kalkışın çevresinde ağaçsız yarıçap (m)
+    pub clear_m: f32,
+    #[serde(deserialize_with = "de_usize")]
+    pub trees: usize,
+    /// Uçuş bilgisayarının burnu sıradaki kapıya döndürme hızı (1/s; 0 = beyin döndürür)
+    #[serde(default)]
+    pub nose_gain: f32,
+    /// Turdan sonra kaç deneme ormanında uçulur (en iyi beyin burada seçilir; eğitim bu ormanları görmez)
+    #[serde(default = "one_forest", deserialize_with = "de_usize")]
+    pub practice_forests: usize,
+    /// Sınav kaç yeni ormanda yapılır, ilk kaçı ekranda canlı uçulur
+    #[serde(default = "one_forest", deserialize_with = "de_usize")]
+    pub exam_forests: usize,
+    #[serde(default = "one_forest", deserialize_with = "de_usize")]
+    pub live_forests: usize,
+    /// Keşif gürültüsü (σ): başlangıcı ve üst sınırı (0 = PPO'nun varsayılanı), entropi primi
+    #[serde(default)]
+    pub init_sigma: f32,
+    #[serde(default)]
+    pub max_sigma: f32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ent_coef: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gamma: Option<f32>,
+}
+
+fn one_forest() -> usize {
+    1
+}
+
+/// Ormanda uçuşun yeri. Eğitim, deneme ve sınavın ormanları ayrıdır (makine öğrenmesinde eğitim,
+/// doğrulama ve test kümesi): başarı, görülmemiş ormanda ölçülür.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ForestRun {
+    /// Eğitimin ormanları: oyuncunun seçtiği sayıda (ya da her uçuşta yenisi)
+    Train,
+    /// Deneme ormanları: eğitim bunları görmez, en iyi beyin burada seçilir
+    Practice,
+    /// Sınav ormanları: ne eğitimde ne denemede görülür
+    Exam,
+}
+
+impl ForestRun {
+    fn seed(self) -> u64 {
+        match self {
+            ForestRun::Train => 0xA6AC_0001,
+            ForestRun::Practice => 0xDE2E_0001,
+            ForestRun::Exam => 0x51AA_0001,
+        }
+    }
+}
+
+impl ForestDef {
+    pub fn config(&self, setup: &FlightSetup, run: ForestRun) -> ForestConfig {
+        ForestConfig {
+            x: self.x,
+            y: self.y,
+            gap: self.gap_m,
+            radius: self.radius,
+            height: self.height,
+            crown_z: self.crown_z,
+            crown_r: self.crown_r,
+            clear: self.clear_m,
+            trees: self.trees,
+            layouts: if run == ForestRun::Train { setup.forests as u64 } else { 0 },
+            seed: run.seed(),
+        }
+    }
+}
+
 /// Bir yıldızın koşulu: sınav ölçüsü `metric`, `op` ("<=" ya da ">="), `value`
 #[derive(Deserialize, Serialize, Clone, Debug)]
 pub struct StarCond {
@@ -162,6 +257,9 @@ pub struct FlightHint {
     /// Yalnızca eğitimde rüzgâr açıkken (true) ya da kapalıyken (false)
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wind: Option<bool>,
+    /// Yalnızca eğitimde en çok bu kadar ayrı orman varken (her uçuşta yeni orman sınırsız sayılır)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_forests: Option<u32>,
 }
 
 impl FlightHint {
@@ -169,6 +267,7 @@ impl FlightHint {
         self.when == when
             && self.rays.is_none_or(|r| r == (setup.rays > 0))
             && self.wind.is_none_or(|w| w == setup.wind_training)
+            && self.max_forests.is_none_or(|m| setup.forests > 0 && setup.forests <= m as usize)
     }
 }
 
@@ -201,6 +300,9 @@ pub struct FlightLevelDef {
     pub exam_wind: Option<WindDef>,
     #[serde(default)]
     pub always_wind: bool,
+    /// Tohumdan dizilen orman (parkurun kendi engellerinin yerine)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub forest: Option<ForestDef>,
     pub limits: FlightLimits,
     pub garage: FlightSetup,
     pub solution: FlightSetup,
@@ -220,10 +322,18 @@ pub struct FlightLevelDef {
     /// Sınavın tohumu (rüzgârın evresi)
     #[serde(default = "exam_seed_default")]
     pub exam_seed: u64,
+    /// İlk eğitimin tohumu: sonraki denemeler bundan sırayla artar. Hazır kurulumun seviyenin anlattığı
+    /// davranışı gösterdiği ölçülmüş bir tohum seçilir.
+    #[serde(default = "first_seed_default")]
+    pub first_seed: u64,
 }
 
 fn exam_seed_default() -> u64 {
     0xF1_0001
+}
+
+fn first_seed_default() -> u64 {
+    1
 }
 
 pub struct FlightLevel {
@@ -302,6 +412,8 @@ impl FlightLevel {
             ray_range: setup.ray_range_m,
             start_jitter: if exam { 0.0 } else { 0.35 },
             finish_laps: self.def.finish_laps,
+            forest: self.def.forest.as_ref().map(|f| f.config(setup, if exam { ForestRun::Exam } else { ForestRun::Train })),
+            nose_gain: self.def.forest.as_ref().map_or(0.0, |f| f.nose_gain),
             ..Default::default()
         }
     }
@@ -361,6 +473,13 @@ pub struct FlightEval {
     pub score: f32,
     /// Sınava girilene kadar eğitilen tur (sınavı çağıran yazar; ustalık yıldızı "en çok N turda")
     pub rounds_used: u32,
+    /// Orman seviyesinde: uçulan yeni orman ve kaçında parkur bitti (turdan sonra deneme ormanları,
+    /// sınavda sınav ormanları)
+    pub forests: u32,
+    pub forests_passed: u32,
+    /// Aynı beynin eğitim ormanlarındaki uçuşları ve kaçında parkur bitti
+    pub seen: u32,
+    pub seen_passed: u32,
     /// Yol (her 5 adımda bir; ortam ekseni x, y, z)
     #[serde(skip)]
     pub path: Vec<[f32; 3]>,
@@ -398,6 +517,23 @@ impl FlightEval {
             "drones" => setup.drones as f32,
             "neurons" => setup.neurons() as f32,
             "rounds" => self.rounds_used as f32,
+            "forests_passed" => self.forests_passed as f32,
+            // Parkuru bitirdiği ormanlardaki ortalama süre
+            "forest_time" => {
+                if self.forests_passed > 0 {
+                    self.time_s
+                } else {
+                    999.0
+                }
+            }
+            // Eğitimdeki ayrı orman sayısı (0 = her uçuşta yeni orman: sınırsız)
+            "train_forests" => {
+                if setup.forests == 0 {
+                    1e9
+                } else {
+                    setup.forests as f32
+                }
+            }
             _ => 0.0,
         }
     }
@@ -421,9 +557,60 @@ fn score(e: &FlightEval, hover: bool) -> f32 {
 
 /// Beyni (aktör ağı) gürültüsüz uçurur
 pub fn fly(level: &FlightLevel, setup: &FlightSetup, actor: &Mlp, params: &[f32], exam: bool, seed: u64, path: bool) -> FlightEval {
+    fly_with(level, level.env_config(setup, exam), actor, params, exam, seed, path)
+}
+
+/// Orman seviyesinde `k`. ormanda bir uçuş
+pub fn fly_forest(level: &FlightLevel, setup: &FlightSetup, actor: &Mlp, params: &[f32], run: ForestRun, k: u64, path: bool) -> FlightEval {
+    fly_env(&mut forest_env(level, setup, run, k), actor, params, path)
+}
+
+/// Orman sınavında ya da denemesinde bir uçuş: üstten yolu ve ormanın ağaçları (sonuç ekranının
+/// küçük haritaları için)
+#[derive(Serialize, Clone, Debug, Default)]
+pub struct ForestFlight {
+    pub end: String,
+    pub time_s: f32,
+    pub gates: u32,
+    pub path: Vec<[f32; 2]>,
+    /// x, y, gövde yarıçapı
+    pub trees: Vec<[f32; 3]>,
+}
+
+impl ForestFlight {
+    pub fn of(env: &DroneEnv, path: &[[f32; 3]]) -> ForestFlight {
+        let cm = |x: f32| (x * 100.0).round() / 100.0;
+        let p = env.drone(0).pos;
+        ForestFlight {
+            end: env.end_reason(0).id().to_string(),
+            time_s: env.time_s(0),
+            gates: env.gates_passed(0),
+            path: path.iter().map(|p| [cm(p[0]), cm(p[1])]).chain([[cm(p.x), cm(p.y)]]).collect(),
+            trees: env.obstacles_of(0).iter().map(|o| [cm(o.x), cm(o.y), cm(o.r)]).collect(),
+        }
+    }
+}
+
+/// Orman sınavının ortamı: `k`. sınav ormanı (`run` Practice ise `k`. deneme ormanı)
+pub fn forest_env(level: &FlightLevel, setup: &FlightSetup, run: ForestRun, k: u64) -> DroneEnv {
+    let exam = run == ForestRun::Exam;
+    let mut cfg = level.env_config(setup, exam);
+    cfg.forest = level.def.forest.as_ref().map(|f| f.config(setup, run));
     let course = if exam { level.exam_course.clone() } else { level.course.clone() };
-    let mut env = DroneEnv::new(course.clone(), level.env_config(setup, exam), 1);
+    let mut env = DroneEnv::new(course, cfg, 1);
+    env.reset(&[k]);
+    env
+}
+
+fn fly_with(level: &FlightLevel, cfg: DroneEnvConfig, actor: &Mlp, params: &[f32], exam: bool, seed: u64, path: bool) -> FlightEval {
+    let course = if exam { level.exam_course.clone() } else { level.course.clone() };
+    let mut env = DroneEnv::new(course, cfg, 1);
     env.reset(&[seed]);
+    fly_env(&mut env, actor, params, path)
+}
+
+/// Uçuşu sonuna kadar götürür
+fn fly_env(env: &mut DroneEnv, actor: &Mlp, params: &[f32], path: bool) -> FlightEval {
     let mut obs = vec![0.0; env.spec().obs_dim];
     let mut act = vec![0.0; 4];
     let mut scratch = vec![0.0; actor.scratch_len()];
@@ -439,7 +626,7 @@ pub fn fly(level: &FlightLevel, setup: &FlightSetup, actor: &Mlp, params: &[f32]
         env.step(&act);
         k += 1;
     }
-    finish_eval(&env, &course, out)
+    finish_eval(env, env.course(), out)
 }
 
 fn finish_eval(env: &DroneEnv, course: &Course, mut out: FlightEval) -> FlightEval {
@@ -464,7 +651,21 @@ pub struct FlightRound {
     /// Son denemelerin ortalama getirisi (eğitimdeki ödül)
     pub mean_return: f32,
     pub eval: FlightEval,
+    /// Bu tura kadarki en iyi beynin puanı (ormanda son turların ortalaması)
     pub best_score: f32,
+}
+
+/// `round`. turun (1'den başlar) deneme ormanları: her tur yenileri. Böylece son turların ortalaması
+/// hep aynı ormanlara değil, pencere dolusu ayrı ormana bakar.
+pub fn practice_range(round: u32, n: u64) -> std::ops::Range<u64> {
+    let a = (round.max(1) as u64 - 1) * n;
+    a..a + n
+}
+
+/// Biten turların puanlarıyla bu turunkinin (`now`) ortalaması: son `window` tur
+pub fn trailing_score(rounds: &[FlightRound], now: f32, window: usize) -> f32 {
+    let last = &rounds[rounds.len().saturating_sub(window.max(1) - 1)..];
+    (last.iter().map(|r| r.eval.score).sum::<f32>() + now) / (last.len() + 1) as f32
 }
 
 /// PPO ile eğitim: paralel drone'lar, tek beyin
@@ -475,7 +676,7 @@ pub struct FlightTrainer {
     pub ppo: Ppo,
     pub reward: ProgramReward,
     pub rounds: Vec<FlightRound>,
-    /// En iyi deneme uçuşunun puanı, turu ve beyni
+    /// En iyi deneme uçuşunun puanı (ormanda son turların ortalaması), turu ve beyni
     pub best: Option<(f32, u32, Vec<f32>)>,
     pub last_path: Vec<[f32; 3]>,
     pub seed: u64,
@@ -492,7 +693,7 @@ impl FlightTrainer {
             reward.set_param(k, *v);
         }
         let rounds = level.def.limits.rounds.max(1) as u64;
-        let cfg = PpoConfig {
+        let mut cfg = PpoConfig {
             seed,
             hidden: setup.hidden(),
             learning_rate: setup.learning_rate(),
@@ -501,6 +702,20 @@ impl FlightTrainer {
             anneal_lr: true,
             ..PpoConfig::continuous_defaults()
         };
+        if let Some(f) = &level.def.forest {
+            if f.init_sigma > 0.0 {
+                cfg.init_log_std = f.init_sigma.ln();
+            }
+            if f.max_sigma > 0.0 {
+                cfg.max_log_std = Some(f.max_sigma.ln());
+            }
+            if let Some(e) = f.ent_coef {
+                cfg.ent_coef = e;
+            }
+            if let Some(g) = f.gamma {
+                cfg.gamma = g;
+            }
+        }
         let mut ppo = Ppo::new(cfg, env.spec(), n);
         ppo.start(&mut env);
         FlightTrainer {
@@ -574,10 +789,31 @@ impl FlightTrainer {
 
     fn end_round(&mut self) {
         let r = self.rounds.len() as u32 + 1;
-        let eval = fly(&self.level, &self.setup, &self.ppo.actor, &self.ppo.actor_params, false, self.seed ^ 0x5EED, true);
-        let better = self.best.as_ref().is_none_or(|b| eval.score > b.0);
+        let eval = match &self.level.def.forest {
+            // Ormanda: aynı beyin hem deneme ormanlarında (puan bunların ortalaması) hem eğitim
+            // ormanlarında uçar; aradaki fark, drone'un ne kadarını ezberlediğini gösterir
+            Some(f) => {
+                let n = f.practice_forests.max(1) as u64;
+                let ks = practice_range(r, n);
+                let (lvl, su, ppo) = (&self.level, &self.setup, &self.ppo);
+                let fly = |run: ForestRun| -> Vec<FlightEval> {
+                    let first = ks.start;
+                    ks.clone().into_par_iter().map(|k| fly_forest(lvl, su, &ppo.actor, &ppo.actor_params, run, k, run == ForestRun::Practice && k == first)).collect()
+                };
+                let (new, seen) = rayon::join(|| fly(ForestRun::Practice), || fly(ForestRun::Train));
+                let passed = |v: &[FlightEval]| v.iter().filter(|e| e.end == "finished").count() as u32;
+                let mut e = new[0].clone();
+                e.score = new.iter().map(|e| e.score).sum::<f32>() / n as f32;
+                (e.forests, e.forests_passed) = (n as u32, passed(&new));
+                (e.seen, e.seen_passed) = (n as u32, passed(&seen));
+                e
+            }
+            None => fly(&self.level, &self.setup, &self.ppo.actor, &self.ppo.actor_params, false, self.seed ^ 0x5EED, true),
+        };
+        let rank = if self.level.def.forest.is_some() { trailing_score(&self.rounds, eval.score, FOREST_WINDOW) } else { eval.score };
+        let better = self.best.as_ref().is_none_or(|b| rank > b.0);
         if better {
-            self.best = Some((eval.score, r, self.ppo.actor_params.clone()));
+            self.best = Some((rank, r, self.ppo.actor_params.clone()));
         }
         self.last_path = eval.path.clone();
         self.rounds.push(FlightRound {
@@ -606,6 +842,31 @@ pub struct FlightExamReport {
     pub hint_question: Option<String>,
     pub hint_when: String,
     pub best_round: u32,
+    /// Orman sınavının uçuşları (her biri ayrı bir yeni ormanda)
+    pub flights: Vec<ForestFlight>,
+}
+
+/// Orman sınavında ipucunun nedenleri, önce en temeli: drone görmüyor; eğitim ormanlarını geçiyor ama
+/// yenilerini geçemiyor (ezber); yoksa en sık bitiş nedeni
+fn forest_whens(eval: &FlightEval, setup: &FlightSetup, stars: u32) -> Vec<String> {
+    let mut w: Vec<String> = Vec::new();
+    if stars < 2 {
+        if setup.rays == 0 {
+            w.push("blind".into());
+        }
+        let rate = |k: u32, n: u32| k as f32 / n.max(1) as f32;
+        if rate(eval.seen_passed, eval.seen) - rate(eval.forests_passed, eval.forests) >= 0.25 {
+            w.push("memorised".into());
+        }
+        w.push(eval.end.clone());
+    }
+    if stars == 2 {
+        w.push("third".into());
+    }
+    if (1..3).contains(&stars) {
+        w.push("slow".into());
+    }
+    w
 }
 
 /// Sınav ölçülerinden yıldızlar ve ipucu
@@ -631,25 +892,26 @@ pub fn grade(level: &FlightLevel, setup: &FlightSetup, eval: FlightEval, best_ro
         }
     }
     // İpucu: önce bitiş nedeni, sonra duruma göre
-    let mut whens: Vec<String> = Vec::new();
-    if eval.crashed() {
+    let forest = level.def.forest.is_some();
+    let mut whens: Vec<String> = if forest { forest_whens(&eval, setup, stars) } else { Vec::new() };
+    if !forest && eval.crashed() {
         whens.push(eval.end.clone());
     }
     // Hedefte yeterince kalamadı (iki yıldız yok); iki yıldızda ustalık ipucu gelir
     if level.course.is_hover() && stars < 2 {
         whens.push("drift".into());
     }
-    if !level.course.is_hover() && eval.gates < level.course.gates.len() as u32 {
+    if !forest && !level.course.is_hover() && eval.gates < level.course.gates.len() as u32 {
         whens.push("few_gates".into());
     }
-    if eval.end == "timeout" {
+    if !forest && eval.end == "timeout" {
         whens.push("timeout".into());
     }
     // Ustalık ipucu (iki yıldız) genel "yavaş" ipucundan önce gelir
-    if stars == 2 {
+    if !forest && stars == 2 {
         whens.push("third".into());
     }
-    if stars >= 1 && stars < 3 {
+    if !forest && stars >= 1 && stars < 3 {
         whens.push("slow".into());
     }
     let mut hint = None;
@@ -676,6 +938,72 @@ pub fn grade(level: &FlightLevel, setup: &FlightSetup, eval: FlightEval, best_ro
         hint_question,
         hint_when,
         best_round,
+        flights: Vec::new(),
+    }
+}
+
+/// Orman sınavı: `live` ekranda uçulmuş ilk uçuşlardır, kalan sınav ormanları burada uçulur. `seen`:
+/// aynı beynin eğitim ormanlarındaki (uçuş, başarı) sayısı.
+#[allow(clippy::too_many_arguments)]
+pub fn forest_exam(
+    level: &FlightLevel,
+    setup: &FlightSetup,
+    actor: &Mlp,
+    params: &[f32],
+    mut live: Vec<ForestFlight>,
+    seen: (u32, u32),
+    best_round: u32,
+    rounds_used: u32,
+) -> FlightExamReport {
+    let n = level.def.forest.as_ref().map_or(1, |f| f.exam_forests.max(1));
+    live.truncate(n);
+    let rest: Vec<ForestFlight> = (live.len() as u64..n as u64)
+        .into_par_iter()
+        .map(|k| {
+            let mut env = forest_env(level, setup, ForestRun::Exam, k);
+            let e = fly_env(&mut env, actor, params, true);
+            ForestFlight::of(&env, &e.path)
+        })
+        .collect();
+    live.extend(rest);
+    let done: Vec<&ForestFlight> = live.iter().filter(|f| f.end == "finished").collect();
+    let mut eval = FlightEval {
+        forests: n as u32,
+        forests_passed: done.len() as u32,
+        seen: seen.0,
+        seen_passed: seen.1,
+        rounds_used,
+        battery_left: 1.0,
+        ..Default::default()
+    };
+    if !done.is_empty() {
+        eval.time_s = done.iter().map(|f| f.time_s).sum::<f32>() / done.len() as f32;
+    }
+    // Sınavın bitiş nedeni: hepsi bittiyse "finished", yoksa geçilemeyen ormanlarda en sık olan
+    let mut ends: BTreeMap<&str, u32> = BTreeMap::new();
+    for f in live.iter().filter(|f| f.end != "finished") {
+        *ends.entry(f.end.as_str()).or_default() += 1;
+    }
+    eval.end = ends.iter().max_by_key(|(_, &k)| k).map_or("finished", |(e, _)| e).to_string();
+    let mut rep = grade(level, setup, eval, best_round);
+    rep.flights = live;
+    rep
+}
+
+impl FlightTrainer {
+    /// En iyi beynin, seçildiği turdaki eğitim ormanı denemeleri: (uçuş, başarı)
+    pub fn seen_rate(&self) -> (u32, u32) {
+        let r = self.best.as_ref().map_or(0, |b| b.1);
+        self.rounds.iter().find(|x| x.round == r).map_or((0, 0), |x| (x.eval.seen, x.eval.seen_passed))
+    }
+
+    /// Eğitimin sınavı (ekransız): en iyi beyinle
+    pub fn exam(&self) -> FlightExamReport {
+        let best = self.best.as_ref().map_or(0, |b| b.1);
+        if self.level.def.forest.is_some() {
+            return forest_exam(&self.level, &self.setup, &self.ppo.actor, self.exam_params(), Vec::new(), self.seen_rate(), best, self.rounds_done());
+        }
+        flight_exam(&self.level, &self.setup, &self.ppo.actor, self.exam_params(), best, self.rounds_done())
     }
 }
 
@@ -738,5 +1066,99 @@ mod tests {
             (t.rounds.last().unwrap().eval.score, t.env.state_hash())
         };
         assert_eq!(run(), run());
+    }
+
+    fn forest_level() -> (Arc<FlightLevel>, FlightSetup) {
+        let lvl = Arc::new(FlightLevel::load(&content(), "ucus_08").unwrap());
+        let setup = lvl.def.garage.clone();
+        (lvl, setup)
+    }
+
+    /// Eğitim, deneme ve sınav ormanları ayrıdır; oyuncunun seçtiği sayı yalnızca eğitimi değiştirir
+    #[test]
+    fn exam_forests_are_never_seen_in_training_or_practice() {
+        let (lvl, mut setup) = forest_level();
+        let trees = |su: &FlightSetup, run: ForestRun, k: u64| -> Vec<[f32; 2]> {
+            forest_env(&lvl, su, run, k).obstacles_of(0).iter().map(|o| [o.x, o.y]).collect()
+        };
+        setup.forests = 3;
+        let exam = trees(&setup, ForestRun::Exam, 0);
+        assert!(exam.len() > 40, "ağaç: {}", exam.len());
+        for k in 0..20 {
+            assert_ne!(exam, trees(&setup, ForestRun::Train, k));
+            assert_ne!(exam, trees(&setup, ForestRun::Practice, k));
+            assert_ne!(trees(&setup, ForestRun::Practice, 0), trees(&setup, ForestRun::Train, k));
+        }
+        let distinct = |su: &FlightSetup, run: ForestRun| -> usize {
+            let mut v: Vec<String> = (0..20).map(|k| format!("{:?}", trees(su, run, k))).collect();
+            v.sort();
+            v.dedup();
+            v.len()
+        };
+        assert_eq!(distinct(&setup, ForestRun::Train), 3);
+        assert_eq!(distinct(&setup, ForestRun::Practice), 20);
+        // Her turun deneme ormanları ayrıdır
+        assert_eq!((practice_range(1, 20), practice_range(2, 20)), (0..20, 20..40));
+        assert_ne!(trees(&setup, ForestRun::Practice, 0), trees(&setup, ForestRun::Practice, 20));
+        assert_eq!(distinct(&setup, ForestRun::Exam), 20);
+        let mut free = setup.clone();
+        free.forests = 0;
+        assert_eq!(distinct(&free, ForestRun::Train), 20);
+        assert_eq!(exam, trees(&free, ForestRun::Exam, 0));
+    }
+
+    /// Sınav bütün ormanlarda uçulur; ekranda uçulanlar olduğu gibi kalır, kalanlar eklenir
+    #[test]
+    fn forest_exam_flies_every_forest_once() {
+        let (lvl, setup) = forest_level();
+        let prog = load_flight_reward(&content(), &lvl, &setup).unwrap();
+        let t = FlightTrainer::new(lvl.clone(), setup.clone(), prog, 3);
+        let (actor, params) = (&t.ppo.actor, t.exam_params());
+        let f = lvl.def.forest.as_ref().unwrap();
+        let all = forest_exam(&lvl, &setup, actor, params, Vec::new(), (20, 20), 1, 1);
+        assert_eq!(all.flights.len(), f.exam_forests);
+        assert_eq!(all.eval.forests as usize, f.exam_forests);
+        assert_eq!(all.eval.forests_passed as usize, all.flights.iter().filter(|x| x.end == "finished").count());
+        assert!(all.flights.iter().all(|x| !x.trees.is_empty() && !x.path.is_empty()));
+        let live = all.flights[..f.live_forests].to_vec();
+        let again = forest_exam(&lvl, &setup, actor, params, live, (20, 20), 1, 1);
+        let key = |r: &FlightExamReport| r.flights.iter().map(|x| (x.end.clone(), x.time_s.to_bits(), x.gates)).collect::<Vec<_>>();
+        assert_eq!(key(&all), key(&again));
+        // Eğitilmemiş beyin hiçbir ormanı geçemez; eğitim ormanlarını geçseydi adı ezber olurdu
+        assert_eq!((all.stars, all.hint_when.as_str()), (0, "memorised"));
+    }
+
+    #[test]
+    fn forest_stars_and_hints_follow_the_gap_between_seen_and_new() {
+        let (lvl, mut setup) = forest_level();
+        let eval = |new: u32, seen: u32| FlightEval {
+            end: if new == 20 { "finished" } else { "obstacle" }.into(),
+            time_s: 10.0,
+            forests: 20,
+            forests_passed: new,
+            seen: 20,
+            seen_passed: seen,
+            ..Default::default()
+        };
+        let when = |su: &FlightSetup, new: u32, seen: u32| {
+            let r = grade(&lvl, su, eval(new, seen), 1);
+            (r.stars, r.hint_when.clone(), r.hint.is_some() || r.stars == 3)
+        };
+        setup.forests = 1;
+        assert_eq!(when(&setup, 4, 20), (0, "memorised".into(), true));
+        // Ezberleyen beyin yeni ormanların yarısını geçse de yıldız alamaz
+        assert_eq!(when(&setup, 10, 20), (0, "memorised".into(), true));
+        setup.forests = 0;
+        assert_eq!(when(&setup, 6, 8), (0, "obstacle".into(), true));
+        assert_eq!(when(&setup, 12, 14), (1, "obstacle".into(), true));
+        assert_eq!(when(&setup, 18, 18), (2, "third".into(), true));
+        assert_eq!(when(&setup, 19, 18).0, 3);
+        setup.rays = 0;
+        assert_eq!(when(&setup, 2, 2), (0, "blind".into(), true));
+        // Eğitim ormanı sayısı da bir ölçüdür: her uçuşta yeni orman sınırsız sayılır
+        let ev = eval(17, 18);
+        assert!(ev.metric("train_forests", &setup) > 1e6);
+        setup.forests = 10;
+        assert_eq!(ev.metric("train_forests", &setup), 10.0);
     }
 }

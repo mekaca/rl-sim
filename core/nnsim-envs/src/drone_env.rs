@@ -84,13 +84,86 @@ pub struct CourseDef {
     pub obstacles: Vec<ObstacleDef>,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Obstacle {
     pub x: f32,
     pub y: f32,
     pub r: f32,
     pub h: f32,
     pub jitter: f32,
+    /// Taç: bu yükseklikten (m) yukarıda engelin yarıçapı `crown_r` olur (0 = taçsız, baştan sona `r`)
+    pub crown_z: f32,
+    pub crown_r: f32,
+}
+
+impl Obstacle {
+    /// Engelin `z` yüksekliğindeki yarıçapı
+    fn radius_at(&self, z: f32) -> f32 {
+        if self.crown_r > 0.0 && z > self.crown_z {
+            self.crown_r
+        } else {
+            self.r
+        }
+    }
+}
+
+/// Tohumdan dizilen orman: parkurun çevresindeki dikdörtgene gövdeler serpilir. Aynı tohum aynı ormandır.
+#[derive(Clone, Debug)]
+pub struct ForestConfig {
+    /// Ormanın yanları ve boyu (m, dünya ekseninde)
+    pub x: [f32; 2],
+    pub y: [f32; 2],
+    /// Gövdelerin merkezleri arası en az uzaklık (m): her zaman geçilecek bir aralık kalır
+    pub gap: f32,
+    pub radius: [f32; 2],
+    pub height: [f32; 2],
+    /// Taçların başladığı yükseklik ve yarıçapı (m)
+    pub crown_z: f32,
+    pub crown_r: f32,
+    /// Kapıların ve kalkışın çevresinde ağaçsız yarıçap (m)
+    pub clear: f32,
+    pub trees: usize,
+    /// Uçuşların yapıldığı ayrı orman sayısı (0 = her uçuşta yeni orman)
+    pub layouts: u64,
+    /// Ormanların tohumu: eğitimin ve sınavın ormanları ayrı
+    pub seed: u64,
+}
+
+impl ForestConfig {
+    /// `k`. ormanın tohumu
+    pub fn layout_seed(&self, k: u64) -> u64 {
+        Rng::derive(self.seed, k).next_u64()
+    }
+}
+
+/// Ormanın ağaçları: gövdeler kapılara ve kalkışa `clear`den, birbirine `gap`ten yakın olmaz
+pub fn make_forest(f: &ForestConfig, course: &Course, seed: u64) -> Vec<Obstacle> {
+    let mut rng = Rng::derive(seed, 0xF0_4E57);
+    let mut out: Vec<Obstacle> = Vec::with_capacity(f.trees);
+    let near = |x: f32, y: f32, px: f32, py: f32, d: f32| (x - px) * (x - px) + (y - py) * (y - py) < d * d;
+    for _ in 0..f.trees {
+        for _ in 0..40 {
+            let x = rng.range(f.x[0], f.x[1]);
+            let y = rng.range(f.y[0], f.y[1]);
+            if near(x, y, course.start_pos.x, course.start_pos.y, f.clear)
+                || course.gates.iter().any(|(c, _)| near(x, y, c.x, c.y, f.clear))
+                || out.iter().any(|o| near(x, y, o.x, o.y, f.gap))
+            {
+                continue;
+            }
+            out.push(Obstacle {
+                x,
+                y,
+                r: rng.range(f.radius[0], f.radius[1]),
+                h: rng.range(f.height[0], f.height[1]),
+                jitter: 0.0,
+                crown_z: f.crown_z,
+                crown_r: f.crown_r,
+            });
+            break;
+        }
+    }
+    out
 }
 
 pub struct Course {
@@ -155,6 +228,8 @@ impl Course {
                     r: o.radius_m,
                     h: o.height_m,
                     jitter: o.jitter_m.max(0.0),
+                    crown_z: 0.0,
+                    crown_r: 0.0,
                 })
                 .collect(),
             obstacle_kinds: def.obstacles.iter().map(|o| o.kind.clone()).collect(),
@@ -252,6 +327,11 @@ pub struct DroneEnvConfig {
     pub start_jitter: f32,
     /// Bu kadar tur bitince deneme başarıyla biter (0 = bitmez)
     pub finish_laps: u32,
+    /// Tohumdan dizilen orman (parkurun kendi engellerinin yerine)
+    pub forest: Option<ForestConfig>,
+    /// Uçuş bilgisayarı burnu sıradaki hedefe döndürür (1/s; 0 = kapalı, dönüşü beyin yapar): mesafe
+    /// sensörü hep gidilen yöne bakar
+    pub nose_gain: f32,
 }
 
 impl Default for DroneEnvConfig {
@@ -272,6 +352,8 @@ impl Default for DroneEnvConfig {
             body_radius: 0.25,
             start_jitter: 0.0,
             finish_laps: 0,
+            forest: None,
+            nose_gain: 0.0,
         }
     }
 }
@@ -356,6 +438,8 @@ pub struct DroneEnv {
     err_n: Vec<u32>,
     /// Her ajanın bu denemedeki engelleri (kayan engeller her denemede yer değiştirir)
     obst: Vec<Vec<Obstacle>>,
+    /// Her drone'un ormanının tohumu (tohumdan dizilen orman yoksa 0)
+    forest_seed: Vec<u64>,
     episode_steps: u32,
     steps: u64,
     fields: FieldTable,
@@ -422,6 +506,7 @@ impl DroneEnv {
             err_sum: vec![0.0; n],
             err_n: vec![0; n],
             obst: vec![Vec::new(); n],
+            forest_seed: vec![0; n],
             episode_steps,
             steps: 0,
             fields,
@@ -519,14 +604,20 @@ impl DroneEnv {
             omega: V3::ZERO,
         };
         self.wind_phase[i] = [rng.range(0.0, 6.283), rng.range(0.0, 6.283), rng.range(0.0, 6.283)];
-        let mut ob = self.course.obstacles.clone();
-        for o in ob.iter_mut() {
-            if o.jitter > 0.0 {
-                o.x += rng.range(-o.jitter, o.jitter);
-                o.y += rng.range(-o.jitter * 0.5, o.jitter * 0.5);
+        if let Some(f) = &self.cfg.forest {
+            let layout = if f.layouts > 0 { seed % f.layouts } else { seed };
+            self.forest_seed[i] = f.layout_seed(layout);
+            self.obst[i] = make_forest(f, &self.course, self.forest_seed[i]);
+        } else {
+            let mut ob = self.course.obstacles.clone();
+            for o in ob.iter_mut() {
+                if o.jitter > 0.0 {
+                    o.x += rng.range(-o.jitter, o.jitter);
+                    o.y += rng.range(-o.jitter * 0.5, o.jitter * 0.5);
+                }
             }
+            self.obst[i] = ob;
         }
-        self.obst[i] = ob;
         self.next_gate[i] = 0;
         self.gates_passed[i] = 0;
         let g = self.course.target(0);
@@ -561,6 +652,19 @@ impl DroneEnv {
         self.write_fields(i);
     }
 
+    /// `i` ve `j` aynı ormanda mı uçuyor? (tohumdan dizilen orman yoksa hep aynı yerdeler)
+    pub fn same_forest(&self, i: usize, j: usize) -> bool {
+        self.forest_seed[i] == self.forest_seed[j]
+    }
+
+    /// Burnu sıradaki hedefe döndüren dönüş komutu (−1…1)
+    fn nose_command(&self, i: usize) -> f32 {
+        let s = self.st[i];
+        let d = self.course.target(self.next_gate[i]).sub(s.pos);
+        let e = math::wrap_angle(math::atan2(d.y, d.x) - s.rot.yaw());
+        (self.cfg.nose_gain * e / self.cfg.drone.max_rate).clamp(-1.0, 1.0)
+    }
+
     fn wind_at(&self, i: usize, t: f32) -> V3 {
         self.cfg.wind.at(&self.wind_phase[i], t)
     }
@@ -579,29 +683,26 @@ impl DroneEnv {
             }
             let dx = p.x - o.x;
             let dy = p.y - o.y;
-            let d = math::sqrt(dx * dx + dy * dy) - o.r;
+            let d = math::sqrt(dx * dx + dy * dy) - o.radius_at(p.z + self.cfg.body_radius);
             best = best.min(d);
         }
         best
     }
 
-    /// Yatay ışın: (x, y)'den `a` yönünde engellere uzaklık (menzile kadar)
-    fn ray(&self, i: usize, p: V3, a: f32) -> f32 {
+    /// Yatay ışın: (x, y)'den `a` yönünde `near` listesindeki engellere uzaklık (menzile kadar)
+    fn ray(&self, near: &[Obstacle], p: V3, a: f32) -> f32 {
         let r = self.cfg.ray_range;
         let (dx, dy) = (math::cos(a), math::sin(a));
         let mut best = r;
-        for o in &self.obst[i] {
-            if p.z > o.h {
-                continue;
-            }
+        for o in near {
             let ox = o.x - p.x;
             let oy = o.y - p.y;
             let along = ox * dx + oy * dy;
-            if along < -(o.r + self.cfg.ray_beam) {
+            let rr = o.radius_at(p.z) + self.cfg.ray_beam;
+            if along < -rr {
                 continue;
             }
             let perp2 = ox * ox + oy * oy - along * along;
-            let rr = o.r + self.cfg.ray_beam;
             let r2 = rr * rr;
             if perp2 > r2 {
                 continue;
@@ -625,11 +726,21 @@ impl DroneEnv {
         let s = self.st[i];
         let yaw = s.rot.yaw();
         let r = self.cfg.ray_range;
+        // Menzile giremeyecek engeller baştan elenir (sonucu değiştirmez; sık ormanda ışınlar hızlanır)
+        let near: Vec<Obstacle> = self.obst[i]
+            .iter()
+            .filter(|o| {
+                let d = r + o.radius_at(s.pos.z) + self.cfg.ray_beam;
+                let (dx, dy) = (o.x - s.pos.x, o.y - s.pos.y);
+                s.pos.z <= o.h && dx * dx + dy * dy <= d * d
+            })
+            .copied()
+            .collect();
         // Işınlar drone'un burnunun önünde yelpaze gibi açılır (120°): ileriyi sık görür
         let fov = 2.094_4f32;
         for k in 0..n {
             let a = if n == 1 { yaw } else { yaw - fov * 0.5 + fov * k as f32 / (n - 1) as f32 };
-            out[k] = self.ray(i, s.pos, a) / r;
+            out[k] = self.ray(&near, s.pos, a) / r;
         }
         out[n] = (s.pos.z / r).min(1.0);
     }
@@ -714,14 +825,18 @@ impl BatchEnv for DroneEnv {
                 }
                 continue;
             }
-            let a = &actions[i * 4..(i + 1) * 4];
+            let mut a = [0.0f32; 4];
+            a.copy_from_slice(&actions[i * 4..(i + 1) * 4]);
+            if self.cfg.nose_gain > 0.0 {
+                a[3] = self.nose_command(i);
+            }
             let t_now = self.t[i] as f32 * self.cfg.dt;
             let wind = self.wind_at(i, t_now);
             self.wind_now[i] = wind;
             let max_thrust = if battery_on && self.battery[i] <= 0.0 { 0.0 } else { 1.0 };
             let mut tf = 0.0;
             for _ in 0..self.cfg.substeps {
-                tf = step_drone_wind(&self.cfg.drone, sub_dt, &mut self.st[i], a, wind, max_thrust);
+                tf = step_drone_wind(&self.cfg.drone, sub_dt, &mut self.st[i], &a, wind, max_thrust);
             }
             self.thrust[i] = tf;
             let v = self.st[i].vel.sub(wind).length();
@@ -1076,5 +1191,88 @@ mod tests {
             env.step(&a);
         }
         assert!(env.drone(0).pos.x > 0.5, "x {}", env.drone(0).pos.x);
+    }
+
+    fn forest() -> ForestConfig {
+        ForestConfig {
+            x: [-12.0, 12.0],
+            y: [-3.0, 30.0],
+            gap: 3.0,
+            radius: [0.3, 0.5],
+            height: [11.0, 14.0],
+            crown_z: 5.0,
+            crown_r: 2.0,
+            clear: 2.5,
+            trees: 40,
+            layouts: 0,
+            seed: 7,
+        }
+    }
+
+    #[test]
+    fn forest_is_repeatable_and_leaves_room_to_fly() {
+        let (f, c) = (forest(), course());
+        let full = make_forest(&f, &c, 5);
+        assert_eq!(full, make_forest(&f, &c, 5));
+        assert_ne!(full, make_forest(&f, &c, 6));
+        assert!(full.len() > 30, "{} ağaç", full.len());
+        for (k, a) in full.iter().enumerate() {
+            let d = |x: f32, y: f32| ((a.x - x).powi(2) + (a.y - y).powi(2)).sqrt();
+            assert!(d(c.start_pos.x, c.start_pos.y) >= f.clear);
+            assert!(c.gates.iter().all(|(g, _)| d(g.x, g.y) >= f.clear));
+            assert!(full[..k].iter().all(|b| d(b.x, b.y) >= f.gap));
+        }
+    }
+
+    #[test]
+    fn number_of_forests_limits_what_the_drone_sees() {
+        let seen = |layouts: u64| {
+            let f = ForestConfig { layouts, trees: 20, ..forest() };
+            let mut env = DroneEnv::new(course(), DroneEnvConfig { forest: Some(f), ..Default::default() }, 64);
+            env.reset(&(100..164).collect::<Vec<u64>>());
+            let mut all = env.forest_seed.clone();
+            all.sort_unstable();
+            all.dedup();
+            all.len()
+        };
+        assert_eq!(seen(1), 1);
+        assert_eq!(seen(4), 4);
+        assert_eq!(seen(0), 64);
+    }
+
+    #[test]
+    fn crown_blocks_flight_over_the_trunks_but_not_under_it() {
+        let mut def = course_def();
+        def.start.pos = [0.0, -5.0, 2.0];
+        let cfg = DroneEnvConfig { rays: 9, ray_range: 10.0, ..Default::default() };
+        let mut env = DroneEnv::new(Arc::new(Course::from_def(&def).unwrap()), cfg, 1);
+        let tree = Obstacle { x: 2.0, y: -2.0, r: 0.3, h: 12.0, jitter: 0.0, crown_z: 5.0, crown_r: 2.5 };
+        env.obst[0] = vec![tree];
+        let ahead = |env: &DroneEnv| {
+            let mut out = vec![0.0; 10];
+            env.rangefinder(0, &mut out);
+            out[4]
+        };
+        // Alçakta burnun önü boş; taç hizasında taç ışını keser
+        assert_eq!(ahead(&env), 1.0);
+        env.st[0].pos.z = 7.0;
+        assert!(ahead(&env) < 0.25, "ışın {}", ahead(&env));
+        env.st[0].pos.z = 13.0;
+        assert_eq!(ahead(&env), 1.0);
+    }
+
+    #[test]
+    fn nose_follows_the_next_gate_when_the_flight_computer_steers_it() {
+        let mut def = course_def();
+        def.start.yaw_deg = 0.0;
+        let cfg = DroneEnvConfig { nose_gain: 3.0, ..Default::default() };
+        let mut env = DroneEnv::new(Arc::new(Course::from_def(&def).unwrap()), cfg, 1);
+        // Beynin dönüş komutu ters yönde olsa da burun kapıya (kuzeye) döner
+        let a = [hover_action(&DroneParams::default()), 0.0, 0.0, -1.0];
+        for _ in 0..100 {
+            env.step(&a);
+        }
+        let yaw = env.drone(0).rot.yaw().to_degrees();
+        assert!((yaw - 90.0).abs() < 8.0, "burun {yaw}°");
     }
 }

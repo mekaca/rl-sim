@@ -14,8 +14,8 @@ pub use exam::{end_label, exam_run, full_exam, ExamReport, ExamResult};
 pub use level::{BrainSetup, Level, LevelDef, LidarSetup, Limits, Prediction, Setup, ThirdStar, LEVEL_FORMAT};
 pub use trainer::{BestAgent, EndCounts, GenSummary, LiveGen, Practice, Trainer, PRACTICE_DRIVES};
 pub use ucus::{
-    compile_flight_reward, flight_reward_fields, flight_exam, fly, grade, list_flight_levels, load_flight_reward, FlightEval, FlightExamReport, FlightLevel,
-    FlightLevelDef, FlightRound, FlightSetup, FlightTrainer, FLIGHT_FORMAT,
+    compile_flight_reward, flight_reward_fields, flight_exam, fly, forest_env, forest_exam, grade, list_flight_levels, load_flight_reward, FlightEval,
+    FlightExamReport, FlightLevel, FlightLevelDef, FlightRound, FlightSetup, FlightTrainer, ForestFlight, ForestRun, FLIGHT_FORMAT,
 };
 
 pub use ucak::{

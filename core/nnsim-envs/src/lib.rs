@@ -14,7 +14,7 @@ pub mod world;
 pub use behavior::{classify, Behavior, BehaviorStats};
 pub use car_env::{CameraConfig, CarEnv, CarEnvConfig, EndReason};
 pub use cartpole::CartPoleEnv;
-pub use drone_env::{Course, DroneEnv, DroneEnvConfig, CourseDef, DroneEnd, HoverDef, Obstacle, ObstacleDef, Wind};
+pub use drone_env::{make_forest, Course, DroneEnv, DroneEnvConfig, CourseDef, DroneEnd, ForestConfig, HoverDef, Obstacle, ObstacleDef, Wind};
 pub use plane_env::{LandingConfig, LastEnd, PlaneEnd, PlaneEnv, PlaneEnvConfig, Route};
 pub use quadruped_env::{QuadrupedConfig, QuadrupedEnv};
 pub use rewards::{ProgressReward, SpeedReward};
